@@ -1,0 +1,159 @@
+// Propósito : corre las compuertas de calidad del sitio antes de cada push y da un veredicto GO o NO-GO: las
+//             mismas del CI más el estándar de código y la lista negra, que son privados y solo corren acá.
+// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON y GATE_LISTA_NEGRA_RUTA (ver .env.example);
+//             lychee, gitleaks y Python en el PATH.
+// Salidas   : una línea por capa en la consola, con el detalle de las que fallan, y el veredicto; código 0 con
+//             GO y 1 con NO-GO.
+// Ejecución : npm run gate, desde la raíz del repo; reconstruye dist/ y se puede repetir.
+
+import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { calcularHuella } from "./huella-dist.mjs";
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ARCHIVO_ENTORNO = path.join(RAIZ, ".env");
+const EXTENSIONES_DE_CODIGO = [".mjs", ".astro"];
+const CONTRATO_ENTORNO = ".env.example";
+const LISTA_NEGRA_POR_DEFECTO = path.join("..", "docs", "lista-negra.txt");
+const PYTHON_POR_DEFECTO = "python";
+const LINEAS_DE_DETALLE = 40;
+const PATRON_HASH_INTEGRIDAD = /sha(?:1|256|384|512)-[A-Za-z0-9+/]+=*/g;
+
+/**
+ * Ejecuta un comando en la raíz del repo y devuelve si terminó bien y su salida.
+ * @param {string} comando - el ejecutable.
+ * @param {string[]} argumentos - sus argumentos.
+ * @returns {{ exito: boolean, texto: string }} el resultado.
+ */
+function correr(comando, argumentos) {
+  const salida = spawnSync(comando, argumentos, { cwd: RAIZ, encoding: "utf8" });
+  if (salida.error) {
+    return { exito: false, texto: `No se pudo ejecutar ${comando}: ${salida.error.message}` };
+  }
+  return { exito: salida.status === 0, texto: `${salida.stdout}${salida.stderr}` };
+}
+
+/**
+ * Corre un script de package.json con el mismo npm que lanzó el gate.
+ * En Windows npm es un .cmd, que Node solo ejecuta por la consola; con node y npm_execpath no hace falta.
+ * @param {string} script - el nombre del script.
+ * @returns {{ exito: boolean, texto: string }} el resultado.
+ */
+function correrScript(script) {
+  const npmCli = process.env.npm_execpath;
+  if (!npmCli) {
+    return { exito: false, texto: "No se pudo correr el script: el gate se lanza con npm run gate" };
+  }
+  return correr(process.execPath, [npmCli, "run", script]);
+}
+
+/**
+ * Lista los archivos que entrarían al repo: los versionados y los nuevos que git no ignora.
+ * @returns {string[]} rutas relativas a la raíz, con "/".
+ */
+function listarArchivosDelRepo() {
+  const salida = correr("git", ["ls-files", "--cached", "--others", "--exclude-standard"]);
+  return salida.texto.split("\n").filter((ruta) => ruta && existsSync(path.join(RAIZ, ruta)));
+}
+
+function capaBuildReproducible() {
+  const huellas = [];
+  for (let vuelta = 0; vuelta < 2; vuelta += 1) {
+    const build = correrScript("build");
+    if (!build.exito) {
+      return build;
+    }
+    huellas.push(calcularHuella(path.join(RAIZ, "dist")));
+  }
+  const [primera, segunda] = huellas;
+  const esReproducible = primera === segunda;
+  const texto = esReproducible ? `huella ${primera}` : `huellas distintas: ${primera} y ${segunda}`;
+  return { exito: esReproducible, texto };
+}
+
+function capaEstilo() {
+  const rutaVerificar = process.env.GATE_VERIFICAR_RUTA;
+  if (!rutaVerificar || !existsSync(rutaVerificar)) {
+    return { exito: false, texto: `GATE_VERIFICAR_RUTA inválida en .env: ${rutaVerificar ?? "(vacía)"}` };
+  }
+  const archivos = listarArchivosDelRepo().filter(
+    (ruta) => EXTENSIONES_DE_CODIGO.includes(path.extname(ruta)) || path.basename(ruta) === CONTRATO_ENTORNO,
+  );
+  const [python, ...argumentosPython] = (process.env.GATE_PYTHON ?? PYTHON_POR_DEFECTO).split(/\s+/);
+  return correr(python, [...argumentosPython, rutaVerificar, ...archivos]);
+}
+
+/**
+ * Busca los términos de la lista negra en un archivo, sin distinguir mayúsculas.
+ * @param {string} ruta - ruta relativa a la raíz.
+ * @param {string[]} terminos - términos en minúsculas.
+ * @returns {string[]} una ubicación "archivo:línea" por línea con coincidencias; el término no se imprime.
+ */
+function buscarTerminos(ruta, terminos) {
+  // Un hash de integridad (sha512-...) es base64 al azar: contiene siglas cortas por casualidad, nunca un nombre.
+  const lineas = readFileSync(path.join(RAIZ, ruta), "utf8")
+    .replace(PATRON_HASH_INTEGRIDAD, "")
+    .toLowerCase()
+    .split("\n");
+  return lineas.flatMap((linea, indice) =>
+    terminos.some((termino) => linea.includes(termino)) ? [`${ruta}:${indice + 1}`] : [],
+  );
+}
+
+function capaListaNegra() {
+  const rutaLista = path.resolve(RAIZ, process.env.GATE_LISTA_NEGRA_RUTA ?? LISTA_NEGRA_POR_DEFECTO);
+  if (!existsSync(rutaLista)) {
+    return { exito: false, texto: `No se encontró la lista negra en ${rutaLista}` };
+  }
+  // La lista es privada: dentro del repo terminaría publicada.
+  if (rutaLista.startsWith(`${RAIZ}${path.sep}`)) {
+    return { exito: false, texto: "La lista negra está dentro del repo: tiene que vivir fuera de él" };
+  }
+  const terminos = readFileSync(rutaLista, "utf8")
+    .split(/\r?\n/)
+    .map((termino) => termino.trim().toLowerCase())
+    .filter(Boolean);
+  const coincidencias = listarArchivosDelRepo().flatMap((ruta) => buscarTerminos(ruta, terminos));
+  const texto = coincidencias.length > 0 ? coincidencias.join("\n") : `${terminos.length} términos, 0 coincidencias`;
+  return { exito: coincidencias.length === 0, texto };
+}
+
+function capaSecretos() {
+  const historia = correr("gitleaks", ["git", "--no-banner", "--redact", "."]);
+  const preparados = correr("gitleaks", ["git", "--staged", "--no-banner", "--redact", "."]);
+  return { exito: historia.exito && preparados.exito, texto: `${historia.texto}${preparados.texto}` };
+}
+
+const CAPAS = [
+  { nombre: "astro check", ejecutar: () => correrScript("check") },
+  { nombre: "lint", ejecutar: () => correrScript("lint") },
+  { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },
+  { nombre: "html-validate", ejecutar: () => correrScript("validar-html") },
+  { nombre: "enlaces", ejecutar: () => correrScript("enlaces") },
+  { nombre: "lighthouse", ejecutar: () => correrScript("lighthouse") },
+  { nombre: "estilo", ejecutar: capaEstilo },
+  { nombre: "lista negra", ejecutar: capaListaNegra, conDetalle: true },
+  { nombre: "secretos", ejecutar: capaSecretos },
+];
+
+function main() {
+  if (existsSync(ARCHIVO_ENTORNO)) {
+    process.loadEnvFile(ARCHIVO_ENTORNO);
+  }
+  let esGo = true;
+  for (const capa of CAPAS) {
+    const resultado = capa.ejecutar();
+    console.log(`${resultado.exito ? "GO   " : "NO-GO"}  ${capa.nombre}`);
+    esGo &&= resultado.exito;
+    if (!resultado.exito || capa.conDetalle) {
+      console.log(resultado.texto.trim().split("\n").slice(-LINEAS_DE_DETALLE).join("\n"));
+    }
+  }
+  console.log(`\nVeredicto: ${esGo ? "GO" : "NO-GO"}`);
+  process.exitCode = esGo ? 0 : 1;
+}
+
+main();

@@ -1,0 +1,42 @@
+{
+  "name": "jurgenmaldonado-com",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sitio personal de Data y BI, estático y bilingüe (EN y ES).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.1 <27"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint --max-warnings 0 . && prettier --check .",
+    "formato": "prettier --write .",
+    "validar-html": "html-validate \"dist/**/*.html\"",
+    "enlaces": "node herramientas/revisar-enlaces.mjs",
+    "huella": "node herramientas/huella-dist.mjs",
+    "lighthouse": "lhci autorun",
+    "gate": "node herramientas/gate-local.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.16.1",
+    "astro": "7.4.13",
+    "eslint": "10.15.0",
+    "eslint-plugin-astro": "3.2.1",
+    "globals": "17.14.0",
+    "html-validate": "11.21.1",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "wrangler": "4.165.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261118.1": true
+  }
+}

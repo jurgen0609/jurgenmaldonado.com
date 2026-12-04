@@ -1,0 +1,13 @@
+// Worker del sitio: solo sirve los assets estáticos de dist/, sin código propio (ADR 0001 y 0004).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jurgenmaldonado-com",
+  // Fecha del runtime de workerd que fija el lockfile (1.20261118.1).
+  "compatibility_date": "2026-11-18",
+  "assets": {
+    "directory": "./dist",
+  },
+  "workers_dev": true,
+  // Cada rama que no es main publica una versión con su propia URL de vista previa.
+  "preview_urls": true,
+}
