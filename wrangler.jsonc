@@ -8,6 +8,8 @@
     "directory": "./dist",
   },
   "workers_dev": true,
-  // Cada rama que no es main publica una versión con su propia URL de vista previa.
   "preview_urls": true,
+  // Vista previa por rama (npx wrangler preview, ADR 0004). El comando exige el bloque aunque vaya vacío:
+  // un sitio de solo assets no tiene variables ni bindings que separar de producción.
+  "previews": {},
 }
