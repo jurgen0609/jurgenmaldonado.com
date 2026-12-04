@@ -61,7 +61,9 @@ jobs:
             "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/$archivo"
           echo "$LYCHEE_SHA256  $RUNNER_TEMP/$archivo" | sha256sum -c -
           mkdir -p "$RUNNER_TEMP/bin"
-          tar -xzf "$RUNNER_TEMP/$archivo" -C "$RUNNER_TEMP/bin"
+          # El tarball trae el binario dentro de una carpeta con el nombre de la plataforma.
+          tar -xzf "$RUNNER_TEMP/$archivo" -C "$RUNNER_TEMP/bin" --strip-components=1 \
+            "lychee-x86_64-unknown-linux-gnu/lychee"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Enlaces
         env:
