@@ -1,0 +1,7 @@
+dist/
+.astro/
+.wrangler/
+.lighthouseci/
+node_modules/
+package-lock.json
+LICENSE

@@ -1,0 +1,10 @@
+# Decisiones de arquitectura
+
+Una decisión por archivo, con su contexto, la alternativa descartada y sus consecuencias.
+
+| ADR                                              | Decisión                                              | Estado   |
+| ------------------------------------------------ | ----------------------------------------------------- | -------- |
+| [0001](0001-hosting-en-workers-static-assets.md) | Hosting en Cloudflare Workers con static assets       | aceptada |
+| [0002](0002-astro-como-generador.md)             | Astro como generador, con salida estática             | aceptada |
+| [0003](0003-idiomas-por-ruta.md)                 | Idiomas por ruta: inglés en la raíz y español en /es/ | aceptada |
+| [0004](0004-deploy-con-workers-builds.md)        | Deploy con Workers Builds y main protegida            | aceptada |

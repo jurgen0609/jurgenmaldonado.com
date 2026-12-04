@@ -1,0 +1,122 @@
+---
+// Propósito : arma el documento de cada página: idioma, metadatos, hreflang, enlace para saltar al contenido,
+//             cabecera con el selector de idioma y pie.
+// Entradas  : las props idioma (uno de IDIOMAS) y rutas (la ruta de la página en cada idioma).
+// Salidas   : el documento HTML completo, con el contenido de la página en el slot.
+
+import { IDIOMAS, textosDe } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: string, rutas: Record<string, string> }} */
+const { idioma, rutas } = Astro.props;
+const textos = textosDe(idioma);
+const otroIdioma = IDIOMAS.find((codigo) => codigo !== idioma) ?? idioma;
+// URL absoluta de la página en cada idioma, para la canónica y los hreflang.
+const urlPorIdioma = Object.fromEntries(
+  IDIOMAS.map((codigo) => [codigo, new URL(rutas[codigo] ?? "/", Astro.site).href]),
+);
+---
+
+<!doctype html>
+<html lang={idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{textos.tituloPagina}</title>
+    <meta name="description" content={textos.descripcion} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href={urlPorIdioma[idioma]} />
+    {IDIOMAS.map((codigo) => (
+      <link rel="alternate" hreflang={codigo} href={urlPorIdioma[codigo]} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={urlPorIdioma.en} />
+    {/* Sin favicon propio hasta el checkpoint de marca: así el navegador no pide /favicon.ico. */}
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">
+      {textos.saltarAlContenido}
+    </a>
+    <header class="cabecera">
+      <a class="marca" href={rutas[idioma]}>
+        Jurgen Maldonado
+      </a>
+      <nav aria-label={textos.etiquetaNavegacion}>
+        <a href={rutas[otroIdioma]} hreflang={otroIdioma} lang={otroIdioma} aria-label={textos.etiquetaOtroIdioma}>
+          {textos.nombreOtroIdioma}
+        </a>
+      </nav>
+    </header>
+    <main id="contenido">
+      <slot />
+    </main>
+    <footer class="pie">
+      <p>{textos.licencia}</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light dark;
+    --fondo: light-dark(#ffffff, #12161c);
+    --tinta: light-dark(#14181f, #eef1f5);
+    --tenue: light-dark(#4a5361, #b4bcc8);
+    --enlace: light-dark(#0b57d0, #8ab4f8);
+    --linea: light-dark(#d5dae1, #2c333d);
+  }
+
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--tinta);
+    font:
+      1rem/1.6 system-ui,
+      sans-serif;
+  }
+
+  a {
+    color: var(--enlace);
+  }
+
+  a:focus-visible {
+    outline: 3px solid var(--enlace);
+    outline-offset: 2px;
+  }
+
+  .saltar {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+  }
+
+  .saltar:focus {
+    top: 1rem;
+  }
+
+  .cabecera,
+  main,
+  .pie {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem;
+  }
+
+  .cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  .marca {
+    color: var(--tinta);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .pie {
+    border-top: 1px solid var(--linea);
+    color: var(--tenue);
+    font-size: 0.875rem;
+  }
+</style>

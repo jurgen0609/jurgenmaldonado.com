@@ -1,0 +1,14 @@
+# Revisión de enlaces de dist/ (npm run enlaces, gate local y CI).
+# Los enlaces internos se resuelven contra dist/ con --root-dir; las URL del dominio propio (canónica y
+# hreflang) se remapean a dist/ por línea de comandos, porque el dominio se conecta recién en S3.
+
+max_retries = 3
+retry_wait_time = 4
+timeout = 20
+accept = ["200..=299"]
+include_mail = false
+no_progress = true
+cache = false
+
+# Un directorio enlazado (/es/) vale si tiene su index.html, como lo sirve Workers.
+index_files = ["index.html"]
