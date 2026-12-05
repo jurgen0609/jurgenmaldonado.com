@@ -14,7 +14,7 @@ import Etapas from "./Etapas.astro";
 import captura from "../assets/p1/resumen-claro.png";
 import { cifraP1, partirEnMarcador, sufijoDeUnidad } from "../i18n/cifras.mjs";
 import { contenidoDe } from "../i18n/contenido.mjs";
-import { ANCLAS, ENLACES } from "../i18n/textos.mjs";
+import { ANCLAS, ENLACES, PROYECTO_P1, rutasDeProyecto } from "../i18n/textos.mjs";
 
 // Anchos que se publican de la captura y el ancho que ocupa en cada pantalla, para que el navegador elija.
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
@@ -26,7 +26,7 @@ const { proyecto } = await contenidoDe(idioma);
 const mediana = partirEnMarcador(proyecto.detalleMediana, idioma);
 const fuente = proyecto.fuenteDatos;
 const enlaces = [
-  { texto: proyecto.leerCaso, url: ENLACES.casoP1 },
+  { texto: proyecto.leerCaso, url: rutasDeProyecto(PROYECTO_P1)[idioma] },
   { texto: proyecto.tableroVivo, url: ENLACES.reporteP1 },
   { texto: proyecto.codigo, url: ENLACES.repoP1 },
 ];

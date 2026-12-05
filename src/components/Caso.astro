@@ -1,0 +1,75 @@
+---
+// Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y el resumen, y
+//             después sus bloques en el orden del wireframe aprobado para S2b.
+// Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras por marcador
+//             salen de src/datos/p1.json.
+// Salidas   : el contenido de la página del caso, sin la cabecera ni el pie, que pone Base.astro.
+
+import { rellenar } from "../i18n/cifras.mjs";
+import { proyectoDe } from "../i18n/contenido.mjs";
+import { ANCLAS, RUTAS_INICIO } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es", id: string }} */
+const { idioma, id } = Astro.props;
+const proyecto = await proyectoDe(id);
+const { comun } = proyecto;
+const caso = idioma === "es" ? proyecto.es : proyecto.en;
+const rutaProyectos = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
+---
+
+<article class="caso" aria-labelledby="titulo-caso">
+  <header class="encabezado">
+    <a class="volver enlace-nav" href={rutaProyectos}>
+      <span aria-hidden="true">←</span>
+      {caso.volver}
+    </a>
+    <p class="clave">{comun.clave}</p>
+    <h1 id="titulo-caso">{caso.nombre}</h1>
+    <p class="pregunta">{caso.pregunta}</p>
+    <p class="resumen">{rellenar(caso.resumen, idioma)}</p>
+  </header>
+</article>
+
+<style>
+  .caso {
+    padding: var(--espacio-12) 0 0;
+  }
+
+  .volver {
+    display: inline-flex;
+    gap: var(--espacio-2);
+    font-size: var(--texto-sm);
+  }
+
+  .clave {
+    margin: var(--espacio-8) 0 0;
+    color: var(--color-tinta-tenue);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+  }
+
+  h1 {
+    margin: 6px 0 0;
+    max-width: 18ch;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .pregunta {
+    margin: var(--espacio-6) 0 0;
+    max-width: 40ch;
+    font-size: var(--texto-xl);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .resumen {
+    margin: var(--espacio-4) 0 0;
+    max-width: 68ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+</style>

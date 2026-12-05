@@ -1,0 +1,23 @@
+---
+// Propósito : publica en inglés la página de cada proyecto de la colección proyectos.
+// Entradas  : la colección proyectos; las rutas de src/i18n/textos.mjs.
+// Salidas   : dist/projects/<id>/index.html, una página por proyecto.
+
+import { getCollection } from "astro:content";
+
+import Caso from "../../components/Caso.astro";
+import Base from "../../layouts/Base.astro";
+import { rutasDeProyecto } from "../../i18n/textos.mjs";
+
+export async function getStaticPaths() {
+  const proyectos = await getCollection("proyectos");
+  return proyectos.map((proyecto) => ({ params: { slug: proyecto.id }, props: { proyecto } }));
+}
+
+const { proyecto } = Astro.props;
+const textos = proyecto.data.en;
+---
+
+<Base idioma="en" rutas={rutasDeProyecto(proyecto.id)} titulo={textos.tituloPagina} descripcion={textos.descripcion}>
+  <Caso idioma="en" id={proyecto.id} />
+</Base>

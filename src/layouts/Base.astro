@@ -2,19 +2,22 @@
 // Propósito : arma el documento de cada página con el sistema B: idioma, metadatos, hreflang, fuentes alojadas,
 //             favicon, enlace para saltar al contenido, cabecera fija con las secciones, el selector de idioma,
 //             el interruptor de modo y el contacto, y pie.
-// Entradas  : las props idioma (uno de IDIOMAS) y rutas (la ruta de la página en cada idioma); el modo guardado
-//             en localStorage bajo la clave modo.
+// Entradas  : las props idioma (uno de IDIOMAS), rutas (la ruta de la página en cada idioma) y, en una página que
+//             no es el inicio, titulo y descripcion; el modo guardado en localStorage bajo la clave modo.
 // Salidas   : el documento HTML completo, con el contenido de la página en el slot.
 
 import { Font } from "astro:assets";
 
-import { ANCLAS, ENLACES, IDIOMAS, textosDe } from "../i18n/textos.mjs";
+import { ANCLAS, ENLACES, IDIOMAS, RUTAS_INICIO, textosDe } from "../i18n/textos.mjs";
 import "../styles/tokens.css";
 
-/** @type {{ idioma: string, rutas: Record<string, string> }} */
-const { idioma, rutas } = Astro.props;
+/** @type {{ idioma: string, rutas: Record<string, string>, titulo?: string, descripcion?: string }} */
+const { idioma, rutas, titulo, descripcion } = Astro.props;
 const textos = textosDe(idioma);
 const otroIdioma = IDIOMAS.find((codigo) => codigo !== idioma) ?? idioma;
+const rutaInicio = RUTAS_INICIO[idioma];
+// Las anclas de la cabecera son secciones del inicio: desde otra página llevan la ruta del inicio delante.
+const prefijoAnclas = rutas[idioma] === rutaInicio ? "" : rutaInicio;
 // URL absoluta de la página en cada idioma, para la canónica y los hreflang.
 const urlPorIdioma = Object.fromEntries(
   IDIOMAS.map((codigo) => [codigo, new URL(rutas[codigo] ?? "/", Astro.site).href]),
@@ -26,8 +29,8 @@ const urlPorIdioma = Object.fromEntries(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{textos.tituloPagina}</title>
-    <meta name="description" content={textos.descripcion} />
+    <title>{titulo ?? textos.tituloPagina}</title>
+    <meta name="description" content={descripcion ?? textos.descripcion} />
     <meta name="color-scheme" content="dark light" />
     {/* Aplica el modo guardado antes de pintar, para que la página no parpadee al abrir en claro. */}
     <script is:inline>
@@ -55,14 +58,14 @@ const urlPorIdioma = Object.fromEntries(
     </a>
     <header class="cabecera">
       <div class="cabecera-fila">
-        <a class="marca" href={rutas[idioma]}>
+        <a class="marca" href={rutaInicio}>
           Jurgen Maldonado
         </a>
         <nav aria-label={textos.etiquetaNavegacion}>
-          <a class="enlace-nav ancla" href={`#${ANCLAS.stack}`}>
+          <a class="enlace-nav ancla" href={`${prefijoAnclas}#${ANCLAS.stack}`}>
             {textos.navStack}
           </a>
-          <a class="enlace-nav ancla" href={`#${ANCLAS.proyectos}`}>
+          <a class="enlace-nav ancla" href={`${prefijoAnclas}#${ANCLAS.proyectos}`}>
             {textos.navProyectos}
           </a>
           <a
