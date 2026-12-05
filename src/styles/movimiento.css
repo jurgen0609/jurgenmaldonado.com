@@ -187,11 +187,10 @@
   }
 }
 
-/* Transición entre páginas (efecto 9): cada elemento con --transicion viaja a su par de la otra página. */
-@view-transition {
-  navigation: auto;
-}
-
+/*
+  Transición entre páginas (efecto 9): cada elemento con --transicion viaja a su par de la otra página. El opt-in
+  (@view-transition) va en línea en Base.astro, para que la página nueva lo tenga antes de cargar esta hoja.
+*/
 .transicion {
   view-transition-name: var(--transicion, none);
 }
@@ -209,10 +208,4 @@
 :root[data-llegada="transicion"] .transicion,
 :root[data-llegada="transicion"] .sube:has(.transicion) {
   animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
 }

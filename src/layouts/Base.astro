@@ -48,6 +48,21 @@ const urlPorIdioma = Object.fromEntries(
         }
       });
     </script>
+    {/*
+      Opt-in de la transición entre páginas (efecto 9). Va en línea porque el navegador lo lee al llegar a <body>:
+      en una hoja externa que todavía se revalida por red, la página nueva descarta la transición.
+    */}
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: none;
+        }
+      }
+    </style>
     <link rel="canonical" href={urlPorIdioma[idioma]} />
     {IDIOMAS.map((codigo) => (
       <link rel="alternate" hreflang={codigo} href={urlPorIdioma[codigo]} />

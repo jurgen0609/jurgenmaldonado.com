@@ -1,7 +1,8 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
 //             las 9 prácticas y las cifras finales de P1; que cada caso traiga sus cifras y sus barras y la demo
 //             como enlace, sin iframe; que toda página atribuya los datos de P1 y quepa en el presupuesto de
-//             JavaScript, y que cada página tenga su par en el otro idioma, enlazado con hreflang.
+//             JavaScript, que traiga en línea el opt-in de la transición entre páginas, y que cada página tenga su
+//             par en el otro idioma, enlazado con hreflang.
 // Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json,
 //             src/content/inicio.json y src/content/proyectos/itsm-analytics-e2e.json.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
@@ -197,6 +198,22 @@ for (const [idioma, archivo] of [...Object.entries(PAGINAS), ...Object.entries(C
     assert.ok(bytes <= PRESUPUESTO_JS_BYTES, `${bytes} bytes de JavaScript comprimido en ${archivo}`);
   });
 }
+
+test("cada página trae en línea, en su head, el opt-in de la transición entre páginas y su corte con movimiento reducido", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const cabeza = html.slice(0, html.indexOf("</head>"));
+    const estilos = [...cabeza.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((coincidencia) =>
+      coincidencia[1].replace(/\s+/g, ""),
+    );
+    const optIn = estilos.find((css) => css.includes("@view-transition{navigation:auto;}"));
+    assert.ok(optIn, `falta el opt-in en línea en ${archivo}`);
+    assert.ok(
+      optIn.includes("@media(prefers-reduced-motion:reduce){@view-transition{navigation:none;}}"),
+      `el opt-in de ${archivo} no se corta con movimiento reducido`,
+    );
+  }
+});
 
 test("cada página tiene su par en el otro idioma y las dos se enlazan con los mismos hreflang", () => {
   const paginas = paginasDeDist();
