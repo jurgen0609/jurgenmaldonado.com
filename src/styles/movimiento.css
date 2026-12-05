@@ -196,8 +196,9 @@
   view-transition-name: var(--transicion, none);
 }
 
+/* Corta a propósito: mientras dura la transición, la página nueva no recibe clics. */
 ::view-transition-group(*) {
-  animation-duration: var(--duracion-entrada);
+  animation-duration: var(--duracion-media);
   animation-timing-function: var(--curva-salida);
 }
 
