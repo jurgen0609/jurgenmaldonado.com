@@ -8,3 +8,6 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0002](0002-astro-como-generador.md)             | Astro como generador, con salida estática             | aceptada |
 | [0003](0003-idiomas-por-ruta.md)                 | Idiomas por ruta: inglés en la raíz y español en /es/ | aceptada |
 | [0004](0004-deploy-con-workers-builds.md)        | Deploy con Workers Builds y main protegida            | aceptada |
+| [0006](0006-identidad-visual-y-movimiento.md)    | Identidad visual y movimiento: sistema B              | aceptada |
+
+El 0005 queda reservado para la política de seguridad de contenido (CSP) de S3.

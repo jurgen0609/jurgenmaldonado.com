@@ -1,5 +1,5 @@
-# Propósito : protege el sitio en cada cambio: tipos, lint, build reproducible, HTML válido, enlaces,
-#             Lighthouse y secretos.
+# Propósito : protege el sitio en cada cambio: tipos, lint, tokens del sistema de diseño, contraste, pruebas,
+#             build reproducible, HTML válido, enlaces, Lighthouse y secretos.
 # Entradas  : el repo; Node de .nvmrc; lychee y gitleaks fijados por versión y sha256.
 # Salidas   : un check por job (calidad, lighthouse y secretos), requeridos por el ruleset de main
 #             (docs/github/ruleset-main.json); el informe de Lighthouse como artefacto.
@@ -43,6 +43,13 @@ jobs:
         run: npm run check
       - name: ESLint y Prettier
         run: npm run lint
+      - name: tokens.css al día con diseno/tokens.json
+        run: npm run tokens:comprobar
+      # Los 19 pares de color del sistema, en modo oscuro y claro, contra los mínimos de WCAG 2.2.
+      - name: Contraste
+        run: npm run contraste
+      - name: Pruebas
+        run: npm test
       # Dos builds seguidos tienen que dar la misma huella: el build es reproducible.
       - name: Build reproducible
         run: |

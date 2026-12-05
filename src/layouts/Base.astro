@@ -1,10 +1,15 @@
 ---
-// Propósito : arma el documento de cada página: idioma, metadatos, hreflang, enlace para saltar al contenido,
-//             cabecera con el selector de idioma y pie.
-// Entradas  : las props idioma (uno de IDIOMAS) y rutas (la ruta de la página en cada idioma).
+// Propósito : arma el documento de cada página con el sistema B: idioma, metadatos, hreflang, fuentes alojadas,
+//             favicon, enlace para saltar al contenido, cabecera con el selector de idioma y el interruptor de
+//             modo, y pie.
+// Entradas  : las props idioma (uno de IDIOMAS) y rutas (la ruta de la página en cada idioma); el modo guardado
+//             en localStorage bajo la clave modo.
 // Salidas   : el documento HTML completo, con el contenido de la página en el slot.
 
+import { Font } from "astro:assets";
+
 import { IDIOMAS, textosDe } from "../i18n/textos.mjs";
+import "../styles/tokens.css";
 
 /** @type {{ idioma: string, rutas: Record<string, string> }} */
 const { idioma, rutas } = Astro.props;
@@ -23,14 +28,26 @@ const urlPorIdioma = Object.fromEntries(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{textos.tituloPagina}</title>
     <meta name="description" content={textos.descripcion} />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark light" />
+    {/* Aplica el modo guardado antes de pintar, para que la página no parpadee al abrir en claro. */}
+    <script is:inline>
+      try {
+        if (window.localStorage.getItem("modo") === "claro") {
+          document.documentElement.dataset.modo = "claro";
+        }
+      } catch {
+        // Sin acceso a localStorage (modo privado estricto) la página queda en oscuro, el modo por defecto.
+      }
+    </script>
     <link rel="canonical" href={urlPorIdioma[idioma]} />
     {IDIOMAS.map((codigo) => (
       <link rel="alternate" hreflang={codigo} href={urlPorIdioma[codigo]} />
     ))}
     <link rel="alternate" hreflang="x-default" href={urlPorIdioma.en} />
-    {/* Sin favicon propio hasta el checkpoint de marca: así el navegador no pide /favicon.ico. */}
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Font cssVariable="--fuente-alojada-texto" preload />
+    <Font cssVariable="--fuente-alojada-tecnica" />
   </head>
   <body>
     <a class="saltar" href="#contenido">
@@ -44,6 +61,10 @@ const urlPorIdioma = Object.fromEntries(
         <a href={rutas[otroIdioma]} hreflang={otroIdioma} lang={otroIdioma} aria-label={textos.etiquetaOtroIdioma}>
           {textos.nombreOtroIdioma}
         </a>
+        {/* Oculto sin JavaScript: sin el script el botón no haría nada. */}
+        <button class="interruptor-modo" type="button" aria-pressed="false" id="interruptor-modo" hidden>
+          {textos.modoClaro}
+        </button>
       </nav>
     </header>
     <main id="contenido">
@@ -55,68 +76,142 @@ const urlPorIdioma = Object.fromEntries(
   </body>
 </html>
 
+<script>
+  const CLAVE_MODO = "modo";
+  const MODO_CLARO = "claro";
+  const raiz = document.documentElement;
+  const interruptor = document.getElementById("interruptor-modo");
+
+  /**
+   * Aplica un modo a la página, lo refleja en el interruptor y lo guarda para las próximas visitas.
+   * @param {boolean} esClaro - true para el modo claro; false, el valor por defecto, para el oscuro.
+   * @returns {void}
+   */
+  function aplicarModo(esClaro = false) {
+    if (esClaro) {
+      raiz.dataset.modo = MODO_CLARO;
+    } else {
+      delete raiz.dataset.modo;
+    }
+    interruptor?.setAttribute("aria-pressed", String(esClaro));
+    try {
+      if (esClaro) {
+        window.localStorage.setItem(CLAVE_MODO, MODO_CLARO);
+      } else {
+        window.localStorage.removeItem(CLAVE_MODO);
+      }
+    } catch (error) {
+      // El modo se aplica igual; solo no se recordará en la próxima visita.
+      console.warn(`No se pudo guardar el modo: ${String(error)}`);
+    }
+  }
+
+  if (interruptor) {
+    interruptor.hidden = false;
+    interruptor.setAttribute("aria-pressed", String(raiz.dataset.modo === MODO_CLARO));
+    interruptor.addEventListener("click", () => aplicarModo(raiz.dataset.modo !== MODO_CLARO));
+  }
+</script>
+
 <style is:global>
   :root {
-    color-scheme: light dark;
-    --fondo: light-dark(#ffffff, #12161c);
-    --tinta: light-dark(#14181f, #eef1f5);
-    --tenue: light-dark(#4a5361, #b4bcc8);
-    --enlace: light-dark(#0b57d0, #8ab4f8);
-    --linea: light-dark(#d5dae1, #2c333d);
+    /* Los nombres de tokens.css apuntan a las familias que publica la API de fuentes de Astro. */
+    --fuente-texto: var(--fuente-alojada-texto);
+    --fuente-tecnica: var(--fuente-alojada-tecnica);
   }
 
   body {
     margin: 0;
-    background: var(--fondo);
-    color: var(--tinta);
-    font:
-      1rem/1.6 system-ui,
-      sans-serif;
+    background: var(--color-fondo);
+    color: var(--color-tinta);
+    font-family: var(--fuente-texto);
+    font-size: var(--texto-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
   a {
-    color: var(--enlace);
+    color: var(--color-tinta);
+    text-decoration-color: var(--color-linea-control);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--duracion-micro) var(--curva-salida);
   }
 
-  a:focus-visible {
-    outline: 3px solid var(--enlace);
-    outline-offset: 2px;
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-tinta);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   .saltar {
     position: absolute;
-    left: 1rem;
+    left: var(--espacio-4);
     top: -4rem;
+    padding: var(--espacio-2) var(--espacio-3);
+    background: var(--color-boton);
+    color: var(--color-sobre-boton);
   }
 
   .saltar:focus {
-    top: 1rem;
+    top: var(--espacio-4);
   }
 
   .cabecera,
   main,
   .pie {
-    max-width: 44rem;
+    max-width: var(--ancho-contenedor);
     margin: 0 auto;
-    padding: 1.5rem 1.25rem;
+    padding: var(--espacio-6) var(--espacio-6);
   }
 
   .cabecera {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid var(--linea);
+    gap: var(--espacio-4);
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .cabecera nav {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-4);
   }
 
   .marca {
-    color: var(--tinta);
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
     text-decoration: none;
   }
 
+  .interruptor-modo {
+    padding: var(--espacio-1) var(--espacio-3);
+    border: 1px solid var(--color-linea-control);
+    border-radius: var(--radio-control);
+    background: transparent;
+    color: var(--color-tinta);
+    font: inherit;
+    font-size: var(--texto-sm);
+    cursor: pointer;
+    transition: background-color var(--duracion-micro) var(--curva-salida);
+  }
+
+  .interruptor-modo:hover {
+    background: var(--color-realce);
+  }
+
+  .interruptor-modo[aria-pressed="true"] {
+    border-color: var(--color-tinta);
+    background: var(--color-realce);
+  }
+
   .pie {
-    border-top: 1px solid var(--linea);
-    color: var(--tenue);
-    font-size: 0.875rem;
+    border-top: 1px solid var(--color-linea);
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
   }
 </style>

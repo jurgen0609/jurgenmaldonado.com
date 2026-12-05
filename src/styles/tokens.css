@@ -1,0 +1,67 @@
+/* Generado por herramientas/tokens.mjs desde diseno/tokens.json: no se edita a mano. */
+
+:root {
+  color-scheme: dark;
+  --color-fondo: light-dark(#fafafa, #0a0a0b);
+  --color-superficie: light-dark(#ffffff, #111113);
+  --color-realce: light-dark(#f2f2f3, #18181b);
+  --color-linea: light-dark(#e8e8ea, #1e1e21);
+  --color-linea-marco: light-dark(#dcdce0, #26262a);
+  --color-linea-control: light-dark(#8a8a91, #64646b);
+  --color-tinta: light-dark(#0a0a0b, #ededed);
+  --color-tinta-suave: light-dark(#55555b, #a1a1a6);
+  --color-tinta-tenue: light-dark(#6b6b72, #8a8a8f);
+  --color-boton: light-dark(#0a0a0b, #ededed);
+  --color-sobre-boton: light-dark(#fafafa, #0a0a0b);
+  --color-contexto: light-dark(#d4d4d8, #3a3a40);
+  --color-pasa: light-dark(#1c7146, #4cc38a);
+  --color-avisa: light-dark(#8a5800, #e3b24a);
+  --color-frena: light-dark(#b42318, #ff8a7a);
+  --fuente-texto: "Hanken Grotesk", system-ui, sans-serif;
+  --fuente-tecnica: "JetBrains Mono", ui-monospace, monospace;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-base: 1.0625rem;
+  --texto-lg: 1.1875rem;
+  --texto-xl: 1.5rem;
+  --texto-2xl: 2rem;
+  --texto-3xl: 2.75rem;
+  --texto-display: clamp(2.75rem, 5.4vw, 4.25rem);
+  --tracking-display: -0.045em;
+  --tracking-titulo: -0.03em;
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-12: 3rem;
+  --espacio-16: 4rem;
+  --espacio-24: 6rem;
+  --radio-control: 8px;
+  --radio-marco: 12px;
+  --ancho-contenedor: 72rem;
+  --ancho-lectura: 68ch;
+  --duracion-micro: 120ms;
+  --duracion-corta: 200ms;
+  --duracion-media: 320ms;
+  --duracion-entrada: 700ms;
+  --duracion-dibujo: 900ms;
+  --curva-salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --curva-cambio: cubic-bezier(0.65, 0, 0.35, 1);
+  --entrada-distancia: 16px;
+  --entrada-escalonado: 120ms;
+}
+
+:root[data-modo="claro"] {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion-entrada: 0ms;
+    --duracion-dibujo: 0ms;
+    --entrada-distancia: 0px;
+    --entrada-escalonado: 0ms;
+  }
+}
