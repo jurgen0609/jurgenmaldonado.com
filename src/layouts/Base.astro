@@ -1,7 +1,7 @@
 ---
 // Propósito : arma el documento de cada página con el sistema B: idioma, metadatos, hreflang, fuentes alojadas,
 //             favicon, enlace para saltar al contenido, cabecera fija con las secciones, el selector de idioma,
-//             el interruptor de modo y el contacto, y pie.
+//             el interruptor de modo y el contacto, y pie con el correo, los perfiles públicos y la licencia.
 // Entradas  : las props idioma (uno de IDIOMAS), rutas (la ruta de la página en cada idioma) y, en una página que
 //             no es el inicio, titulo y descripcion; el modo guardado en localStorage bajo la clave modo.
 // Salidas   : el documento HTML completo, con el contenido de la página en el slot.
@@ -83,8 +83,8 @@ const urlPorIdioma = Object.fromEntries(
           Jurgen Maldonado
         </a>
         <nav aria-label={textos.etiquetaNavegacion}>
-          <a class="enlace-nav ancla" href={`${prefijoAnclas}#${ANCLAS.stack}`}>
-            {textos.navStack}
+          <a class="enlace-nav ancla" href={`${prefijoAnclas}#${ANCLAS.capacidades}`}>
+            {textos.navCapacidades}
           </a>
           <a class="enlace-nav ancla" href={`${prefijoAnclas}#${ANCLAS.proyectos}`}>
             {textos.navProyectos}
@@ -111,7 +111,25 @@ const urlPorIdioma = Object.fromEntries(
     <main id="contenido">
       <slot />
     </main>
+    {/* El pie va en toda página: el contacto y los perfiles quedan a mano también donde no hay sección de contacto. */}
     <footer class="pie">
+      <ul class="pie-enlaces">
+        <li>
+          <a class="enlace-nav" href={`mailto:${ENLACES.correo}`}>
+            {ENLACES.correo}
+          </a>
+        </li>
+        <li>
+          <a class="enlace-nav" href={ENLACES.perfilLinkedin}>
+            LinkedIn
+          </a>
+        </li>
+        <li>
+          <a class="enlace-nav" href={ENLACES.perfilGithub}>
+            GitHub
+          </a>
+        </li>
+      </ul>
       <p>{textos.licencia}</p>
     </footer>
   </body>
@@ -253,6 +271,7 @@ const urlPorIdioma = Object.fromEntries(
     font-weight: 600;
     letter-spacing: var(--tracking-titulo);
     text-decoration: none;
+    white-space: nowrap;
   }
 
   .enlace-nav {
@@ -328,12 +347,33 @@ const urlPorIdioma = Object.fromEntries(
   .pie {
     padding-block: var(--espacio-6);
     border-top: 1px solid var(--color-linea);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--espacio-3) var(--espacio-8);
     color: var(--color-tinta-tenue);
     font-size: var(--texto-sm);
   }
 
-  /* En un teléfono, las anclas salen de la cabecera: las secciones siguen a la vista al bajar. */
-  @media (max-width: 600px) {
+  .pie p {
+    margin: 0;
+  }
+
+  .pie-enlaces {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2) var(--espacio-6);
+    list-style: none;
+  }
+
+  /*
+    En un teléfono, y hasta 700 px, las anclas salen de la cabecera: con ellas la fila no entra sin partir la marca.
+    Las secciones siguen a la vista al bajar.
+  */
+  @media (max-width: 700px) {
     .cabecera nav {
       gap: var(--espacio-3);
     }

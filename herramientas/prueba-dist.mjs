@@ -1,8 +1,8 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
 //             las 9 prácticas y las cifras finales de P1; que cada caso traiga sus cifras y sus barras y la demo
 //             como enlace, sin iframe; que toda página atribuya los datos de P1 y quepa en el presupuesto de
-//             JavaScript, que traiga en línea el opt-in de la transición entre páginas, y que cada página tenga su
-//             par en el otro idioma, enlazado con hreflang.
+//             JavaScript, que traiga en su pie el correo y los perfiles y en línea el opt-in de la transición entre
+//             páginas, y que cada página tenga su par en el otro idioma, enlazado con hreflang.
 // Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json y
 //             src/content/proyectos/itsm-analytics-e2e.json.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
@@ -15,7 +15,7 @@ import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
 import { formatearCifra } from "../src/i18n/formato.mjs";
-import { PROYECTO_P1 } from "../src/i18n/textos.mjs";
+import { ENLACES, PROYECTO_P1 } from "../src/i18n/textos.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -199,6 +199,17 @@ for (const [idioma, archivo] of [...Object.entries(PAGINAS), ...Object.entries(C
     assert.ok(bytes <= PRESUPUESTO_JS_BYTES, `${bytes} bytes de JavaScript comprimido en ${archivo}`);
   });
 }
+
+test("cada página trae en el pie el correo, LinkedIn y GitHub", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const pie = html.slice(html.indexOf('<footer class="pie'), html.indexOf("</footer>"));
+    assert.ok(pie.length > 0, `falta el pie en ${archivo}`);
+    for (const url of [`mailto:${ENLACES.correo}`, ENLACES.perfilLinkedin, ENLACES.perfilGithub]) {
+      assert.ok(pie.includes(`href="${url}"`), `falta ${url} en el pie de ${archivo}`);
+    }
+  }
+});
 
 test("cada página trae en línea, en su head, el opt-in de la transición entre páginas y su corte con movimiento reducido", () => {
   for (const archivo of paginasDeDist()) {

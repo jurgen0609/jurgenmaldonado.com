@@ -26,7 +26,7 @@ export function rutasDeProyecto(id) {
 
 export const ENLACES = {
   perfilGithub: "https://github.com/jurgen0609",
-  perfilLinkedin: "https://www.linkedin.com/in/jurgenmaldonado",
+  perfilLinkedin: "https://www.linkedin.com/in/jurgenmaldonado/",
   correo: "contacto@jurgenmaldonado.com",
 };
 
@@ -42,7 +42,7 @@ export const TEXTOS = {
     nombreOtroIdioma: "Español",
     etiquetaOtroIdioma: "Ver esta página en español",
     etiquetaNavegacion: "Sections, language and display",
-    navStack: "Stack",
+    navCapacidades: "Capabilities",
     navProyectos: "Projects",
     contactar: "Get in touch",
     modoClaro: "Light mode",
@@ -56,7 +56,7 @@ export const TEXTOS = {
     nombreOtroIdioma: "English",
     etiquetaOtroIdioma: "View this page in English",
     etiquetaNavegacion: "Secciones, idioma y vista",
-    navStack: "Stack",
+    navCapacidades: "Capacidades",
     navProyectos: "Proyectos",
     contactar: "Escríbeme",
     modoClaro: "Modo claro",
