@@ -36,8 +36,12 @@ const enlaces = [
   <p class="seccion">{proyecto.seccion}</p>
   <div class="presentacion" data-revelar>
     <div class="sube">
-      <p class="clave">P1</p>
-      <h2 id="titulo-p1">{proyecto.nombre}</h2>
+      <p class="clave transicion" style={`--transicion: clave-${PROYECTO_P1}`}>
+        P1
+      </p>
+      <h2 id="titulo-p1" class="transicion" style={`--transicion: titulo-${PROYECTO_P1}`}>
+        {proyecto.nombre}
+      </h2>
       <p class="pregunta">{proyecto.pregunta}</p>
       <dl class="cifras">
         <div>

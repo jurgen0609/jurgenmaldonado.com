@@ -1,23 +1,28 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
-//             las 9 prácticas, las cifras finales de P1 y la atribución de sus datos, y que su JavaScript quepa en
-//             el presupuesto comprimido.
-// Entradas  : dist/index.html y dist/es/index.html, con los scripts que referencian en dist/; src/datos/stack.json,
-//             src/datos/p1.json y src/content/inicio.json.
+//             las 9 prácticas y las cifras finales de P1; que cada caso traiga sus cifras y sus barras y la demo
+//             como enlace, sin iframe; que toda página atribuya los datos de P1 y quepa en el presupuesto de
+//             JavaScript, y que cada página tenga su par en el otro idioma, enlazado con hreflang.
+// Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json,
+//             src/content/inicio.json y src/content/proyectos/itsm-analytics-e2e.json.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
 import { formatearCifra } from "../src/i18n/formato.mjs";
-import { ENLACES } from "../src/i18n/textos.mjs";
+import { ENLACES, PROYECTO_P1 } from "../src/i18n/textos.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
 const PAGINAS = { en: "index.html", es: path.join("es", "index.html") };
+const CASOS = {
+  en: path.join("projects", PROYECTO_P1, "index.html"),
+  es: path.join("es", "proyectos", PROYECTO_P1, "index.html"),
+};
 // Presupuesto de docs/marca.md: 30 kB de JavaScript comprimido por página.
 const PRESUPUESTO_JS_BYTES = 30 * 1024;
 // Las cifras de P1 que el inicio muestra con su valor final en el HTML.
@@ -25,6 +30,9 @@ const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "p90Horas", "eventos", "reglas
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
 const INICIO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "inicio.json"), "utf8"));
+const PROYECTO = JSON.parse(
+  readFileSync(path.join(RAIZ, "src", "content", "proyectos", `${PROYECTO_P1}.json`), "utf8"),
+);
 
 /**
  * Lee una página del sitio construido.
@@ -84,12 +92,61 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
       assert.ok(html.includes(texto), `falta ${id} (${texto}) en ${archivo}`);
     }
   });
+}
 
+/**
+ * Lista las páginas del sitio construido.
+ * @returns {string[]} la ruta de cada index.html dentro de dist.
+ */
+function paginasDeDist() {
+  return readdirSync(DIST, { recursive: true }).filter((archivo) => path.basename(archivo) === "index.html");
+}
+
+/**
+ * Lee las URL alternas de una página por idioma, de sus enlaces hreflang.
+ * @param {string} html - el HTML de la página.
+ * @returns {Record<string, string>} la URL de cada idioma, x-default incluido.
+ */
+function alternasDe(html) {
+  const enlaces = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
+  return Object.fromEntries(enlaces.map(([, idioma, url]) => [idioma, url]));
+}
+
+/**
+ * Convierte una URL publicada en la ruta de su página dentro de dist.
+ * @param {string} url - la URL absoluta de la página.
+ * @returns {string} la ruta del index.html que la sirve.
+ */
+function archivoDeUrl(url) {
+  return path.join(...new URL(url).pathname.split("/").filter(Boolean), "index.html");
+}
+
+for (const [idioma, archivo] of Object.entries(CASOS)) {
+  test(`${archivo} trae las cifras y las barras finales del caso en el HTML`, () => {
+    const html = leerPagina(archivo);
+    const ids = [...PROYECTO.comun.cifras, ...PROYECTO.comun.hallazgos.flatMap((hallazgo) => hallazgo.barras)];
+    for (const { id } of ids) {
+      const texto = formatearCifra(DATOS_P1.cifras[id].valor, idioma);
+      assert.ok(html.includes(texto), `falta ${id} (${texto}) en ${archivo}`);
+    }
+  });
+
+  test(`${archivo} publica la demo como enlace al reporte, sin iframe`, () => {
+    const html = leerPagina(archivo);
+    assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
+    const inicioDemo = html.indexOf("data-demo");
+    assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
+    assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${ENLACES.reporteP1}"`));
+  });
+}
+
+for (const [idioma, archivo] of [...Object.entries(PAGINAS), ...Object.entries(CASOS)]) {
   test(`${archivo} atribuye los datos de P1 bajo la captura, con su fuente y su licencia`, () => {
     const html = leerPagina(archivo);
-    const pie = html.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)?.[1];
-    assert.ok(pie, `falta el pie de la captura en ${archivo}`);
-    assert.ok(pie.includes(`href="${ENLACES.datosP1}"`), "el pie no enlaza al registro de datos");
+    const pie = [...html.matchAll(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/g)]
+      .map((coincidencia) => coincidencia[1])
+      .find((texto) => texto.includes(`href="${ENLACES.datosP1}"`));
+    assert.ok(pie, `falta el pie con la atribución en ${archivo}`);
     assert.ok(pie.includes(`href="${ENLACES.licenciaDatosP1}"`), "el pie no enlaza a la licencia");
     // Astro puede perder el espacio entre dos expresiones: se compara el texto visible, sin etiquetas.
     const fuente = INICIO[idioma].proyecto.fuenteDatos;
@@ -108,3 +165,17 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
     assert.ok(bytes <= PRESUPUESTO_JS_BYTES, `${bytes} bytes de JavaScript comprimido en ${archivo}`);
   });
 }
+
+test("cada página tiene su par en el otro idioma y las dos se enlazan con los mismos hreflang", () => {
+  const paginas = paginasDeDist();
+  assert.ok(paginas.length >= 4, `solo hay ${paginas.length} páginas en dist`);
+  for (const archivo of paginas) {
+    const alternas = alternasDe(leerPagina(archivo));
+    assert.deepEqual(Object.keys(alternas).sort(), ["en", "es", "x-default"], `hreflang incompletos en ${archivo}`);
+    assert.ok(Object.values(alternas).map(archivoDeUrl).includes(archivo), `${archivo} no está entre sus alternas`);
+    for (const idioma of ["en", "es"]) {
+      const par = archivoDeUrl(alternas[idioma]);
+      assert.deepEqual(alternasDe(leerPagina(par)), alternas, `${par} no enlaza igual que ${archivo}`);
+    }
+  }
+});

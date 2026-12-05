@@ -4,7 +4,8 @@
   Entradas  : los tokens --duracion-*, --curva-* y --entrada-*; data-movimiento en la raíz y data-visible en cada
               bloque, que pone src/scripts/movimiento.mjs.
   Salidas   : la primera vista entra con CSS al cargar; el resto, al entrar en pantalla. Sin JavaScript o con
-              movimiento reducido, todo queda en su estado final.
+              movimiento reducido, todo queda en su estado final. Entre páginas, el nombre y la clave de un
+              proyecto viajan del inicio al caso (efecto 9).
 */
 
 @keyframes sube {
@@ -183,5 +184,34 @@
   [data-indicador],
   .captura img {
     transition: none;
+  }
+}
+
+/* Transición entre páginas (efecto 9): cada elemento con --transicion viaja a su par de la otra página. */
+@view-transition {
+  navigation: auto;
+}
+
+.transicion {
+  view-transition-name: var(--transicion, none);
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--duracion-entrada);
+  animation-timing-function: var(--curva-salida);
+}
+
+/*
+  Al llegar por una transición, lo que viaja y el bloque que lo contiene se muestran en su estado final: si entraran
+  desde opacidad 0, la transición llevaría el título hacia un elemento invisible. data-llegada lo pone Base.astro.
+*/
+:root[data-llegada="transicion"] .transicion,
+:root[data-llegada="transicion"] .sube:has(.transicion) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }

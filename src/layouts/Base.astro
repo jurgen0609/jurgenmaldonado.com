@@ -41,6 +41,12 @@ const urlPorIdioma = Object.fromEntries(
       } catch {
         // Sin acceso a localStorage (modo privado estricto) la página queda en oscuro, el modo por defecto.
       }
+      // Al llegar por una transición entre páginas, lo que viaja se muestra en su estado final (movimiento.css).
+      window.addEventListener("pagereveal", (evento) => {
+        if (evento.viewTransition) {
+          document.documentElement.dataset.llegada = "transicion";
+        }
+      });
     </script>
     <link rel="canonical" href={urlPorIdioma[idioma]} />
     {IDIOMAS.map((codigo) => (

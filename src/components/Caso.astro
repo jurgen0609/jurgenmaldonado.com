@@ -51,8 +51,10 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
       <span aria-hidden="true">←</span>
       {caso.volver}
     </a>
-    <p class="clave entra">{comun.clave}</p>
-    <h1 id="titulo-caso" class="entra" style="--orden: 1">
+    <p class="clave entra transicion" style={`--transicion: clave-${id}`}>
+      {comun.clave}
+    </p>
+    <h1 id="titulo-caso" class="entra transicion" style={`--orden: 1; --transicion: titulo-${id}`}>
       {caso.nombre}
     </h1>
     <p class="pregunta entra" style="--orden: 2">
