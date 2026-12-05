@@ -1,15 +1,19 @@
 ---
 // Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y sus cifras, el
-//             problema, las preguntas que responde el reporte, los hallazgos y el reporte en vivo, en el orden del
-//             wireframe de S2b.
+//             problema, las preguntas que responde el reporte, los hallazgos, el reporte en vivo, la arquitectura, las
+//             decisiones, la ingeniería, el stack y la documentación, en el orden del wireframe de S2b, y el contacto.
 // Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras por marcador
 //             salen de src/datos/p1.json; la captura src/assets/p1/flujo-claro.png.
 // Salidas   : el contenido de la página del caso, sin la cabecera ni el pie, que pone Base.astro.
 
 import { Picture } from "astro:assets";
 
+import Arquitectura from "./Arquitectura.astro";
 import Cifra from "./Cifra.astro";
+import Contacto from "./Contacto.astro";
+import DecisionesCaso from "./DecisionesCaso.astro";
 import Demo from "./Demo.astro";
+import StackCaso from "./StackCaso.astro";
 import BarrasCaso from "./graficos/BarrasCaso.astro";
 import capturaFlujo from "../assets/p1/flujo-claro.png";
 import { cifraP1, rellenar, sufijoDeUnidad } from "../i18n/cifras.mjs";
@@ -33,6 +37,10 @@ const cifras = comun.cifras.map((cifra, posicion) => ({
   valor: cifraP1(cifra.id),
   sufijo: cifra.unidad ? sufijoDeUnidad(cifra.unidad, idioma) : "",
   detalle: caso.cifras[posicion],
+}));
+const documentos = comun.documentos.map((ruta, posicion) => ({
+  nombre: caso.documentacion.enlaces[posicion],
+  url: `${comun.repo}/blob/main/${ruta}`,
 }));
 const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...caso.hallazgos.filas[posicion] }));
 ---
@@ -135,7 +143,43 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
   <div class="bloque">
     <Demo idioma={idioma} ancla={SECCIONES.reporte} textos={caso.demo} />
   </div>
+
+  <div class="bloque bloque-arquitectura">
+    <Arquitectura idioma={idioma} nivel="h2" />
+  </div>
+
+  <div class="bloque">
+    <DecisionesCaso idioma={idioma} id={id} />
+  </div>
+
+  <div class="bloque construccion">
+    <section aria-labelledby="titulo-ingenieria">
+      <h2 id="titulo-ingenieria">{caso.ingenieria.titulo}</h2>
+      <ul class="ingenieria">
+        {caso.ingenieria.filas.map((fila) => (
+          <li>{rellenar(fila, idioma)}</li>
+        ))}
+      </ul>
+    </section>
+    <StackCaso idioma={idioma} textos={caso.stack} />
+  </div>
+
+  <section class="bloque" aria-labelledby="titulo-documentacion">
+    <h2 id="titulo-documentacion">{caso.documentacion.titulo}</h2>
+    <p class="introduccion">{caso.documentacion.nota}</p>
+    <ul class="documentos">
+      {documentos.map((documento) => (
+        <li>
+          <a class="subraya" href={documento.url}>
+            {documento.nombre}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </article>
+
+<Contacto idioma={idioma} />
 
 <script>
   import "../scripts/movimiento.mjs";
@@ -333,13 +377,49 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     line-height: 1.5;
   }
 
+  /* Arquitectura trae su propio margen superior, pensado para el inicio: aquí el margen lo da el bloque. */
+  .bloque-arquitectura :global(.arquitectura) {
+    margin-top: 0;
+  }
+
+  .construccion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espacio-12);
+  }
+
+  .ingenieria {
+    margin: var(--espacio-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ingenieria li {
+    padding: var(--espacio-3) 0;
+    border-top: 1px solid var(--color-linea);
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.6;
+  }
+
+  .documentos {
+    margin: var(--espacio-6) 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-3) var(--espacio-6);
+    font-weight: 500;
+  }
+
   @media (max-width: 1000px) {
     .cifras {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .problema,
-    .hallazgos {
+    .hallazgos,
+    .construccion {
       grid-template-columns: minmax(0, 1fr);
     }
   }

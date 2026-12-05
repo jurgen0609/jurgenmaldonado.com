@@ -1,0 +1,160 @@
+---
+// Propósito : presenta las decisiones que sostienen un proyecto, cada una con enlaces a sus registros de decisión
+//             (ADR) en el repo del proyecto, y la captura de la página de calidad del reporte.
+// Entradas  : las props idioma e id (el proyecto en la colección proyectos), de donde salen el repo, las rutas de
+//             los ADR de cada decisión y los textos; la captura src/assets/p1/calidad-oscuro.png.
+// Salidas   : la sección de decisiones, con una lista ordenada y una figura.
+
+import { Picture } from "astro:assets";
+
+import capturaCalidad from "../assets/p1/calidad-oscuro.png";
+import { rellenar } from "../i18n/cifras.mjs";
+import { proyectoDe } from "../i18n/contenido.mjs";
+
+// Anchos que se publican de la captura y el ancho que ocupa en cada pantalla.
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+// Un ADR se nombra por el número con que empieza su archivo, como en el índice del repo.
+const PATRON_NUMERO_ADR = /(\d{4})-[^/]+\.md$/;
+
+/** @type {{ idioma: "en" | "es", id: string }} */
+const { idioma, id } = Astro.props;
+const { comun, en, es } = await proyectoDe(id);
+const textos = idioma === "es" ? es.decisiones : en.decisiones;
+const decisiones = textos.filas.map((fila, posicion) => ({
+  ...fila,
+  registros: comun.decisiones[posicion].adrs.map((ruta) => ({
+    nombre: `ADR ${PATRON_NUMERO_ADR.exec(ruta)?.[1] ?? ruta}`,
+    url: `${comun.repo}/blob/main/${ruta}`,
+  })),
+}));
+---
+
+<section class="decisiones" id="decisiones" aria-labelledby="titulo-decisiones">
+  <h2 id="titulo-decisiones">{textos.titulo}</h2>
+  <ol class="lista" data-revelar>
+    {decisiones.map((decision, orden) => (
+      <li class="decision sube" style={`--orden: ${orden}`}>
+        <span class="numero" aria-hidden="true">
+          {String(orden + 1).padStart(2, "0")}
+        </span>
+        <h3>{decision.titulo}</h3>
+        <p>{rellenar(decision.texto, idioma)}</p>
+        <p class="registros">
+          {textos.etiquetaAdrs}
+          {decision.registros.map((registro) => (
+            <a class="subraya" href={registro.url}>
+              {registro.nombre}
+            </a>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ol>
+  <figure class="captura">
+    <div class="marco">
+      <Picture
+        src={capturaCalidad}
+        alt={textos.altCalidad}
+        widths={ANCHOS_CAPTURA}
+        sizes={TAMANOS_CAPTURA}
+        formats={["webp"]}
+        fallbackFormat="png"
+      />
+    </div>
+    <figcaption>{textos.pieCalidad}</figcaption>
+  </figure>
+</section>
+
+<style>
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  .lista {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espacio-8);
+  }
+
+  .decision {
+    padding-top: var(--espacio-4);
+    border-top: 1px solid var(--color-linea-marco);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .numero {
+    color: var(--color-tinta-tenue);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+  }
+
+  h3 {
+    margin: var(--espacio-2) 0 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .decision p {
+    margin: var(--espacio-2) 0 0;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.6;
+  }
+
+  .decision .registros {
+    margin-top: auto;
+    padding-top: var(--espacio-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1) var(--espacio-3);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .registros a {
+    color: var(--color-tinta);
+    font-family: var(--fuente-tecnica);
+  }
+
+  .captura {
+    margin: var(--espacio-12) 0 0;
+  }
+
+  .marco {
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .captura :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1000px) {
+    .lista {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--espacio-6);
+    }
+  }
+</style>
