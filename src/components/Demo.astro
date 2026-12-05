@@ -1,0 +1,163 @@
+---
+// Propósito : presenta el reporte de P1 en vivo sin cargar nada de Microsoft hasta que se pide: una captura dentro
+//             de un enlace al reporte, que src/scripts/demo.mjs cambia por el reporte embebido al hacer clic.
+// Entradas  : las props idioma y textos (el bloque demo del proyecto); la captura src/assets/p1/resumen-claro.png;
+//             el enlace ENLACES.reporteP1.
+// Salidas   : la sección del reporte, con el ancla que usan el botón del encabezado y los artículos.
+
+import { Picture } from "astro:assets";
+
+import Atribucion from "./Atribucion.astro";
+import captura from "../assets/p1/resumen-claro.png";
+import { ENLACES } from "../i18n/textos.mjs";
+
+// Anchos que se publican de la captura y el ancho que ocupa en cada pantalla.
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+
+/**
+ * @type {{
+ *   idioma: "en" | "es",
+ *   ancla: string,
+ *   textos: { titulo: string, texto: string, boton: string, aviso: string, cargando: string,
+ *             tituloReporte: string, altCaptura: string },
+ * }}
+ */
+const { idioma, ancla, textos } = Astro.props;
+---
+
+<section class="demo" id={ancla} aria-labelledby="titulo-demo">
+  <h2 id="titulo-demo">{textos.titulo}</h2>
+  <p class="texto">
+    {textos.texto} {textos.aviso}
+  </p>
+  <figure class="captura">
+    <div class="marco" data-demo data-titulo={textos.tituloReporte} data-cargando={textos.cargando}>
+      <a class="enlace-demo" href={ENLACES.reporteP1}>
+        <Picture
+          src={captura}
+          alt={textos.altCaptura}
+          widths={ANCHOS_CAPTURA}
+          sizes={TAMANOS_CAPTURA}
+          formats={["webp"]}
+          fallbackFormat="png"
+        />
+        <span class="boton">{textos.boton}</span>
+      </a>
+      <p class="estado" role="status"></p>
+    </div>
+    <figcaption>
+      <Atribucion idioma={idioma} />
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  import "../scripts/demo.mjs";
+</script>
+
+<style>
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  .texto {
+    margin: var(--espacio-4) 0 0;
+    max-width: 62ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+
+  .captura {
+    margin: var(--espacio-8) 0 0;
+  }
+
+  /* El marco fija la proporción 16:9 del reporte: la captura y el reporte embebido ocupan el mismo alto. */
+  .marco {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .enlace-demo {
+    display: block;
+    height: 100%;
+  }
+
+  .enlace-demo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      transform 900ms var(--curva-salida),
+      filter var(--duracion-media) var(--curva-salida);
+  }
+
+  .enlace-demo:hover :global(img) {
+    transform: scale(1.015);
+  }
+
+  .enlace-demo .boton {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.28);
+  }
+
+  .marco :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    transition: opacity var(--duracion-media) var(--curva-salida);
+  }
+
+  .marco[data-estado="listo"] :global(iframe) {
+    opacity: 1;
+  }
+
+  .marco[data-estado="cargando"] :global(img) {
+    filter: blur(2px) brightness(0.7);
+  }
+
+  .marco[data-estado="cargando"] .boton {
+    display: none;
+  }
+
+  .estado {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    padding: var(--espacio-2) var(--espacio-4);
+    translate: -50% -50%;
+    border-radius: var(--radio-control);
+    background: var(--color-boton);
+    color: var(--color-sobre-boton);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .estado:empty {
+    display: none;
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+</style>

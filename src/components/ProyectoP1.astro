@@ -9,6 +9,7 @@
 import { Picture } from "astro:assets";
 
 import Arquitectura from "./Arquitectura.astro";
+import Atribucion from "./Atribucion.astro";
 import Cifra from "./Cifra.astro";
 import Etapas from "./Etapas.astro";
 import captura from "../assets/p1/resumen-claro.png";
@@ -24,7 +25,6 @@ const TAMANOS_CAPTURA = "(max-width: 1000px) calc(100vw - 3rem), 44rem";
 const { idioma } = Astro.props;
 const { proyecto } = await contenidoDe(idioma);
 const mediana = partirEnMarcador(proyecto.detalleMediana, idioma);
-const fuente = proyecto.fuenteDatos;
 const enlaces = [
   { texto: proyecto.leerCaso, url: rutasDeProyecto(PROYECTO_P1)[idioma] },
   { texto: proyecto.tableroVivo, url: ENLACES.reporteP1 },
@@ -78,17 +78,8 @@ const enlaces = [
           fallbackFormat="png"
         />
       </div>
-      {/* Atribución que pide la licencia CC BY 4.0 de los datos de P1 (ADR 0007). */}
       <figcaption>
-        {fuente.prefijo}{" "}
-        <a class="subraya" href={ENLACES.datosP1}>
-          {fuente.titulo}
-        </a>
-        , {fuente.autoria},{" "}
-        <a class="subraya" href={ENLACES.licenciaDatosP1}>
-          {fuente.licencia}
-        </a>
-        . {fuente.cambios}
+        <Atribucion idioma={idioma} />
       </figcaption>
     </figure>
   </div>

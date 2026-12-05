@@ -1,0 +1,24 @@
+---
+// Propósito : escribe la atribución que pide la licencia CC BY 4.0 de los datos de P1 (ADR 0007), igual en cada
+//             captura del reporte que publica el sitio.
+// Entradas  : la prop idioma; el texto fuenteDatos de la colección inicio; los enlaces de src/i18n/textos.mjs.
+// Salidas   : el contenido de un figcaption: fuente, autoría, licencia y qué se derivó de los datos.
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { ENLACES } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { proyecto } = await contenidoDe(idioma);
+const fuente = proyecto.fuenteDatos;
+---
+
+{fuente.prefijo}{" "}
+<a class="subraya" href={ENLACES.datosP1}>
+  {fuente.titulo}
+</a>
+, {fuente.autoria},{" "}
+<a class="subraya" href={ENLACES.licenciaDatosP1}>
+  {fuente.licencia}
+</a>
+. {fuente.cambios}

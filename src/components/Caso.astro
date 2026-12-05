@@ -1,6 +1,7 @@
 ---
 // Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y sus cifras, el
-//             problema, las preguntas que responde el reporte y los hallazgos, en el orden del wireframe de S2b.
+//             problema, las preguntas que responde el reporte, los hallazgos y el reporte en vivo, en el orden del
+//             wireframe de S2b.
 // Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras por marcador
 //             salen de src/datos/p1.json; la captura src/assets/p1/flujo-claro.png.
 // Salidas   : el contenido de la página del caso, sin la cabecera ni el pie, que pone Base.astro.
@@ -8,6 +9,7 @@
 import { Picture } from "astro:assets";
 
 import Cifra from "./Cifra.astro";
+import Demo from "./Demo.astro";
 import BarrasCaso from "./graficos/BarrasCaso.astro";
 import capturaFlujo from "../assets/p1/flujo-claro.png";
 import { cifraP1, rellenar, sufijoDeUnidad } from "../i18n/cifras.mjs";
@@ -129,6 +131,10 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
       <figcaption>{caso.hallazgos.pieFlujo}</figcaption>
     </figure>
   </section>
+
+  <div class="bloque">
+    <Demo idioma={idioma} ancla={SECCIONES.reporte} textos={caso.demo} />
+  </div>
 </article>
 
 <script>
