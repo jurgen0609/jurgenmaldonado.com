@@ -3,8 +3,8 @@
 //             como enlace, sin iframe; que toda página atribuya los datos de P1 y quepa en el presupuesto de
 //             JavaScript, que traiga en línea el opt-in de la transición entre páginas, y que cada página tenga su
 //             par en el otro idioma, enlazado con hreflang.
-// Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json,
-//             src/content/inicio.json y src/content/proyectos/itsm-analytics-e2e.json.
+// Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json y
+//             src/content/proyectos/itsm-analytics-e2e.json.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -15,7 +15,7 @@ import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
 import { formatearCifra } from "../src/i18n/formato.mjs";
-import { ENLACES, PROYECTO_P1 } from "../src/i18n/textos.mjs";
+import { PROYECTO_P1 } from "../src/i18n/textos.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -30,7 +30,6 @@ const PRESUPUESTO_JS_BYTES = 30 * 1024;
 const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "p90Horas", "eventos", "reglas", "lotes"];
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
-const INICIO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "inicio.json"), "utf8"));
 const PROYECTO = JSON.parse(
   readFileSync(path.join(RAIZ, "src", "content", "proyectos", `${PROYECTO_P1}.json`), "utf8"),
 );
@@ -169,20 +168,21 @@ for (const [idioma, archivo] of Object.entries(CASOS)) {
     assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
     const inicioDemo = html.indexOf("data-demo");
     assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
-    assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${ENLACES.reporteP1}"`));
+    assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${PROYECTO.comun.reporte}"`));
   });
 }
 
 for (const [idioma, archivo] of [...Object.entries(PAGINAS), ...Object.entries(CASOS)]) {
   test(`${archivo} atribuye los datos de P1 bajo la captura, con su fuente y su licencia`, () => {
     const html = leerPagina(archivo);
+    const { datos, licencia } = PROYECTO.comun.atribucion;
     const pie = [...html.matchAll(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/g)]
       .map((coincidencia) => coincidencia[1])
-      .find((texto) => texto.includes(`href="${ENLACES.datosP1}"`));
+      .find((texto) => texto.includes(`href="${datos}"`));
     assert.ok(pie, `falta el pie con la atribución en ${archivo}`);
-    assert.ok(pie.includes(`href="${ENLACES.licenciaDatosP1}"`), "el pie no enlaza a la licencia");
+    assert.ok(pie.includes(`href="${licencia}"`), "el pie no enlaza a la licencia");
     // Astro puede perder el espacio entre dos expresiones: se compara el texto visible, sin etiquetas.
-    const fuente = INICIO[idioma].proyecto.fuenteDatos;
+    const fuente = PROYECTO[idioma].atribucion;
     const esperado = `${fuente.prefijo} ${fuente.titulo}, ${fuente.autoria}, ${fuente.licencia}. ${fuente.cambios}`;
     assert.equal(
       pie

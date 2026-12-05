@@ -1,0 +1,244 @@
+---
+// Propósito : presenta, capacidad por capacidad, lo que un proyecto demuestra (ADR 0010): el detalle de lo
+//             construido, la decisión con la alternativa que se descartó y la prueba, con enlaces a sus registros de
+//             decisión (ADR) y a su código en el repo del proyecto. Cada bloque lleva el id de su capacidad: es el
+//             ancla a la que enlaza la tarjeta del inicio.
+// Entradas  : las props idioma, id (el proyecto en la colección proyectos) y ancla (el id de la sección); la
+//             taxonomía de la colección capacidades; las cifras de P1 por marcador.
+// Salidas   : la sección con un bloque por capacidad con evidencia, en el orden de la taxonomía, y la captura de la
+//             evidencia que la trae, con su pie.
+
+import { Picture } from "astro:assets";
+
+import { agruparPorCapacidad, enlacesDeEvidencia } from "../i18n/capacidades.mjs";
+import { rellenar } from "../i18n/cifras.mjs";
+import { capacidadesDelSitio, proyectoDe } from "../i18n/contenido.mjs";
+
+// Anchos que se publican de una captura y el ancho que ocupa en cada pantalla.
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+
+/** @type {{ idioma: "en" | "es", id: string, ancla: string }} */
+const { idioma, id, ancla } = Astro.props;
+const proyecto = await proyectoDe(id);
+const { titulo, introduccion, etiquetas } = idioma === "es" ? proyecto.es.capacidades : proyecto.en.capacidades;
+const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...proyecto }], idioma).map((capacidad) => {
+  const [evidencia] = capacidad.evidencias;
+  return { ...capacidad, evidencia, ...enlacesDeEvidencia(evidencia, proyecto.comun.repo) };
+});
+---
+
+<section class="capacidades" id={ancla} aria-labelledby="titulo-capacidades-caso">
+  <h2 id="titulo-capacidades-caso">{titulo}</h2>
+  <p class="introduccion">{introduccion}</p>
+  <ol class="lista">
+    {capacidades.map(({ id: idCapacidad, nombre, descripcion, evidencia, registros, archivos }) => (
+      <li class="capacidad sube" id={idCapacidad} data-revelar>
+        <div class="cabeza">
+          <h3>{nombre}</h3>
+          <p class="descripcion">{descripcion}</p>
+        </div>
+        <div class="cuerpo">
+          <p class="detalle">{rellenar(evidencia.textos.detalle, idioma)}</p>
+          <dl class="razon">
+            <div>
+              <dt>{etiquetas.decision}</dt>
+              <dd>{rellenar(evidencia.textos.decision, idioma)}</dd>
+            </div>
+            <div>
+              <dt>{etiquetas.alternativa}</dt>
+              <dd>{rellenar(evidencia.textos.alternativa, idioma)}</dd>
+            </div>
+            <div>
+              <dt>{etiquetas.prueba}</dt>
+              <dd>
+                <b>{rellenar(evidencia.textos.pruebaCifra, idioma)}</b> {rellenar(evidencia.textos.pruebaTexto, idioma)}
+              </dd>
+            </div>
+          </dl>
+          {registros.length > 0 && (
+            <p class="registros">
+              {etiquetas.adrs}
+              {registros.map((registro) => (
+                <a class="subraya" href={registro.url}>
+                  {registro.nombre}
+                </a>
+              ))}
+            </p>
+          )}
+          {archivos.length > 0 && (
+            <p class="registros">
+              {etiquetas.codigo}
+              {archivos.map((archivo) => (
+                <a class="subraya" href={archivo.url}>
+                  {archivo.nombre}
+                </a>
+              ))}
+            </p>
+          )}
+        </div>
+        {evidencia.captura && evidencia.textos.captura && (
+          <figure class="captura">
+            <div class="marco">
+              <Picture
+                src={evidencia.captura}
+                alt={evidencia.textos.captura.alt}
+                widths={ANCHOS_CAPTURA}
+                sizes={TAMANOS_CAPTURA}
+                formats={["webp"]}
+                fallbackFormat="png"
+              />
+            </div>
+            <figcaption>{evidencia.textos.captura.pie}</figcaption>
+          </figure>
+        )}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  .introduccion {
+    margin: var(--espacio-4) 0 0;
+    max-width: 62ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+
+  .lista {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .capacidad {
+    padding: var(--espacio-8) 0;
+    border-top: 1px solid var(--color-linea-marco);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--espacio-4) var(--espacio-12);
+  }
+
+  .capacidad:last-child {
+    padding-bottom: 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .descripcion {
+    margin: var(--espacio-2) 0 0;
+    max-width: 32ch;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+    line-height: 1.55;
+  }
+
+  .detalle {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+
+  .razon {
+    margin: var(--espacio-6) 0 0;
+    display: grid;
+    gap: var(--espacio-3);
+    font-size: var(--texto-sm);
+    line-height: 1.6;
+  }
+
+  .razon div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--espacio-4);
+  }
+
+  .razon dt {
+    color: var(--color-tinta-tenue);
+  }
+
+  .razon dd {
+    margin: 0;
+    color: var(--color-tinta-suave);
+  }
+
+  .razon b {
+    color: var(--color-tinta);
+    font-weight: 600;
+  }
+
+  .registros {
+    margin: var(--espacio-4) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1) var(--espacio-3);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .registros + .registros {
+    margin-top: var(--espacio-2);
+  }
+
+  .registros a {
+    color: var(--color-tinta);
+    font-family: var(--fuente-tecnica);
+  }
+
+  .captura {
+    grid-column: 1 / -1;
+    margin: var(--espacio-4) 0 0;
+  }
+
+  .marco {
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .captura :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1000px) {
+    .capacidad {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .descripcion {
+      max-width: 62ch;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .razon div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+</style>

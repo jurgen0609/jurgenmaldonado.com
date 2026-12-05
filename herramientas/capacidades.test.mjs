@@ -1,14 +1,17 @@
-// Propósito : prueba la vista por capacidad (ADR 0010): la taxonomía, la evidencia de cada proyecto y cómo
-//             agruparPorCapacidad la junta, la ordena y deja fuera la capacidad sin evidencia.
-// Entradas  : src/content/capacidades.json y src/content/proyectos/*.json del repo.
-// Salidas   : el resultado de node --test; falla si una evidencia no tiene prueba o si la vista no sale como se espera.
+// Propósito : prueba la vista por capacidad (ADR 0010): la taxonomía, la evidencia de cada proyecto, cómo
+//             agruparPorCapacidad la junta, la ordena y deja fuera la capacidad sin evidencia, y los enlaces de la
+//             evidencia al repo del proyecto.
+// Entradas  : src/content/capacidades.json y src/content/proyectos/*.json del repo; enlacesDeEvidencia, con una
+//             evidencia de prueba.
+// Salidas   : el resultado de node --test; falla si una evidencia no tiene prueba, si la vista no sale como se espera o
+//             si un enlace al repo no apunta a donde GitHub sirve el archivo.
 // Ejecución : npm test; solo lee, se puede repetir.
 
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
+import { agruparPorCapacidad, enlacesDeEvidencia } from "../src/i18n/capacidades.mjs";
 
 const CAPACIDADES = JSON.parse(readFileSync(new URL("../src/content/capacidades.json", import.meta.url), "utf8"));
 const CARPETA_PROYECTOS = new URL("../src/content/proyectos/", import.meta.url);
@@ -128,4 +131,17 @@ test("la vista rechaza una capacidad fuera de la taxonomía, una repetida y un i
   assert.throws(() => agruparPorCapacidad(CAPACIDADES, [proyectoDePrueba(["sql-magic"])], "en"), /inválida/);
   assert.throws(() => agruparPorCapacidad(CAPACIDADES, [proyectoDePrueba(["dataops", "dataops"])], "en"), /repetida/);
   assert.throws(() => agruparPorCapacidad(CAPACIDADES, PROYECTOS, "pt"), /Idioma inválido/);
+});
+
+test("los enlaces de una evidencia nombran cada ADR por su número y abren las carpetas en tree y los archivos en blob", () => {
+  const repo = "https://github.com/cuenta/proyecto";
+  const { registros, archivos } = enlacesDeEvidencia(
+    { capacidad: "dataops", adrs: ["docs/adr/0007-linters-publicos.md"], codigo: ["ingesta/", "dw/085_reglas.sql"] },
+    repo,
+  );
+  assert.deepEqual(registros, [{ nombre: "ADR 0007", url: `${repo}/blob/main/docs/adr/0007-linters-publicos.md` }]);
+  assert.deepEqual(archivos, [
+    { nombre: "ingesta/", url: `${repo}/tree/main/ingesta/` },
+    { nombre: "dw/085_reglas.sql", url: `${repo}/blob/main/dw/085_reglas.sql` },
+  ]);
 });

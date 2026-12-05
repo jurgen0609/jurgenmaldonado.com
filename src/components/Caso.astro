@@ -1,7 +1,8 @@
 ---
 // Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y sus cifras, el
-//             problema, las preguntas que responde el reporte, los hallazgos, el reporte en vivo, la arquitectura, las
-//             decisiones, la ingeniería, el stack y la documentación, en el orden del wireframe de S2b, y el contacto.
+//             problema, las preguntas que responde el reporte, los hallazgos, el reporte en vivo si el proyecto lo
+//             tiene, la arquitectura, la evidencia capacidad por capacidad (ADR 0010), el stack, la documentación y
+//             el contacto.
 // Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras por marcador
 //             salen de src/datos/p1.json; la captura src/assets/p1/flujo-claro.png.
 // Salidas   : el contenido de la página del caso, sin la cabecera ni el pie, que pone Base.astro.
@@ -11,7 +12,7 @@ import { Picture } from "astro:assets";
 import Arquitectura from "./Arquitectura.astro";
 import Cifra from "./Cifra.astro";
 import Contacto from "./Contacto.astro";
-import DecisionesCaso from "./DecisionesCaso.astro";
+import CapacidadesCaso from "./CapacidadesCaso.astro";
 import Demo from "./Demo.astro";
 import StackCaso from "./StackCaso.astro";
 import BarrasCaso from "./graficos/BarrasCaso.astro";
@@ -24,8 +25,9 @@ import "../styles/movimiento.css";
 // Anchos que se publican de una captura del reporte y el ancho que ocupa en cada pantalla.
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
 const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
-// Anclas estables de las secciones del caso: los artículos de S2c enlazan a ellas.
-const SECCIONES = { reporte: "reporte" };
+// Anclas estables de las secciones del caso: los artículos de S2c enlazan a ellas. Dentro de capacidades, cada
+// bloque lleva el id de su capacidad (#data-quality), que es el ancla de la tarjeta del inicio.
+const SECCIONES = { reporte: "reporte", capacidades: "capacidades" };
 
 /** @type {{ idioma: "en" | "es", id: string }} */
 const { idioma, id } = Astro.props;
@@ -75,9 +77,11 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
       ))}
     </dl>
     <p class="acciones entra" style="--orden: 5">
-      <a class="boton" href={`#${SECCIONES.reporte}`}>
-        {caso.acciones.reporte}
-      </a>
+      {comun.reporte && (
+        <a class="boton" href={`#${SECCIONES.reporte}`}>
+          {caso.acciones.reporte}
+        </a>
+      )}
       <a class="subraya" href={comun.repo}>
         {caso.acciones.codigo}
       </a>
@@ -142,27 +146,21 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     </figure>
   </section>
 
-  <div class="bloque">
-    <Demo idioma={idioma} ancla={SECCIONES.reporte} textos={caso.demo} />
-  </div>
+  {comun.reporte && (
+    <div class="bloque">
+      <Demo idioma={idioma} ancla={SECCIONES.reporte} id={id} />
+    </div>
+  )}
 
   <div class="bloque bloque-arquitectura">
-    <Arquitectura idioma={idioma} nivel="h2" />
+    <Arquitectura idioma={idioma} id={id} nivel="h2" />
   </div>
 
   <div class="bloque">
-    <DecisionesCaso idioma={idioma} id={id} />
+    <CapacidadesCaso idioma={idioma} id={id} ancla={SECCIONES.capacidades} />
   </div>
 
-  <div class="bloque construccion">
-    <section aria-labelledby="titulo-ingenieria">
-      <h2 id="titulo-ingenieria">{caso.ingenieria.titulo}</h2>
-      <ul class="ingenieria">
-        {caso.ingenieria.filas.map((fila) => (
-          <li>{rellenar(fila, idioma)}</li>
-        ))}
-      </ul>
-    </section>
+  <div class="bloque">
     <StackCaso idioma={idioma} textos={caso.stack} />
   </div>
 
@@ -384,26 +382,6 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     margin-top: 0;
   }
 
-  .construccion {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--espacio-12);
-  }
-
-  .ingenieria {
-    margin: var(--espacio-6) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .ingenieria li {
-    padding: var(--espacio-3) 0;
-    border-top: 1px solid var(--color-linea);
-    color: var(--color-tinta-suave);
-    font-size: var(--texto-sm);
-    line-height: 1.6;
-  }
-
   .documentos {
     margin: var(--espacio-6) 0 0;
     padding: 0;
@@ -420,8 +398,7 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     }
 
     .problema,
-    .hallazgos,
-    .construccion {
+    .hallazgos {
       grid-template-columns: minmax(0, 1fr);
     }
   }

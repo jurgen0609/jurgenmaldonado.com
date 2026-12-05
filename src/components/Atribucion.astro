@@ -1,24 +1,25 @@
 ---
-// Propósito : escribe la atribución que pide la licencia CC BY 4.0 de los datos de P1 (ADR 0007), igual en cada
-//             captura del reporte que publica el sitio.
-// Entradas  : la prop idioma; el texto fuenteDatos de la colección inicio; los enlaces de src/i18n/textos.mjs.
+// Propósito : escribe la atribución que pide la licencia de los datos de un proyecto (ADR 0007), igual en cada
+//             captura de su reporte que publica el sitio.
+// Entradas  : las props idioma e id (el proyecto en la colección proyectos), de donde salen los enlaces a los datos
+//             y a su licencia y los textos de la atribución.
 // Salidas   : el contenido de un figcaption: fuente, autoría, licencia y qué se derivó de los datos.
 
-import { contenidoDe } from "../i18n/contenido.mjs";
-import { ENLACES } from "../i18n/textos.mjs";
+import { proyectoDe } from "../i18n/contenido.mjs";
 
-/** @type {{ idioma: "en" | "es" }} */
-const { idioma } = Astro.props;
-const { proyecto } = await contenidoDe(idioma);
-const fuente = proyecto.fuenteDatos;
+/** @type {{ idioma: "en" | "es", id: string }} */
+const { idioma, id } = Astro.props;
+const proyecto = await proyectoDe(id);
+const enlaces = proyecto.comun.atribucion;
+const fuente = idioma === "es" ? proyecto.es.atribucion : proyecto.en.atribucion;
 ---
 
 {fuente.prefijo}{" "}
-<a class="subraya" href={ENLACES.datosP1}>
+<a class="subraya" href={enlaces.datos}>
   {fuente.titulo}
 </a>
 , {fuente.autoria},{" "}
-<a class="subraya" href={ENLACES.licenciaDatosP1}>
+<a class="subraya" href={enlaces.licencia}>
   {fuente.licencia}
 </a>
 . {fuente.cambios}

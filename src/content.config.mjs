@@ -79,14 +79,12 @@ const inicio = defineCollection({
   }),
 });
 
-// La página de un proyecto: cuatro cifras en el encabezado, seis preguntas del reporte, cuatro hallazgos, tres
-// decisiones destacadas y cinco documentos enlazados.
+// La página de un proyecto: cuatro cifras en el encabezado, seis preguntas del reporte, cuatro hallazgos y cinco
+// documentos enlazados.
 const CIFRAS_DEL_CASO = 4;
 const PREGUNTAS_DEL_REPORTE = 6;
 const HALLAZGOS = 4;
-const DECISIONES_DESTACADAS = 3;
 const DOCUMENTOS = 5;
-const PRACTICAS_DE_INGENIERIA = 5;
 const UNIDADES = ["porcentaje", "horas"];
 // Los gráficos de un hallazgo: barras sueltas sobre una escala, o una barra apilada con el resto de la escala.
 const TIPOS_DE_HALLAZGO = ["barras", "apilada"];
@@ -108,7 +106,6 @@ const comunDelCaso = z.object({
       }),
     )
     .length(HALLAZGOS),
-  decisiones: z.array(z.object({ adrs: z.array(texto).min(1) })).length(DECISIONES_DESTACADAS),
   documentos: z.array(texto).length(DOCUMENTOS),
 });
 
@@ -144,14 +141,6 @@ const textosDelCaso = z.object({
     tituloReporte: texto,
     altCaptura: texto,
   }),
-  decisiones: z.object({
-    titulo: texto,
-    etiquetaAdrs: texto,
-    filas: z.array(z.object({ titulo: texto, texto })).length(DECISIONES_DESTACADAS),
-    altCalidad: texto,
-    pieCalidad: texto,
-  }),
-  ingenieria: z.object({ titulo: texto, filas: z.array(texto).length(PRACTICAS_DE_INGENIERIA) }),
   stack: z.object({ titulo: texto, practicas: texto }),
   documentacion: z.object({ titulo: texto, nota: texto, enlaces: z.array(texto).length(DOCUMENTOS) }),
 });

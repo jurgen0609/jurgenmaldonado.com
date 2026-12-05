@@ -1,17 +1,18 @@
 ---
-// Propósito : muestra cómo está construido P1: las 6 capas de la fuente al reporte, unidas por una vía.
-// Entradas  : las props idioma y nivel (h2 donde es una sección propia; h3 por defecto); la sección arquitectura
-//             de la colección inicio, con las cifras de P1 por marcador.
+// Propósito : muestra cómo está construido un proyecto: sus capas de la fuente al reporte, unidas por una vía.
+// Entradas  : las props idioma, id (el proyecto en la colección proyectos) y nivel (h2 donde es una sección propia;
+//             h3 por defecto); la arquitectura del proyecto, con las cifras de P1 por marcador.
 // Salidas   : la lista ordenada de capas; en horizontal en pantallas anchas y en vertical bajo 760 px. El carril
 //             lleva el paquete que anima src/styles/movimiento.css.
 
 import { rellenar } from "../i18n/cifras.mjs";
-import { contenidoDe } from "../i18n/contenido.mjs";
+import { proyectoDe } from "../i18n/contenido.mjs";
 
-/** @type {{ idioma: "en" | "es", nivel?: "h2" | "h3" }} */
-const { idioma, nivel } = Astro.props;
+/** @type {{ idioma: "en" | "es", id: string, nivel?: "h2" | "h3" }} */
+const { idioma, id, nivel } = Astro.props;
 const Titulo = nivel === "h2" ? "h2" : "h3";
-const { arquitectura } = await contenidoDe(idioma);
+const proyecto = await proyectoDe(id);
+const { arquitectura } = idioma === "es" ? proyecto.es : proyecto.en;
 ---
 
 <div class="arquitectura">

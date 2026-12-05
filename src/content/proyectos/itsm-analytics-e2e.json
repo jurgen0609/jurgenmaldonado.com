@@ -74,20 +74,6 @@
         ]
       }
     ],
-    "decisiones": [
-      {
-        "adrs": ["docs/adr/0003-api-simulada.md", "docs/adr/0005-api-oculta-el-futuro.md"]
-      },
-      {
-        "adrs": ["docs/adr/0006-publicacion-por-lote.md", "docs/adr/0010-reglas-sobre-estado-candidato.md"]
-      },
-      {
-        "adrs": [
-          "docs/adr/0011-gold-en-la-transaccion-de-publicacion.md",
-          "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md"
-        ]
-      }
-    ],
     "documentos": [
       "docs/arquitectura.md",
       "docs/diccionario-datos.md",
@@ -274,36 +260,6 @@
           "tecnologia": "PBIP, DAX, Deneb",
           "descripcion": "{paginas} pages, published with a public link."
         }
-      ]
-    },
-    "decisiones": {
-      "titulo": "The decisions that hold it up",
-      "etiquetaAdrs": "Decision records:",
-      "filas": [
-        {
-          "titulo": "The source is served, not read",
-          "texto": "A FastAPI service replays the log with its own clock, cursor pagination and injectable failures (outages, rate limits, partial pages, schema changes), and hides each event's future fields, so the pipeline faces what it would face with a live ITSM tool."
-        },
-        {
-          "titulo": "Data quality can stop a batch",
-          "texto": "{reglas} rules live in a config table with a severity. A blocking rule holds the batch and the report stays on the last good one; a warning publishes and shows on the quality page. Bad events go to quarantine with their reason: {cuarentena} of {eventos}."
-        },
-        {
-          "titulo": "Figures reconcile, or nothing is published",
-          "texto": "Every batch reconciles row counts across layers. With the full log loaded, the {cifrasControl} control figures agreed before building must match to two decimals, and any difference rolls the whole publication back. The semantic model is reconciled against the same figures."
-        }
-      ],
-      "altCalidad": "Data quality page of the report: the quality rules by layer with their result in the last batch, the control figures and a calendar of daily batches",
-      "pieCalidad": "The Data quality page, in Spanish. It lists the control figures counted on incidents; the ones that count events are checked on the raw layer and on the transition fact."
-    },
-    "ingenieria": {
-      "titulo": "Engineering",
-      "filas": [
-        "CI on GitHub Actions with a QA gate that gives a GO or NO-GO verdict by layer: GO in {capasGate} layers.",
-        "Unit and integration tests with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog.",
-        "A reproducible environment: SQL Server 2022 and the API in Docker Compose, and a warehouse deployed from numbered scripts that can be rerun without changing anything.",
-        "Power BI as code: the report (PBIR) and the model (TMDL) are versioned, linted and checked with the Best Practice Analyzer.",
-        "{adrs} architecture decision records, each with its context, the decision, the rejected alternatives and the consequences."
       ]
     },
     "capacidades": {
@@ -516,36 +472,6 @@
           "tecnologia": "PBIP, DAX, Deneb",
           "descripcion": "{paginas} páginas, publicadas con un enlace público."
         }
-      ]
-    },
-    "decisiones": {
-      "titulo": "Las decisiones que lo sostienen",
-      "etiquetaAdrs": "Registros de decisión:",
-      "filas": [
-        {
-          "titulo": "La fuente se sirve, no se lee",
-          "texto": "Un servicio en FastAPI reproduce el registro con su propio reloj, paginación por cursor y fallas inyectables (caídas, límites de peticiones, páginas parciales, cambios de esquema), y oculta los campos futuros de cada evento, así el pipeline enfrenta lo mismo que con una herramienta ITSM en vivo."
-        },
-        {
-          "titulo": "La calidad puede frenar un lote",
-          "texto": "{reglas} reglas viven en una tabla de configuración con su severidad. Una regla que frena retiene el lote y el reporte queda en el último lote bueno; una que avisa publica y se ve en la página de calidad. Los eventos malos van a cuarentena con su motivo: {cuarentena} de {eventos}."
-        },
-        {
-          "titulo": "Las cifras cuadran, o no se publica nada",
-          "texto": "Cada lote cuadra los conteos de filas entre capas. Con el registro completo cargado, las {cifrasControl} cifras de control acordadas antes de construir tienen que coincidir a dos decimales, y cualquier diferencia revierte la publicación entera. El modelo semántico se cuadra contra las mismas cifras."
-        }
-      ],
-      "altCalidad": "Página Calidad de datos del reporte: las reglas de calidad por capa con su resultado en el último lote, las cifras de control y un calendario de lotes diarios",
-      "pieCalidad": "La página Calidad de datos lista las cifras de control que cuentan incidentes; las que cuentan eventos se cuadran en la capa raw y en el hecho de transiciones."
-    },
-    "ingenieria": {
-      "titulo": "Ingeniería",
-      "filas": [
-        "CI en GitHub Actions con un gate de QA que da un veredicto GO o NO-GO por capa: GO en {capasGate} capas.",
-        "Pruebas unitarias y de integración con pytest; las del almacén despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado.",
-        "Un entorno reproducible: SQL Server 2022 y la API en Docker Compose, y un almacén que se despliega con scripts numerados que se pueden volver a correr sin cambiar nada.",
-        "Power BI como código: el reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer.",
-        "{adrs} registros de decisión de arquitectura, cada uno con su contexto, la decisión, las alternativas descartadas y las consecuencias."
       ]
     },
     "capacidades": {

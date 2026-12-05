@@ -2,16 +2,53 @@
 //             orden de la taxonomía, y deja fuera la capacidad que no tiene evidencia.
 // Entradas  : las capacidades de src/content/capacidades.json y los proyectos de src/content/proyectos/, como los
 //             entrega la colección o como se leen del disco.
-// Salidas   : la función agruparPorCapacidad.
+// Salidas   : las funciones agruparPorCapacidad y enlacesDeEvidencia.
 
 import { IDIOMAS } from "./textos.mjs";
 
+// Un ADR se nombra por el número con que empieza su archivo, como en el índice del repo.
+const PATRON_NUMERO_ADR = /(\d{4})-[^/]+\.md$/;
+
+/**
+ * @typedef {object} Evidencia lo que no cambia con el idioma en la evidencia de una capacidad.
+ * @property {string} capacidad - el id de la capacidad en la taxonomía.
+ * @property {string[]} adrs - las rutas de sus ADR en el repo del proyecto.
+ * @property {string[]} codigo - las rutas de su código en el repo; una carpeta termina en /.
+ * @property {string} [grafico] - el mini gráfico que la acompaña en el inicio.
+ * @property {import("astro").ImageMetadata} [captura] - la captura que la acompaña en el caso.
+ */
+
+/**
+ * @typedef {object} TextosDeEvidencia los textos de una evidencia en un idioma.
+ * @property {string} construido - lo construido, en una línea.
+ * @property {string} decision - la decisión que se tomó.
+ * @property {string} alternativa - la alternativa que se descartó y por qué.
+ * @property {string} detalle - el detalle que va en el caso.
+ * @property {string} pruebaCifra - la cifra de la prueba, con marcadores.
+ * @property {string} pruebaTexto - el texto que acompaña a la cifra.
+ * @property {string} [etiquetaGrafico] - la etiqueta accesible del mini gráfico.
+ * @property {{ alt: string, pie: string }} [captura] - el texto alternativo y el pie de la captura.
+ */
+
+/**
+ * @typedef {Evidencia & { proyecto: string, clave: string, textos: TextosDeEvidencia }} EvidenciaDeLaVista una
+ *   evidencia con su proyecto, la clave del proyecto y sus textos en el idioma de la vista.
+ */
+
+/**
+ * @typedef {object} FuenteDeEvidencia un proyecto, con su id, en la forma que la vista necesita.
+ * @property {string} id - el id del proyecto.
+ * @property {{ clave: string, evidencias: Evidencia[] }} comun - su clave y su evidencia.
+ * @property {{ evidencias: TextosDeEvidencia[] }} en - los textos de su evidencia en inglés.
+ * @property {{ evidencias: TextosDeEvidencia[] }} es - los textos de su evidencia en español.
+ */
+
 /**
  * Lista la evidencia de un proyecto, cada una con su proyecto, su clave y sus textos en un idioma.
- * @param {{ id: string, comun: object, en: object, es: object }} proyecto - el proyecto con su id.
- * @param {string} idioma - en o es.
+ * @param {FuenteDeEvidencia} proyecto - el proyecto con su id.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
  * @param {Set<string>} idsValidos - los ids de la taxonomía.
- * @returns {object[]} la evidencia del proyecto, en el orden de su archivo.
+ * @returns {EvidenciaDeLaVista[]} la evidencia del proyecto, en el orden de su archivo.
  * @throws {Error} si una evidencia nombra una capacidad fuera de la taxonomía o si el proyecto repite una.
  */
 function evidenciasDe(proyecto, idioma, idsValidos) {
@@ -37,10 +74,10 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
  * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma. Una capacidad sin evidencia no sale: la
  * taxonomía puede declararla (governance, ai) antes de que haya algo que la pruebe.
  * @param {{ id: string, orden: number, nombre: string, en: { descripcion: string }, es: { descripcion: string } }[]} capacidades - la taxonomía.
- * @param {{ id: string, comun: object, en: object, es: object }[]} proyectos - cada proyecto con su id.
- * @param {string} idioma - en o es.
- * @returns {{ id: string, nombre: string, descripcion: string, evidencias: object[] }[]} las capacidades con
- *   evidencia, en el orden de la taxonomía.
+ * @param {FuenteDeEvidencia[]} proyectos - cada proyecto con su id.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns {{ id: string, nombre: string, descripcion: string, evidencias: EvidenciaDeLaVista[] }[]} las
+ *   capacidades con evidencia, en el orden de la taxonomía.
  * @throws {Error} si el idioma no está en IDIOMAS, o si una evidencia es inválida (ver evidenciasDe).
  */
 export function agruparPorCapacidad(capacidades, proyectos, idioma) {
@@ -58,4 +95,34 @@ export function agruparPorCapacidad(capacidades, proyectos, idioma) {
       evidencias: evidencias.filter((evidencia) => evidencia.capacidad === capacidad.id),
     }))
     .filter((capacidad) => capacidad.evidencias.length > 0);
+}
+
+/**
+ * Arma la URL de un archivo o una carpeta en la rama principal de un repo: GitHub sirve las carpetas en tree y los
+ * archivos en blob.
+ * @param {string} repo - la URL del repo.
+ * @param {string} ruta - la ruta relativa a la raíz del repo; termina en / si es una carpeta.
+ * @returns {string} la URL en GitHub.
+ */
+function urlEnElRepo(repo, ruta) {
+  const vista = ruta.endsWith("/") ? "tree" : "blob";
+  return `${repo}/${vista}/main/${ruta}`;
+}
+
+/**
+ * Arma los enlaces de una evidencia al repo de su proyecto: cada ADR nombrado por su número y cada archivo o carpeta
+ * de código por su ruta.
+ * @param {Evidencia} evidencia - la evidencia, con sus rutas de ADR y de código.
+ * @param {string} repo - la URL del repo del proyecto.
+ * @returns {{ registros: { nombre: string, url: string }[], archivos: { nombre: string, url: string }[] }} los
+ *   enlaces a los ADR y al código, en el orden de la evidencia.
+ */
+export function enlacesDeEvidencia(evidencia, repo) {
+  return {
+    registros: evidencia.adrs.map((ruta) => ({
+      nombre: `ADR ${PATRON_NUMERO_ADR.exec(ruta)?.[1] ?? ruta}`,
+      url: urlEnElRepo(repo, ruta),
+    })),
+    archivos: evidencia.codigo.map((ruta) => ({ nombre: ruta, url: urlEnElRepo(repo, ruta) })),
+  };
 }
