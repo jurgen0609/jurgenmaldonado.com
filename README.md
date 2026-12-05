@@ -25,19 +25,22 @@ flowchart LR
   [`docs/marca.md`](docs/marca.md).
 - **Quality gates (CI):** `astro check`, ESLint and Prettier, design tokens in sync, contrast of 38 color
   pairs, unit tests (design system, content and project 1 figures against their evidence), two builds with the same sha256 fingerprint
-  of `dist/`, html-validate, tests over the built site (content without JavaScript, data attribution and the
-  JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
+  of `dist/`, html-validate, tests over the built site (content without JavaScript, data attribution, the case
+  demo as a plain link, an English and Spanish pair for every page, and the JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
   Lighthouse CI (90+ in all four categories, mobile) and gitleaks over the full history (one scoped exception, the public Power BI link, in
   [`.gitleaks.toml`](.gitleaks.toml)).
 - **Branch protection:** a ruleset with no bypass ([`docs/github/ruleset-main.json`](docs/github/ruleset-main.json)).
 - **Supply chain:** actions pinned by commit SHA, binaries checked by sha256, dependencies installed with
   `npm install --before=<today minus 14 days>` and locked.
 - **Content:** the home page texts live in a content collection with a schema, in English and Spanish
-  ([`src/content/inicio.json`](src/content/inicio.json)). Every figure of project 1 comes from
+  ([`src/content/inicio.json`](src/content/inicio.json)). Each project is a JSON file in
+  [`src/content/proyectos/`](src/content/proyectos/) that builds its case page at `/projects/<id>/` and
+  `/es/proyectos/<id>/` ([ADR 0009](docs/adr/0009-coleccion-de-proyectos-y-rutas.md)); the live Power BI report
+  loads only on click, in the frame of its screenshot ([ADR 0008](docs/adr/0008-demo-del-reporte-al-clic.md)). Every figure of project 1 comes from
   [`src/datos/p1.json`](src/datos/p1.json), generated from a pinned commit of
   [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e) with the line, path or count that
   proves it ([ADR 0007](docs/adr/0007-cifras-de-p1-con-evidencia.md)). The page is complete without JavaScript;
-  motion is CSS plus two small modules, within 30 kB of compressed JavaScript per page.
+  motion is CSS plus three small modules, within 30 kB of compressed JavaScript per page.
 - **DNS and mail:** [`docs/dns.md`](docs/dns.md).
 
 ## Development
@@ -52,22 +55,22 @@ npm run gate       # local gate: CI checks plus the private code standard and bl
 `npm run gate` needs a `.env` (see [`.env.example`](.env.example)), [lychee](https://lychee.cli.rs/) and
 [gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`.
 
-| Script                       | What it does                                               |
-| ---------------------------- | ---------------------------------------------------------- |
-| `npm run check`              | `astro check`                                              |
-| `npm run lint`               | ESLint and `prettier --check`                              |
-| `npm run tokens`             | generate `src/styles/tokens.css` from `diseno/tokens.json` |
-| `npm run tokens:comprobar`   | check that `tokens.css` matches the tokens                 |
-| `npm run contraste`          | WCAG 2.2 contrast of the color pairs, dark and light       |
-| `npm run datos-p1`           | generate `src/datos/p1.json` from the pinned commit of P1  |
-| `npm run datos-p1:comprobar` | check that `p1.json` matches P1 (needs the P1 clone)       |
-| `npm test`                   | unit tests: design system, content and P1 figures          |
-| `npm run build`              | static build into `dist/`                                  |
-| `npm run validar-html`       | html-validate over `dist/`                                 |
-| `npm run prueba:dist`        | tests over `dist/`: content without JS and the JS budget   |
-| `npm run enlaces`            | lychee over `dist/`                                        |
-| `npm run huella`             | sha256 fingerprint of `dist/`                              |
-| `npm run lighthouse`         | Lighthouse CI over `dist/`                                 |
+| Script                       | What it does                                                             |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `npm run check`              | `astro check`                                                            |
+| `npm run lint`               | ESLint and `prettier --check`                                            |
+| `npm run tokens`             | generate `src/styles/tokens.css` from `diseno/tokens.json`               |
+| `npm run tokens:comprobar`   | check that `tokens.css` matches the tokens                               |
+| `npm run contraste`          | WCAG 2.2 contrast of the color pairs, dark and light                     |
+| `npm run datos-p1`           | generate `src/datos/p1.json` from the pinned commit of P1                |
+| `npm run datos-p1:comprobar` | check that `p1.json` matches P1 (needs the P1 clone)                     |
+| `npm test`                   | unit tests: design system, content and P1 figures                        |
+| `npm run build`              | static build into `dist/`                                                |
+| `npm run validar-html`       | html-validate over `dist/`                                               |
+| `npm run prueba:dist`        | tests over `dist/`: content without JS, language pairs and the JS budget |
+| `npm run enlaces`            | lychee over `dist/`                                                      |
+| `npm run huella`             | sha256 fingerprint of `dist/`                                            |
+| `npm run lighthouse`         | Lighthouse CI over `dist/`                                               |
 
 ## License
 

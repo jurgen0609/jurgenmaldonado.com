@@ -1,0 +1,288 @@
+{
+  "comun": {
+    "clave": "P1",
+    "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
+    "cifras": [
+      { "id": "pctSla", "unidad": "porcentaje" },
+      { "id": "medianaHoras", "unidad": "horas" },
+      { "id": "eventos" },
+      { "id": "cifrasControl" }
+    ],
+    "hallazgos": [
+      {
+        "tipo": "barras",
+        "escala": "porcentaje",
+        "barras": [
+          { "id": "pctSla", "unidad": "porcentaje" },
+          { "id": "pctSlaMinimo", "unidad": "porcentaje" }
+        ]
+      },
+      {
+        "tipo": "barras",
+        "escala": "maximo",
+        "barras": [
+          { "id": "medianaHoras", "unidad": "horas" },
+          { "id": "mediaHoras", "unidad": "horas" }
+        ]
+      },
+      {
+        "tipo": "apilada",
+        "escala": "porcentaje",
+        "barras": [
+          { "id": "pctCola", "unidad": "porcentaje" },
+          { "id": "pctEspera", "unidad": "porcentaje" }
+        ]
+      },
+      {
+        "tipo": "barras",
+        "escala": "porcentaje",
+        "barras": [{ "id": "pctTraspasos", "unidad": "porcentaje" }]
+      }
+    ],
+    "decisiones": [
+      { "adrs": ["docs/adr/0003-api-simulada.md", "docs/adr/0005-api-oculta-el-futuro.md"] },
+      { "adrs": ["docs/adr/0006-publicacion-por-lote.md", "docs/adr/0010-reglas-sobre-estado-candidato.md"] },
+      {
+        "adrs": [
+          "docs/adr/0011-gold-en-la-transaccion-de-publicacion.md",
+          "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md"
+        ]
+      }
+    ],
+    "documentos": [
+      "docs/arquitectura.md",
+      "docs/diccionario-datos.md",
+      "docs/spec.md",
+      "docs/plan.md",
+      "docs/adr/README.md"
+    ]
+  },
+  "en": {
+    "tituloPagina": "ITSM analytics, end to end: a case study by Jurgen Maldonado",
+    "descripcion": "How an IT service desk's incident log becomes a report you can trust: a simulated ITSM API, incremental ingestion, declarative data quality, a star schema and a public Power BI report.",
+    "volver": "All projects",
+    "nombre": "ITSM analytics, end to end",
+    "pregunta": "Is the IT service desk meeting its SLAs, where does work get stuck, and can we trust the number?",
+    "resumen": "An end-to-end build over a real, anonymized ServiceNow audit log of {incidentes} incidents: a mock ITSM API, incremental ingestion, a SQL Server warehouse with declarative data quality, and a {paginas}-page Power BI report that opens without an account.",
+    "cifras": [
+      "of resolved incidents within SLA, March to May 2016",
+      "median time to resolution",
+      "events ingested from the source log",
+      "control figures that reconcile before anything is published"
+    ],
+    "acciones": { "reporte": "Open the live report", "codigo": "Code on GitHub" },
+    "problema": {
+      "titulo": "The problem",
+      "texto": "A service desk handles thousands of incidents, and management cannot say for sure whether it meets its service levels, where tickets wait, or which teams pass them around. The data exists in the ITSM tool, but it is read one ticket at a time. This project turns that event log into a trusted, refreshable view, and proves every published number against agreed control figures."
+    },
+    "preguntas": {
+      "titulo": "What the report answers",
+      "columnas": { "pregunta": "Question", "pagina": "Report page" },
+      "filas": [
+        {
+          "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
+          "pagina": "Summary; SLA and resolution"
+        },
+        {
+          "pregunta": "How long does resolution take, and how does it trend month by month?",
+          "pagina": "SLA and resolution"
+        },
+        { "pregunta": "Where does the backlog pile up, and since when?", "pagina": "Backlog" },
+        { "pregunta": "Which tickets bounce between groups, and which get reopened?", "pagina": "Flow" },
+        { "pregunta": "How much of a ticket's life is waiting rather than work?", "pagina": "Time waiting" },
+        { "pregunta": "Can I trust today's data?", "pagina": "Data quality" }
+      ]
+    },
+    "hallazgos": {
+      "titulo": "What the data shows",
+      "introduccion": "From the published report, for March to May 2016, when {pctPeriodo}% of the incidents were opened.",
+      "filas": [
+        {
+          "titulo": "{pctSla}% of resolved incidents met the SLA",
+          "texto": "It collapsed to {pctSlaMinimo}% in the week of 7 to 13 March, during a ticket wave, and recovered as the backlog came down from its peak of {picoBacklog} open incidents.",
+          "etiquetas": ["March to May 2016", "Week of 7 to 13 March"]
+        },
+        {
+          "titulo": "A median of {medianaHoras} h, a mean of {mediaHoras} h",
+          "texto": "A long tail of incidents drives the average, so the report leads with the median and the 90th percentile.",
+          "etiquetas": ["Median", "Mean"]
+        },
+        {
+          "titulo": "{pctNoTrabajo}% of the time to resolution is not work",
+          "texto": "From opening to resolution, an incident spends {pctCola}% of its time in a queue and {pctEspera}% waiting on someone else.",
+          "etiquetas": ["In queue", "Waiting"]
+        },
+        {
+          "titulo": "One group receives {pctTraspasos}% of all transfers",
+          "texto": "Out of {traspasos} group-to-group handoffs, the clearest place to look for routing problems.",
+          "etiquetas": ["Transfers received by that group"]
+        }
+      ],
+      "etiquetaResto": "Work",
+      "altFlujo": "Flow page of the report: a Sankey of the most frequent transfer routes between groups and a matrix of who hands incidents to whom",
+      "pieFlujo": "The Flow page of the report, in Spanish: who hands incidents to whom."
+    },
+    "demo": {
+      "titulo": "The live report",
+      "texto": "Published with Publish to Web, it opens without an account. Nothing loads from Microsoft until you ask for it.",
+      "boton": "Load the live report",
+      "aviso": "The report text is in Spanish.",
+      "cargando": "Loading the report",
+      "tituloReporte": "Project 1 report, live in Power BI",
+      "altCaptura": "Summary page of the report: SLA, resolution times and volume, March to May 2016"
+    },
+    "decisiones": {
+      "titulo": "The decisions that hold it up",
+      "etiquetaAdrs": "Decision records:",
+      "filas": [
+        {
+          "titulo": "The source is served, not read",
+          "texto": "A FastAPI service replays the log with its own clock, cursor pagination and injectable failures (outages, rate limits, partial pages, schema changes), and hides each event's future fields, so the pipeline faces what it would face with a live ITSM tool."
+        },
+        {
+          "titulo": "Data quality can stop a batch",
+          "texto": "{reglas} rules live in a config table with a severity. A blocking rule holds the batch and the report stays on the last good one; a warning publishes and shows on the quality page. Bad events go to quarantine with their reason: {cuarentena} of {eventos}."
+        },
+        {
+          "titulo": "Figures reconcile, or nothing is published",
+          "texto": "Every batch reconciles row counts across layers. With the full log loaded, the {cifrasControl} control figures agreed before building must match to two decimals, and any difference rolls the whole publication back. The semantic model is reconciled against the same figures."
+        }
+      ],
+      "altCalidad": "Data quality page of the report: the quality rules by layer with their result in the last batch, the control figures and a calendar of daily batches",
+      "pieCalidad": "The Data quality page, in Spanish. It lists the control figures counted on incidents; the ones that count events are checked on the raw layer and on the transition fact."
+    },
+    "ingenieria": {
+      "titulo": "Engineering",
+      "filas": [
+        "CI on GitHub Actions with a QA gate that gives a GO or NO-GO verdict by layer: GO in {capasGate} layers.",
+        "Unit and integration tests with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog.",
+        "A reproducible environment: SQL Server 2022 and the API in Docker Compose, and a warehouse deployed from numbered scripts that can be rerun without changing anything.",
+        "Power BI as code: the report (PBIR) and the model (TMDL) are versioned, linted and checked with the Best Practice Analyzer.",
+        "{adrs} architecture decision records, each with its context, the decision, the rejected alternatives and the consequences."
+      ]
+    },
+    "stack": { "titulo": "Built with", "practicas": "Practices" },
+    "documentacion": {
+      "titulo": "Documentation",
+      "nota": "The technical documentation is in Spanish.",
+      "enlaces": ["Architecture", "Data dictionary", "Specification", "Build plan", "Decision records"]
+    }
+  },
+  "es": {
+    "tituloPagina": "Analítica ITSM de punta a punta: un caso de Jurgen Maldonado",
+    "descripcion": "Cómo el registro de incidentes de una mesa de servicio de TI se vuelve un reporte confiable: una API ITSM simulada, ingesta incremental, calidad declarativa, un modelo estrella y un reporte público de Power BI.",
+    "volver": "Todos los proyectos",
+    "nombre": "Analítica ITSM, de punta a punta",
+    "pregunta": "¿La mesa de servicio de TI cumple sus SLA, dónde se atasca el trabajo y podemos confiar en la cifra?",
+    "resumen": "Un desarrollo de punta a punta sobre un registro de auditoría real y anonimizado de ServiceNow, con {incidentes} incidentes: una API ITSM simulada, ingesta incremental, un almacén en SQL Server con calidad declarativa y un reporte de Power BI de {paginas} páginas que abre sin cuenta.",
+    "cifras": [
+      "de los incidentes resueltos dentro del SLA, de marzo a mayo de 2016",
+      "mediana del tiempo a resolución",
+      "eventos ingeridos del registro de origen",
+      "cifras de control que cuadran antes de publicar nada"
+    ],
+    "acciones": { "reporte": "Abrir el reporte en vivo", "codigo": "Código en GitHub" },
+    "problema": {
+      "titulo": "El problema",
+      "texto": "Una mesa de servicio atiende miles de incidentes, y la gerencia no puede afirmar si cumple sus niveles de servicio, dónde esperan los tickets ni qué equipos se los pasan. El dato existe en la herramienta ITSM, pero se lee ticket por ticket. Este proyecto convierte ese registro de eventos en una vista confiable y refrescable, y prueba cada cifra publicada contra cifras de control acordadas."
+    },
+    "preguntas": {
+      "titulo": "Qué responde el reporte",
+      "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte" },
+      "filas": [
+        {
+          "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?",
+          "pagina": "Resumen; SLA y resolución"
+        },
+        {
+          "pregunta": "¿Cuánto tarda la resolución y cómo evoluciona mes a mes?",
+          "pagina": "SLA y resolución"
+        },
+        { "pregunta": "¿Dónde se acumula el backlog y desde cuándo?", "pagina": "Backlog" },
+        { "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?", "pagina": "Flujo" },
+        { "pregunta": "¿Cuánto de la vida de un ticket es espera y no trabajo?", "pagina": "Tiempo en espera" },
+        { "pregunta": "¿Puedo confiar en el dato de hoy?", "pagina": "Calidad de datos" }
+      ]
+    },
+    "hallazgos": {
+      "titulo": "Qué muestran los datos",
+      "introduccion": "Del reporte publicado, para marzo a mayo de 2016, cuando se abrió el {pctPeriodo} % de los incidentes.",
+      "filas": [
+        {
+          "titulo": "El {pctSla} % de los incidentes resueltos cumplió el SLA",
+          "texto": "Cayó a {pctSlaMinimo} % en la semana del 7 al 13 de marzo, durante una ola de tickets, y se recuperó a medida que el backlog bajó desde su pico de {picoBacklog} incidentes abiertos.",
+          "etiquetas": ["Marzo a mayo de 2016", "Semana del 7 al 13 de marzo"]
+        },
+        {
+          "titulo": "Una mediana de {medianaHoras} h y una media de {mediaHoras} h",
+          "texto": "Una cola larga de incidentes arrastra el promedio, así que el reporte abre con la mediana y el percentil 90.",
+          "etiquetas": ["Mediana", "Media"]
+        },
+        {
+          "titulo": "El {pctNoTrabajo} % del tiempo a resolución no es trabajo",
+          "texto": "De la apertura a la resolución, un incidente pasa el {pctCola} % de su tiempo en cola y el {pctEspera} % esperando a alguien más.",
+          "etiquetas": ["En cola", "En espera"]
+        },
+        {
+          "titulo": "Un grupo recibe el {pctTraspasos} % de los traspasos",
+          "texto": "De {traspasos} traspasos entre grupos, es el primer lugar donde buscar problemas de enrutamiento.",
+          "etiquetas": ["Traspasos que recibe ese grupo"]
+        }
+      ],
+      "etiquetaResto": "Trabajo",
+      "altFlujo": "Página Flujo del reporte: un Sankey de las rutas de traspaso más frecuentes entre grupos y una matriz de quién pasa incidentes a quién",
+      "pieFlujo": "La página Flujo del reporte: quién pasa incidentes a quién."
+    },
+    "demo": {
+      "titulo": "El reporte en vivo",
+      "texto": "Publicado con Publish to Web, abre sin cuenta. No se carga nada de Microsoft hasta que lo pides.",
+      "boton": "Cargar el reporte en vivo",
+      "aviso": "El reporte está en español.",
+      "cargando": "Cargando el reporte",
+      "tituloReporte": "Reporte del proyecto 1, en vivo en Power BI",
+      "altCaptura": "Página Resumen del reporte: SLA, tiempos de resolución y volumen, de marzo a mayo de 2016"
+    },
+    "decisiones": {
+      "titulo": "Las decisiones que lo sostienen",
+      "etiquetaAdrs": "Registros de decisión:",
+      "filas": [
+        {
+          "titulo": "La fuente se sirve, no se lee",
+          "texto": "Un servicio en FastAPI reproduce el registro con su propio reloj, paginación por cursor y fallas inyectables (caídas, límites de peticiones, páginas parciales, cambios de esquema), y oculta los campos futuros de cada evento, así el pipeline enfrenta lo mismo que con una herramienta ITSM en vivo."
+        },
+        {
+          "titulo": "La calidad puede frenar un lote",
+          "texto": "{reglas} reglas viven en una tabla de configuración con su severidad. Una regla que frena retiene el lote y el reporte queda en el último lote bueno; una que avisa publica y se ve en la página de calidad. Los eventos malos van a cuarentena con su motivo: {cuarentena} de {eventos}."
+        },
+        {
+          "titulo": "Las cifras cuadran, o no se publica nada",
+          "texto": "Cada lote cuadra los conteos de filas entre capas. Con el registro completo cargado, las {cifrasControl} cifras de control acordadas antes de construir tienen que coincidir a dos decimales, y cualquier diferencia revierte la publicación entera. El modelo semántico se cuadra contra las mismas cifras."
+        }
+      ],
+      "altCalidad": "Página Calidad de datos del reporte: las reglas de calidad por capa con su resultado en el último lote, las cifras de control y un calendario de lotes diarios",
+      "pieCalidad": "La página Calidad de datos lista las cifras de control que cuentan incidentes; las que cuentan eventos se cuadran en la capa raw y en el hecho de transiciones."
+    },
+    "ingenieria": {
+      "titulo": "Ingeniería",
+      "filas": [
+        "CI en GitHub Actions con un gate de QA que da un veredicto GO o NO-GO por capa: GO en {capasGate} capas.",
+        "Pruebas unitarias y de integración con pytest; las del almacén despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado.",
+        "Un entorno reproducible: SQL Server 2022 y la API en Docker Compose, y un almacén que se despliega con scripts numerados que se pueden volver a correr sin cambiar nada.",
+        "Power BI como código: el reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer.",
+        "{adrs} registros de decisión de arquitectura, cada uno con su contexto, la decisión, las alternativas descartadas y las consecuencias."
+      ]
+    },
+    "stack": { "titulo": "Hecho con", "practicas": "Prácticas" },
+    "documentacion": {
+      "titulo": "Documentación",
+      "nota": "La documentación técnica está en español.",
+      "enlaces": [
+        "Arquitectura",
+        "Diccionario de datos",
+        "Especificación",
+        "Plan de construcción",
+        "Registros de decisión"
+      ]
+    }
+  }
+}

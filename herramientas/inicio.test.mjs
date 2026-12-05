@@ -1,19 +1,29 @@
-// Propósito : prueba el contenido del inicio: que cada cifra de P1 coincida con su evidencia y que las series
-//             cuadren con esas cifras.
-// Entradas  : src/datos/p1.json y src/content/inicio.json del repo.
+// Propósito : prueba el contenido del inicio y de los proyectos: que cada cifra de P1 coincida con su evidencia, que
+//             las series cuadren con esas cifras y que los textos no escriban una cifra de P1 a mano.
+// Entradas  : src/datos/p1.json, src/content/inicio.json y src/content/proyectos/*.json del repo.
 // Salidas   : el resultado de node --test; falla si una cifra no coincide con su evidencia.
 // Ejecución : npm test; solo lee, se puede repetir. La comparación con el repo de P1 la hace el gate local.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { formatearCifra, rellenar } from "../src/i18n/cifras.mjs";
+import { armarBarras } from "../src/i18n/barras.mjs";
+import { formatearCifra, rellenar, sufijoDeUnidad } from "../src/i18n/cifras.mjs";
 import { COMMIT_P1, RUTA_DATOS_P1, numeroDeMuestra } from "./datos-p1.mjs";
 
 const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
 const CIFRAS = Object.entries(DATOS_P1.cifras);
 const INICIO = JSON.parse(readFileSync(new URL("../src/content/inicio.json", import.meta.url), "utf8"));
+const CARPETA_PROYECTOS = new URL("../src/content/proyectos/", import.meta.url);
+const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
+  .filter((archivo) => archivo.endsWith(".json"))
+  .map((archivo) => ({
+    nombre: archivo,
+    ...JSON.parse(readFileSync(new URL(archivo, CARPETA_PROYECTOS), "utf8")),
+  }));
+// Todo contenido con textos en los dos idiomas: el inicio y cada proyecto.
+const CONTENIDOS = [{ nombre: "inicio.json", en: INICIO.en, es: INICIO.es }, ...PROYECTOS];
 const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
@@ -53,6 +63,13 @@ test("las reglas de la serie cuadran con las cifras de calidad", () => {
   const { reglas } = DATOS_P1.series;
   assert.equal(reglas.length, DATOS_P1.cifras.reglas.valor);
   assert.equal(reglas.filter((regla) => regla.avisa).length, DATOS_P1.cifras.reglasAvisa.valor);
+});
+
+test("el tiempo en cola más el de espera da el tiempo que no es trabajo", () => {
+  const { pctCola, pctEspera, pctNoTrabajo } = DATOS_P1.cifras;
+  // Las tres cifras vienen con un decimal: la suma se redondea a un decimal para evitar el error de coma flotante.
+  const suma = Math.round((pctCola.valor + pctEspera.valor) * 10) / 10;
+  assert.equal(suma, pctNoTrabajo.valor);
 });
 
 test("las capas del gate de la serie cuadran con la cifra y todas están en OK", () => {
@@ -103,18 +120,47 @@ function listarTextos(valor, ruta = "") {
 
 const marcadoresDe = (texto) => [...texto.matchAll(/\{(\w+)\}/g)].map((coincidencia) => coincidencia[1]).sort();
 
-test("el inicio tiene la misma forma en inglés y en español", () => {
+test("el inicio y cada proyecto tienen la misma forma en inglés y en español", () => {
   assert.deepEqual(Object.keys(INICIO).sort(), ["en", "es"]);
-  assert.deepEqual(formaDe(INICIO.es), formaDe(INICIO.en));
+  assert.ok(PROYECTOS.length > 0, "la colección proyectos no tiene archivos");
+  for (const { nombre, en, es } of CONTENIDOS) {
+    assert.deepEqual(formaDe(es), formaDe(en), `forma distinta entre idiomas en ${nombre}`);
+  }
 });
 
 test("cada texto lleva los mismos marcadores en los dos idiomas, y cada marcador es una cifra de P1", () => {
-  const textosEs = new Map(listarTextos(INICIO.es));
-  for (const [ruta, textoEn] of listarTextos(INICIO.en)) {
-    assert.deepEqual(marcadoresDe(textosEs.get(ruta)), marcadoresDe(textoEn), `marcadores distintos en ${ruta}`);
-    for (const id of marcadoresDe(textoEn)) {
-      assert.ok(id in DATOS_P1.cifras, `{${id}} no es una cifra de P1, en ${ruta}`);
+  for (const { nombre, en, es } of CONTENIDOS) {
+    const textosEs = new Map(listarTextos(es));
+    for (const [ruta, textoEn] of listarTextos(en)) {
+      const donde = `${nombre}${ruta}`;
+      assert.deepEqual(marcadoresDe(textosEs.get(ruta)), marcadoresDe(textoEn), `marcadores distintos en ${donde}`);
+      for (const id of marcadoresDe(textoEn)) {
+        assert.ok(id in DATOS_P1.cifras, `{${id}} no es una cifra de P1, en ${donde}`);
+      }
     }
+  }
+});
+
+test("cada cifra y cada barra de un proyecto es una cifra de P1", () => {
+  for (const { nombre, comun } of PROYECTOS) {
+    const ids = [...comun.cifras, ...comun.hallazgos.flatMap((hallazgo) => hallazgo.barras)].map((cifra) => cifra.id);
+    for (const id of ids) {
+      assert.ok(id in DATOS_P1.cifras, `${id} no es una cifra de P1, en ${nombre}`);
+    }
+  }
+});
+
+test("cada hallazgo de un proyecto tiene una etiqueta por barra en los dos idiomas", () => {
+  for (const { nombre, comun, en, es } of PROYECTOS) {
+    comun.hallazgos.forEach((hallazgo, posicion) => {
+      for (const textos of [en, es]) {
+        assert.equal(
+          textos.hallazgos.filas[posicion].etiquetas.length,
+          hallazgo.barras.length,
+          `${nombre}, ${posicion}`,
+        );
+      }
+    });
   }
 });
 
@@ -123,7 +169,10 @@ test("ninguna cifra de P1 de dos o más dígitos está escrita a mano en el cont
     (valor) => String(valor).replace(".", "").length > 1,
   );
   const formas = cifrasLargas.flatMap((valor) => [formatearCifra(valor, "en"), formatearCifra(valor, "es")]);
-  for (const [ruta, texto] of [...listarTextos(INICIO.en), ...listarTextos(INICIO.es)]) {
+  const textos = CONTENIDOS.flatMap(({ nombre, en, es }) =>
+    [...listarTextos(en), ...listarTextos(es)].map(([ruta, texto]) => [`${nombre}${ruta}`, texto]),
+  );
+  for (const [ruta, texto] of textos) {
     for (const forma of formas) {
       // Un porcentaje como «el 10 % más lento» describe un percentil, no una cifra de P1.
       const patron = new RegExp(`(^|[^\\d.,])${escaparRegex(forma)}(?!\\d|\\s?%)`);
@@ -137,4 +186,19 @@ test("las cifras salen con los separadores de cada idioma", () => {
   assert.equal(formatearCifra(141712, "es"), "141.712");
   assert.equal(formatearCifra(66.2, "es"), "66,2");
   assert.equal(rellenar("{eventos} events", "en"), "141,712 events");
+});
+
+test("las barras de un hallazgo se miden sobre su escala", () => {
+  const porcentaje = armarBarras({ tipo: "barras", escala: "porcentaje", barras: [{ id: "pctSla" }] }, ["a"], "en");
+  assert.equal(porcentaje[0].ancho, `${DATOS_P1.cifras.pctSla.valor.toFixed(2)}%`);
+  const maximo = armarBarras(
+    { tipo: "barras", escala: "maximo", barras: [{ id: "medianaHoras", unidad: "horas" }, { id: "mediaHoras" }] },
+    ["a", "b"],
+    "es",
+  );
+  assert.equal(maximo[1].ancho, "100.00%");
+  assert.equal(
+    maximo[0].texto,
+    `${formatearCifra(DATOS_P1.cifras.medianaHoras.valor, "es")}${sufijoDeUnidad("horas", "es")}`,
+  );
 });

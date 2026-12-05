@@ -1,19 +1,21 @@
 ---
 // Propósito : muestra cómo está construido P1: las 6 capas de la fuente al reporte, unidas por una vía.
-// Entradas  : la prop idioma; la sección arquitectura de la colección inicio, con las cifras de P1 por marcador.
+// Entradas  : las props idioma y nivel (h2 donde es una sección propia; h3 por defecto); la sección arquitectura
+//             de la colección inicio, con las cifras de P1 por marcador.
 // Salidas   : la lista ordenada de capas; en horizontal en pantallas anchas y en vertical bajo 760 px. El carril
 //             lleva el paquete que anima src/styles/movimiento.css.
 
 import { rellenar } from "../i18n/cifras.mjs";
 import { contenidoDe } from "../i18n/contenido.mjs";
 
-/** @type {{ idioma: "en" | "es" }} */
-const { idioma } = Astro.props;
+/** @type {{ idioma: "en" | "es", nivel?: "h2" | "h3" }} */
+const { idioma, nivel } = Astro.props;
+const Titulo = nivel === "h2" ? "h2" : "h3";
 const { arquitectura } = await contenidoDe(idioma);
 ---
 
 <div class="arquitectura">
-  <h3>{arquitectura.titulo}</h3>
+  <Titulo class:list={["titulo", { "titulo-seccion": Titulo === "h2" }]}>{arquitectura.titulo}</Titulo>
   <div class="recorrido" data-revelar>
     <div class="via" aria-hidden="true"></div>
     <div class="carril" aria-hidden="true">
@@ -38,11 +40,17 @@ const { arquitectura } = await contenidoDe(idioma);
     margin-top: var(--espacio-16);
   }
 
-  h3 {
+  .titulo {
     margin: 0;
     font-size: 1.375rem;
     font-weight: 600;
     letter-spacing: -0.02em;
+  }
+
+  .titulo-seccion {
+    font-size: var(--texto-2xl);
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
   }
 
   .recorrido {

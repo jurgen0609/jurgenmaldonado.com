@@ -1,0 +1,146 @@
+---
+// Propósito : dibuja el gráfico de un hallazgo del caso con HTML del build: barras sueltas sobre una escala, o una
+//             barra apilada con el resto de la escala, cada parte con su etiqueta y su valor en texto.
+// Entradas  : las props hallazgo (tipo, escala y barras con su cifra de P1), etiquetas (una por barra),
+//             etiquetaResto (el nombre del resto en la apilada) e idioma.
+// Salidas   : una lista de barras o una barra apilada con su leyenda; sin JavaScript.
+
+import { armarBarras } from "../../i18n/barras.mjs";
+
+// astro check revisa el frontmatter como TypeScript y no aplica este JSDoc: el tipo de las barras lo da armarBarras.
+/**
+ * @type {{
+ *   hallazgo: { tipo: string, escala: string, barras: { id: string, unidad?: string }[] },
+ *   etiquetas: string[],
+ *   etiquetaResto: string,
+ *   idioma: "en" | "es",
+ * }}
+ */
+const { hallazgo, etiquetas, etiquetaResto, idioma } = Astro.props;
+const barras = armarBarras(hallazgo, etiquetas, idioma);
+const esApilada = hallazgo.tipo === "apilada";
+---
+
+{esApilada ? (
+  <div class="apilada">
+    <div class="pista pista-apilada" aria-hidden="true">
+      {barras.map((barra, posicion) => (
+        <span class={`parte parte-${posicion}`} style={`--ancho: ${barra.ancho}`} />
+      ))}
+    </div>
+    <ul class="leyenda">
+      {barras.map((barra, posicion) => (
+        <li>
+          <span class={`muestra parte-${posicion}`} aria-hidden="true" />
+          <span class="etiqueta">{barra.etiqueta}</span>
+          <b class="valor">{barra.texto}</b>
+        </li>
+      ))}
+      <li>
+        <span class="muestra resto" aria-hidden="true" />
+        <span class="etiqueta">{etiquetaResto}</span>
+      </li>
+    </ul>
+  </div>
+) : (
+  <dl class="barras">
+    {barras.map((barra, posicion) => (
+      <div class="fila">
+        <dt>{barra.etiqueta}</dt>
+        <dd>
+          <span class="pista" aria-hidden="true">
+            <span class={`parte parte-${posicion}`} style={`--ancho: ${barra.ancho}`} />
+          </span>
+          <span class="valor">{barra.texto}</span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+)}
+
+<style>
+  .barras {
+    margin: 0;
+  }
+
+  .fila + .fila {
+    margin-top: var(--espacio-3);
+  }
+
+  dt,
+  .etiqueta {
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .barras dd {
+    margin-top: var(--espacio-1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: var(--espacio-3);
+  }
+
+  .pista {
+    display: flex;
+    height: 10px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--color-realce);
+  }
+
+  .pista-apilada {
+    height: 14px;
+  }
+
+  /* El ancho llega como variable: html-validate no admite un estilo en línea que no sea una propiedad propia. */
+  .parte {
+    display: block;
+    width: var(--ancho);
+    height: 100%;
+  }
+
+  .parte-0 {
+    background: var(--color-tinta);
+  }
+
+  .parte-1 {
+    background: var(--color-tinta-tenue);
+  }
+
+  .valor {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .leyenda {
+    margin: var(--espacio-3) 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2) var(--espacio-6);
+  }
+
+  .leyenda li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .muestra {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .resto {
+    background: var(--color-realce);
+    box-shadow: inset 0 0 0 1px var(--color-linea-control);
+  }
+</style>

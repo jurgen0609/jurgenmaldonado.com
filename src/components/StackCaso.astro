@@ -1,0 +1,124 @@
+---
+// Propósito : muestra el stack que usa un proyecto: sus herramientas con logo o sigla y sus prácticas, filtradas del
+//             stack completo del inicio por la marca p1.
+// Entradas  : las props idioma y textos (el bloque stack del proyecto); los datos que arma src/i18n/stack.mjs con
+//             los logos de src/assets/logos y los textos del stack del inicio.
+// Salidas   : la sección del stack del proyecto, sin JavaScript.
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { armarStack } from "../i18n/stack.mjs";
+
+/** @type {{ idioma: "en" | "es", textos: { titulo: string, practicas: string } }} */
+const { idioma, textos } = Astro.props;
+const { stack } = await contenidoDe(idioma);
+const { grupos, practicas } = armarStack(
+  idioma,
+  stack,
+  import.meta.glob("../assets/logos/*.svg", { eager: true, import: "default" }),
+);
+const herramientas = grupos.flatMap((grupo) => grupo.herramientas).filter((herramienta) => herramienta.p1);
+const practicasDelProyecto = practicas.filter((practica) => practica.p1);
+---
+
+<section class="stack-caso" aria-labelledby="titulo-stack-caso">
+  <h2 id="titulo-stack-caso">{textos.titulo}</h2>
+  <ul class="fichas">
+    {herramientas.map((herramienta) => (
+      <li class="ficha" title={herramienta.detalle}>
+        {herramienta.imagenes.map((imagen) => (
+          <img class={`logo modo-${imagen.modo}`} src={imagen.src} alt="" width="18" height="18" />
+        ))}
+        {herramienta.sigla && (
+          <span class="sigla" aria-hidden="true">
+            {herramienta.sigla}
+          </span>
+        )}
+        {herramienta.nombre}
+      </li>
+    ))}
+  </ul>
+  <h3>{textos.practicas}</h3>
+  <ul class="fichas">
+    {practicasDelProyecto.map((practica) => (
+      <li class="ficha ficha-practica" title={practica.detalle}>
+        {practica.nombre}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  h3 {
+    margin: var(--espacio-6) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  .fichas {
+    margin: var(--espacio-4) 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+  }
+
+  .ficha {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 1.875rem;
+    padding: 0 10px 0 6px;
+    border: 1px solid var(--color-linea);
+    border-radius: 7px;
+    background: var(--color-fondo);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+
+  .ficha-practica {
+    padding-left: 10px;
+  }
+
+  .logo {
+    flex: none;
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .modo-claro,
+  :global(:root[data-modo="claro"]) .modo-oscuro {
+    display: none;
+  }
+
+  :global(:root[data-modo="claro"]) .modo-claro {
+    display: block;
+  }
+
+  .sigla {
+    flex: none;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: 5px;
+    background: var(--color-realce);
+    color: var(--color-tinta-suave);
+    font-family: var(--fuente-tecnica);
+    font-size: 0.46875rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+</style>
