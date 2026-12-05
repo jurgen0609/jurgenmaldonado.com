@@ -1,4 +1,4 @@
-// Propósito : genera src/datos/p1.json con las cifras y series de P1 que publica el inicio, cada cifra con la
+// Propósito : genera src/datos/p1.json con las cifras y series de P1 que publican el inicio y el caso, cada cifra con la
 //             evidencia que la prueba en el repo público de P1, en un commit fijo; con --comprobar solo compara.
 // Entradas  : el clon de P1 en GATE_P1_RUTA (en .env) o en ../p01-itsm-analytics-e2e, leído con git show en
 //             COMMIT_P1: README.md, docs/qa/gate.md y reporte/diseno/prototipo/datos.json.
@@ -42,6 +42,35 @@ const CIFRAS = [
     muestra: "one row per incident and one per event",
   },
   { id: "paginas", tipo: "linea", archivo: README, cita: "de 6 páginas", muestra: "6" },
+  {
+    id: "pctPeriodo",
+    tipo: "linea",
+    archivo: README,
+    cita: "where 98.1 % of the incidents were opened",
+    muestra: "98.1",
+  },
+  { id: "pctSlaMinimo", tipo: "linea", archivo: README, cita: "It collapsed to 5.5 % in the week", muestra: "5.5" },
+  { id: "picoBacklog", tipo: "linea", archivo: README, cita: "1,901 open incidents on 16 March", muestra: "1,901" },
+  { id: "mediaHoras", tipo: "linea", archivo: README, cita: "but the mean is 92.7 hours", muestra: "92.7" },
+  {
+    id: "pctNoTrabajo",
+    tipo: "linea",
+    archivo: README,
+    cita: "62.2 % of the time to resolution is not work",
+    muestra: "62.2",
+  },
+  { id: "pctCola", tipo: "linea", archivo: README, cita: "26.5 % in queue", muestra: "26.5" },
+  { id: "pctEspera", tipo: "linea", archivo: README, cita: "35.7 % waiting", muestra: "35.7" },
+  {
+    id: "pctTraspasos",
+    tipo: "linea",
+    archivo: README,
+    cita: "One group receives 24.9 % of all transfers",
+    muestra: "24.9",
+  },
+  { id: "traspasos", tipo: "linea", archivo: README, cita: "(16,817 group-to-group handoffs)", muestra: "16,817" },
+  { id: "incidentes", tipo: "linea", archivo: README, cita: "events of 24,918", muestra: "24,918" },
+  { id: "adrs", tipo: "linea", archivo: README, cita: "15 architecture decision records", muestra: "15" },
   { id: "capasGate", tipo: "conteo", archivo: GATE, patron: PATRON_CAPA_OK.source },
   {
     id: "p90Horas",

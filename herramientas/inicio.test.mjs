@@ -55,6 +55,13 @@ test("las reglas de la serie cuadran con las cifras de calidad", () => {
   assert.equal(reglas.filter((regla) => regla.avisa).length, DATOS_P1.cifras.reglasAvisa.valor);
 });
 
+test("el tiempo en cola más el de espera da el tiempo que no es trabajo", () => {
+  const { pctCola, pctEspera, pctNoTrabajo } = DATOS_P1.cifras;
+  // Las tres cifras vienen con un decimal: la suma se redondea a un decimal para evitar el error de coma flotante.
+  const suma = Math.round((pctCola.valor + pctEspera.valor) * 10) / 10;
+  assert.equal(suma, pctNoTrabajo.valor);
+});
+
 test("las capas del gate de la serie cuadran con la cifra y todas están en OK", () => {
   const { capasGate } = DATOS_P1.series;
   assert.equal(capasGate.length, DATOS_P1.cifras.capasGate.valor);
