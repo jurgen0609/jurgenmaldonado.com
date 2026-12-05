@@ -61,6 +61,8 @@ jobs:
           test "$primera" = "$segunda"
       - name: html-validate
         run: npm run validar-html
+      - name: Contenido sin JavaScript y presupuesto de JS
+        run: npm run prueba:dist
       - name: lychee
         run: |
           archivo="lychee-x86_64-unknown-linux-gnu.tar.gz"

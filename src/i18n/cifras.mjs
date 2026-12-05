@@ -1,12 +1,13 @@
-// Propósito : da formato a las cifras del sitio según el idioma y rellena los marcadores {id} de los textos con las
-//             cifras de P1, para que ninguna cifra de P1 se escriba a mano en el contenido.
-// Entradas  : src/datos/p1.json; los textos del contenido con marcadores {id}.
+// Propósito : rellena los marcadores {id} de los textos con las cifras de P1, con el formato de cada idioma, para
+//             que ninguna cifra de P1 se escriba a mano en el contenido; da el sufijo de cada unidad.
+// Entradas  : src/datos/p1.json; los textos del contenido con marcadores {id}; el formato de src/i18n/formato.mjs.
 // Salidas   : las funciones decimalesDe, formatearCifra, sufijoDeUnidad, cifraP1, rellenar y partirEnMarcador.
 
 import DATOS_P1 from "../datos/p1.json" with { type: "json" };
+import { formatearCifra } from "./formato.mjs";
 
-// Español con coma decimal y punto de miles, la convención de los documentos del sitio.
-const LOCALES = { en: "en-US", es: "es-ES" };
+export { decimalesDe, formatearCifra } from "./formato.mjs";
+
 const PATRON_MARCADOR = /\{(\w+)\}/g;
 // El inglés pega el signo de porcentaje a la cifra; el español lo separa. La hora va separada en los dos.
 // El espacio es duro (U+00A0) para que la unidad no quede sola en otra línea.
@@ -14,33 +15,6 @@ const SUFIJOS_DE_UNIDAD = {
   porcentaje: { en: "%", es: " %" },
   horas: { en: " h", es: " h" },
 };
-
-/**
- * Cuenta los decimales con que se escribe un número.
- * @param {number} valor - el número.
- * @returns {number} la cantidad de decimales, 0 si es entero.
- */
-export function decimalesDe(valor) {
-  return Number.isInteger(valor) ? 0 : String(valor).split(".")[1].length;
-}
-
-/**
- * Da formato a una cifra con los separadores del idioma y sus propios decimales.
- * @param {number} valor - la cifra.
- * @param {string} idioma - en o es.
- * @returns {string} la cifra lista para publicar.
- * @throws {Error} si el idioma no tiene locale.
- */
-export function formatearCifra(valor, idioma) {
-  const locale = LOCALES[idioma];
-  if (!locale) {
-    throw new Error(`Idioma inválido en formatearCifra: ${idioma}`);
-  }
-  const decimales = decimalesDe(valor);
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(
-    valor,
-  );
-}
 
 /**
  * Devuelve el sufijo de una unidad en un idioma, con su espacio si lo lleva.

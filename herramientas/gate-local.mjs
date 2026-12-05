@@ -136,6 +136,7 @@ const CAPAS = [
   { nombre: "pruebas", ejecutar: () => correrScript("test") },
   { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },
   { nombre: "html-validate", ejecutar: () => correrScript("validar-html") },
+  { nombre: "presupuesto JS", ejecutar: () => correrScript("prueba:dist") },
   { nombre: "enlaces", ejecutar: () => correrScript("enlaces") },
   { nombre: "lighthouse", ejecutar: () => correrScript("lighthouse") },
   { nombre: "estilo", ejecutar: capaEstilo },

@@ -32,8 +32,8 @@ const enlaces = [
 
 <section class="proyectos" id={ANCLAS.proyectos} aria-labelledby="titulo-p1">
   <p class="seccion">{proyecto.seccion}</p>
-  <div class="presentacion">
-    <div>
+  <div class="presentacion" data-revelar>
+    <div class="sube">
       <p class="clave">P1</p>
       <h2 id="titulo-p1">{proyecto.nombre}</h2>
       <p class="pregunta">{proyecto.pregunta}</p>
@@ -65,7 +65,7 @@ const enlaces = [
         ))}
       </p>
     </div>
-    <figure class="captura">
+    <figure class="captura sube" style="--orden: 1">
       <Picture
         src={captura}
         alt={proyecto.altCaptura}

@@ -27,10 +27,10 @@ const { columnas } = etapas;
     <span>{columnas.negocio}</span>
     <span>{columnas.prueba}</span>
   </div>
-  {etapas.filas.map((fila, orden) => {
+  {etapas.filas.map((fila) => {
     const etiquetaGrafico = rellenar(fila.etiquetaGrafico, idioma);
     return (
-      <article class="fila etapa" style={`--orden: ${orden}`}>
+      <article class="fila etapa sube" data-revelar>
         <h4>{fila.nombre}</h4>
         <div class="celda">
           <p class="etiqueta">{columnas.tecnico}</p>

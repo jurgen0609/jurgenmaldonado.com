@@ -22,6 +22,7 @@
     "contraste": "node herramientas/contraste.mjs",
     "test": "node --test \"herramientas/*.test.mjs\"",
     "validar-html": "html-validate \"dist/**/*.html\"",
+    "prueba:dist": "node --test herramientas/prueba-dist.mjs",
     "enlaces": "node herramientas/revisar-enlaces.mjs",
     "huella": "node herramientas/huella-dist.mjs",
     "lighthouse": "lhci autorun",

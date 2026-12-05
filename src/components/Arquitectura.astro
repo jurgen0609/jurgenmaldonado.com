@@ -1,7 +1,8 @@
 ---
 // Propósito : muestra cómo está construido P1: las 6 capas de la fuente al reporte, unidas por una vía.
 // Entradas  : la prop idioma; la sección arquitectura de la colección inicio, con las cifras de P1 por marcador.
-// Salidas   : la lista ordenada de capas; en horizontal en pantallas anchas y en vertical bajo 760 px.
+// Salidas   : la lista ordenada de capas; en horizontal en pantallas anchas y en vertical bajo 760 px. El carril
+//             lleva el paquete que anima src/styles/movimiento.css.
 
 import { rellenar } from "../i18n/cifras.mjs";
 import { contenidoDe } from "../i18n/contenido.mjs";
@@ -13,8 +14,11 @@ const { arquitectura } = await contenidoDe(idioma);
 
 <div class="arquitectura">
   <h3>{arquitectura.titulo}</h3>
-  <div class="recorrido">
+  <div class="recorrido" data-revelar>
     <div class="via" aria-hidden="true"></div>
+    <div class="carril" aria-hidden="true">
+      <span class="paquete"></span>
+    </div>
     <ol class="capas">
       {arquitectura.capas.map((capa, orden) => (
         <li class="capa">
@@ -44,6 +48,8 @@ const { arquitectura } = await contenidoDe(idioma);
   .recorrido {
     position: relative;
     margin-top: var(--espacio-8);
+    /* El carril se traslada fuera de la vía al terminar: sin recorte, la página tendría scroll horizontal. */
+    overflow-x: clip;
   }
 
   /* La vía pasa por el centro de los nodos: el nodo mide 9 px y su centro queda a 4 px del borde. */
@@ -55,6 +61,37 @@ const { arquitectura } = await contenidoDe(idioma);
     height: 1px;
     background: var(--color-contexto);
     transform-origin: left;
+  }
+
+  /* El carril mide lo que la vía: al trasladarlo su propio ancho, el paquete llega al final. Sin movimiento no se ve. */
+  .carril {
+    display: none;
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    height: 0;
+  }
+
+  .paquete {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-tinta);
+    box-shadow: 0 0 12px 2px color-mix(in srgb, var(--color-tinta) 14%, transparent);
+  }
+
+  .paquete::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    width: 56px;
+    height: 1px;
+    background: linear-gradient(to left, var(--color-tinta), transparent);
   }
 
   .capas {
