@@ -5,3 +5,5 @@ dist/
 node_modules/
 package-lock.json
 LICENSE
+# Generado por herramientas/datos-p1.mjs con JSON.stringify; su comprobación compara byte a byte.
+src/datos/p1.json

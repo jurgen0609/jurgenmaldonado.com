@@ -1,7 +1,7 @@
 // Propósito : corre las compuertas de calidad del sitio antes de cada push y da un veredicto GO o NO-GO: las
 //             mismas del CI más el estándar de código y la lista negra, que son privados y solo corren acá.
-// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON y GATE_LISTA_NEGRA_RUTA (ver .env.example);
-//             lychee, gitleaks y Python en el PATH.
+// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON, GATE_LISTA_NEGRA_RUTA y, opcional, GATE_P1_RUTA
+//             (ver .env.example); el clon de P1; lychee, gitleaks y Python en el PATH.
 // Salidas   : una línea por capa en la consola, con el detalle de las que fallan, y el veredicto; código 0 con
 //             GO y 1 con NO-GO.
 // Ejecución : npm run gate, desde la raíz del repo; reconstruye dist/ y se puede repetir.
@@ -131,6 +131,7 @@ const CAPAS = [
   { nombre: "astro check", ejecutar: () => correrScript("check") },
   { nombre: "lint", ejecutar: () => correrScript("lint") },
   { nombre: "tokens", ejecutar: () => correrScript("tokens:comprobar") },
+  { nombre: "datos P1", ejecutar: () => correrScript("datos-p1:comprobar") },
   { nombre: "contraste", ejecutar: () => correrScript("contraste") },
   { nombre: "pruebas", ejecutar: () => correrScript("test") },
   { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },

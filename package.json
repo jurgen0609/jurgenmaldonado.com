@@ -17,6 +17,8 @@
     "formato": "prettier --write .",
     "tokens": "node herramientas/tokens.mjs",
     "tokens:comprobar": "node herramientas/tokens.mjs --comprobar",
+    "datos-p1": "node herramientas/datos-p1.mjs",
+    "datos-p1:comprobar": "node herramientas/datos-p1.mjs --comprobar",
     "contraste": "node herramientas/contraste.mjs",
     "test": "node --test \"herramientas/*.test.mjs\"",
     "validar-html": "html-validate \"dist/**/*.html\"",
