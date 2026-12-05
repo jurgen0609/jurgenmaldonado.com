@@ -14,7 +14,8 @@ necesitar un token de Cloudflare guardado en GitHub.
 - **Workers Builds** (integración Git de Cloudflare) construye y publica desde el repo, con la app de
   GitHub de Cloudflare: build `npm run build` y deploy `npx wrangler deploy` en `main`.
 - **Vista previa por rama:** en una rama que no es `main`, el build publica una vista previa con su URL
-  (`npx wrangler preview`, el comando por defecto) y Cloudflare la comenta en el pull request.
+  (`npx wrangler preview`, el comando por defecto) y Cloudflare la comenta en el pull request. El comando
+  exige el bloque `previews` en `wrangler.jsonc`; va vacío porque el sitio no tiene variables ni bindings.
 - **main protegida** por un ruleset sin bypass, versionado en
   [`docs/github/ruleset-main.json`](../github/ruleset-main.json): todo cambio entra por pull request, con
   los checks `calidad`, `lighthouse` y `secretos` del CI en verde y la rama al día; sin force push ni
@@ -32,5 +33,7 @@ necesitar un token de Cloudflare guardado en GitHub.
 
 - La compuerta es GitHub: sin CI en verde no hay merge, y sin merge no hay deploy a producción.
 - La vista previa de una rama se publica aunque su CI falle: sirve para revisar, no para publicar.
-- Las URL de vista previa son públicas en `workers.dev`. No se suben ramas con contenido que no pueda
-  ser público; si hiciera falta, se protegen con Cloudflare Access.
+- Las URL de vista previa son públicas en `workers.dev` (con `X-Robots-Tag: noindex`) y Cloudflare las
+  publica en el pull request. No se suben ramas con contenido que no pueda ser público; si hiciera falta,
+  se protegen con Cloudflare Access. Por lo mismo, el subdominio `workers.dev` de la cuenta es neutro, sin
+  datos personales.
