@@ -39,18 +39,42 @@ const textos = textosDe(idioma);
 </section>
 
 <style>
-  .rol {
-    margin-bottom: 0;
-    font-weight: 600;
-  }
-
-  h1 {
-    margin-top: 0.25rem;
-    font-size: clamp(2rem, 6vw, 3rem);
-    line-height: 1.1;
+  section {
+    max-width: var(--ancho-lectura);
   }
 
   section + section {
-    margin-top: 2.5rem;
+    margin-top: var(--espacio-12);
+  }
+
+  .rol {
+    margin-bottom: 0;
+    color: var(--color-tinta-suave);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-sm);
+  }
+
+  h1 {
+    margin: var(--espacio-2) 0 var(--espacio-6);
+    font-size: var(--texto-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.05;
+  }
+
+  h2 {
+    font-size: var(--texto-xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+  }
+
+  h3 {
+    margin-bottom: var(--espacio-2);
+    font-size: var(--texto-lg);
+    font-weight: 600;
+  }
+
+  p {
+    color: var(--color-tinta-suave);
   }
 </style>

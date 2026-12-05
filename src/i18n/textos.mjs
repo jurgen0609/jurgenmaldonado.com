@@ -21,7 +21,8 @@ export const TEXTOS = {
     saltarAlContenido: "Skip to content",
     nombreOtroIdioma: "Español",
     etiquetaOtroIdioma: "Ver esta página en español",
-    etiquetaNavegacion: "Language",
+    etiquetaNavegacion: "Language and display",
+    modoClaro: "Light mode",
     rol: "BI / Analytics Engineer",
     promesa: "From the API to the dashboard.",
     intro:
@@ -41,7 +42,8 @@ export const TEXTOS = {
     saltarAlContenido: "Saltar al contenido",
     nombreOtroIdioma: "English",
     etiquetaOtroIdioma: "View this page in English",
-    etiquetaNavegacion: "Idioma",
+    etiquetaNavegacion: "Idioma y vista",
+    modoClaro: "Modo claro",
     rol: "BI / Analytics Engineer",
     promesa: "De la API al tablero.",
     intro:
