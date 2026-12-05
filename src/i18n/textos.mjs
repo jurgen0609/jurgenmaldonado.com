@@ -12,6 +12,9 @@ export const ENLACES = {
   casoP1: "https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/README.md",
   reporteP1:
     "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+  // El registro público de incidentes que usa P1 y su licencia, que pide atribución junto a lo derivado de él.
+  datosP1: "https://doi.org/10.24432/C57S4H",
+  licenciaDatosP1: "https://creativecommons.org/licenses/by/4.0/",
   perfilGithub: "https://github.com/jurgen0609",
   perfilLinkedin: "https://www.linkedin.com/in/jurgenmaldonado",
   correo: "contacto@jurgenmaldonado.com",

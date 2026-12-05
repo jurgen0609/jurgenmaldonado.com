@@ -1,6 +1,7 @@
 ---
 // Propósito : presenta el proyecto 1 en el inicio: la pregunta de negocio, dos cifras con su contexto, los enlaces
-//             al caso, al tablero y al código, la captura del reporte, y después sus capas y sus etapas.
+//             al caso, al tablero y al código, la captura del reporte con la atribución de sus datos, y después sus
+//             capas y sus etapas.
 // Entradas  : la prop idioma; la sección proyecto de la colección inicio; las cifras de src/datos/p1.json; la
 //             captura src/assets/p1/resumen-claro.png.
 // Salidas   : la sección de proyectos, con el ancla de la cabecera.
@@ -23,6 +24,7 @@ const TAMANOS_CAPTURA = "(max-width: 1000px) calc(100vw - 3rem), 44rem";
 const { idioma } = Astro.props;
 const { proyecto } = await contenidoDe(idioma);
 const mediana = partirEnMarcador(proyecto.detalleMediana, idioma);
+const fuente = proyecto.fuenteDatos;
 const enlaces = [
   { texto: proyecto.leerCaso, url: ENLACES.casoP1 },
   { texto: proyecto.tableroVivo, url: ENLACES.reporteP1 },
@@ -66,14 +68,28 @@ const enlaces = [
       </p>
     </div>
     <figure class="captura sube" style="--orden: 1">
-      <Picture
-        src={captura}
-        alt={proyecto.altCaptura}
-        widths={ANCHOS_CAPTURA}
-        sizes={TAMANOS_CAPTURA}
-        formats={["webp"]}
-        fallbackFormat="png"
-      />
+      <div class="marco">
+        <Picture
+          src={captura}
+          alt={proyecto.altCaptura}
+          widths={ANCHOS_CAPTURA}
+          sizes={TAMANOS_CAPTURA}
+          formats={["webp"]}
+          fallbackFormat="png"
+        />
+      </div>
+      {/* Atribución que pide la licencia CC BY 4.0 de los datos de P1 (ADR 0007). */}
+      <figcaption>
+        {fuente.prefijo}{" "}
+        <a class="subraya" href={ENLACES.datosP1}>
+          {fuente.titulo}
+        </a>
+        , {fuente.autoria},{" "}
+        <a class="subraya" href={ENLACES.licenciaDatosP1}>
+          {fuente.licencia}
+        </a>
+        . {fuente.cambios}
+      </figcaption>
     </figure>
   </div>
 
@@ -159,6 +175,9 @@ const enlaces = [
   .captura {
     margin: 0;
     align-self: start;
+  }
+
+  .marco {
     overflow: hidden;
     border: 1px solid var(--color-linea-marco);
     border-radius: var(--radio-marco);
@@ -174,6 +193,13 @@ const enlaces = [
 
   .captura:hover :global(img) {
     transform: scale(1.015);
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
   }
 
   @media (max-width: 1000px) {

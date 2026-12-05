@@ -62,6 +62,7 @@ const inicio = defineCollection({
       tableroVivo: texto,
       codigo: texto,
       altCaptura: texto,
+      fuenteDatos: z.object({ prefijo: texto, titulo: texto, autoria: texto, licencia: texto, cambios: texto }),
     }),
     arquitectura: z.object({ titulo: texto, capas: z.array(capa).length(CAPAS_P1) }),
     etapas: z.object({

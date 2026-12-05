@@ -33,7 +33,14 @@
       "leerCaso": "Read the case",
       "tableroVivo": "Live dashboard",
       "codigo": "Code on GitHub",
-      "altCaptura": "Summary page of the project 1 report: SLA, resolution times and volume, March to May 2016"
+      "altCaptura": "Summary page of the project 1 report: SLA, resolution times and volume, March to May 2016",
+      "fuenteDatos": {
+        "prefijo": "Data:",
+        "titulo": "Incident management process enriched event log",
+        "autoria": "Amaral, Fantinato and Peres (2018), UCI Machine Learning Repository",
+        "licencia": "CC BY 4.0",
+        "cambios": "Figures and report aggregated from it by project 1."
+      }
     },
     "arquitectura": {
       "titulo": "How it's built",
@@ -168,7 +175,14 @@
       "leerCaso": "Leer el caso",
       "tableroVivo": "Tablero en vivo",
       "codigo": "Código en GitHub",
-      "altCaptura": "Página de resumen del reporte del proyecto 1: SLA, tiempos de resolución y volumen, de marzo a mayo de 2016"
+      "altCaptura": "Página de resumen del reporte del proyecto 1: SLA, tiempos de resolución y volumen, de marzo a mayo de 2016",
+      "fuenteDatos": {
+        "prefijo": "Datos:",
+        "titulo": "Incident management process enriched event log",
+        "autoria": "Amaral, Fantinato y Peres (2018), UCI Machine Learning Repository",
+        "licencia": "CC BY 4.0",
+        "cambios": "Cifras y reporte agregados a partir de él por el proyecto 1."
+      }
     },
     "arquitectura": {
       "titulo": "Cómo está hecho",

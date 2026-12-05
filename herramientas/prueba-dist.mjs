@@ -1,7 +1,8 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
-//             las 9 prácticas y las cifras finales de P1, y que su JavaScript quepa en el presupuesto comprimido.
-// Entradas  : dist/index.html y dist/es/index.html, con los scripts que referencian en dist/; src/datos/stack.json
-//             y src/datos/p1.json.
+//             las 9 prácticas, las cifras finales de P1 y la atribución de sus datos, y que su JavaScript quepa en
+//             el presupuesto comprimido.
+// Entradas  : dist/index.html y dist/es/index.html, con los scripts que referencian en dist/; src/datos/stack.json,
+//             src/datos/p1.json y src/content/inicio.json.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -12,6 +13,7 @@ import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
 import { formatearCifra } from "../src/i18n/formato.mjs";
+import { ENLACES } from "../src/i18n/textos.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -22,6 +24,7 @@ const PRESUPUESTO_JS_BYTES = 30 * 1024;
 const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "p90Horas", "eventos", "reglas", "lotes"];
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
+const INICIO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "inicio.json"), "utf8"));
 
 /**
  * Lee una página del sitio construido.
@@ -80,6 +83,24 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
       const texto = formatearCifra(DATOS_P1.cifras[id].valor, idioma);
       assert.ok(html.includes(texto), `falta ${id} (${texto}) en ${archivo}`);
     }
+  });
+
+  test(`${archivo} atribuye los datos de P1 bajo la captura, con su fuente y su licencia`, () => {
+    const html = leerPagina(archivo);
+    const pie = html.match(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/)?.[1];
+    assert.ok(pie, `falta el pie de la captura en ${archivo}`);
+    assert.ok(pie.includes(`href="${ENLACES.datosP1}"`), "el pie no enlaza al registro de datos");
+    assert.ok(pie.includes(`href="${ENLACES.licenciaDatosP1}"`), "el pie no enlaza a la licencia");
+    // Astro puede perder el espacio entre dos expresiones: se compara el texto visible, sin etiquetas.
+    const fuente = INICIO[idioma].proyecto.fuenteDatos;
+    const esperado = `${fuente.prefijo} ${fuente.titulo}, ${fuente.autoria}, ${fuente.licencia}. ${fuente.cambios}`;
+    assert.equal(
+      pie
+        .replace(/<[^>]+>/g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+      esperado,
+    );
   });
 
   test(`${archivo} carga 30 kB de JavaScript comprimido o menos`, () => {
