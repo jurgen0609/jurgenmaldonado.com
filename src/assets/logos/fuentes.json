@@ -1,0 +1,65 @@
+{
+  "fuentes": {
+    "simple-icons": {
+      "nombre": "Simple Icons",
+      "version": "16.39.0",
+      "licencia": "CC0-1.0",
+      "url": "https://simpleicons.org/",
+      "tratamiento": "forma original; relleno con el color de marca, o con la tinta del modo si no da 3:1 sobre su fondo"
+    },
+    "azure": {
+      "nombre": "Azure Public Service Icons",
+      "version": "V23",
+      "licencia": "términos de uso de Microsoft para los iconos de arquitectura de Azure",
+      "url": "https://learn.microsoft.com/azure/architecture/icons/",
+      "tratamiento": "sin cambios"
+    },
+    "fabric": {
+      "nombre": "@fabric-msft/svg-icons",
+      "version": "13.0.0",
+      "licencia": "MIT",
+      "url": "https://www.npmjs.com/package/@fabric-msft/svg-icons",
+      "tratamiento": "forma original; se agrega viewBox para que escale"
+    }
+  },
+  "logos": {
+    "analysisservices.svg": "azure",
+    "apacheairflow.svg": "simple-icons",
+    "astro.svg": "simple-icons",
+    "azure.svg": "azure",
+    "azuredevops.svg": "azure",
+    "azuresql.svg": "azure",
+    "cloudflare-claro.svg": "simple-icons",
+    "cloudflare-oscuro.svg": "simple-icons",
+    "databricks.svg": "simple-icons",
+    "datafactoryfabric.svg": "fabric",
+    "docker.svg": "simple-icons",
+    "fabric.svg": "fabric",
+    "fastapi.svg": "simple-icons",
+    "functions.svg": "azure",
+    "github-claro.svg": "simple-icons",
+    "github-oscuro.svg": "simple-icons",
+    "githubactions.svg": "simple-icons",
+    "googlebigquery-claro.svg": "simple-icons",
+    "googlebigquery-oscuro.svg": "simple-icons",
+    "googlecloud.svg": "simple-icons",
+    "googlecloudcomposer.svg": "simple-icons",
+    "logicapps.svg": "azure",
+    "looker.svg": "simple-icons",
+    "paginated.svg": "fabric",
+    "pandas-claro.svg": "simple-icons",
+    "pandas-oscuro.svg": "simple-icons",
+    "postgresql.svg": "simple-icons",
+    "powerbi.svg": "fabric",
+    "pytest-claro.svg": "simple-icons",
+    "pytest-oscuro.svg": "simple-icons",
+    "python.svg": "simple-icons",
+    "ruff-claro.svg": "simple-icons",
+    "ruff-oscuro.svg": "simple-icons",
+    "scikitlearn-claro.svg": "simple-icons",
+    "scikitlearn-oscuro.svg": "simple-icons",
+    "sqlserver.svg": "azure",
+    "vega-claro.svg": "simple-icons",
+    "vega-oscuro.svg": "simple-icons"
+  }
+}
