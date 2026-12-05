@@ -6,7 +6,8 @@
 // Entradas  : las props idioma, id (el proyecto en la colección proyectos) y ancla (el id de la sección); la
 //             taxonomía de la colección capacidades; las cifras de P1 por marcador.
 // Salidas   : la sección con un bloque por capacidad con evidencia, en el orden de la taxonomía, y la captura de la
-//             evidencia que la trae, con su pie.
+//             evidencia que la trae, con su pie. El bloque del ancla no se mueve: suben sus partes, para que el
+//             scroll al ancla lo deje donde dice scroll-padding-top y no 16 px más abajo.
 
 import { Picture } from "astro:assets";
 
@@ -33,12 +34,12 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
   <p class="introduccion">{introduccion}</p>
   <ol class="lista">
     {capacidades.map(({ id: idCapacidad, nombre, descripcion, evidencia, registros, archivos }) => (
-      <li class="capacidad sube" id={idCapacidad} data-revelar>
-        <div class="cabeza">
+      <li class="capacidad" id={idCapacidad} data-revelar>
+        <div class="cabeza sube">
           <h3>{nombre}</h3>
           <p class="descripcion">{descripcion}</p>
         </div>
-        <div class="cuerpo">
+        <div class="cuerpo sube" style="--orden: 1">
           <p class="detalle">{rellenar(evidencia.textos.detalle, idioma)}</p>
           <dl class="razon">
             <div>
@@ -78,7 +79,7 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
           )}
         </div>
         {evidencia.captura && evidencia.textos.captura && (
-          <figure class="captura">
+          <figure class="captura sube" style="--orden: 2">
             <div class="marco">
               <Picture
                 src={evidencia.captura}
