@@ -12,14 +12,18 @@ Spanish at `/es/`) built with Astro and served by Cloudflare Workers.
 ```mermaid
 flowchart LR
   rama[Branch] --> pr[Pull request]
-  pr --> ci[CI: check, lint, build, HTML, links, Lighthouse, gitleaks]
+  pr --> ci[CI: check, lint, tokens, contrast, tests, build, HTML, links, Lighthouse, gitleaks]
   pr --> preview[Workers Builds: branch preview URL]
   ci -->|green| main[main, protected]
   main --> deploy[Workers Builds: production deploy]
 ```
 
 - **Stack:** Astro 7 (static output), Node 26 (pinned in `.nvmrc`), Cloudflare Workers static assets.
-- **Quality gates (CI):** `astro check`, ESLint and Prettier, two builds with the same sha256 fingerprint
+- **Design system:** design tokens in [`diseno/tokens.json`](diseno/tokens.json) (DTCG), generated into CSS
+  with dark and light modes, self-hosted fonts and WCAG 2.2 contrast checked in CI. Guide:
+  [`docs/marca.md`](docs/marca.md).
+- **Quality gates (CI):** `astro check`, ESLint and Prettier, design tokens in sync, contrast of 38 color
+  pairs, unit tests, two builds with the same sha256 fingerprint
   of `dist/`, html-validate, lychee (internal links, canonical and `hreflang` checked against `dist/`),
   Lighthouse CI (90+ in all four categories, mobile) and gitleaks over the full history.
 - **Branch protection:** a ruleset with no bypass ([`docs/github/ruleset-main.json`](docs/github/ruleset-main.json)).
@@ -39,15 +43,19 @@ npm run gate       # local gate: CI checks plus the private code standard and bl
 `npm run gate` needs a `.env` (see [`.env.example`](.env.example)), [lychee](https://lychee.cli.rs/) and
 [gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`.
 
-| Script                 | What it does                  |
-| ---------------------- | ----------------------------- |
-| `npm run check`        | `astro check`                 |
-| `npm run lint`         | ESLint and `prettier --check` |
-| `npm run build`        | static build into `dist/`     |
-| `npm run validar-html` | html-validate over `dist/`    |
-| `npm run enlaces`      | lychee over `dist/`           |
-| `npm run huella`       | sha256 fingerprint of `dist/` |
-| `npm run lighthouse`   | Lighthouse CI over `dist/`    |
+| Script                     | What it does                                               |
+| -------------------------- | ---------------------------------------------------------- |
+| `npm run check`            | `astro check`                                              |
+| `npm run lint`             | ESLint and `prettier --check`                              |
+| `npm run tokens`           | generate `src/styles/tokens.css` from `diseno/tokens.json` |
+| `npm run tokens:comprobar` | check that `tokens.css` matches the tokens                 |
+| `npm run contraste`        | WCAG 2.2 contrast of the color pairs, dark and light       |
+| `npm test`                 | unit tests of the design system tools                      |
+| `npm run build`            | static build into `dist/`                                  |
+| `npm run validar-html`     | html-validate over `dist/`                                 |
+| `npm run enlaces`          | lychee over `dist/`                                        |
+| `npm run huella`           | sha256 fingerprint of `dist/`                              |
+| `npm run lighthouse`       | Lighthouse CI over `dist/`                                 |
 
 ## License
 
