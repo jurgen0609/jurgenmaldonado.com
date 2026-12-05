@@ -130,6 +130,9 @@ function capaSecretos() {
 const CAPAS = [
   { nombre: "astro check", ejecutar: () => correrScript("check") },
   { nombre: "lint", ejecutar: () => correrScript("lint") },
+  { nombre: "tokens", ejecutar: () => correrScript("tokens:comprobar") },
+  { nombre: "contraste", ejecutar: () => correrScript("contraste") },
+  { nombre: "pruebas", ejecutar: () => correrScript("test") },
   { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },
   { nombre: "html-validate", ejecutar: () => correrScript("validar-html") },
   { nombre: "enlaces", ejecutar: () => correrScript("enlaces") },
