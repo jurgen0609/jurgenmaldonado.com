@@ -1,13 +1,25 @@
 ---
-// Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y el resumen, y
-//             después sus bloques en el orden del wireframe aprobado para S2b.
+// Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y sus cifras, el
+//             problema, las preguntas que responde el reporte y los hallazgos, en el orden del wireframe de S2b.
 // Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras por marcador
-//             salen de src/datos/p1.json.
+//             salen de src/datos/p1.json; la captura src/assets/p1/flujo-claro.png.
 // Salidas   : el contenido de la página del caso, sin la cabecera ni el pie, que pone Base.astro.
 
-import { rellenar } from "../i18n/cifras.mjs";
+import { Picture } from "astro:assets";
+
+import Cifra from "./Cifra.astro";
+import BarrasCaso from "./graficos/BarrasCaso.astro";
+import capturaFlujo from "../assets/p1/flujo-claro.png";
+import { cifraP1, rellenar, sufijoDeUnidad } from "../i18n/cifras.mjs";
 import { proyectoDe } from "../i18n/contenido.mjs";
 import { ANCLAS, RUTAS_INICIO } from "../i18n/textos.mjs";
+import "../styles/movimiento.css";
+
+// Anchos que se publican de una captura del reporte y el ancho que ocupa en cada pantalla.
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+// Anclas estables de las secciones del caso: los artículos de S2c enlazan a ellas.
+const SECCIONES = { reporte: "reporte" };
 
 /** @type {{ idioma: "en" | "es", id: string }} */
 const { idioma, id } = Astro.props;
@@ -15,6 +27,12 @@ const proyecto = await proyectoDe(id);
 const { comun } = proyecto;
 const caso = idioma === "es" ? proyecto.es : proyecto.en;
 const rutaProyectos = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
+const cifras = comun.cifras.map((cifra, posicion) => ({
+  valor: cifraP1(cifra.id),
+  sufijo: cifra.unidad ? sufijoDeUnidad(cifra.unidad, idioma) : "",
+  detalle: caso.cifras[posicion],
+}));
+const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...caso.hallazgos.filas[posicion] }));
 ---
 
 <article class="caso" aria-labelledby="titulo-caso">
@@ -23,12 +41,99 @@ const rutaProyectos = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
       <span aria-hidden="true">←</span>
       {caso.volver}
     </a>
-    <p class="clave">{comun.clave}</p>
-    <h1 id="titulo-caso">{caso.nombre}</h1>
-    <p class="pregunta">{caso.pregunta}</p>
-    <p class="resumen">{rellenar(caso.resumen, idioma)}</p>
+    <p class="clave entra">{comun.clave}</p>
+    <h1 id="titulo-caso" class="entra" style="--orden: 1">
+      {caso.nombre}
+    </h1>
+    <p class="pregunta entra" style="--orden: 2">
+      {caso.pregunta}
+    </p>
+    <p class="resumen entra" style="--orden: 3">
+      {rellenar(caso.resumen, idioma)}
+    </p>
+    <dl class="cifras entra" style="--orden: 4">
+      {cifras.map((cifra) => (
+        <div>
+          <dt>
+            <Cifra valor={cifra.valor} idioma={idioma} />
+            {cifra.sufijo}
+          </dt>
+          <dd>{cifra.detalle}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="acciones entra" style="--orden: 5">
+      <a class="boton" href={`#${SECCIONES.reporte}`}>
+        {caso.acciones.reporte}
+      </a>
+      <a class="subraya" href={comun.repo}>
+        {caso.acciones.codigo}
+      </a>
+    </p>
   </header>
+
+  <section class="bloque problema" id="problema" aria-labelledby="titulo-problema" data-revelar>
+    <div class="sube">
+      <h2 id="titulo-problema">{caso.problema.titulo}</h2>
+      <p class="texto">{caso.problema.texto}</p>
+    </div>
+    <div class="sube" style="--orden: 1">
+      <h2 id="titulo-preguntas">{caso.preguntas.titulo}</h2>
+      <table aria-labelledby="titulo-preguntas">
+        <thead>
+          <tr>
+            <th scope="col">{caso.preguntas.columnas.pregunta}</th>
+            <th scope="col">{caso.preguntas.columnas.pagina}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {caso.preguntas.filas.map((fila) => (
+            <tr>
+              <td>{fila.pregunta}</td>
+              <td class="pagina">{fila.pagina}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bloque" id="hallazgos" aria-labelledby="titulo-hallazgos">
+    <h2 id="titulo-hallazgos">{caso.hallazgos.titulo}</h2>
+    <p class="introduccion">{rellenar(caso.hallazgos.introduccion, idioma)}</p>
+    <ol class="hallazgos" data-revelar>
+      {hallazgos.map((fila, orden) => (
+        <li class="hallazgo sube" style={`--orden: ${orden}`}>
+          <h3>{rellenar(fila.titulo, idioma)}</h3>
+          <p>{rellenar(fila.texto, idioma)}</p>
+          <BarrasCaso
+            hallazgo={fila.hallazgo}
+            etiquetas={fila.etiquetas}
+            etiquetaResto={caso.hallazgos.etiquetaResto}
+            idioma={idioma}
+          />
+        </li>
+      ))}
+    </ol>
+    <figure class="captura">
+      <div class="marco">
+        <Picture
+          src={capturaFlujo}
+          alt={caso.hallazgos.altFlujo}
+          widths={ANCHOS_CAPTURA}
+          sizes={TAMANOS_CAPTURA}
+          formats={["webp"]}
+          fallbackFormat="png"
+        />
+      </div>
+      <figcaption>{caso.hallazgos.pieFlujo}</figcaption>
+    </figure>
+  </section>
 </article>
+
+<script>
+  import "../scripts/movimiento.mjs";
+</script>
 
 <style>
   .caso {
@@ -71,5 +176,171 @@ const rutaProyectos = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
     max-width: 68ch;
     color: var(--color-tinta-suave);
     line-height: 1.65;
+  }
+
+  .cifras {
+    margin: var(--espacio-8) 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--espacio-6);
+  }
+
+  .cifras div {
+    padding-top: 10px;
+    border-top: 1px solid var(--color-linea-marco);
+  }
+
+  .cifras dt {
+    font-size: 1.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cifras dd {
+    margin: 0;
+    color: var(--color-tinta-suave);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .acciones {
+    margin: var(--espacio-8) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-4) var(--espacio-6);
+    font-weight: 500;
+  }
+
+  .bloque {
+    margin-top: var(--espacio-16);
+    padding-top: var(--espacio-12);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  .problema {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--espacio-12);
+  }
+
+  .texto,
+  .introduccion {
+    margin: var(--espacio-4) 0 0;
+    max-width: 62ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+
+  table {
+    margin-top: var(--espacio-4);
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--texto-sm);
+  }
+
+  th {
+    padding: 0 var(--espacio-3) var(--espacio-2) 0;
+    border-bottom: 1px solid var(--color-linea-marco);
+    color: var(--color-tinta-tenue);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  td {
+    padding: var(--espacio-3) var(--espacio-3) var(--espacio-3) 0;
+    border-bottom: 1px solid var(--color-linea);
+    vertical-align: top;
+  }
+
+  .pagina {
+    color: var(--color-tinta-suave);
+  }
+
+  .hallazgos {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-6);
+  }
+
+  .hallazgo {
+    padding: var(--espacio-6);
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+    display: flex;
+    flex-direction: column;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .hallazgo p {
+    margin: var(--espacio-2) 0 var(--espacio-6);
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.6;
+  }
+
+  .hallazgo :global(.barras),
+  .hallazgo :global(.apilada) {
+    margin-top: auto;
+  }
+
+  .captura {
+    margin: var(--espacio-8) 0 0;
+  }
+
+  .marco {
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .captura :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1000px) {
+    .cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .problema,
+    .hallazgos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hallazgo {
+      padding: var(--espacio-4);
+    }
   }
 </style>
