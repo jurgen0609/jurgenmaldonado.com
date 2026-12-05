@@ -2,6 +2,8 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
+      "staticDirFileDiscoveryDepth": 3,
+      "maxAutodiscoverUrls": 0,
       "numberOfRuns": 3
     },
     "assert": {

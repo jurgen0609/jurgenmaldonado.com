@@ -48,17 +48,49 @@ function leerPagina(archivo) {
   return readFileSync(ruta, "utf8");
 }
 
+// Un módulo de Astro importa sus partes con rutas relativas o desde la raíz: import"./movimiento.js".
+const PATRON_IMPORTACION = /(?:import|from)\s*["']((?:\.{1,2})?\/[^"']+\.js)["']/g;
+
 /**
- * Suma el JavaScript de una página comprimido con gzip: los scripts en línea y los que carga por src.
+ * Suma un módulo de dist comprimido con gzip, más los módulos que importa, cada uno una sola vez.
+ * @param {string} codigo - el código del módulo.
+ * @param {string} carpeta - la carpeta del módulo dentro del sitio, para resolver sus rutas relativas.
+ * @param {Set<string>} contados - los módulos ya sumados.
+ * @returns {number} los bytes comprimidos del módulo y sus importaciones.
+ */
+function bytesConImportaciones(codigo, carpeta, contados) {
+  return [...codigo.matchAll(PATRON_IMPORTACION)].reduce((total, [, ruta]) => {
+    const absoluta = ruta.startsWith("/") ? ruta : path.posix.join(carpeta, ruta);
+    if (contados.has(absoluta)) {
+      return total;
+    }
+    contados.add(absoluta);
+    const importado = readFileSync(path.join(DIST, absoluta), "utf8");
+    return (
+      total + gzipSync(importado).length + bytesConImportaciones(importado, path.posix.dirname(absoluta), contados)
+    );
+  }, gzipSync(codigo).length);
+}
+
+/**
+ * Suma el JavaScript de una página comprimido con gzip: los scripts en línea, los que carga por src y los módulos
+ * que estos importan.
  * @param {string} html - el HTML de la página.
  * @returns {number} los bytes comprimidos.
  */
 function bytesJsComprimidos(html) {
+  const contados = new Set();
   const scripts = [...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)];
   return scripts.reduce((total, [, atributos, contenido]) => {
     const src = atributos.match(/src="([^"]+)"/)?.[1];
-    const codigo = src ? readFileSync(path.join(DIST, src)) : Buffer.from(contenido);
-    return total + gzipSync(codigo).length;
+    if (src && contados.has(src)) {
+      return total;
+    }
+    if (src) {
+      contados.add(src);
+    }
+    const codigo = src ? readFileSync(path.join(DIST, src), "utf8") : contenido;
+    return total + bytesConImportaciones(codigo, src ? path.posix.dirname(src) : "/", contados);
   }, 0);
 }
 
