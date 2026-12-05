@@ -2,50 +2,75 @@
   "comun": {
     "clave": "P1",
     "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
+    "reporte": "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+    "portada": "../../assets/p1/resumen-claro.png",
     "cifras": [
-      { "id": "pctSla", "unidad": "porcentaje" },
-      { "id": "medianaHoras", "unidad": "horas" },
-      { "id": "eventos" },
-      { "id": "cifrasControl" }
+      {
+        "id": "pctSla",
+        "unidad": "porcentaje"
+      },
+      {
+        "id": "medianaHoras",
+        "unidad": "horas"
+      },
+      {
+        "id": "eventos"
+      },
+      {
+        "id": "cifrasControl"
+      }
     ],
     "hallazgos": [
       {
         "tipo": "barras",
         "escala": "porcentaje",
         "barras": [
-          { "id": "pctSla", "unidad": "porcentaje" },
-          { "id": "pctSlaMinimo", "unidad": "porcentaje" }
+          {
+            "id": "pctSla",
+            "unidad": "porcentaje"
+          },
+          {
+            "id": "pctSlaMinimo",
+            "unidad": "porcentaje"
+          }
         ]
       },
       {
         "tipo": "barras",
         "escala": "maximo",
         "barras": [
-          { "id": "medianaHoras", "unidad": "horas" },
-          { "id": "mediaHoras", "unidad": "horas" }
+          {
+            "id": "medianaHoras",
+            "unidad": "horas"
+          },
+          {
+            "id": "mediaHoras",
+            "unidad": "horas"
+          }
         ]
       },
       {
         "tipo": "apilada",
         "escala": "porcentaje",
         "barras": [
-          { "id": "pctCola", "unidad": "porcentaje" },
-          { "id": "pctEspera", "unidad": "porcentaje" }
+          {
+            "id": "pctCola",
+            "unidad": "porcentaje"
+          },
+          {
+            "id": "pctEspera",
+            "unidad": "porcentaje"
+          }
         ]
       },
       {
         "tipo": "barras",
         "escala": "porcentaje",
-        "barras": [{ "id": "pctTraspasos", "unidad": "porcentaje" }]
-      }
-    ],
-    "decisiones": [
-      { "adrs": ["docs/adr/0003-api-simulada.md", "docs/adr/0005-api-oculta-el-futuro.md"] },
-      { "adrs": ["docs/adr/0006-publicacion-por-lote.md", "docs/adr/0010-reglas-sobre-estado-candidato.md"] },
-      {
-        "adrs": [
-          "docs/adr/0011-gold-en-la-transaccion-de-publicacion.md",
-          "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md"
+        "barras": [
+          {
+            "id": "pctTraspasos",
+            "unidad": "porcentaje"
+          }
         ]
       }
     ],
@@ -55,6 +80,53 @@
       "docs/spec.md",
       "docs/plan.md",
       "docs/adr/README.md"
+    ],
+    "atribucion": {
+      "datos": "https://doi.org/10.24432/C57S4H",
+      "licencia": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "evidencias": [
+      {
+        "capacidad": "data-engineering",
+        "adrs": [
+          "docs/adr/0003-api-simulada.md",
+          "docs/adr/0005-api-oculta-el-futuro.md",
+          "docs/adr/0002-incremental-marca-refresco-barrido.md"
+        ],
+        "codigo": ["api_itsm/", "ingesta/"],
+        "grafico": "barras"
+      },
+      {
+        "capacidad": "data-quality",
+        "adrs": ["docs/adr/0006-publicacion-por-lote.md", "docs/adr/0010-reglas-sobre-estado-candidato.md"],
+        "codigo": ["dw/085_ctrl_reglas.sql"],
+        "grafico": "reglas",
+        "captura": "../../assets/p1/calidad-oscuro.png"
+      },
+      {
+        "capacidad": "data-modeling",
+        "adrs": [
+          "docs/adr/0011-gold-en-la-transaccion-de-publicacion.md",
+          "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md"
+        ],
+        "codigo": ["dw/086_gold_modelo.sql"],
+        "grafico": "estrella"
+      },
+      {
+        "capacidad": "bi-visualization",
+        "adrs": [
+          "docs/adr/0004-snapshot-en-import-para-publish-to-web.md",
+          "docs/adr/0013-interruptor-de-modo-con-chrome-en-visuales.md"
+        ],
+        "codigo": ["reporte/pbip/"],
+        "grafico": "captura"
+      },
+      {
+        "capacidad": "dataops",
+        "adrs": ["docs/adr/0007-linters-publicos-y-propios.md", "docs/adr/0008-sql-server-en-contenedor.md"],
+        "codigo": ["herramientas/gate_qa.py", ".github/workflows/ci.yml"],
+        "grafico": "gate"
+      }
     ]
   },
   "en": {
@@ -70,14 +142,20 @@
       "events ingested from the source log",
       "control figures that reconcile before anything is published"
     ],
-    "acciones": { "reporte": "Open the live report", "codigo": "Code on GitHub" },
+    "acciones": {
+      "reporte": "Open the live report",
+      "codigo": "Code on GitHub"
+    },
     "problema": {
       "titulo": "The problem",
       "texto": "A service desk handles thousands of incidents, and management cannot say for sure whether it meets its service levels, where tickets wait, or which teams pass them around. The data exists in the ITSM tool, but it is read one ticket at a time. This project turns that event log into a trusted, refreshable view, and proves every published number against agreed control figures."
     },
     "preguntas": {
       "titulo": "What the report answers",
-      "columnas": { "pregunta": "Question", "pagina": "Report page" },
+      "columnas": {
+        "pregunta": "Question",
+        "pagina": "Report page"
+      },
       "filas": [
         {
           "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
@@ -87,10 +165,22 @@
           "pregunta": "How long does resolution take, and how does it trend month by month?",
           "pagina": "SLA and resolution"
         },
-        { "pregunta": "Where does the backlog pile up, and since when?", "pagina": "Backlog" },
-        { "pregunta": "Which tickets bounce between groups, and which get reopened?", "pagina": "Flow" },
-        { "pregunta": "How much of a ticket's life is waiting rather than work?", "pagina": "Time waiting" },
-        { "pregunta": "Can I trust today's data?", "pagina": "Data quality" }
+        {
+          "pregunta": "Where does the backlog pile up, and since when?",
+          "pagina": "Backlog"
+        },
+        {
+          "pregunta": "Which tickets bounce between groups, and which get reopened?",
+          "pagina": "Flow"
+        },
+        {
+          "pregunta": "How much of a ticket's life is waiting rather than work?",
+          "pagina": "Time waiting"
+        },
+        {
+          "pregunta": "Can I trust today's data?",
+          "pagina": "Data quality"
+        }
       ]
     },
     "hallazgos": {
@@ -131,41 +221,124 @@
       "tituloReporte": "Project 1 report, live in Power BI",
       "altCaptura": "Summary page of the report: SLA, resolution times and volume, March to May 2016"
     },
-    "decisiones": {
-      "titulo": "The decisions that hold it up",
-      "etiquetaAdrs": "Decision records:",
-      "filas": [
+    "arquitectura": {
+      "titulo": "How it's built",
+      "capas": [
         {
-          "titulo": "The source is served, not read",
-          "texto": "A FastAPI service replays the log with its own clock, cursor pagination and injectable failures (outages, rate limits, partial pages, schema changes), and hides each event's future fields, so the pipeline faces what it would face with a live ITSM tool."
+          "etapa": "Source",
+          "nombre": "Mock ITSM API",
+          "tecnologia": "FastAPI, Docker",
+          "descripcion": "Serves the public incident log as a live API, failures included."
         },
         {
-          "titulo": "Data quality can stop a batch",
-          "texto": "{reglas} rules live in a config table with a severity. A blocking rule holds the batch and the report stays on the last good one; a warning publishes and shows on the quality page. Bad events go to quarantine with their reason: {cuarentena} of {eventos}."
+          "etapa": "Ingestion",
+          "nombre": "Incremental load",
+          "tecnologia": "Python",
+          "descripcion": "Pulls only what changed, retries, audits every batch."
         },
         {
-          "titulo": "Figures reconcile, or nothing is published",
-          "texto": "Every batch reconciles row counts across layers. With the full log loaded, the {cifrasControl} control figures agreed before building must match to two decimals, and any difference rolls the whole publication back. The semantic model is reconciled against the same figures."
+          "etapa": "Bronze",
+          "nombre": "RAW layer",
+          "tecnologia": "SQL Server",
+          "descripcion": "Keeps every version of a row, keyed by hash."
+        },
+        {
+          "etapa": "Silver",
+          "nombre": "Clean and rules",
+          "tecnologia": "T-SQL",
+          "descripcion": "{reglas} rules decide: stop the batch or publish and warn."
+        },
+        {
+          "etapa": "Gold",
+          "nombre": "Star schema",
+          "tecnologia": "SQL Server",
+          "descripcion": "{hechos} facts, {dimensiones} dimensions, checked against control figures."
+        },
+        {
+          "etapa": "Report",
+          "nombre": "Power BI",
+          "tecnologia": "PBIP, DAX, Deneb",
+          "descripcion": "{paginas} pages, published with a public link."
         }
-      ],
-      "altCalidad": "Data quality page of the report: the quality rules by layer with their result in the last batch, the control figures and a calendar of daily batches",
-      "pieCalidad": "The Data quality page, in Spanish. It lists the control figures counted on incidents; the ones that count events are checked on the raw layer and on the transition fact."
-    },
-    "ingenieria": {
-      "titulo": "Engineering",
-      "filas": [
-        "CI on GitHub Actions with a QA gate that gives a GO or NO-GO verdict by layer: GO in {capasGate} layers.",
-        "Unit and integration tests with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog.",
-        "A reproducible environment: SQL Server 2022 and the API in Docker Compose, and a warehouse deployed from numbered scripts that can be rerun without changing anything.",
-        "Power BI as code: the report (PBIR) and the model (TMDL) are versioned, linted and checked with the Best Practice Analyzer.",
-        "{adrs} architecture decision records, each with its context, the decision, the rejected alternatives and the consequences."
       ]
     },
-    "stack": { "titulo": "Built with", "practicas": "Practices" },
+    "capacidades": {
+      "titulo": "Capability by capability",
+      "introduccion": "What each capability took in this project: the decision, the alternative it ruled out and where to check it.",
+      "etiquetas": {
+        "decision": "Decision",
+        "alternativa": "Ruled out",
+        "prueba": "Proof",
+        "adrs": "Decision records:",
+        "codigo": "Code:"
+      }
+    },
+    "evidencias": [
+      {
+        "construido": "A mock ITSM API with real failures, incremental ingestion by watermark, and a raw layer that keeps every version of a row by its hash.",
+        "decision": "Serve the source as a live API with its own clock and cursor, and load it by watermark with refresh and sweep passes.",
+        "alternativa": "Reading the CSV directly leaves no increments, pagination or failures to handle; a full reload rereads everything on every run and doesn't scale.",
+        "detalle": "A FastAPI service replays the log with its own clock, cursor pagination and injectable failures (outages, rate limits, partial pages, schema changes), and hides each event's future fields, so the pipeline faces what it would face with a live ITSM tool. A Python job reads new events by watermark, retries on 5xx and 429 errors, and stores each version of a row by its sha256 hash. Every run is a batch, audited step by step.",
+        "pruebaCifra": "{eventos} events",
+        "pruebaTexto": "in {lotes} daily batches",
+        "etiquetaGrafico": "Incidents opened per month, February 2016 to February 2017: most of them from March to May 2016, then a long tail"
+      },
+      {
+        "construido": "{reglas} declarative rules in T-SQL, from schema contract and freshness to volume and domains, that stop the batch or warn, with a quarantine that keeps the reason.",
+        "decision": "A batch that breaks a blocking rule is not published, and the report stays on the last good one.",
+        "alternativa": "Publishing anyway and flagging the problem in the report would show a figure that the rule says can't be trusted.",
+        "detalle": "{reglas} rules live in a config table with a severity. A blocking rule holds the batch and the report stays on the last good one; a warning publishes and shows on the quality page. Bad events go to quarantine with their reason: {cuarentena} of {eventos}.",
+        "pruebaCifra": "{lotesFrenados} batches stopped",
+        "pruebaTexto": "{cuarentena} events quarantined; {reglasAvisa} rules warn, in amber",
+        "etiquetaGrafico": "The quality rules of the last batch: {reglasAvisa} warn, none stops the batch",
+        "captura": {
+          "alt": "Data quality page of the report: the quality rules by layer with their result in the last batch, the control figures and a calendar of daily batches",
+          "pie": "The Data quality page, in Spanish. It lists the control figures counted on incidents; the ones that count events are checked on the raw layer and on the transition fact."
+        }
+      },
+      {
+        "construido": "A star schema with {hechos} fact tables and {dimensiones} dimensions, and control figures agreed before building.",
+        "decision": "Gold is rebuilt inside the publishing transaction, and the control figures are checked before the commit.",
+        "alternativa": "Checking the control figures after the commit would leave a gold layer published that doesn't reconcile.",
+        "detalle": "A star schema in SQL Server: {hechos} fact tables with a written grain, {dimensiones} dimensions with stable keys, and DAX measures defined once in TMDL. Every batch reconciles row counts across layers. With the full log loaded, the {cifrasControl} control figures agreed before building must match to two decimals, and any difference rolls the whole publication back. The semantic model is reconciled against the same figures.",
+        "pruebaCifra": "{cifrasControl} of {cifrasControl} control figures",
+        "pruebaTexto": "reconciled to two decimals",
+        "etiquetaGrafico": "Star schema: {hechos} fact tables joined to {dimensiones} dimensions"
+      },
+      {
+        "construido": "A {paginas}-page Power BI report kept as code, with Deneb and HTML visuals fed by measures and a how-to-read layer on every page.",
+        "decision": "Publish an import snapshot with Publish to Web, so the report opens without an account.",
+        "alternativa": "A gateway with scheduled refresh would keep a PC on and expose the local SQL Server, for a source that doesn't change.",
+        "detalle": "The report (PBIR) and the model (TMDL) are versioned, linted and checked with the Best Practice Analyzer. Each page leads with the finding as its title, so a manager gets the answer before reading the chart, and a data quality page shows what the rules flagged. A light and a dark mode switch the page chrome with bookmarks, and the colours of each visual come from measures.",
+        "pruebaCifra": "{paginas} pages",
+        "pruebaTexto": "live, with a public link",
+        "etiquetaGrafico": "Detail of the report's summary page"
+      },
+      {
+        "construido": "A QA gate with a GO or NO-GO verdict by layer, CI on every pull request, linters, tests and the warehouse in a container.",
+        "decision": "The verdict is defined once, in the gate: CI runs the public linters and the local gate adds the private ones.",
+        "alternativa": "Writing the verdict in the workflow YAML would leave two definitions of GO, one for CI and one for the machine, that drift apart.",
+        "detalle": "CI on GitHub Actions runs the gate on every pull request. Unit and integration tests run with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog. SQL Server 2022 and the API run in Docker Compose, and the warehouse deploys from numbered scripts that can be rerun without changing anything. {adrs} architecture decision records keep the context, the decision, the rejected alternatives and the consequences.",
+        "pruebaCifra": "GO in {capasGate} layers",
+        "pruebaTexto": "on every change",
+        "etiquetaGrafico": "Layers of the QA gate with their GO verdict"
+      }
+    ],
+    "stack": {
+      "titulo": "Built with",
+      "practicas": "Practices"
+    },
     "documentacion": {
       "titulo": "Documentation",
       "nota": "The technical documentation is in Spanish.",
       "enlaces": ["Architecture", "Data dictionary", "Specification", "Build plan", "Decision records"]
+    },
+    "atribucion": {
+      "prefijo": "Data:",
+      "titulo": "Incident management process enriched event log",
+      "autoria": "Amaral, Fantinato and Peres (2018), UCI Machine Learning Repository",
+      "licencia": "CC BY 4.0",
+      "cambios": "Figures and report aggregated from it by project 1."
     }
   },
   "es": {
@@ -181,14 +354,20 @@
       "eventos ingeridos del registro de origen",
       "cifras de control que cuadran antes de publicar nada"
     ],
-    "acciones": { "reporte": "Abrir el reporte en vivo", "codigo": "Código en GitHub" },
+    "acciones": {
+      "reporte": "Abrir el reporte en vivo",
+      "codigo": "Código en GitHub"
+    },
     "problema": {
       "titulo": "El problema",
       "texto": "Una mesa de servicio atiende miles de incidentes, y la gerencia no puede afirmar si cumple sus niveles de servicio, dónde esperan los tickets ni qué equipos se los pasan. El dato existe en la herramienta ITSM, pero se lee ticket por ticket. Este proyecto convierte ese registro de eventos en una vista confiable y refrescable, y prueba cada cifra publicada contra cifras de control acordadas."
     },
     "preguntas": {
       "titulo": "Qué responde el reporte",
-      "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte" },
+      "columnas": {
+        "pregunta": "Pregunta",
+        "pagina": "Página del reporte"
+      },
       "filas": [
         {
           "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?",
@@ -198,10 +377,22 @@
           "pregunta": "¿Cuánto tarda la resolución y cómo evoluciona mes a mes?",
           "pagina": "SLA y resolución"
         },
-        { "pregunta": "¿Dónde se acumula el backlog y desde cuándo?", "pagina": "Backlog" },
-        { "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?", "pagina": "Flujo" },
-        { "pregunta": "¿Cuánto de la vida de un ticket es espera y no trabajo?", "pagina": "Tiempo en espera" },
-        { "pregunta": "¿Puedo confiar en el dato de hoy?", "pagina": "Calidad de datos" }
+        {
+          "pregunta": "¿Dónde se acumula el backlog y desde cuándo?",
+          "pagina": "Backlog"
+        },
+        {
+          "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?",
+          "pagina": "Flujo"
+        },
+        {
+          "pregunta": "¿Cuánto de la vida de un ticket es espera y no trabajo?",
+          "pagina": "Tiempo en espera"
+        },
+        {
+          "pregunta": "¿Puedo confiar en el dato de hoy?",
+          "pagina": "Calidad de datos"
+        }
       ]
     },
     "hallazgos": {
@@ -242,37 +433,113 @@
       "tituloReporte": "Reporte del proyecto 1, en vivo en Power BI",
       "altCaptura": "Página Resumen del reporte: SLA, tiempos de resolución y volumen, de marzo a mayo de 2016"
     },
-    "decisiones": {
-      "titulo": "Las decisiones que lo sostienen",
-      "etiquetaAdrs": "Registros de decisión:",
-      "filas": [
+    "arquitectura": {
+      "titulo": "Cómo está hecho",
+      "capas": [
         {
-          "titulo": "La fuente se sirve, no se lee",
-          "texto": "Un servicio en FastAPI reproduce el registro con su propio reloj, paginación por cursor y fallas inyectables (caídas, límites de peticiones, páginas parciales, cambios de esquema), y oculta los campos futuros de cada evento, así el pipeline enfrenta lo mismo que con una herramienta ITSM en vivo."
+          "etapa": "Fuente",
+          "nombre": "API ITSM simulada",
+          "tecnologia": "FastAPI, Docker",
+          "descripcion": "Sirve el registro público de incidentes como una API viva, con fallas incluidas."
         },
         {
-          "titulo": "La calidad puede frenar un lote",
-          "texto": "{reglas} reglas viven en una tabla de configuración con su severidad. Una regla que frena retiene el lote y el reporte queda en el último lote bueno; una que avisa publica y se ve en la página de calidad. Los eventos malos van a cuarentena con su motivo: {cuarentena} de {eventos}."
+          "etapa": "Ingesta",
+          "nombre": "Carga incremental",
+          "tecnologia": "Python",
+          "descripcion": "Trae solo lo que cambió, reintenta y audita cada lote."
         },
         {
-          "titulo": "Las cifras cuadran, o no se publica nada",
-          "texto": "Cada lote cuadra los conteos de filas entre capas. Con el registro completo cargado, las {cifrasControl} cifras de control acordadas antes de construir tienen que coincidir a dos decimales, y cualquier diferencia revierte la publicación entera. El modelo semántico se cuadra contra las mismas cifras."
+          "etapa": "Bronze",
+          "nombre": "Capa RAW",
+          "tecnologia": "SQL Server",
+          "descripcion": "Guarda cada versión de una fila, con su hash como clave."
+        },
+        {
+          "etapa": "Silver",
+          "nombre": "Limpieza y reglas",
+          "tecnologia": "T-SQL",
+          "descripcion": "{reglas} reglas deciden: frenar el lote o publicar y avisar."
+        },
+        {
+          "etapa": "Gold",
+          "nombre": "Modelo estrella",
+          "tecnologia": "SQL Server",
+          "descripcion": "{hechos} hechos y {dimensiones} dimensiones, cuadrados contra cifras de control."
+        },
+        {
+          "etapa": "Reporte",
+          "nombre": "Power BI",
+          "tecnologia": "PBIP, DAX, Deneb",
+          "descripcion": "{paginas} páginas, publicadas con un enlace público."
         }
-      ],
-      "altCalidad": "Página Calidad de datos del reporte: las reglas de calidad por capa con su resultado en el último lote, las cifras de control y un calendario de lotes diarios",
-      "pieCalidad": "La página Calidad de datos lista las cifras de control que cuentan incidentes; las que cuentan eventos se cuadran en la capa raw y en el hecho de transiciones."
-    },
-    "ingenieria": {
-      "titulo": "Ingeniería",
-      "filas": [
-        "CI en GitHub Actions con un gate de QA que da un veredicto GO o NO-GO por capa: GO en {capasGate} capas.",
-        "Pruebas unitarias y de integración con pytest; las del almacén despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado.",
-        "Un entorno reproducible: SQL Server 2022 y la API en Docker Compose, y un almacén que se despliega con scripts numerados que se pueden volver a correr sin cambiar nada.",
-        "Power BI como código: el reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer.",
-        "{adrs} registros de decisión de arquitectura, cada uno con su contexto, la decisión, las alternativas descartadas y las consecuencias."
       ]
     },
-    "stack": { "titulo": "Hecho con", "practicas": "Prácticas" },
+    "capacidades": {
+      "titulo": "Capacidad por capacidad",
+      "introduccion": "Lo que pidió cada capacidad en este proyecto: la decisión, la alternativa que descartó y dónde revisarlo.",
+      "etiquetas": {
+        "decision": "Decisión",
+        "alternativa": "Descartado",
+        "prueba": "Prueba",
+        "adrs": "Registros de decisión:",
+        "codigo": "Código:"
+      }
+    },
+    "evidencias": [
+      {
+        "construido": "Una API ITSM simulada con fallas reales, ingesta incremental por marca de agua y una capa raw que guarda cada versión de una fila por su hash.",
+        "decision": "Servir la fuente como una API viva, con su propio reloj y cursor, y cargarla por marca de agua con pasadas de refresco y barrido.",
+        "alternativa": "Leer el CSV directo no deja incrementos, paginación ni fallas que resolver; una recarga completa relee todo en cada corrida y no escala.",
+        "detalle": "Un servicio en FastAPI reproduce el registro con su propio reloj, paginación por cursor y fallas inyectables (caídas, límites de peticiones, páginas parciales, cambios de esquema), y oculta los campos futuros de cada evento, así el pipeline enfrenta lo mismo que con una herramienta ITSM en vivo. Un proceso en Python lee los eventos nuevos por marca de agua, reintenta ante errores 5xx y 429, y guarda cada versión de una fila por su hash sha256. Cada corrida es un lote, auditado paso a paso.",
+        "pruebaCifra": "{eventos} eventos",
+        "pruebaTexto": "en {lotes} lotes diarios",
+        "etiquetaGrafico": "Incidentes abiertos por mes, de febrero de 2016 a febrero de 2017: la mayoría de marzo a mayo de 2016, después una cola larga"
+      },
+      {
+        "construido": "{reglas} reglas declarativas en T-SQL, del contrato de esquema y la frescura al volumen y los dominios, que frenan el lote o avisan, con una cuarentena que guarda el motivo.",
+        "decision": "Un lote que rompe una regla que frena no se publica, y el reporte queda en el último lote bueno.",
+        "alternativa": "Publicar igual y marcar el problema en el reporte mostraría una cifra que la regla dice que no es confiable.",
+        "detalle": "{reglas} reglas viven en una tabla de configuración con su severidad. Una regla que frena retiene el lote y el reporte queda en el último lote bueno; una que avisa publica y se ve en la página de calidad. Los eventos malos van a cuarentena con su motivo: {cuarentena} de {eventos}.",
+        "pruebaCifra": "{lotesFrenados} lotes frenados",
+        "pruebaTexto": "{cuarentena} eventos en cuarentena; {reglasAvisa} reglas avisan, en ámbar",
+        "etiquetaGrafico": "Las reglas de calidad del último lote: {reglasAvisa} avisan, ninguna frena el lote",
+        "captura": {
+          "alt": "Página Calidad de datos del reporte: las reglas de calidad por capa con su resultado en el último lote, las cifras de control y un calendario de lotes diarios",
+          "pie": "La página Calidad de datos lista las cifras de control que cuentan incidentes; las que cuentan eventos se cuadran en la capa raw y en el hecho de transiciones."
+        }
+      },
+      {
+        "construido": "Un modelo estrella con {hechos} tablas de hechos y {dimensiones} dimensiones, y cifras de control acordadas antes de construir.",
+        "decision": "Gold se reconstruye dentro de la transacción de publicación, y las cifras de control se miden antes del commit.",
+        "alternativa": "Medir las cifras de control después del commit dejaría publicado un gold que no cuadra.",
+        "detalle": "Un modelo estrella en SQL Server: {hechos} tablas de hechos con el grano escrito, {dimensiones} dimensiones con claves estables y medidas DAX definidas una sola vez en TMDL. Cada lote cuadra los conteos de filas entre capas. Con el registro completo cargado, las {cifrasControl} cifras de control acordadas antes de construir tienen que coincidir a dos decimales, y cualquier diferencia revierte la publicación entera. El modelo semántico se cuadra contra las mismas cifras.",
+        "pruebaCifra": "{cifrasControl} de {cifrasControl} cifras de control",
+        "pruebaTexto": "cuadradas a dos decimales",
+        "etiquetaGrafico": "Modelo estrella: {hechos} tablas de hechos unidas a {dimensiones} dimensiones"
+      },
+      {
+        "construido": "Un reporte de Power BI de {paginas} páginas guardado como código, con visuales Deneb y HTML alimentados por medidas y una capa de cómo leer en cada página.",
+        "decision": "Publicar un snapshot en import con Publish to Web, para que el reporte abra sin cuenta.",
+        "alternativa": "Un gateway con refresco programado obligaría a tener una PC encendida y expondría el SQL Server local, para una fuente que no cambia.",
+        "detalle": "El reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer. Cada página abre con el hallazgo como título, así un gerente tiene la respuesta antes de leer el gráfico, y una página de calidad de datos muestra lo que marcaron las reglas. Un modo claro y uno oscuro cambian el chrome de la página con bookmarks, y los colores de cada visual salen de medidas.",
+        "pruebaCifra": "{paginas} páginas",
+        "pruebaTexto": "en vivo, con un enlace público",
+        "etiquetaGrafico": "Detalle de la página de resumen del reporte"
+      },
+      {
+        "construido": "Un gate de QA con veredicto GO o NO-GO por capa, CI en cada pull request, linters, pruebas y el almacén en un contenedor.",
+        "decision": "El veredicto se define una sola vez, en el gate: el CI corre los linters públicos y el gate local suma los propios.",
+        "alternativa": "Escribir el veredicto en el YAML del workflow dejaría dos definiciones de GO, una para el CI y otra para la máquina, que divergen.",
+        "detalle": "El CI en GitHub Actions corre el gate en cada pull request. Las pruebas unitarias y de integración corren con pytest; las del almacén despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado. SQL Server 2022 y la API corren en Docker Compose, y el almacén se despliega con scripts numerados que se pueden volver a correr sin cambiar nada. {adrs} registros de decisión de arquitectura guardan el contexto, la decisión, las alternativas descartadas y las consecuencias.",
+        "pruebaCifra": "GO en {capasGate} capas",
+        "pruebaTexto": "en cada cambio",
+        "etiquetaGrafico": "Capas del gate de QA con su veredicto GO"
+      }
+    ],
+    "stack": {
+      "titulo": "Hecho con",
+      "practicas": "Prácticas"
+    },
     "documentacion": {
       "titulo": "Documentación",
       "nota": "La documentación técnica está en español.",
@@ -283,6 +550,13 @@
         "Plan de construcción",
         "Registros de decisión"
       ]
+    },
+    "atribucion": {
+      "prefijo": "Datos:",
+      "titulo": "Incident management process enriched event log",
+      "autoria": "Amaral, Fantinato y Peres (2018), UCI Machine Learning Repository",
+      "licencia": "CC BY 4.0",
+      "cambios": "Cifras y reporte agregados a partir de él por el proyecto 1."
     }
   }
 }

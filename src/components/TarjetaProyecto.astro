@@ -1,0 +1,233 @@
+---
+// Propósito : presenta un proyecto en el inicio: su clave, su nombre y su pregunta de negocio, las dos primeras
+//             cifras de su caso, los enlaces al caso, al reporte y al código, las capacidades que prueba y su
+//             portada con la atribución de los datos. La clave y el nombre viajan al caso con la transición.
+// Entradas  : las props idioma, id (el proyecto en la colección proyectos) y textos (las etiquetas de la sección de
+//             proyectos del inicio); la taxonomía de capacidades; las cifras de src/datos/p1.json.
+// Salidas   : la tarjeta del proyecto, un article con su encabezado h3.
+
+import { Picture } from "astro:assets";
+
+import Atribucion from "./Atribucion.astro";
+import Cifra from "./Cifra.astro";
+import { agruparPorCapacidad } from "../i18n/capacidades.mjs";
+import { cifraP1, sufijoDeUnidad } from "../i18n/cifras.mjs";
+import { capacidadesDelSitio, proyectoDe } from "../i18n/contenido.mjs";
+import { rutasDeProyecto } from "../i18n/textos.mjs";
+
+// Anchos que se publican de la portada y el ancho que ocupa en cada pantalla, para que el navegador elija.
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
+const TAMANOS_CAPTURA = "(max-width: 1000px) calc(100vw - 3rem), 44rem";
+// La tarjeta resume el caso con las dos primeras cifras de su encabezado.
+const CIFRAS_EN_TARJETA = 2;
+
+/**
+ * @type {{
+ *   idioma: "en" | "es",
+ *   id: string,
+ *   textos: { leerCaso: string, tableroVivo: string, codigo: string, capacidades: string },
+ * }}
+ */
+const { idioma, id, textos } = Astro.props;
+const proyecto = await proyectoDe(id);
+const { comun } = proyecto;
+const caso = idioma === "es" ? proyecto.es : proyecto.en;
+const rutaCaso = rutasDeProyecto(id)[idioma];
+const cifras = comun.cifras.slice(0, CIFRAS_EN_TARJETA).map((cifra, posicion) => ({
+  valor: cifraP1(cifra.id),
+  sufijo: cifra.unidad ? sufijoDeUnidad(cifra.unidad, idioma) : "",
+  detalle: caso.cifras[posicion],
+}));
+const enlaces = [
+  { texto: textos.leerCaso, url: rutaCaso },
+  ...(comun.reporte ? [{ texto: textos.tableroVivo, url: comun.reporte }] : []),
+  { texto: textos.codigo, url: comun.repo },
+];
+const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...proyecto }], idioma).map(
+  (capacidad) => ({ nombre: capacidad.nombre, url: `${rutaCaso}#${capacidad.id}` }),
+);
+---
+
+<article class="proyecto" aria-labelledby={`titulo-${id}`} data-revelar>
+  <div class="sube">
+    <p class="clave transicion" style={`--transicion: clave-${id}`}>
+      {comun.clave}
+    </p>
+    <h3 id={`titulo-${id}`} class="transicion" style={`--transicion: titulo-${id}`}>
+      {caso.nombre}
+    </h3>
+    <p class="pregunta">{caso.pregunta}</p>
+    <dl class="cifras">
+      {cifras.map((cifra) => (
+        <div>
+          <dt>
+            <Cifra valor={cifra.valor} idioma={idioma} />
+            {cifra.sufijo}
+          </dt>
+          <dd>{cifra.detalle}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="enlaces">
+      {enlaces.map((enlace) => (
+        <a class="subraya" href={enlace.url}>
+          {enlace.texto}
+        </a>
+      ))}
+    </p>
+    <p class="capacidades">
+      <span>{textos.capacidades}</span>
+      {capacidades.map((capacidad) => (
+        <a class="chip" href={capacidad.url}>
+          {capacidad.nombre}
+        </a>
+      ))}
+    </p>
+  </div>
+  <figure class="captura sube" style="--orden: 1">
+    <div class="marco">
+      <Picture
+        src={comun.portada}
+        alt={caso.demo.altCaptura}
+        widths={ANCHOS_CAPTURA}
+        sizes={TAMANOS_CAPTURA}
+        formats={["webp"]}
+        fallbackFormat="png"
+      />
+    </div>
+    <figcaption>
+      <Atribucion idioma={idioma} id={id} />
+    </figcaption>
+  </figure>
+</article>
+
+<style>
+  .proyecto {
+    display: grid;
+    grid-template-columns: minmax(0, 28.75rem) minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .clave {
+    margin: 0;
+    color: var(--color-tinta-tenue);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+  }
+
+  h3 {
+    margin: 6px 0 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  .pregunta {
+    margin: var(--espacio-4) 0 0;
+    color: var(--color-tinta-suave);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .cifras {
+    margin: var(--espacio-6) 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .cifras div {
+    padding-top: 10px;
+    border-top: 1px solid var(--color-linea-marco);
+  }
+
+  dt {
+    font-size: 1.625rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--color-tinta-suave);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .enlaces {
+    margin: 1.75rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2) 1.375rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .capacidades {
+    margin: var(--espacio-6) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .capacidades span {
+    margin-right: var(--espacio-1);
+  }
+
+  .chip {
+    padding: 4px 10px;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: 999px;
+    color: var(--color-tinta-suave);
+    text-decoration: none;
+    transition:
+      border-color var(--duracion-corta) var(--curva-salida),
+      color var(--duracion-corta) var(--curva-salida);
+  }
+
+  .chip:hover {
+    border-color: var(--color-contexto);
+    color: var(--color-tinta);
+  }
+
+  .captura {
+    margin: 0;
+    align-self: start;
+  }
+
+  .marco {
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .captura :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform 900ms var(--curva-salida);
+  }
+
+  .captura:hover :global(img) {
+    transform: scale(1.015);
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1000px) {
+    .proyecto {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--espacio-8);
+    }
+  }
+</style>
