@@ -25,16 +25,13 @@ export function rutasDeProyecto(id) {
 }
 
 export const ENLACES = {
-  repoP1: "https://github.com/jurgen0609/itsm-analytics-e2e",
-  reporteP1:
-    "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
   perfilGithub: "https://github.com/jurgen0609",
   perfilLinkedin: "https://www.linkedin.com/in/jurgenmaldonado",
   correo: "contacto@jurgenmaldonado.com",
 };
 
 // Anclas de las secciones del inicio, compartidas por la cabecera y los componentes.
-export const ANCLAS = { stack: "stack", proyectos: "proyectos", contacto: "contacto" };
+export const ANCLAS = { stack: "stack", capacidades: "capacidades", proyectos: "proyectos", contacto: "contacto" };
 
 export const TEXTOS = {
   en: {

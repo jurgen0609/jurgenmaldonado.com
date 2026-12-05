@@ -1,0 +1,22 @@
+---
+// Propósito : dibuja el mini gráfico que acompaña la prueba de una capacidad, según el valor de su campo grafico.
+// Entradas  : las props grafico (uno de GRAFICOS en src/content.config.mjs) y etiqueta (el texto para el lector de
+//             pantalla, ya con sus cifras).
+// Salidas   : el componente del gráfico. Va un render condicional por valor: un mapa de componentes indexado por
+//             el string no tipa en astro check (ts7053).
+
+import Barras from "./graficos/Barras.astro";
+import Estrella from "./graficos/Estrella.astro";
+import Gate from "./graficos/Gate.astro";
+import Recorte from "./graficos/Recorte.astro";
+import Reglas from "./graficos/Reglas.astro";
+
+/** @type {{ grafico: string, etiqueta: string }} */
+const { grafico, etiqueta } = Astro.props;
+---
+
+{grafico === "barras" && <Barras etiqueta={etiqueta} />}
+{grafico === "reglas" && <Reglas etiqueta={etiqueta} />}
+{grafico === "estrella" && <Estrella etiqueta={etiqueta} />}
+{grafico === "captura" && <Recorte etiqueta={etiqueta} />}
+{grafico === "gate" && <Gate etiqueta={etiqueta} />}

@@ -26,8 +26,9 @@ const CASOS = {
 };
 // Presupuesto de docs/marca.md: 30 kB de JavaScript comprimido por página.
 const PRESUPUESTO_JS_BYTES = 30 * 1024;
-// Las cifras de P1 que el inicio muestra con su valor final en el HTML.
-const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "p90Horas", "eventos", "reglas", "lotes"];
+// Las cifras de P1 que el inicio muestra con su valor final en el HTML: las dos de la tarjeta del proyecto y las de
+// la prueba de Data Engineering y de Data Quality.
+const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "eventos", "lotes", "reglas", "cuarentena"];
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
 const PROYECTO = JSON.parse(

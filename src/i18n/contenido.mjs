@@ -44,11 +44,11 @@ export async function capacidadesDelSitio() {
 
 /**
  * Lee todos los proyectos, cada uno con su id, en la forma que recibe agruparPorCapacidad.
- * @returns los proyectos validados por el esquema de la colección, ordenados por id.
+ * @returns los proyectos validados por el esquema de la colección, en el orden de su clave (P1, P2 y P10).
  */
 export async function proyectosDelSitio() {
   const entradas = await getCollection("proyectos");
   return entradas
     .map((entrada) => ({ id: entrada.id, ...entrada.data }))
-    .sort((uno, otro) => uno.id.localeCompare(otro.id));
+    .sort((uno, otro) => uno.comun.clave.localeCompare(otro.comun.clave, "en", { numeric: true }));
 }

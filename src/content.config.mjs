@@ -12,25 +12,13 @@ import { z } from "astro/zod";
 
 import CAPACIDADES from "./content/capacidades.json" with { type: "json" };
 
-// Las capas de la arquitectura de P1 y las etapas de la tabla: fuente, ingesta, bronze, silver, gold y reporte.
-const CAPAS_P1 = 6;
-const ETAPAS = 5;
 const DATOS_DEL_RESUMEN = 3;
+// Los mini gráficos que acompañan la prueba de una capacidad en el inicio.
 const GRAFICOS = ["barras", "reglas", "estrella", "captura", "gate"];
 
 const texto = z.string().min(1);
 
 const capa = z.object({ etapa: texto, nombre: texto, tecnologia: texto, descripcion: texto });
-
-const etapa = z.object({
-  nombre: texto,
-  tecnico: texto,
-  negocio: texto,
-  pruebaCifra: texto,
-  pruebaTexto: texto,
-  grafico: z.enum(GRAFICOS),
-  etiquetaGrafico: texto,
-});
 
 const dato = z.object({ valor: z.number().optional(), cifra: texto, detalle: texto });
 
@@ -57,23 +45,21 @@ const inicio = defineCollection({
       tituloPracticas: texto,
       notaLogos: texto,
     }),
-    proyecto: z.object({
+    // Solo los textos de las secciones: las tarjetas se arman desde las colecciones capacidades y proyectos.
+    capacidades: z.object({
       seccion: texto,
-      nombre: texto,
-      pregunta: texto,
-      detalleSla: texto,
-      detalleMediana: texto,
+      titulo: texto,
+      introduccion: texto,
+      etiquetas: z.object({ construido: texto, decision: texto, alternativa: texto, prueba: texto }),
+      verEn: texto,
+    }),
+    proyectos: z.object({
+      seccion: texto,
+      titulo: texto,
       leerCaso: texto,
       tableroVivo: texto,
       codigo: texto,
-      altCaptura: texto,
-      fuenteDatos: z.object({ prefijo: texto, titulo: texto, autoria: texto, licencia: texto, cambios: texto }),
-    }),
-    arquitectura: z.object({ titulo: texto, capas: z.array(capa).length(CAPAS_P1) }),
-    etapas: z.object({
-      titulo: texto,
-      columnas: z.object({ etapa: texto, tecnico: texto, negocio: texto, prueba: texto }),
-      filas: z.array(etapa).length(ETAPAS),
+      capacidades: texto,
     }),
     contacto: z.object({ pregunta: texto }),
   }),

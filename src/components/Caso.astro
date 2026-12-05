@@ -152,8 +152,8 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     </div>
   )}
 
-  <div class="bloque bloque-arquitectura">
-    <Arquitectura idioma={idioma} id={id} nivel="h2" />
+  <div class="bloque">
+    <Arquitectura idioma={idioma} id={id} />
   </div>
 
   <div class="bloque">
@@ -375,11 +375,6 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     color: var(--color-tinta-tenue);
     font-size: var(--texto-xs);
     line-height: 1.5;
-  }
-
-  /* Arquitectura trae su propio margen superior, pensado para el inicio: aquí el margen lo da el bloque. */
-  .bloque-arquitectura :global(.arquitectura) {
-    margin-top: 0;
   }
 
   .documentos {

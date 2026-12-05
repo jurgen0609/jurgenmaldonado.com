@@ -1,22 +1,21 @@
 ---
 // Propósito : muestra cómo está construido un proyecto: sus capas de la fuente al reporte, unidas por una vía.
-// Entradas  : las props idioma, id (el proyecto en la colección proyectos) y nivel (h2 donde es una sección propia;
-//             h3 por defecto); la arquitectura del proyecto, con las cifras de P1 por marcador.
+// Entradas  : las props idioma e id (el proyecto en la colección proyectos); la arquitectura del proyecto, con las
+//             cifras de P1 por marcador.
 // Salidas   : la lista ordenada de capas; en horizontal en pantallas anchas y en vertical bajo 760 px. El carril
 //             lleva el paquete que anima src/styles/movimiento.css.
 
 import { rellenar } from "../i18n/cifras.mjs";
 import { proyectoDe } from "../i18n/contenido.mjs";
 
-/** @type {{ idioma: "en" | "es", id: string, nivel?: "h2" | "h3" }} */
-const { idioma, id, nivel } = Astro.props;
-const Titulo = nivel === "h2" ? "h2" : "h3";
+/** @type {{ idioma: "en" | "es", id: string }} */
+const { idioma, id } = Astro.props;
 const proyecto = await proyectoDe(id);
 const { arquitectura } = idioma === "es" ? proyecto.es : proyecto.en;
 ---
 
 <div class="arquitectura">
-  <Titulo class:list={["titulo", { "titulo-seccion": Titulo === "h2" }]}>{arquitectura.titulo}</Titulo>
+  <h2>{arquitectura.titulo}</h2>
   <div class="recorrido" data-revelar>
     <div class="via" aria-hidden="true"></div>
     <div class="carril" aria-hidden="true">
@@ -37,19 +36,10 @@ const { arquitectura } = idioma === "es" ? proyecto.es : proyecto.en;
 </div>
 
 <style>
-  .arquitectura {
-    margin-top: var(--espacio-16);
-  }
-
-  .titulo {
+  h2 {
     margin: 0;
-    font-size: 1.375rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .titulo-seccion {
     font-size: var(--texto-2xl);
+    font-weight: 600;
     letter-spacing: var(--tracking-titulo);
     line-height: 1.15;
   }
