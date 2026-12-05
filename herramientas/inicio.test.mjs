@@ -1,6 +1,6 @@
 // Propósito : prueba el contenido del inicio: que cada cifra de P1 coincida con su evidencia y que las series
 //             cuadren con esas cifras.
-// Entradas  : src/datos/p1.json del repo.
+// Entradas  : src/datos/p1.json y src/content/inicio.json del repo.
 // Salidas   : el resultado de node --test; falla si una cifra no coincide con su evidencia.
 // Ejecución : npm test; solo lee, se puede repetir. La comparación con el repo de P1 la hace el gate local.
 
@@ -8,10 +8,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { formatearCifra, rellenar } from "../src/i18n/cifras.mjs";
 import { COMMIT_P1, RUTA_DATOS_P1, numeroDeMuestra } from "./datos-p1.mjs";
 
 const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
 const CIFRAS = Object.entries(DATOS_P1.cifras);
+const INICIO = JSON.parse(readFileSync(new URL("../src/content/inicio.json", import.meta.url), "utf8"));
+const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Calcula el valor que una evidencia prueba, según su forma.
@@ -56,4 +59,73 @@ test("la serie mensual de incidentes no está vacía y viene en orden", () => {
   const meses = DATOS_P1.series.abiertosPorMes.map((fila) => fila.mes);
   assert.ok(meses.length > 0);
   assert.deepEqual(meses, [...meses].sort());
+});
+
+/**
+ * Reduce un valor del contenido a su forma: las claves de cada objeto y el largo de cada lista, sin los textos.
+ * @param {unknown} valor - un nodo del contenido.
+ * @returns {unknown} la forma del nodo.
+ */
+function formaDe(valor) {
+  if (Array.isArray(valor)) {
+    return valor.map(formaDe);
+  }
+  if (valor && typeof valor === "object") {
+    return Object.fromEntries(Object.entries(valor).map(([clave, hijo]) => [clave, formaDe(hijo)]));
+  }
+  return typeof valor;
+}
+
+/**
+ * Lista los textos del contenido con su ruta, para comparar los dos idiomas campo a campo.
+ * @param {unknown} valor - un nodo del contenido.
+ * @param {string} ruta - la ruta del nodo.
+ * @returns {[string, string][]} pares de ruta y texto.
+ */
+function listarTextos(valor, ruta = "") {
+  if (typeof valor === "string") {
+    return [[ruta, valor]];
+  }
+  if (valor && typeof valor === "object") {
+    return Object.entries(valor).flatMap(([clave, hijo]) => listarTextos(hijo, `${ruta}.${clave}`));
+  }
+  return [];
+}
+
+const marcadoresDe = (texto) => [...texto.matchAll(/\{(\w+)\}/g)].map((coincidencia) => coincidencia[1]).sort();
+
+test("el inicio tiene la misma forma en inglés y en español", () => {
+  assert.deepEqual(Object.keys(INICIO).sort(), ["en", "es"]);
+  assert.deepEqual(formaDe(INICIO.es), formaDe(INICIO.en));
+});
+
+test("cada texto lleva los mismos marcadores en los dos idiomas, y cada marcador es una cifra de P1", () => {
+  const textosEs = new Map(listarTextos(INICIO.es));
+  for (const [ruta, textoEn] of listarTextos(INICIO.en)) {
+    assert.deepEqual(marcadoresDe(textosEs.get(ruta)), marcadoresDe(textoEn), `marcadores distintos en ${ruta}`);
+    for (const id of marcadoresDe(textoEn)) {
+      assert.ok(id in DATOS_P1.cifras, `{${id}} no es una cifra de P1, en ${ruta}`);
+    }
+  }
+});
+
+test("ninguna cifra de P1 de dos o más dígitos está escrita a mano en el contenido", () => {
+  const cifrasLargas = CIFRAS.map(([, { valor }]) => valor).filter(
+    (valor) => String(valor).replace(".", "").length > 1,
+  );
+  const formas = cifrasLargas.flatMap((valor) => [formatearCifra(valor, "en"), formatearCifra(valor, "es")]);
+  for (const [ruta, texto] of [...listarTextos(INICIO.en), ...listarTextos(INICIO.es)]) {
+    for (const forma of formas) {
+      // Un porcentaje como «el 10 % más lento» describe un percentil, no una cifra de P1.
+      const patron = new RegExp(`(^|[^\\d.,])${escaparRegex(forma)}(?!\\d|\\s?%)`);
+      assert.ok(!patron.test(texto), `${forma} a mano en ${ruta}`);
+    }
+  }
+});
+
+test("las cifras salen con los separadores de cada idioma", () => {
+  assert.equal(formatearCifra(141712, "en"), "141,712");
+  assert.equal(formatearCifra(141712, "es"), "141.712");
+  assert.equal(formatearCifra(66.2, "es"), "66,2");
+  assert.equal(rellenar("{eventos} events", "en"), "141,712 events");
 });
