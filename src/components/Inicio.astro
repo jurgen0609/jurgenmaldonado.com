@@ -1,0 +1,34 @@
+---
+// Propósito : compone el inicio en un idioma: la primera vista con el resumen, y el contacto.
+// Entradas  : la prop idioma (en o es); cada componente lee su sección de la colección inicio.
+// Salidas   : las secciones del inicio, en el orden del canvas v3.
+
+import Contacto from "./Contacto.astro";
+import Resumen from "./Resumen.astro";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+---
+
+<section class="primera-vista" aria-labelledby="titulo-inicio">
+  <Resumen idioma={idioma} />
+</section>
+
+<Contacto idioma={idioma} />
+
+<style>
+  .primera-vista {
+    padding: var(--espacio-16) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 29rem) minmax(0, 1fr);
+    gap: var(--espacio-12);
+    align-items: start;
+  }
+
+  @media (max-width: 1000px) {
+    .primera-vista {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--espacio-12);
+    }
+  }
+</style>

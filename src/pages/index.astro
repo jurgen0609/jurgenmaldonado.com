@@ -1,13 +1,13 @@
 ---
 // Propósito : publica el inicio en inglés, idioma principal del sitio, en la raíz.
-// Entradas  : los textos en inglés de src/i18n/textos.mjs.
+// Entradas  : el contenido en inglés de la colección inicio y los textos de src/i18n/textos.mjs.
 // Salidas   : dist/index.html.
 
 import Base from "../layouts/Base.astro";
-import Presentacion from "../components/Presentacion.astro";
+import Inicio from "../components/Inicio.astro";
 import { RUTAS_INICIO } from "../i18n/textos.mjs";
 ---
 
 <Base idioma="en" rutas={RUTAS_INICIO}>
-  <Presentacion idioma="en" />
+  <Inicio idioma="en" />
 </Base>

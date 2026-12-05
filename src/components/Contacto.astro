@@ -1,0 +1,71 @@
+---
+// Propósito : cierra el inicio con la invitación a escribir, el correo y los perfiles públicos.
+// Entradas  : la prop idioma; la sección contacto de la colección inicio en ese idioma.
+// Salidas   : la sección de contacto, con el ancla que usa el resto de la página.
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { ANCLAS, ENLACES } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { contacto } = await contenidoDe(idioma);
+---
+
+<section class="contacto" id={ANCLAS.contacto} aria-labelledby="titulo-contacto">
+  <div>
+    <h2 id="titulo-contacto">{contacto.pregunta}</h2>
+    <p>
+      <a class="subraya" href={`mailto:${ENLACES.correo}`}>
+        {ENLACES.correo}
+      </a>
+    </p>
+  </div>
+  <ul>
+    <li>
+      <a class="enlace-nav" href={ENLACES.perfilLinkedin}>
+        LinkedIn
+      </a>
+    </li>
+    <li>
+      <a class="enlace-nav" href={ENLACES.perfilGithub}>
+        GitHub
+      </a>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .contacto {
+    margin-top: var(--espacio-24);
+    padding: var(--espacio-12) 0 var(--espacio-16);
+    border-top: 1px solid var(--color-linea);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--espacio-8);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: var(--espacio-3) 0 0;
+    font-size: var(--texto-base);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--espacio-6);
+    list-style: none;
+    font-size: var(--texto-sm);
+  }
+</style>

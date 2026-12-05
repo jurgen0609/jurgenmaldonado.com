@@ -1,0 +1,124 @@
+---
+// Propósito : muestra el resumen de la primera vista: rol y ciudad, titular, párrafo, tres datos y dos acciones.
+// Entradas  : la prop idioma; la sección resumen de la colección inicio en ese idioma.
+// Salidas   : el bloque del resumen; el titular va palabra por palabra, para que lo anime el CSS de movimiento.
+
+import Cifra from "./Cifra.astro";
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { ANCLAS, ENLACES } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { resumen } = await contenidoDe(idioma);
+const palabras = resumen.titular.split(" ");
+---
+
+<div class="resumen">
+  <p class="ubicacion entra">{resumen.ubicacion}</p>
+  <h1 id="titulo-inicio">
+    {palabras.map((palabra, orden) => (
+      <>
+        <span class="palabra" style={`--orden: ${orden}`}>
+          {palabra}
+        </span>{" "}
+      </>
+    ))}
+  </h1>
+  <p class="parrafo entra" style="--orden: 1">
+    {resumen.parrafo}
+  </p>
+  <dl class="datos entra" style="--orden: 2">
+    {resumen.datos.map((dato) => (
+      <div>
+        <dt>
+          {dato.valor !== undefined && <Cifra valor={dato.valor} idioma={idioma} />}
+          {dato.cifra}
+        </dt>
+        <dd>{dato.detalle}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="acciones entra" style="--orden: 3">
+    <a class="boton" href={`#${ANCLAS.proyectos}`}>
+      {resumen.accionPrincipal}
+    </a>
+    <a class="subraya" href={`mailto:${ENLACES.correo}`}>
+      {resumen.accionSecundaria}
+    </a>
+  </p>
+</div>
+
+<style>
+  .resumen {
+    padding-top: var(--espacio-2);
+  }
+
+  .ubicacion {
+    margin: 0;
+    color: var(--color-tinta-tenue);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-sm);
+  }
+
+  h1 {
+    margin: var(--espacio-4) 0 0;
+    font-size: var(--texto-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.04;
+  }
+
+  .palabra {
+    display: inline-block;
+  }
+
+  .parrafo {
+    margin: var(--espacio-6) 0 0;
+    max-width: var(--ancho-lectura);
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-lg);
+    line-height: 1.55;
+  }
+
+  .datos {
+    margin: var(--espacio-8) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espacio-6);
+  }
+
+  .datos div {
+    padding-top: var(--espacio-3);
+    border-top: 1px solid var(--color-linea-marco);
+  }
+
+  dt {
+    font-size: var(--texto-xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: var(--espacio-1) 0 0;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.45;
+  }
+
+  .acciones {
+    margin: var(--espacio-8) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-6);
+    font-weight: 500;
+  }
+
+  @media (max-width: 480px) {
+    .datos {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--espacio-4);
+    }
+  }
+</style>

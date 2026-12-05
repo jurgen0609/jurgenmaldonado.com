@@ -1,0 +1,25 @@
+---
+// Propósito : muestra una cifra que puede contar hasta su valor al entrar en pantalla, con el valor final en el HTML
+//             para quien no tiene JavaScript y para el lector de pantalla.
+// Entradas  : las props valor (el número) e idioma (en o es).
+// Salidas   : un span con la cifra visible, que anima src/scripts/movimiento.mjs, y su texto para el lector.
+
+import { formatearCifra } from "../i18n/cifras.mjs";
+
+/** @type {{ valor: number, idioma: string }} */
+const { valor, idioma } = Astro.props;
+const texto = formatearCifra(valor, idioma);
+---
+
+<span class="cifra">
+  <span aria-hidden="true" data-cuenta={valor} data-idioma={idioma}>
+    {texto}
+  </span>
+  <span class="solo-lector">{texto}</span>
+</span>
+
+<style>
+  .cifra {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

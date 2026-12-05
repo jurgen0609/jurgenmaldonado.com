@@ -12,3 +12,6 @@ cache = false
 
 # Un directorio enlazado (/es/) vale si tiene su index.html, como lo sirve Workers.
 index_files = ["index.html"]
+
+# LinkedIn responde 999 a todo cliente automático aunque el perfil exista: se revisa a mano.
+exclude = ['^https://www\.linkedin\.com/']
