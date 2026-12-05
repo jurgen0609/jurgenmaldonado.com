@@ -5,11 +5,9 @@
 //             etiquetaResto (el nombre del resto en la apilada) e idioma.
 // Salidas   : una lista de barras o una barra apilada con su leyenda; sin JavaScript.
 
-import { cifraP1, formatearCifra, sufijoDeUnidad } from "../../i18n/cifras.mjs";
+import { armarBarras } from "../../i18n/barras.mjs";
 
-// Una escala de porcentaje llega a 100; la de máximo, a la barra más larga.
-const ESCALA_PORCENTAJE = 100;
-
+// astro check revisa el frontmatter como TypeScript y no aplica este JSDoc: el tipo de las barras lo da armarBarras.
 /**
  * @type {{
  *   hallazgo: { tipo: string, escala: string, barras: { id: string, unidad?: string }[] },
@@ -19,13 +17,7 @@ const ESCALA_PORCENTAJE = 100;
  * }}
  */
 const { hallazgo, etiquetas, etiquetaResto, idioma } = Astro.props;
-const valores = hallazgo.barras.map((barra) => cifraP1(barra.id));
-const tope = hallazgo.escala === "porcentaje" ? ESCALA_PORCENTAJE : Math.max(...valores);
-const barras = hallazgo.barras.map((barra, posicion) => ({
-  etiqueta: etiquetas[posicion],
-  ancho: `${((valores[posicion] / tope) * 100).toFixed(2)}%`,
-  texto: `${formatearCifra(valores[posicion], idioma)}${barra.unidad ? sufijoDeUnidad(barra.unidad, idioma) : ""}`,
-}));
+const barras = armarBarras(hallazgo, etiquetas, idioma);
 const esApilada = hallazgo.tipo === "apilada";
 ---
 

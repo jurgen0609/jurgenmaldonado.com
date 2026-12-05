@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { formatearCifra, rellenar } from "../src/i18n/cifras.mjs";
+import { armarBarras } from "../src/i18n/barras.mjs";
+import { formatearCifra, rellenar, sufijoDeUnidad } from "../src/i18n/cifras.mjs";
 import { COMMIT_P1, RUTA_DATOS_P1, numeroDeMuestra } from "./datos-p1.mjs";
 
 const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
@@ -185,4 +186,19 @@ test("las cifras salen con los separadores de cada idioma", () => {
   assert.equal(formatearCifra(141712, "es"), "141.712");
   assert.equal(formatearCifra(66.2, "es"), "66,2");
   assert.equal(rellenar("{eventos} events", "en"), "141,712 events");
+});
+
+test("las barras de un hallazgo se miden sobre su escala", () => {
+  const porcentaje = armarBarras({ tipo: "barras", escala: "porcentaje", barras: [{ id: "pctSla" }] }, ["a"], "en");
+  assert.equal(porcentaje[0].ancho, `${DATOS_P1.cifras.pctSla.valor.toFixed(2)}%`);
+  const maximo = armarBarras(
+    { tipo: "barras", escala: "maximo", barras: [{ id: "medianaHoras", unidad: "horas" }, { id: "mediaHoras" }] },
+    ["a", "b"],
+    "es",
+  );
+  assert.equal(maximo[1].ancho, "100.00%");
+  assert.equal(
+    maximo[0].texto,
+    `${formatearCifra(DATOS_P1.cifras.medianaHoras.valor, "es")}${sufijoDeUnidad("horas", "es")}`,
+  );
 });
