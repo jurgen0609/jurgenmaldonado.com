@@ -1,10 +1,12 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
-//             las 9 prácticas y las cifras finales de P1; que cada caso traiga sus cifras y sus barras y la demo
-//             como enlace, sin iframe; que toda página atribuya los datos de P1 y quepa en el presupuesto de
+//             las 9 prácticas y las cifras finales de P1, una tarjeta por capacidad con evidencia, sin medidores
+//             ni estrellas, con enlaces a anclas que existen en el caso, y sin la arquitectura; que cada caso traiga
+//             sus cifras, sus barras, la arquitectura una vez, un bloque por capacidad y la demo como enlace, sin
+//             iframe; que toda página atribuya los datos de P1 y quepa en el presupuesto de
 //             JavaScript, que traiga en su pie el correo y los perfiles y en línea el opt-in de la transición entre
 //             páginas, y que cada página tenga su par en el otro idioma, enlazado con hreflang.
-// Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json y
-//             src/content/proyectos/itsm-analytics-e2e.json.
+// Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json,
+//             src/content/capacidades.json y src/content/proyectos/*.json.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -14,8 +16,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
+import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
-import { ENLACES, PROYECTO_P1 } from "../src/i18n/textos.mjs";
+import { ENLACES, PROYECTO_P1, rutasDeProyecto } from "../src/i18n/textos.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -31,9 +34,19 @@ const PRESUPUESTO_JS_BYTES = 30 * 1024;
 const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "eventos", "lotes", "reglas", "cuarentena"];
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
-const PROYECTO = JSON.parse(
-  readFileSync(path.join(RAIZ, "src", "content", "proyectos", `${PROYECTO_P1}.json`), "utf8"),
-);
+const CARPETA_PROYECTOS = path.join(RAIZ, "src", "content", "proyectos");
+const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
+  .filter((archivo) => archivo.endsWith(".json"))
+  .map((archivo) => ({
+    id: archivo.replace(/\.json$/, ""),
+    ...JSON.parse(readFileSync(path.join(CARPETA_PROYECTOS, archivo), "utf8")),
+  }));
+const PROYECTO = PROYECTOS.find((proyecto) => proyecto.id === PROYECTO_P1);
+const CAPACIDADES = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "capacidades.json"), "utf8"));
+// Lo que se lee como autocalificación (ADR 0010): un medidor, una barra de progreso o estrellas.
+const PATRON_AUTOCALIFICACION = /<meter[\s>]|<progress[\s>]|role="(?:progressbar|meter|slider)"|[★☆]/;
+// Un enlace a la página de un proyecto con un ancla: /projects/<id>/#<ancla> o /es/proyectos/<id>/#<ancla>.
+const PATRON_ENLACE_AL_CASO = /href="((?:\/es\/proyectos|\/projects)\/([\w-]+)\/)#([\w-]+)"/g;
 
 /**
  * Lee una página del sitio construido.
@@ -170,6 +183,72 @@ for (const [idioma, archivo] of Object.entries(CASOS)) {
     const inicioDemo = html.indexOf("data-demo");
     assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
     assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${PROYECTO.comun.reporte}"`));
+  });
+}
+
+/**
+ * Recorta el HTML de una sección: desde el elemento que abre su id hasta su cierre.
+ * @param {string} html - el HTML de la página.
+ * @param {string} id - el id de la sección.
+ * @returns {string} el HTML de la sección.
+ */
+function seccionDe(html, id) {
+  const inicio = html.lastIndexOf("<section", html.indexOf(`id="${id}"`));
+  assert.ok(inicio >= 0 && html.includes(`id="${id}"`), `falta la sección ${id}`);
+  return html.slice(inicio, html.indexOf("</section>", inicio));
+}
+
+for (const [idioma, archivo] of Object.entries(PAGINAS)) {
+  const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma);
+
+  test(`${archivo} trae una tarjeta por capacidad con evidencia, y ninguna sin evidencia`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "capacidades");
+    // El HTML escapa el & de «BI & Visualization».
+    const titulos = [...seccion.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(([, titulo]) =>
+      titulo.replaceAll("&amp;", "&").trim(),
+    );
+    assert.deepEqual(
+      titulos,
+      vista.map((capacidad) => capacidad.nombre),
+    );
+    const sinEvidencia = CAPACIDADES.filter((capacidad) => !vista.some((visible) => visible.id === capacidad.id));
+    assert.ok(sinEvidencia.length > 0, "la prueba necesita una capacidad sin evidencia en la taxonomía");
+    for (const capacidad of sinEvidencia) {
+      assert.ok(!seccion.includes(`#${capacidad.id}"`), `sale ${capacidad.id}, que no tiene evidencia`);
+    }
+  });
+
+  test(`${archivo} no autocalifica: sin medidores, barras de progreso ni estrellas en las capacidades`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "capacidades");
+    assert.doesNotMatch(seccion, PATRON_AUTOCALIFICACION);
+  });
+
+  test(`${archivo} enlaza cada capacidad y cada chip a un ancla que existe en el caso del mismo idioma`, () => {
+    const enlaces = [...leerPagina(archivo).matchAll(PATRON_ENLACE_AL_CASO)];
+    assert.ok(enlaces.length >= vista.length, `solo hay ${enlaces.length} enlaces a un ancla del caso`);
+    for (const [, ruta, id, ancla] of enlaces) {
+      assert.equal(ruta, rutasDeProyecto(id)[idioma], `el enlace a ${ruta} no es del idioma ${idioma}`);
+      const caso = leerPagina(path.join(...ruta.split("/").filter(Boolean), "index.html"));
+      assert.ok(caso.includes(`id="${ancla}"`), `falta el ancla ${ancla} en ${ruta}`);
+    }
+  });
+
+  test(`${archivo} no repite el caso: sin la arquitectura ni las etapas`, () => {
+    const html = leerPagina(archivo);
+    assert.doesNotMatch(html, /class="arquitectura[\s"]/);
+    assert.doesNotMatch(html, /class="etapas[\s"]/);
+  });
+}
+
+for (const [idioma, archivo] of Object.entries(CASOS)) {
+  test(`${archivo} trae la arquitectura una sola vez y un bloque por capacidad, con su id, en orden`, () => {
+    const html = leerPagina(archivo);
+    assert.equal(html.match(/class="arquitectura[\s"]/g)?.length ?? 0, 1);
+    const seccion = seccionDe(html, "capacidades");
+    const ids = [...seccion.matchAll(/<li class="capacidad[^"]*"[^>]*id="([\w-]+)"/g)].map(([, id]) => id);
+    const esperados = agruparPorCapacidad(CAPACIDADES, [PROYECTO], idioma).map((capacidad) => capacidad.id);
+    assert.deepEqual(ids, esperados);
+    assert.doesNotMatch(seccion, PATRON_AUTOCALIFICACION);
   });
 }
 

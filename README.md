@@ -26,8 +26,10 @@ flowchart LR
   [`docs/marca.md`](docs/marca.md).
 - **Quality gates (CI):** `astro check`, ESLint and Prettier, design tokens in sync, contrast of 38 color
   pairs, unit tests (design system, content, capability evidence and project 1 figures against their evidence), two builds with the same sha256 fingerprint
-  of `dist/`, html-validate, tests over the built site (content without JavaScript, data attribution, the case
-  demo as a plain link, an English and Spanish pair for every page, and the JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
+  of `dist/`, html-validate, tests over the built site (content without JavaScript, one card per capability with evidence
+  and no meters or stars, links to anchors that exist in the case, the architecture only in the case, data
+  attribution, the case demo as a plain link, contact links in every footer, an English and Spanish pair for
+  every page, and the JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
   Lighthouse CI (90+ in all four categories, mobile) and gitleaks over the full history (one scoped exception, the public Power BI link, in
   [`.gitleaks.toml`](.gitleaks.toml)).
 - **Branch protection:** a ruleset with no bypass ([`docs/github/ruleset-main.json`](docs/github/ruleset-main.json)).
