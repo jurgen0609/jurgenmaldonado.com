@@ -264,6 +264,52 @@
         "codigo": "VO01",
         "avisa": false
       }
+    ],
+    "capasGate": [
+      {
+        "nombre": "estilo",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "unitarias",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "integracion",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "reglas_frena",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "cifra_control",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "cuadre_modelo",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "reporte",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "seguridad",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "documentacion",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "propios",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "bpa",
+        "veredicto": "OK"
+      }
     ]
   }
 }

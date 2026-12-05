@@ -1,0 +1,151 @@
+---
+// Propósito : muestra cómo está construido P1: las 6 capas de la fuente al reporte, unidas por una vía.
+// Entradas  : la prop idioma; la sección arquitectura de la colección inicio, con las cifras de P1 por marcador.
+// Salidas   : la lista ordenada de capas; en horizontal en pantallas anchas y en vertical bajo 760 px.
+
+import { rellenar } from "../i18n/cifras.mjs";
+import { contenidoDe } from "../i18n/contenido.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { arquitectura } = await contenidoDe(idioma);
+---
+
+<div class="arquitectura">
+  <h3>{arquitectura.titulo}</h3>
+  <div class="recorrido">
+    <div class="via" aria-hidden="true"></div>
+    <ol class="capas">
+      {arquitectura.capas.map((capa, orden) => (
+        <li class="capa">
+          <span class="nodo" style={`--orden: ${orden}`} aria-hidden="true"></span>
+          <span class="etapa">{capa.etapa}</span>
+          <b>{capa.nombre}</b>
+          <span class="tecnologia">{capa.tecnologia}</span>
+          <span class="descripcion">{rellenar(capa.descripcion, idioma)}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .arquitectura {
+    margin-top: var(--espacio-16);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .recorrido {
+    position: relative;
+    margin-top: var(--espacio-8);
+  }
+
+  /* La vía pasa por el centro de los nodos: el nodo mide 9 px y su centro queda a 4 px del borde. */
+  .via {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--color-contexto);
+    transform-origin: left;
+  }
+
+  .capas {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--espacio-6);
+    list-style: none;
+  }
+
+  .capa {
+    position: relative;
+  }
+
+  .nodo {
+    display: block;
+    width: 9px;
+    height: 9px;
+    margin-bottom: var(--espacio-4);
+    border-radius: 50%;
+    background: var(--color-tinta);
+  }
+
+  .etapa {
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  b {
+    display: block;
+    margin-top: 2px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .tecnologia {
+    display: block;
+    margin-top: var(--espacio-1);
+    color: var(--color-tinta-tenue);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+  }
+
+  .descripcion {
+    display: block;
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-suave);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  /* Bajo 1000 px las 6 columnas no entran: la vía sigue horizontal en dos filas de 3. */
+  @media (max-width: 1000px) {
+    .capas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--espacio-8);
+    }
+
+    .via {
+      display: none;
+    }
+  }
+
+  /* En un teléfono la vía baja en vertical y cada capa cuelga de su nodo. */
+  @media (max-width: 760px) {
+    .via {
+      display: block;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      right: auto;
+      width: 1px;
+      height: auto;
+      transform-origin: top;
+    }
+
+    .capas {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--espacio-6);
+    }
+
+    .capa {
+      padding-left: var(--espacio-8);
+    }
+
+    .nodo {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      margin: 0;
+    }
+  }
+</style>

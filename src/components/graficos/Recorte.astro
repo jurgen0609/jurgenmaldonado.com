@@ -1,0 +1,38 @@
+---
+// Propósito : muestra un recorte de la página de resumen del reporte de P1, como prueba de la etapa de tableros.
+// Entradas  : la prop etiqueta (el texto alternativo); la captura src/assets/p1/resumen-claro.png.
+// Salidas   : la imagen en WebP al doble del ancho del recorte, para pantallas densas; el recorte lo hace el CSS,
+//             porque sharp solo acepta palabras clave como punto de recorte y este va al 40 % del alto.
+
+import { Image } from "astro:assets";
+
+import captura from "../../assets/p1/resumen-claro.png";
+
+// El recorte mide lo mismo de ancho que los otros mini gráficos (208), al doble para pantallas densas.
+const ANCHO_RECORTE = 416;
+
+/** @type {{ etiqueta: string }} */
+const { etiqueta } = Astro.props;
+---
+
+<div class="recorte">
+  <Image src={captura} alt={etiqueta} width={ANCHO_RECORTE} format="webp" />
+</div>
+
+<style>
+  .recorte {
+    width: 100%;
+    height: 4.5rem;
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: 6px;
+  }
+
+  .recorte :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 40%;
+  }
+</style>

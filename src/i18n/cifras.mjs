@@ -1,13 +1,19 @@
 // Propósito : da formato a las cifras del sitio según el idioma y rellena los marcadores {id} de los textos con las
 //             cifras de P1, para que ninguna cifra de P1 se escriba a mano en el contenido.
 // Entradas  : src/datos/p1.json; los textos del contenido con marcadores {id}.
-// Salidas   : las funciones decimalesDe, formatearCifra, cifraP1, rellenar y partirEnMarcador.
+// Salidas   : las funciones decimalesDe, formatearCifra, sufijoDeUnidad, cifraP1, rellenar y partirEnMarcador.
 
 import DATOS_P1 from "../datos/p1.json" with { type: "json" };
 
 // Español con coma decimal y punto de miles, la convención de los documentos del sitio.
 const LOCALES = { en: "en-US", es: "es-ES" };
 const PATRON_MARCADOR = /\{(\w+)\}/g;
+// El inglés pega el signo de porcentaje a la cifra; el español lo separa. La hora va separada en los dos.
+// El espacio es duro (U+00A0) para que la unidad no quede sola en otra línea.
+const SUFIJOS_DE_UNIDAD = {
+  porcentaje: { en: "%", es: " %" },
+  horas: { en: " h", es: " h" },
+};
 
 /**
  * Cuenta los decimales con que se escribe un número.
@@ -34,6 +40,21 @@ export function formatearCifra(valor, idioma) {
   return new Intl.NumberFormat(locale, { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).format(
     valor,
   );
+}
+
+/**
+ * Devuelve el sufijo de una unidad en un idioma, con su espacio si lo lleva.
+ * @param {string} unidad - porcentaje u horas.
+ * @param {string} idioma - en o es.
+ * @returns {string} el sufijo.
+ * @throws {Error} si la unidad o el idioma no tienen sufijo.
+ */
+export function sufijoDeUnidad(unidad, idioma) {
+  const sufijo = SUFIJOS_DE_UNIDAD[unidad]?.[idioma];
+  if (sufijo === undefined) {
+    throw new Error(`Unidad inválida en sufijoDeUnidad: ${unidad} en ${idioma}`);
+  }
+  return sufijo;
 }
 
 /**

@@ -1,0 +1,54 @@
+---
+// Propósito : muestra algunas capas del gate de QA de P1 con su veredicto GO, como muestra del informe completo.
+// Entradas  : la prop etiqueta (el nombre de la lista); la serie capasGate de src/datos/p1.json.
+// Salidas   : una lista de capas con su veredicto.
+
+import DATOS_P1 from "../../datos/p1.json" with { type: "json" };
+
+// Una capa por tramo de la cadena: código, seguridad, modelo y reporte. El total de capas va en la cifra.
+const CAPAS_VISIBLES = ["estilo", "seguridad", "cuadre_modelo", "reporte"];
+const VEREDICTO_EN_VERDE = "OK";
+const ETIQUETA_EN_VERDE = "GO";
+
+/** @type {{ etiqueta: string }} */
+const { etiqueta } = Astro.props;
+const capas = CAPAS_VISIBLES.map((nombre) => {
+  const capa = DATOS_P1.series.capasGate.find((candidata) => candidata.nombre === nombre);
+  if (!capa || capa.veredicto !== VEREDICTO_EN_VERDE) {
+    throw new Error(`Capa del gate inválida en Gate.astro: ${nombre} no está en verde en p1.json`);
+  }
+  return capa.nombre;
+});
+---
+
+<ul class="gate" aria-label={etiqueta}>
+  {capas.map((nombre, orden) => (
+    <li style={`--orden: ${orden}`}>
+      {nombre}
+      <span class="veredicto">{ETIQUETA_EN_VERDE}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .gate {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    color: var(--color-tinta-suave);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-2);
+  }
+
+  .veredicto {
+    color: var(--color-pasa);
+  }
+</style>

@@ -55,6 +55,15 @@ test("las reglas de la serie cuadran con las cifras de calidad", () => {
   assert.equal(reglas.filter((regla) => regla.avisa).length, DATOS_P1.cifras.reglasAvisa.valor);
 });
 
+test("las capas del gate de la serie cuadran con la cifra y todas están en OK", () => {
+  const { capasGate } = DATOS_P1.series;
+  assert.equal(capasGate.length, DATOS_P1.cifras.capasGate.valor);
+  assert.deepEqual(
+    capasGate.filter((capa) => capa.veredicto !== "OK"),
+    [],
+  );
+});
+
 test("la serie mensual de incidentes no está vacía y viene en orden", () => {
   const meses = DATOS_P1.series.abiertosPorMes.map((fila) => fila.mes);
   assert.ok(meses.length > 0);

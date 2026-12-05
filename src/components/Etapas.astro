@@ -1,0 +1,186 @@
+---
+// Propósito : muestra P1 etapa por etapa: qué se construyó, qué significa para el negocio y la prueba en los datos,
+//             con un mini gráfico por etapa.
+// Entradas  : la prop idioma; la sección etapas de la colección inicio, con las cifras de P1 por marcador.
+// Salidas   : una fila por etapa en 4 columnas; bajo 760 px, una tarjeta por etapa con el nombre de cada columna.
+
+import Barras from "./graficos/Barras.astro";
+import Estrella from "./graficos/Estrella.astro";
+import Gate from "./graficos/Gate.astro";
+import Recorte from "./graficos/Recorte.astro";
+import Reglas from "./graficos/Reglas.astro";
+import { rellenar } from "../i18n/cifras.mjs";
+import { contenidoDe } from "../i18n/contenido.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { etapas } = await contenidoDe(idioma);
+const { columnas } = etapas;
+---
+
+<div class="etapas">
+  <h3>{etapas.titulo}</h3>
+  {/* La cabecera se ve en pantallas anchas; el lector de pantalla oye el nombre de la columna en cada celda. */}
+  <div class="fila cabecera" aria-hidden="true">
+    <span>{columnas.etapa}</span>
+    <span>{columnas.tecnico}</span>
+    <span>{columnas.negocio}</span>
+    <span>{columnas.prueba}</span>
+  </div>
+  {etapas.filas.map((fila, orden) => {
+    const etiquetaGrafico = rellenar(fila.etiquetaGrafico, idioma);
+    return (
+      <article class="fila etapa" style={`--orden: ${orden}`}>
+        <h4>{fila.nombre}</h4>
+        <div class="celda">
+          <p class="etiqueta">{columnas.tecnico}</p>
+          <p class="texto">{rellenar(fila.tecnico, idioma)}</p>
+        </div>
+        <div class="celda">
+          <p class="etiqueta">{columnas.negocio}</p>
+          <p class="texto texto-suave">{rellenar(fila.negocio, idioma)}</p>
+        </div>
+        <div class="celda">
+          <p class="etiqueta">{columnas.prueba}</p>
+          <div class="grafico">
+            {/* Un componente por valor del campo grafico del esquema. */}
+            {fila.grafico === "barras" && <Barras etiqueta={etiquetaGrafico} />}
+            {fila.grafico === "reglas" && <Reglas etiqueta={etiquetaGrafico} />}
+            {fila.grafico === "estrella" && <Estrella etiqueta={etiquetaGrafico} />}
+            {fila.grafico === "captura" && <Recorte etiqueta={etiquetaGrafico} />}
+            {fila.grafico === "gate" && <Gate etiqueta={etiquetaGrafico} />}
+          </div>
+          <p class="prueba">
+            <b>{rellenar(fila.pruebaCifra, idioma)}</b> <span>{rellenar(fila.pruebaTexto, idioma)}</span>
+          </p>
+        </div>
+      </article>
+    );
+  })}
+</div>
+
+<style>
+  .etapas {
+    margin-top: var(--espacio-16);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .fila {
+    display: grid;
+    grid-template-columns: 9.375rem minmax(0, 1fr) minmax(0, 1fr) 13.75rem;
+    gap: var(--espacio-8);
+  }
+
+  .cabecera {
+    margin-top: var(--espacio-6);
+    padding-bottom: var(--espacio-3);
+    color: var(--color-tinta-tenue);
+    font-size: 0.8125rem;
+  }
+
+  .etapa {
+    margin: 0 calc(-1 * var(--espacio-4));
+    padding: 1.375rem var(--espacio-4);
+    border-top: 1px solid var(--color-linea);
+    /* Solo abajo: un radio arriba curvaría las puntas del filete. */
+    border-radius: 0 0 10px 10px;
+    transition: background-color var(--duracion-corta) var(--curva-salida);
+  }
+
+  .etapa:hover {
+    background: var(--color-realce);
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .texto,
+  .etiqueta,
+  .prueba {
+    margin: 0;
+  }
+
+  .texto {
+    font-size: var(--texto-sm);
+    line-height: 1.6;
+  }
+
+  .texto-suave {
+    color: var(--color-tinta-suave);
+  }
+
+  /* En pantallas anchas la etiqueta queda solo para el lector: la cabecera ya nombra la columna. */
+  .etiqueta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .grafico {
+    min-height: 4.5rem;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .prueba {
+    margin-top: 10px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .prueba b {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prueba span {
+    color: var(--color-tinta-suave);
+  }
+
+  @media (max-width: 760px) {
+    .cabecera {
+      display: none;
+    }
+
+    .fila {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--espacio-4);
+    }
+
+    .etapa {
+      margin: var(--espacio-4) 0 0;
+      padding: var(--espacio-4);
+      border: 1px solid var(--color-linea-marco);
+      border-radius: var(--radio-marco);
+      background: var(--color-superficie);
+    }
+
+    .etiqueta {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      margin-bottom: var(--espacio-1);
+      color: var(--color-tinta-tenue);
+      font-size: var(--texto-xs);
+      white-space: normal;
+    }
+
+    .grafico {
+      max-width: 17rem;
+    }
+  }
+</style>

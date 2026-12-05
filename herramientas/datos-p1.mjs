@@ -22,6 +22,8 @@ const GATE = "docs/qa/gate.md";
 const DATOS = "reporte/diseno/prototipo/datos.json";
 // Una fila del informe del gate en verde: «| capa | OK | ...».
 const PATRON_CAPA_OK = /^\| [a-z_]+ \| OK \|/gm;
+// Cualquier fila de capa del informe, con su nombre y su veredicto.
+const PATRON_CAPA = /^\| ([a-z_]+) \| ([A-Z]+) \|/gm;
 
 // La cita es el texto de P1 que prueba la cifra; la muestra, la parte de la cita que dice el número.
 const CIFRAS = [
@@ -154,6 +156,7 @@ export function generarDatos(archivos) {
   const series = {
     abiertosPorMes: datos.porMes.map(({ mes, abiertos }) => ({ mes, abiertos })),
     reglas: datos.calidad.reglas.map(({ regla, resultado }) => ({ codigo: regla, avisa: resultado === "AVISA" })),
+    capasGate: [...archivos[GATE].matchAll(PATRON_CAPA)].map(([, nombre, veredicto]) => ({ nombre, veredicto })),
   };
   const contenido = { origen: { repo: REPO_P1, commit: COMMIT_P1, archivoSeries: DATOS }, cifras, series };
   return `${JSON.stringify(contenido, null, 2)}\n`;

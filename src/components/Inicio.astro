@@ -1,9 +1,11 @@
 ---
-// Propósito : compone el inicio en un idioma: la primera vista con el resumen y el stack, y el contacto.
+// Propósito : compone el inicio en un idioma: la primera vista con el resumen y el stack, el proyecto 1 y el
+//             contacto.
 // Entradas  : la prop idioma (en o es); cada componente lee su sección de la colección inicio.
 // Salidas   : las secciones del inicio, en el orden del canvas v3.
 
 import Contacto from "./Contacto.astro";
+import ProyectoP1 from "./ProyectoP1.astro";
 import Resumen from "./Resumen.astro";
 import Stack from "./Stack.astro";
 
@@ -15,6 +17,8 @@ const { idioma } = Astro.props;
   <Resumen idioma={idioma} />
   <Stack idioma={idioma} />
 </section>
+
+<ProyectoP1 idioma={idioma} />
 
 <Contacto idioma={idioma} />
 
