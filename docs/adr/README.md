@@ -9,5 +9,6 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0003](0003-idiomas-por-ruta.md)                 | Idiomas por ruta: inglés en la raíz y español en /es/ | aceptada |
 | [0004](0004-deploy-con-workers-builds.md)        | Deploy con Workers Builds y main protegida            | aceptada |
 | [0006](0006-identidad-visual-y-movimiento.md)    | Identidad visual y movimiento: sistema B              | aceptada |
+| [0007](0007-cifras-de-p1-con-evidencia.md)       | Cifras de P1 con evidencia, desde un commit fijado    | aceptada |
 
 El 0005 queda reservado para la política de seguridad de contenido (CSP) de S3.
