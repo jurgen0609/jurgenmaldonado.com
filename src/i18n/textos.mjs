@@ -1,7 +1,7 @@
 // Propósito : reúne los textos de interfaz del sitio por idioma, las rutas de cada página en los dos idiomas
 //             y los enlaces externos.
 // Entradas  : ninguna.
-// Salidas   : las constantes IDIOMAS, RUTAS_INICIO, ENLACES y TEXTOS, y la función textosDe.
+// Salidas   : las constantes IDIOMAS, RUTAS_INICIO, ENLACES, ANCLAS y TEXTOS, y la función textosDe.
 
 export const IDIOMAS = ["en", "es"];
 
@@ -9,51 +9,47 @@ export const RUTAS_INICIO = { en: "/", es: "/es/" };
 
 export const ENLACES = {
   repoP1: "https://github.com/jurgen0609/itsm-analytics-e2e",
+  casoP1: "https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/README.md",
+  reporteP1:
+    "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+  // El registro público de incidentes que usa P1 y su licencia, que pide atribución junto a lo derivado de él.
+  datosP1: "https://doi.org/10.24432/C57S4H",
+  licenciaDatosP1: "https://creativecommons.org/licenses/by/4.0/",
   perfilGithub: "https://github.com/jurgen0609",
+  perfilLinkedin: "https://www.linkedin.com/in/jurgenmaldonado",
   correo: "contacto@jurgenmaldonado.com",
 };
 
+// Anclas de las secciones del inicio, compartidas por la cabecera y los componentes.
+export const ANCLAS = { stack: "stack", proyectos: "proyectos", contacto: "contacto" };
+
 export const TEXTOS = {
   en: {
-    tituloPagina: "Jurgen Maldonado: BI and Analytics Engineer",
+    tituloPagina: "Jurgen Maldonado: BI and data engineer",
     descripcion:
-      "BI and Analytics Engineer. Data pipelines from the API to the dashboard, with quality rules and control figures.",
+      "BI and data engineer in Lima, Peru. Pipelines, warehouses and Power BI reports, from the source system to the dashboard, with a proof at every stage.",
     saltarAlContenido: "Skip to content",
     nombreOtroIdioma: "Español",
     etiquetaOtroIdioma: "Ver esta página en español",
-    etiquetaNavegacion: "Language and display",
+    etiquetaNavegacion: "Sections, language and display",
+    navStack: "Stack",
+    navProyectos: "Projects",
+    contactar: "Get in touch",
     modoClaro: "Light mode",
-    rol: "BI / Analytics Engineer",
-    promesa: "From the API to the dashboard.",
-    intro:
-      "I build data pipelines end to end: ingestion, data quality, dimensional modeling and Power BI reports, with automated checks at every step.",
-    tituloProyecto: "Featured project",
-    nombreProyecto: "ITSM analytics, end to end",
-    resumenProyecto:
-      "A simulated ITSM API feeds a SQL Server warehouse with hash-versioned raw data, declarative quality rules and a control figure. A six-page Power BI report reads the gold layer, and CI runs a QA gate on every change.",
-    verCodigo: "Code on GitHub",
-    tituloContacto: "Contact",
     licencia: "Site code under the MIT license. Content and brand: all rights reserved.",
   },
   es: {
-    tituloPagina: "Jurgen Maldonado: BI and Analytics Engineer",
+    tituloPagina: "Jurgen Maldonado: ingeniero de BI y datos",
     descripcion:
-      "BI and Analytics Engineer. Pipelines de datos de la API al tablero, con reglas de calidad y cifras de control.",
+      "Ingeniero de BI y datos en Lima, Perú. Pipelines, almacenes de datos y reportes de Power BI, del sistema de origen al tablero, con una prueba en cada etapa.",
     saltarAlContenido: "Saltar al contenido",
     nombreOtroIdioma: "English",
     etiquetaOtroIdioma: "View this page in English",
-    etiquetaNavegacion: "Idioma y vista",
+    etiquetaNavegacion: "Secciones, idioma y vista",
+    navStack: "Stack",
+    navProyectos: "Proyectos",
+    contactar: "Escríbeme",
     modoClaro: "Modo claro",
-    rol: "BI / Analytics Engineer",
-    promesa: "De la API al tablero.",
-    intro:
-      "Construyo pipelines de datos de punta a punta: ingesta, calidad de datos, modelado dimensional y reportes en Power BI, con verificaciones automáticas en cada paso.",
-    tituloProyecto: "Proyecto destacado",
-    nombreProyecto: "Analítica ITSM, de punta a punta",
-    resumenProyecto:
-      "Una API ITSM simulada alimenta un almacén en SQL Server con datos crudos versionados por hash, reglas de calidad declarativas y una cifra de control. Un reporte de Power BI de seis páginas lee la capa gold, y el CI corre un gate de QA en cada cambio.",
-    verCodigo: "Código en GitHub",
-    tituloContacto: "Contacto",
     licencia: "Código del sitio con licencia MIT. Contenido y marca: todos los derechos reservados.",
   },
 };

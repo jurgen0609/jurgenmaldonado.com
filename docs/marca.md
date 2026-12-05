@@ -62,21 +62,43 @@ msedge --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-s
   `--entrada-distancia` y `--entrada-escalonado`.
 - Con `prefers-reduced-motion: reduce`, las duraciones de entrada y dibujo pasan a 0 y la distancia a 0 px: todo
   aparece en su estado final.
-- CSS nativo primero; Motion solo donde CSS no alcance. Presupuesto: 30 kB de JavaScript comprimido por página y
-  CLS menor a 0,1.
+- Solo se animan `transform` y `opacity`, que no recalculan el diseño. La entrada con desenfoque del canvas se
+  cambió por un desplazamiento corto.
+- CSS nativo y dos módulos propios en `src/scripts/` (`movimiento.mjs` y `stack.mjs`), sin dependencias: Motion no
+  hizo falta. Presupuesto: 30 kB de JavaScript comprimido por página, que mide `npm run prueba:dist`, y CLS menor
+  a 0,1, que mide Lighthouse.
 
-### Efectos firmados para el inicio (S2)
+### Cómo se mueve el inicio (S2a)
 
-1. El titular aparece palabra por palabra.
-2. Las cifras del resumen y del proyecto destacado cuentan hasta su valor una vez, al entrar en pantalla.
-3. El stack va en pestañas por grupo, con un indicador que se desliza a la pestaña activa y los elementos que
-   entran escalonados.
-4. Una luz tenue sigue al puntero sobre el panel del stack (solo con puntero fino).
-5. En la arquitectura del proyecto, un paquete de datos recorre las capas y enciende cada nodo: **dos pasadas al
-   entrar en pantalla y se detiene** con las seis capas encendidas.
-6. Los gráficos pequeños de la tabla por etapa se dibujan al entrar en pantalla.
-7. La cabecera queda fija con fondo translúcido y desenfoque.
-8. Hover sutil en enlaces, filas y controles.
+Todo el movimiento vive en [`src/styles/movimiento.css`](../src/styles/movimiento.css), en dos tramos:
+
+- **La primera vista entra al cargar, solo con CSS.** Sus animaciones están dentro de
+  `@media (prefers-reduced-motion: no-preference)` y no esperan al script.
+- **Bajo la primera vista, cada animación espera en pausa.** `src/scripts/movimiento.mjs` pone
+  `data-movimiento` en `<html>`; con esa marca, cada animación de un bloque con `data-revelar` queda en su primer
+  cuadro con `animation-play-state: paused`. Un `IntersectionObserver` (umbral 0,2) le pone `data-visible` al
+  bloque una sola vez, y eso la pasa a `running`. Los selectores en pausa usan solo clases y atributos: uno con
+  selector de elemento pesaría más que la regla que reanuda y su animación no arrancaría nunca.
+  `herramientas/movimiento.test.mjs` lo comprueba.
+
+Sin JavaScript no hay `data-movimiento`, así que nada queda en pausa ni oculto: la página se ve en su estado final.
+Con movimiento reducido, el script no pone la marca y la primera vista no anima. `npm run prueba:dist` comprueba
+que el HTML sin JavaScript trae las 38 herramientas, las 9 prácticas y las cifras finales.
+
+### Los 8 efectos firmados
+
+| #   | Efecto                                                                             | Cómo está hecho                                                                                                                                                                                                                                                                                                    |
+| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | El titular aparece palabra por palabra                                             | `Resumen.astro` envuelve cada palabra en un `span.palabra` con su `--orden`; la animación `palabra` (opacidad y 0,35 em hacia arriba, 900 ms) entra con 70 ms entre palabras, al cargar                                                                                                                            |
+| 2   | Las cifras del resumen y de P1 cuentan una vez hasta su valor                      | `Cifra.astro` deja la cifra final en el HTML, en un `span` con `aria-hidden` y `data-cuenta`, más una copia para el lector de pantalla. Al entrar en pantalla, `movimiento.mjs` fija el ancho final (sin saltos de diseño) y cuenta 1,8 s con salida cúbica y `Intl.NumberFormat` del idioma                       |
+| 3   | El stack en pestañas, con indicador que se desliza y fichas escalonadas            | `stack.mjs` muestra las 6 pestañas con el patrón de WAI-ARIA (clic, flechas, Inicio y Fin, `aria-selected`, `tabindex` itinerante y `hidden` en los paneles). El indicador se mueve con `translateX` y `scaleX`. Las fichas entran con `sube-corto` (420 ms, 22 ms entre fichas) al cargar y al mostrarse su panel |
+| 4   | Una luz tenue sigue al puntero sobre el panel del stack                            | `stack.mjs` escucha `pointermove` solo con `(pointer: fine)` y sin movimiento reducido, y escribe `--luz-x` y `--luz-y`; `Stack.astro` dibuja un `radial-gradient` de 24 rem con la tinta al 6 %, que aparece por opacidad                                                                                         |
+| 5   | El paquete recorre la arquitectura dos veces y se detiene con las capas encendidas | En `Arquitectura.astro`, la vía se dibuja con `scaleX` y el `.carril` corre la animación `paquete` (6 s, lineal, `animation-iteration-count: 2`) y cada `.nodo` se enciende y late cuando el paquete pasa (667 ms entre nodos), también 2 veces. El paquete solo existe desde 1.001 px, con la vía horizontal      |
+| 6   | Los mini gráficos se dibujan al entrar en pantalla                                 | Los SVG de `src/components/graficos/` salen del build con `p1.json`. Las barras crecen con `scaleY`, las celdas de las reglas se encienden por escala y opacidad, la estrella muestra líneas y dimensiones por opacidad y enciende los hechos, y el recorte y la lista del gate suben                              |
+| 7   | Cabecera fija, translúcida y con desenfoque                                        | `Base.astro`: `position: sticky`, fondo al 72 % con `color-mix` y `backdrop-filter: blur(14px) saturate(140%)`. No anima: el desenfoque es del fondo, no una transición                                                                                                                                            |
+| 8   | Hover sutil en enlaces, filas y controles                                          | Los enlaces de acción (`.subraya`) retiran el subrayado hacia la derecha; las filas de etapas y el interruptor de modo toman `--color-realce`; las fichas suben 1 px con borde de contexto; la captura de P1 escala a 1,015                                                                                        |
+
+Con movimiento reducido, el indicador de pestañas y la captura cambian sin transición.
 
 ## Logos del stack
 

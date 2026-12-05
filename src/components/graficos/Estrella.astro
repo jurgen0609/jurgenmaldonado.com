@@ -1,0 +1,63 @@
+---
+// Propósito : dibuja el esquema en estrella de P1 en SVG y en el build: los hechos al centro y las dimensiones
+//             unidas a ellos.
+// Entradas  : la prop etiqueta (el texto para el lector de pantalla); las cifras hechos y dimensiones de
+//             src/datos/p1.json.
+// Salidas   : un SVG con las líneas, las dimensiones y los hechos, cada grupo con su clase para el movimiento.
+
+import { cifraP1 } from "../../i18n/cifras.mjs";
+import { geometriaEstrella } from "./geometria.mjs";
+
+/** @type {{ etiqueta: string }} */
+const { etiqueta } = Astro.props;
+const { ancho, alto, centro, hechos, dimensiones } = geometriaEstrella(cifraP1("hechos"), cifraP1("dimensiones"));
+---
+
+<svg class="estrella" width={ancho} height={alto} viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={etiqueta}>
+  <g class="lineas">
+    {dimensiones.map((dimension) => (
+      <line class="traza" x1={centro.x} y1={centro.y} x2={dimension.destino.x} y2={dimension.destino.y} />
+    ))}
+  </g>
+  <g class="dimensiones">
+    {dimensiones.map((dimension) => (
+      <rect x={dimension.x} y={dimension.y} width={dimension.ancho} height={dimension.alto} />
+    ))}
+  </g>
+  {hechos.map((hecho, orden) => (
+    <rect
+      class:list={["hecho", { principal: orden === 0 }]}
+      style={`--orden: ${orden}`}
+      x={hecho.x}
+      y={hecho.y}
+      width={hecho.ancho}
+      height={hecho.alto}
+    />
+  ))}
+</svg>
+
+<style>
+  .estrella {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .lineas {
+    stroke: var(--color-contexto);
+    stroke-width: 1;
+  }
+
+  .dimensiones {
+    fill: var(--color-linea-marco);
+    stroke: var(--color-tinta-tenue);
+  }
+
+  .hecho {
+    fill: var(--color-tinta-suave);
+  }
+
+  .principal {
+    fill: var(--color-tinta);
+  }
+</style>

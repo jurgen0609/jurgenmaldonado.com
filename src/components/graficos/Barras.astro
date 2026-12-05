@@ -1,0 +1,32 @@
+---
+// Propósito : dibuja los incidentes abiertos por mes de P1 como barras, en SVG y en el build.
+// Entradas  : la prop etiqueta (el texto para el lector de pantalla); la serie abiertosPorMes de src/datos/p1.json.
+// Salidas   : un SVG con una barra por mes; cada barra lleva su orden para que el CSS la haga crecer.
+
+import DATOS_P1 from "../../datos/p1.json" with { type: "json" };
+import { geometriaBarras } from "./geometria.mjs";
+
+/** @type {{ etiqueta: string }} */
+const { etiqueta } = Astro.props;
+const { ancho, alto, barras } = geometriaBarras(DATOS_P1.series.abiertosPorMes.map((fila) => fila.abiertos));
+---
+
+<svg class="barras" width={ancho} height={alto} viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label={etiqueta}>
+  {barras.map((barra, orden) => (
+    <rect class="barra" style={`--orden: ${orden}`} x={barra.x} y={barra.y} width={barra.ancho} height={barra.alto} />
+  ))}
+</svg>
+
+<style>
+  .barras {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .barra {
+    fill: var(--color-tinta-suave);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+</style>

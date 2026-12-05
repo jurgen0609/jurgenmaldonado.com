@@ -1,0 +1,187 @@
+/*
+  Propósito : el movimiento del inicio, en un solo lugar: solo anima transform y opacity (ADR 0006) y cada animación
+              corre una vez, salvo el paquete de la arquitectura, que da dos pasadas y se detiene.
+  Entradas  : los tokens --duracion-*, --curva-* y --entrada-*; data-movimiento en la raíz y data-visible en cada
+              bloque, que pone src/scripts/movimiento.mjs.
+  Salidas   : la primera vista entra con CSS al cargar; el resto, al entrar en pantalla. Sin JavaScript o con
+              movimiento reducido, todo queda en su estado final.
+*/
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(var(--entrada-distancia));
+  }
+}
+
+@keyframes sube-corto {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes palabra {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
+@keyframes linea {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes crece {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes enciende {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+/* El paquete recorre la vía en dos tercios del ciclo y se apaga al llegar al final. */
+@keyframes paquete {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  3% {
+    opacity: 1;
+  }
+
+  66.67% {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  72%,
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes nodo-enciende {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@keyframes nodo-pulso {
+  0%,
+  18%,
+  100% {
+    transform: scale(1);
+  }
+
+  3% {
+    transform: scale(1.7);
+  }
+}
+
+/* Primera vista: entra al cargar, con CSS, sin esperar al script. */
+@media (prefers-reduced-motion: no-preference) {
+  .palabra {
+    animation: palabra 900ms var(--curva-salida) calc(var(--orden) * 70ms) both;
+  }
+
+  .entra {
+    animation: sube var(--duracion-entrada) var(--curva-salida)
+      calc(200ms + var(--orden, 0) * var(--entrada-escalonado)) both;
+  }
+
+  /* Las fichas del stack entran escalonadas al cargar y cada vez que una pestaña muestra su panel. */
+  [data-stack] .ficha,
+  [data-stack] .lista li {
+    animation: sube-corto 420ms var(--curva-salida) calc(var(--orden) * 22ms) both;
+  }
+}
+
+/*
+  Bajo la primera vista: cada animación espera en pausa, en su primer cuadro, hasta que su bloque entra. Los selectores
+  en pausa usan solo clases y atributos: un selector de elemento les daría más peso que la regla que las reanuda
+  (herramientas/movimiento.test.mjs lo comprueba).
+*/
+:root[data-movimiento] [data-revelar] .sube,
+:root[data-movimiento] .sube[data-revelar] {
+  animation: sube var(--duracion-entrada) var(--curva-salida) calc(var(--orden, 0) * var(--entrada-escalonado)) both
+    paused;
+}
+
+:root[data-movimiento] [data-revelar] .via {
+  animation: linea var(--duracion-dibujo) var(--curva-cambio) 150ms both paused;
+}
+
+/* El paquete avanza a ritmo parejo, para que pase por cada nodo cuando el nodo se enciende. */
+:root[data-movimiento] [data-revelar] .carril {
+  animation: paquete 6s linear 1200ms 2 both paused;
+}
+
+:root[data-movimiento] [data-revelar] .nodo {
+  animation:
+    nodo-enciende 400ms var(--curva-salida) calc(1200ms + var(--orden) * 667ms) both paused,
+    nodo-pulso 6s var(--curva-salida) calc(1200ms + var(--orden) * 667ms) 2 both paused;
+}
+
+:root[data-movimiento] [data-revelar] .barra {
+  animation: crece var(--duracion-entrada) var(--curva-salida) calc(300ms + var(--orden) * 30ms) both paused;
+}
+
+:root[data-movimiento] [data-revelar] .celda {
+  animation: enciende 420ms var(--curva-salida) calc(300ms + var(--orden) * 45ms) both paused;
+}
+
+:root[data-movimiento] [data-revelar] .lineas {
+  animation: aparece var(--duracion-dibujo) var(--curva-cambio) 300ms both paused;
+}
+
+:root[data-movimiento] [data-revelar] .dimensiones {
+  animation: aparece var(--duracion-entrada) var(--curva-salida) 600ms both paused;
+}
+
+:root[data-movimiento] [data-revelar] .hecho {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: enciende var(--duracion-entrada) var(--curva-salida) calc(200ms + var(--orden) * 120ms) both paused;
+}
+
+:root[data-movimiento] [data-revelar] .recorte,
+:root[data-movimiento] [data-revelar] .capa-gate {
+  animation: sube var(--duracion-entrada) var(--curva-salida) calc(300ms + var(--orden, 0) * 120ms) both paused;
+}
+
+/* Misma especificidad que las reglas en pausa y declarada después, para que gane al entrar el bloque. */
+:root[data-movimiento] [data-revelar][data-visible] *,
+:root[data-movimiento] .sube[data-visible] {
+  animation-play-state: running;
+}
+
+/* El paquete solo existe con movimiento y con la vía horizontal. */
+@media (min-width: 1001px) {
+  :root[data-movimiento] .carril {
+    display: block;
+  }
+}
+
+/* Con movimiento reducido, los cambios de estado son inmediatos. */
+@media (prefers-reduced-motion: reduce) {
+  [data-indicador],
+  .captura img {
+    transition: none;
+  }
+}

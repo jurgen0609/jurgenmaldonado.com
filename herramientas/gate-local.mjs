@@ -1,7 +1,7 @@
 // Propósito : corre las compuertas de calidad del sitio antes de cada push y da un veredicto GO o NO-GO: las
 //             mismas del CI más el estándar de código y la lista negra, que son privados y solo corren acá.
-// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON y GATE_LISTA_NEGRA_RUTA (ver .env.example);
-//             lychee, gitleaks y Python en el PATH.
+// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON, GATE_LISTA_NEGRA_RUTA y, opcional, GATE_P1_RUTA
+//             (ver .env.example); el clon de P1; lychee, gitleaks y Python en el PATH.
 // Salidas   : una línea por capa en la consola, con el detalle de las que fallan, y el veredicto; código 0 con
 //             GO y 1 con NO-GO.
 // Ejecución : npm run gate, desde la raíz del repo; reconstruye dist/ y se puede repetir.
@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { calcularHuella } from "./huella-dist.mjs";
+import { esPng, textosDePng } from "./texto-png.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARCHIVO_ENTORNO = path.join(RAIZ, ".env");
@@ -21,6 +22,7 @@ const LISTA_NEGRA_POR_DEFECTO = path.join("..", "docs", "lista-negra.txt");
 const PYTHON_POR_DEFECTO = "python";
 const LINEAS_DE_DETALLE = 40;
 const PATRON_HASH_INTEGRIDAD = /sha(?:1|256|384|512)-[A-Za-z0-9+/]+=*/g;
+const BYTE_NULO = 0;
 
 /**
  * Ejecuta un comando en la raíz del repo y devuelve si terminó bien y su salida.
@@ -90,14 +92,22 @@ function capaEstilo() {
  * Busca los términos de la lista negra en un archivo, sin distinguir mayúsculas.
  * @param {string} ruta - ruta relativa a la raíz.
  * @param {string[]} terminos - términos en minúsculas.
- * @returns {string[]} una ubicación "archivo:línea" por línea con coincidencias; el término no se imprime.
+ * @returns {string[]} una ubicación "archivo:línea" (o "archivo:fragmento" en un PNG) por coincidencia; el término
+ *   no se imprime.
  */
 function buscarTerminos(ruta, terminos) {
+  const datos = readFileSync(path.join(RAIZ, ruta));
+  if (esPng(datos)) {
+    return textosDePng(datos).flatMap(({ ubicacion, texto }) =>
+      terminos.some((termino) => texto.toLowerCase().includes(termino)) ? [`${ruta}:${ubicacion}`] : [],
+    );
+  }
+  // Un binario que no es PNG no se sabe leer: se frena hasta revisarlo a mano o sumar su lector.
+  if (datos.includes(BYTE_NULO)) {
+    return [`${ruta}: binario sin lector, revisar a mano`];
+  }
   // Un hash de integridad (sha512-...) es base64 al azar: contiene siglas cortas por casualidad, nunca un nombre.
-  const lineas = readFileSync(path.join(RAIZ, ruta), "utf8")
-    .replace(PATRON_HASH_INTEGRIDAD, "")
-    .toLowerCase()
-    .split("\n");
+  const lineas = datos.toString("utf8").replace(PATRON_HASH_INTEGRIDAD, "").toLowerCase().split("\n");
   return lineas.flatMap((linea, indice) =>
     terminos.some((termino) => linea.includes(termino)) ? [`${ruta}:${indice + 1}`] : [],
   );
@@ -131,10 +141,12 @@ const CAPAS = [
   { nombre: "astro check", ejecutar: () => correrScript("check") },
   { nombre: "lint", ejecutar: () => correrScript("lint") },
   { nombre: "tokens", ejecutar: () => correrScript("tokens:comprobar") },
+  { nombre: "datos P1", ejecutar: () => correrScript("datos-p1:comprobar") },
   { nombre: "contraste", ejecutar: () => correrScript("contraste") },
   { nombre: "pruebas", ejecutar: () => correrScript("test") },
   { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },
   { nombre: "html-validate", ejecutar: () => correrScript("validar-html") },
+  { nombre: "presupuesto JS", ejecutar: () => correrScript("prueba:dist") },
   { nombre: "enlaces", ejecutar: () => correrScript("enlaces") },
   { nombre: "lighthouse", ejecutar: () => correrScript("lighthouse") },
   { nombre: "estilo", ejecutar: capaEstilo },

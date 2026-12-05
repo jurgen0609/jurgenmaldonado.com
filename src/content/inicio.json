@@ -1,0 +1,286 @@
+{
+  "en": {
+    "resumen": {
+      "ubicacion": "BI and data engineer, Lima, Peru",
+      "titular": "Analytics that reconcile.",
+      "parrafo": "I'm Jurgen Maldonado. For more than 6 years I've built pipelines, warehouses and Power BI reports for business teams. I take a data problem from the source system to the dashboard, and every stage leaves a proof you can check.",
+      "datos": [
+        { "valor": 6, "cifra": "+ years", "detalle": "in BI and data engineering" },
+        { "cifra": "PL-300", "detalle": "Microsoft Power BI Data Analyst" },
+        { "cifra": "Since 2023", "detalle": "teaching Power BI and SQL" }
+      ],
+      "accionPrincipal": "See project 1",
+      "accionSecundaria": "Get in touch"
+    },
+    "stack": {
+      "titulo": "Stack",
+      "herramientas": "tools",
+      "practicas": "practices",
+      "leyendaP1": "in project 1, code public",
+      "tituloP1": "Used in project 1, code public",
+      "etiquetaPestanas": "Stack by category",
+      "todo": "All",
+      "grupos": { "plataformas": "Platforms", "pipelines": "Pipelines", "bi": "BI", "ingenieria": "Engineering" },
+      "tituloPracticas": "Practices",
+      "notaLogos": "Logos belong to their owners and only name the tool; no endorsement implied."
+    },
+    "proyecto": {
+      "seccion": "Projects",
+      "nombre": "ITSM analytics, end to end",
+      "pregunta": "An IT service desk's incident log, from a simulated API to a public dashboard. Three questions: is the SLA being met, where does the backlog build up, and can every figure be trusted?",
+      "detalleSla": "of resolved incidents within SLA, March to May 2016",
+      "detalleMediana": "median resolution; the slowest 10% take over {p90Horas} h",
+      "leerCaso": "Read the case",
+      "tableroVivo": "Live dashboard",
+      "codigo": "Code on GitHub",
+      "altCaptura": "Summary page of the project 1 report: SLA, resolution times and volume, March to May 2016",
+      "fuenteDatos": {
+        "prefijo": "Data:",
+        "titulo": "Incident management process enriched event log",
+        "autoria": "Amaral, Fantinato and Peres (2018), UCI Machine Learning Repository",
+        "licencia": "CC BY 4.0",
+        "cambios": "Figures and report aggregated from it by project 1."
+      }
+    },
+    "arquitectura": {
+      "titulo": "How it's built",
+      "capas": [
+        {
+          "etapa": "Source",
+          "nombre": "Mock ITSM API",
+          "tecnologia": "FastAPI, Docker",
+          "descripcion": "Serves the public incident log as a live API, failures included."
+        },
+        {
+          "etapa": "Ingestion",
+          "nombre": "Incremental load",
+          "tecnologia": "Python",
+          "descripcion": "Pulls only what changed, retries, audits every batch."
+        },
+        {
+          "etapa": "Bronze",
+          "nombre": "RAW layer",
+          "tecnologia": "SQL Server",
+          "descripcion": "Keeps every version of a row, keyed by hash."
+        },
+        {
+          "etapa": "Silver",
+          "nombre": "Clean and rules",
+          "tecnologia": "T-SQL",
+          "descripcion": "{reglas} rules decide: stop the batch or publish and warn."
+        },
+        {
+          "etapa": "Gold",
+          "nombre": "Star schema",
+          "tecnologia": "SQL Server",
+          "descripcion": "{hechos} facts, {dimensiones} dimensions, checked against control figures."
+        },
+        {
+          "etapa": "Report",
+          "nombre": "Power BI",
+          "tecnologia": "PBIP, DAX, Deneb",
+          "descripcion": "{paginas} pages, published with a public link."
+        }
+      ]
+    },
+    "etapas": {
+      "titulo": "Stage by stage",
+      "columnas": {
+        "etapa": "Stage",
+        "tecnico": "What I built, for engineers",
+        "negocio": "What it means, for the business",
+        "prueba": "Proof from the data"
+      },
+      "filas": [
+        {
+          "nombre": "Ingestion",
+          "tecnico": "A Python job reads new events from the API by watermark, retries on 5xx and 429 errors, and stores each version of a row by its sha256 hash. Every run is a batch, audited step by step.",
+          "negocio": "Data lands every day with no manual exports, and re-running a day never counts anything twice.",
+          "pruebaCifra": "{eventos} events",
+          "pruebaTexto": "in {lotes} daily batches",
+          "grafico": "barras",
+          "etiquetaGrafico": "Incidents opened per month, February 2016 to February 2017: most of them from March to May 2016, then a long tail"
+        },
+        {
+          "nombre": "Data quality",
+          "tecnico": "{reglas} declarative rules in T-SQL: schema contract, freshness, volume and domains. A blocking rule stops the batch; a warning rule publishes and flags. Bad rows go to quarantine.",
+          "negocio": "A wrong figure is stopped before it reaches a report, and the report shows what was flagged.",
+          "pruebaCifra": "{lotesFrenados} batches stopped",
+          "pruebaTexto": "{cuarentena} events quarantined; {reglasAvisa} rules warn, in amber",
+          "grafico": "reglas",
+          "etiquetaGrafico": "The quality rules of the last batch: {reglasAvisa} warn, none stops the batch"
+        },
+        {
+          "nombre": "Modeling",
+          "tecnico": "A star schema in SQL Server: {hechos} fact tables with a written grain, {dimensiones} dimensions with stable keys, and DAX measures defined once in TMDL.",
+          "negocio": "Each KPI has a single definition, and its total matches the agreed control figure before anyone sees it.",
+          "pruebaCifra": "{cifrasControl} of {cifrasControl} control figures",
+          "pruebaTexto": "reconciled to two decimals",
+          "grafico": "estrella",
+          "etiquetaGrafico": "Star schema: {hechos} fact tables joined to {dimensiones} dimensions"
+        },
+        {
+          "nombre": "Dashboards",
+          "tecnico": "A Power BI report kept as code (PBIP), with Deneb and HTML visuals fed by measures, a how-to-read layer and a data quality page.",
+          "negocio": "Each page leads with the finding as its title, so a manager gets the answer before reading the chart.",
+          "pruebaCifra": "{paginas} pages",
+          "pruebaTexto": "live, with a public link",
+          "grafico": "captura",
+          "etiquetaGrafico": "Detail of the report's summary page"
+        },
+        {
+          "nombre": "Engineering",
+          "tecnico": "Lint for Python and SQL, automated tests and a QA gate with a GO or NO-GO verdict, run locally and in GitHub Actions on every pull request.",
+          "negocio": "Changes ship without breaking what already works, and each one leaves a pass or fail record.",
+          "pruebaCifra": "GO in {capasGate} layers",
+          "pruebaTexto": "on every change",
+          "grafico": "gate",
+          "etiquetaGrafico": "Layers of the QA gate with their GO verdict"
+        }
+      ]
+    },
+    "contacto": { "pregunta": "Have a data problem worth auditing?" }
+  },
+  "es": {
+    "resumen": {
+      "ubicacion": "Ingeniero de BI y datos, Lima, Perú",
+      "titular": "Analítica que cuadra.",
+      "parrafo": "Soy Jurgen Maldonado. Hace más de 6 años construyo pipelines, almacenes de datos y reportes de Power BI para equipos de negocio. Llevo un problema de datos del sistema de origen al tablero, y cada etapa deja una prueba que se puede revisar.",
+      "datos": [
+        { "valor": 6, "cifra": "+ años", "detalle": "en BI e ingeniería de datos" },
+        { "cifra": "PL-300", "detalle": "Microsoft Power BI Data Analyst" },
+        { "cifra": "Desde 2023", "detalle": "enseñando Power BI y SQL" }
+      ],
+      "accionPrincipal": "Ver el proyecto 1",
+      "accionSecundaria": "Escríbeme"
+    },
+    "stack": {
+      "titulo": "Stack",
+      "herramientas": "herramientas",
+      "practicas": "prácticas",
+      "leyendaP1": "en el proyecto 1, código público",
+      "tituloP1": "Usada en el proyecto 1, código público",
+      "etiquetaPestanas": "Stack por categoría",
+      "todo": "Todo",
+      "grupos": { "plataformas": "Plataformas", "pipelines": "Pipelines", "bi": "BI", "ingenieria": "Ingeniería" },
+      "tituloPracticas": "Prácticas",
+      "notaLogos": "Los logos pertenecen a sus dueños y solo nombran la herramienta; no implican respaldo."
+    },
+    "proyecto": {
+      "seccion": "Proyectos",
+      "nombre": "Analítica ITSM, de punta a punta",
+      "pregunta": "El registro de incidentes de una mesa de servicio de TI, de una API simulada a un tablero público. Tres preguntas: ¿se cumple el SLA?, ¿dónde se acumula el backlog? y ¿se puede confiar en cada cifra?",
+      "detalleSla": "de los incidentes resueltos dentro del SLA, de marzo a mayo de 2016",
+      "detalleMediana": "de resolución mediana; el 10 % más lento pasa de {p90Horas} h",
+      "leerCaso": "Leer el caso",
+      "tableroVivo": "Tablero en vivo",
+      "codigo": "Código en GitHub",
+      "altCaptura": "Página de resumen del reporte del proyecto 1: SLA, tiempos de resolución y volumen, de marzo a mayo de 2016",
+      "fuenteDatos": {
+        "prefijo": "Datos:",
+        "titulo": "Incident management process enriched event log",
+        "autoria": "Amaral, Fantinato y Peres (2018), UCI Machine Learning Repository",
+        "licencia": "CC BY 4.0",
+        "cambios": "Cifras y reporte agregados a partir de él por el proyecto 1."
+      }
+    },
+    "arquitectura": {
+      "titulo": "Cómo está hecho",
+      "capas": [
+        {
+          "etapa": "Fuente",
+          "nombre": "API ITSM simulada",
+          "tecnologia": "FastAPI, Docker",
+          "descripcion": "Sirve el registro público de incidentes como una API viva, con fallas incluidas."
+        },
+        {
+          "etapa": "Ingesta",
+          "nombre": "Carga incremental",
+          "tecnologia": "Python",
+          "descripcion": "Trae solo lo que cambió, reintenta y audita cada lote."
+        },
+        {
+          "etapa": "Bronze",
+          "nombre": "Capa RAW",
+          "tecnologia": "SQL Server",
+          "descripcion": "Guarda cada versión de una fila, con su hash como clave."
+        },
+        {
+          "etapa": "Silver",
+          "nombre": "Limpieza y reglas",
+          "tecnologia": "T-SQL",
+          "descripcion": "{reglas} reglas deciden: frenar el lote o publicar y avisar."
+        },
+        {
+          "etapa": "Gold",
+          "nombre": "Modelo estrella",
+          "tecnologia": "SQL Server",
+          "descripcion": "{hechos} hechos y {dimensiones} dimensiones, cuadrados contra cifras de control."
+        },
+        {
+          "etapa": "Reporte",
+          "nombre": "Power BI",
+          "tecnologia": "PBIP, DAX, Deneb",
+          "descripcion": "{paginas} páginas, publicadas con un enlace público."
+        }
+      ]
+    },
+    "etapas": {
+      "titulo": "Etapa por etapa",
+      "columnas": {
+        "etapa": "Etapa",
+        "tecnico": "Qué construí, para ingeniería",
+        "negocio": "Qué significa, para el negocio",
+        "prueba": "La prueba en los datos"
+      },
+      "filas": [
+        {
+          "nombre": "Ingesta",
+          "tecnico": "Un proceso en Python lee de la API los eventos nuevos por marca de agua, reintenta ante errores 5xx y 429, y guarda cada versión de una fila por su hash sha256. Cada corrida es un lote, auditado paso a paso.",
+          "negocio": "El dato llega cada día sin exportaciones manuales, y reprocesar un día nunca cuenta nada dos veces.",
+          "pruebaCifra": "{eventos} eventos",
+          "pruebaTexto": "en {lotes} lotes diarios",
+          "grafico": "barras",
+          "etiquetaGrafico": "Incidentes abiertos por mes, de febrero de 2016 a febrero de 2017: la mayoría de marzo a mayo de 2016, después una cola larga"
+        },
+        {
+          "nombre": "Calidad de datos",
+          "tecnico": "{reglas} reglas declarativas en T-SQL: contrato de esquema, frescura, volumen y dominios. Una regla que frena detiene el lote; una que avisa publica y marca. Las filas malas van a cuarentena.",
+          "negocio": "Una cifra equivocada se detiene antes de llegar a un reporte, y el reporte muestra lo que se marcó.",
+          "pruebaCifra": "{lotesFrenados} lotes frenados",
+          "pruebaTexto": "{cuarentena} eventos en cuarentena; {reglasAvisa} reglas avisan, en ámbar",
+          "grafico": "reglas",
+          "etiquetaGrafico": "Las reglas de calidad del último lote: {reglasAvisa} avisan, ninguna frena el lote"
+        },
+        {
+          "nombre": "Modelado",
+          "tecnico": "Un modelo estrella en SQL Server: {hechos} tablas de hechos con el grano escrito, {dimensiones} dimensiones con claves estables y medidas DAX definidas una sola vez en TMDL.",
+          "negocio": "Cada indicador tiene una sola definición, y su total cuadra con la cifra de control acordada antes de que alguien lo vea.",
+          "pruebaCifra": "{cifrasControl} de {cifrasControl} cifras de control",
+          "pruebaTexto": "cuadradas a dos decimales",
+          "grafico": "estrella",
+          "etiquetaGrafico": "Modelo estrella: {hechos} tablas de hechos unidas a {dimensiones} dimensiones"
+        },
+        {
+          "nombre": "Tableros",
+          "tecnico": "Un reporte de Power BI guardado como código (PBIP), con visuales Deneb y HTML alimentados por medidas, una capa de cómo leer y una página de calidad de datos.",
+          "negocio": "Cada página abre con el hallazgo como título, así un gerente tiene la respuesta antes de leer el gráfico.",
+          "pruebaCifra": "{paginas} páginas",
+          "pruebaTexto": "en vivo, con un enlace público",
+          "grafico": "captura",
+          "etiquetaGrafico": "Detalle de la página de resumen del reporte"
+        },
+        {
+          "nombre": "Ingeniería",
+          "tecnico": "Lint para Python y SQL, pruebas automáticas y un gate de QA con veredicto GO o NO-GO, en local y en GitHub Actions en cada pull request.",
+          "negocio": "Los cambios salen sin romper lo que ya funciona, y cada uno deja un registro de aprobado o fallado.",
+          "pruebaCifra": "GO en {capasGate} capas",
+          "pruebaTexto": "en cada cambio",
+          "grafico": "gate",
+          "etiquetaGrafico": "Capas del gate de QA con su veredicto GO"
+        }
+      ]
+    },
+    "contacto": { "pregunta": "¿Tienes un problema de datos que vale la pena auditar?" }
+  }
+}

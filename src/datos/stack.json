@@ -1,0 +1,306 @@
+{
+  "grupos": [
+    {
+      "id": "plataformas",
+      "herramientas": [
+        {
+          "nombre": "SQL Server",
+          "detalle": {
+            "en": "T-SQL, procedures, indexing, partitioning, tuning",
+            "es": "T-SQL, procedimientos, índices, particiones, tuning"
+          },
+          "logo": "sqlserver",
+          "p1": true
+        },
+        {
+          "nombre": "Azure SQL Database",
+          "detalle": { "en": "staging and serving layers", "es": "capas de staging y de consumo" },
+          "logo": "azuresql",
+          "p1": false
+        },
+        {
+          "nombre": "Microsoft Fabric",
+          "detalle": { "en": "Lakehouse, Warehouse, medallion", "es": "Lakehouse, Warehouse, medallion" },
+          "logo": "fabric",
+          "p1": false
+        },
+        {
+          "nombre": "Microsoft Azure",
+          "detalle": { "en": "Data Factory, Logic Apps, Functions", "es": "Data Factory, Logic Apps, Functions" },
+          "logo": "azure",
+          "p1": false
+        },
+        {
+          "nombre": "Google BigQuery",
+          "detalle": { "en": "RAW, master and business layers", "es": "capas RAW, maestra y de negocio" },
+          "logo": "googlebigquery",
+          "p1": false
+        },
+        {
+          "nombre": "Google Cloud",
+          "detalle": { "en": "BigQuery, Cloud Composer", "es": "BigQuery, Cloud Composer" },
+          "logo": "googlecloud",
+          "p1": false
+        },
+        {
+          "nombre": "PostgreSQL",
+          "detalle": { "en": "relational sources", "es": "fuentes relacionales" },
+          "logo": "postgresql",
+          "p1": false
+        }
+      ]
+    },
+    {
+      "id": "pipelines",
+      "herramientas": [
+        {
+          "nombre": "Python",
+          "detalle": { "en": "ingestion jobs, APIs, automation", "es": "procesos de ingesta, APIs, automatización" },
+          "logo": "python",
+          "p1": true
+        },
+        {
+          "nombre": "pandas",
+          "detalle": { "en": "data wrangling", "es": "preparación de datos" },
+          "logo": "pandas",
+          "p1": false
+        },
+        {
+          "nombre": "FastAPI",
+          "detalle": { "en": "the mock ITSM API of project 1", "es": "la API ITSM simulada del proyecto 1" },
+          "logo": "fastapi",
+          "p1": true
+        },
+        {
+          "nombre": "scikit-learn",
+          "detalle": { "en": "Random Forest early-warning model", "es": "modelo de alerta temprana con Random Forest" },
+          "logo": "scikitlearn",
+          "p1": false
+        },
+        {
+          "nombre": "Data Factory",
+          "detalle": { "en": "Azure and Fabric pipelines", "es": "pipelines en Azure y Fabric" },
+          "logo": "datafactoryfabric",
+          "p1": false
+        },
+        {
+          "nombre": "SSIS",
+          "detalle": { "en": "SQL Server Integration Services", "es": "SQL Server Integration Services" },
+          "sigla": "IS",
+          "p1": false
+        },
+        {
+          "nombre": "Databricks",
+          "detalle": { "en": "notebooks, Spark jobs", "es": "notebooks, procesos Spark" },
+          "logo": "databricks",
+          "p1": false
+        },
+        {
+          "nombre": "Apache Airflow",
+          "detalle": { "en": "DAG orchestration", "es": "orquestación con DAG" },
+          "logo": "apacheairflow",
+          "p1": false
+        },
+        {
+          "nombre": "Cloud Composer",
+          "detalle": { "en": "managed Airflow on Google Cloud", "es": "Airflow administrado en Google Cloud" },
+          "logo": "googlecloudcomposer",
+          "p1": false
+        },
+        {
+          "nombre": "Power Query (M)",
+          "detalle": { "en": "dataflows and Power BI ETL", "es": "dataflows y ETL en Power BI" },
+          "sigla": "M",
+          "p1": false
+        },
+        {
+          "nombre": "Logic Apps",
+          "detalle": { "en": "event-driven workflows", "es": "flujos disparados por eventos" },
+          "logo": "logicapps",
+          "p1": false
+        },
+        {
+          "nombre": "Azure Functions",
+          "detalle": { "en": "serverless steps", "es": "pasos serverless" },
+          "logo": "functions",
+          "p1": false
+        },
+        {
+          "nombre": "Power Automate",
+          "detalle": { "en": "flows and approvals", "es": "flujos y aprobaciones" },
+          "sigla": "PA",
+          "p1": false
+        }
+      ]
+    },
+    {
+      "id": "bi",
+      "herramientas": [
+        {
+          "nombre": "Power BI",
+          "detalle": {
+            "en": "DAX, TMDL, RLS, PBIP, deployment pipelines",
+            "es": "DAX, TMDL, RLS, PBIP, pipelines de despliegue"
+          },
+          "logo": "powerbi",
+          "p1": true
+        },
+        {
+          "nombre": "Vega-Lite",
+          "detalle": { "en": "Deneb custom visuals", "es": "visuales a medida con Deneb" },
+          "logo": "vega",
+          "p1": true
+        },
+        {
+          "nombre": "Analysis Services",
+          "detalle": { "en": "SSAS Tabular and Multidimensional", "es": "SSAS Tabular y Multidimensional" },
+          "logo": "analysisservices",
+          "p1": false
+        },
+        {
+          "nombre": "Paginated reports",
+          "nombreEs": "Reportes paginados",
+          "detalle": { "en": "SSRS, Report Builder", "es": "SSRS, Report Builder" },
+          "logo": "paginated",
+          "p1": false
+        },
+        {
+          "nombre": "Tableau",
+          "detalle": { "en": "dashboards", "es": "tableros" },
+          "sigla": "TB",
+          "p1": false
+        },
+        {
+          "nombre": "Looker",
+          "detalle": { "en": "LookML models", "es": "modelos LookML" },
+          "logo": "looker",
+          "p1": false
+        },
+        {
+          "nombre": "Excel",
+          "detalle": { "en": "advanced Excel, VBA", "es": "Excel avanzado, VBA" },
+          "sigla": "XL",
+          "p1": false
+        },
+        {
+          "nombre": "Power Apps",
+          "detalle": { "en": "low-code apps on top of data", "es": "apps low-code sobre los datos" },
+          "sigla": "APP",
+          "p1": false
+        }
+      ]
+    },
+    {
+      "id": "ingenieria",
+      "herramientas": [
+        {
+          "nombre": "GitHub",
+          "detalle": { "en": "Git, pull requests, rulesets", "es": "Git, pull requests, rulesets" },
+          "logo": "github",
+          "p1": true
+        },
+        {
+          "nombre": "GitHub Actions",
+          "detalle": { "en": "CI with a QA gate", "es": "CI con un gate de QA" },
+          "logo": "githubactions",
+          "p1": true
+        },
+        {
+          "nombre": "Azure DevOps",
+          "detalle": { "en": "CI/CD pipelines", "es": "pipelines de CI/CD" },
+          "logo": "azuredevops",
+          "p1": false
+        },
+        {
+          "nombre": "Docker",
+          "detalle": { "en": "SQL Server and the API in containers", "es": "SQL Server y la API en contenedores" },
+          "logo": "docker",
+          "p1": true
+        },
+        {
+          "nombre": "pytest",
+          "detalle": { "en": "unit and integration tests", "es": "pruebas unitarias y de integración" },
+          "logo": "pytest",
+          "p1": true
+        },
+        {
+          "nombre": "Ruff",
+          "detalle": { "en": "Python lint and format", "es": "lint y formato de Python" },
+          "logo": "ruff",
+          "p1": true
+        },
+        {
+          "nombre": "SQLFluff",
+          "detalle": { "en": "SQL lint", "es": "lint de SQL" },
+          "sigla": "SF",
+          "p1": true
+        },
+        {
+          "nombre": "gitleaks",
+          "detalle": { "en": "secret scanning", "es": "búsqueda de secretos" },
+          "sigla": "GL",
+          "p1": true
+        },
+        {
+          "nombre": "Astro",
+          "detalle": { "en": "this site, in English and Spanish", "es": "este sitio, en inglés y español" },
+          "logo": "astro",
+          "p1": false
+        },
+        {
+          "nombre": "Cloudflare",
+          "detalle": { "en": "Workers hosting for this site", "es": "hosting de este sitio en Workers" },
+          "logo": "cloudflare",
+          "p1": false
+        }
+      ]
+    }
+  ],
+  "practicas": [
+    {
+      "nombre": { "en": "Medallion architecture", "es": "Arquitectura medallion" },
+      "detalle": { "en": "bronze, silver and gold layers", "es": "capas bronze, silver y gold" },
+      "p1": true
+    },
+    {
+      "nombre": { "en": "Dimensional modeling", "es": "Modelado dimensional" },
+      "detalle": { "en": "star schemas with a written grain", "es": "modelos estrella con el grano escrito" },
+      "p1": true
+    },
+    {
+      "nombre": { "en": "Incremental, idempotent loads", "es": "Cargas incrementales e idempotentes" },
+      "detalle": { "en": "watermarks; reprocess without duplicates", "es": "marcas de agua; reprocesar sin duplicar" },
+      "p1": true
+    },
+    {
+      "nombre": { "en": "Declarative data quality", "es": "Calidad de datos declarativa" },
+      "detalle": { "en": "rules that stop or warn, quarantine", "es": "reglas que frenan o avisan, cuarentena" },
+      "p1": true
+    },
+    {
+      "nombre": { "en": "Control figures", "es": "Cifras de control" },
+      "detalle": { "en": "reconcile before anything is published", "es": "cuadrar antes de publicar nada" },
+      "p1": true
+    },
+    {
+      "nombre": { "en": "CI/CD and QA gates", "es": "CI/CD y gates de QA" },
+      "detalle": { "en": "a GO or NO-GO verdict on every change", "es": "un veredicto GO o NO-GO en cada cambio" },
+      "p1": true
+    },
+    {
+      "nombre": { "en": "Spec-driven delivery", "es": "Entrega guiada por spec" },
+      "detalle": { "en": "spec, plan and ADRs before building", "es": "spec, plan y ADR antes de construir" },
+      "p1": true
+    },
+    {
+      "nombre": { "en": "Row-level security", "es": "Seguridad a nivel de fila" },
+      "detalle": { "en": "dynamic RLS in Power BI Service", "es": "RLS dinámica en el servicio de Power BI" },
+      "p1": false
+    },
+    {
+      "nombre": { "en": "Performance tuning", "es": "Optimización de rendimiento" },
+      "detalle": { "en": "indexes, partitions, DAX optimization", "es": "índices, particiones, optimización de DAX" },
+      "p1": false
+    }
+  ]
+}

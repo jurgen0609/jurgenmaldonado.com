@@ -1,0 +1,426 @@
+---
+// Propósito : muestra el stack de la primera vista: 38 herramientas en 4 grupos y 9 prácticas, con logo o sigla,
+//             la marca de las que usa P1 y, con JavaScript, pestañas por grupo y una luz que sigue al puntero.
+// Entradas  : la prop idioma; los datos que arma src/i18n/stack.mjs con los logos de src/assets/logos; la
+//             sección stack de la colección inicio; el script src/scripts/stack.mjs.
+// Salidas   : el panel del stack. Sin JavaScript se ve la vista completa y las pestañas quedan ocultas.
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { armarStack } from "../i18n/stack.mjs";
+import { ANCLAS } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { stack } = await contenidoDe(idioma);
+const { grupos, practicas, pestanas, totalHerramientas } = armarStack(
+  idioma,
+  stack,
+  import.meta.glob("../assets/logos/*.svg", { eager: true, import: "default" }),
+);
+// Se arma en una cadena: Astro quita el espacio entre dos expresiones que quedan en líneas distintas.
+const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.length} ${stack.practicas}`;
+---
+
+<div class="panel entra" style="--orden: 2" id={ANCLAS.stack} data-stack>
+  <div class="luz" aria-hidden="true"></div>
+  <div class="encabezado">
+    <h2>{stack.titulo}</h2>
+    <p>
+      {resumenStack}{" "}
+      <span class="marca-p1" title={stack.tituloP1}>
+        P1
+      </span>{" "}
+      {stack.leyendaP1}
+    </p>
+  </div>
+
+  {/* Las pestañas aparecen solo con el script, que es el que las hace funcionar. */}
+  <div class="pestanas" role="tablist" aria-label={stack.etiquetaPestanas} hidden data-pestanas>
+    {pestanas.map((pestana, orden) => (
+      <button
+        class="pestana"
+        type="button"
+        role="tab"
+        id={`pestana-${pestana.id}`}
+        aria-controls={`panel-${pestana.id}`}
+        aria-selected={orden === 0 ? "true" : "false"}
+        tabindex={orden === 0 ? 0 : -1}
+      >
+        {pestana.nombre}
+        <span class="total">{pestana.total}</span>
+      </button>
+    ))}
+    <span class="indicador" aria-hidden="true" data-indicador></span>
+  </div>
+
+  <div class="paneles">
+    <div class="panel-pestana" role="tabpanel" id="panel-todo" aria-labelledby="pestana-todo" data-panel>
+      {grupos.map((grupo) => (
+        <div class="fila-grupo">
+          <h3>{grupo.nombre}</h3>
+          <ul class="fichas">
+            {grupo.herramientas.map((herramienta, orden) => (
+              <li class="ficha" style={`--orden: ${orden}`} title={herramienta.detalle}>
+                {herramienta.imagenes.map((imagen) => (
+                  <img class={`logo modo-${imagen.modo}`} src={imagen.src} alt="" width="18" height="18" />
+                ))}
+                {herramienta.sigla && (
+                  <span class="sigla" aria-hidden="true">
+                    {herramienta.sigla}
+                  </span>
+                )}
+                {herramienta.nombre}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    {grupos.map((grupo) => (
+      <div
+        class="panel-pestana"
+        role="tabpanel"
+        id={`panel-${grupo.id}`}
+        aria-labelledby={`pestana-${grupo.id}`}
+        hidden
+        data-panel
+      >
+        <ul class="lista">
+          {grupo.herramientas.map((herramienta, orden) => (
+            <li style={`--orden: ${orden}`}>
+              {herramienta.imagenes.map((imagen) => (
+                <img class={`logo logo-grande modo-${imagen.modo}`} src={imagen.src} alt="" width="24" height="24" />
+              ))}
+              {herramienta.sigla && (
+                <span class="sigla sigla-grande" aria-hidden="true">
+                  {herramienta.sigla}
+                </span>
+              )}
+              <span class="texto">
+                <b>{herramienta.nombre}</b>
+                <span class="detalle">{herramienta.detalle}</span>
+              </span>
+              {herramienta.p1 && (
+                <span class="marca-p1" title={stack.tituloP1}>
+                  P1
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+
+    <div
+      class="panel-pestana"
+      role="tabpanel"
+      id="panel-practicas"
+      aria-labelledby="pestana-practicas"
+      hidden
+      data-panel
+    >
+      <ul class="lista">
+        {practicas.map((practica, orden) => (
+          <li style={`--orden: ${orden}`}>
+            <span class="texto">
+              <b>{practica.nombre}</b>
+              <span class="detalle detalle-texto">{practica.detalle}</span>
+            </span>
+            {practica.p1 && (
+              <span class="marca-p1" title={stack.tituloP1}>
+                P1
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <p class="nota">{stack.notaLogos}</p>
+</div>
+
+<script>
+  import "../scripts/stack.mjs";
+</script>
+
+<style>
+  .panel {
+    position: relative;
+    overflow: hidden;
+    padding: var(--espacio-6) var(--espacio-6) var(--espacio-4);
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .luz {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      24rem circle at var(--luz-x, 50%) var(--luz-y, 50%),
+      color-mix(in srgb, var(--color-tinta) 6%, transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 400ms var(--curva-salida);
+  }
+
+  .panel[data-luz="encendida"] .luz {
+    opacity: 1;
+  }
+
+  .encabezado {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--espacio-2) var(--espacio-4);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+  }
+
+  .encabezado p {
+    margin: 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .marca-p1 {
+    flex: none;
+    margin-inline: var(--espacio-1);
+    padding: 1px 5px;
+    border: 1px solid var(--color-contexto);
+    border-radius: 4px;
+    color: var(--color-tinta-suave);
+    font-family: var(--fuente-tecnica);
+    font-size: 0.65625rem;
+  }
+
+  .pestanas {
+    position: relative;
+    display: flex;
+    margin-top: var(--espacio-4);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-linea);
+    scrollbar-width: none;
+  }
+
+  .pestanas[hidden] {
+    display: none;
+  }
+
+  .pestana {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 2.75rem;
+    padding: 0 var(--espacio-3);
+    border: 0;
+    background: none;
+    color: var(--color-tinta-suave);
+    font: inherit;
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--duracion-corta) var(--curva-salida);
+  }
+
+  .pestana:hover,
+  .pestana[aria-selected="true"] {
+    color: var(--color-tinta);
+  }
+
+  .pestana:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .total {
+    color: var(--color-tinta-tenue);
+    font-family: var(--fuente-tecnica);
+    font-size: 0.65625rem;
+  }
+
+  .indicador {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 2px;
+    background: var(--color-tinta);
+    transform-origin: left;
+    transition: transform 450ms var(--curva-cambio);
+  }
+
+  .paneles {
+    position: relative;
+    min-height: 24.5rem;
+    padding-top: var(--espacio-3);
+  }
+
+  .fila-grupo {
+    display: flex;
+    gap: var(--espacio-2) var(--espacio-3);
+    padding: var(--espacio-2) 0;
+  }
+
+  h3 {
+    flex: none;
+    width: 5.5rem;
+    margin: 0;
+    padding-top: 6px;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    font-weight: 400;
+  }
+
+  .fichas {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+  }
+
+  .ficha {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 1.875rem;
+    padding: 0 10px 0 6px;
+    border: 1px solid var(--color-linea);
+    border-radius: 7px;
+    background: var(--color-fondo);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    transition:
+      border-color var(--duracion-corta) var(--curva-salida),
+      transform var(--duracion-corta) var(--curva-salida);
+  }
+
+  .ficha:hover {
+    border-color: var(--color-contexto);
+    transform: translateY(-1px);
+  }
+
+  .logo {
+    flex: none;
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .logo-grande {
+    width: 24px;
+    height: 24px;
+  }
+
+  .modo-claro,
+  :global(:root[data-modo="claro"]) .modo-oscuro {
+    display: none;
+  }
+
+  :global(:root[data-modo="claro"]) .modo-claro {
+    display: block;
+  }
+
+  .sigla {
+    flex: none;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: 5px;
+    background: var(--color-realce);
+    color: var(--color-tinta-suave);
+    font-family: var(--fuente-tecnica);
+    font-size: 0.46875rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .sigla-grande {
+    width: 24px;
+    height: 24px;
+    font-size: 0.5625rem;
+  }
+
+  .lista {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--espacio-6);
+    list-style: none;
+  }
+
+  .lista li {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-3);
+    padding: 9px 0;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .texto {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .texto b {
+    display: block;
+    font-size: 0.90625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .detalle {
+    display: block;
+    color: var(--color-tinta-tenue);
+    font-family: var(--fuente-tecnica);
+    font-size: 0.71875rem;
+    line-height: 1.5;
+  }
+
+  .detalle-texto {
+    font-family: var(--fuente-texto);
+    font-size: 0.78125rem;
+  }
+
+  .nota {
+    position: relative;
+    margin: var(--espacio-3) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 600px) {
+    .panel {
+      padding-inline: var(--espacio-4);
+    }
+
+    .fila-grupo {
+      flex-direction: column;
+    }
+
+    .lista {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .paneles {
+      min-height: 0;
+    }
+  }
+</style>

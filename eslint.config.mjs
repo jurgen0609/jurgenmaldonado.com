@@ -27,9 +27,9 @@ export default [
     },
     rules: REGLAS_DEL_NUCLEO,
   },
-  // Los scripts de un componente corren en el navegador del visitante.
+  // Los scripts de un componente y los de src/scripts corren en el navegador del visitante.
   {
-    files: ["src/**/*.astro"],
+    files: ["src/**/*.astro", "src/scripts/**/*.mjs"],
     languageOptions: { globals: { ...globals.browser } },
   },
 ];

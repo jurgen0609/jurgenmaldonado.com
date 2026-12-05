@@ -1,0 +1,42 @@
+---
+// Propósito : muestra las reglas de calidad de P1 en su último lote como una rejilla, con las que avisan en ámbar.
+// Entradas  : la prop etiqueta (el texto para el lector de pantalla); la serie reglas de src/datos/p1.json.
+// Salidas   : una rejilla con una celda por regla; el lector de pantalla oye solo la etiqueta.
+
+import DATOS_P1 from "../../datos/p1.json" with { type: "json" };
+
+/** @type {{ etiqueta: string }} */
+const { etiqueta } = Astro.props;
+---
+
+<div class="reglas" role="img" aria-label={etiqueta}>
+  {DATOS_P1.series.reglas.map((regla, orden) => (
+    <span class:list={["celda", { avisa: regla.avisa }]} style={`--orden: ${orden}`}>
+      {regla.codigo}
+    </span>
+  ))}
+</div>
+
+<style>
+  .reglas {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .celda {
+    height: 1.875rem;
+    display: grid;
+    place-items: center;
+    background: var(--color-linea-marco);
+    color: var(--color-tinta-suave);
+    font-family: var(--fuente-tecnica);
+    font-size: 0.53125rem;
+  }
+
+  .avisa {
+    background: var(--color-avisa);
+    color: var(--color-fondo);
+  }
+</style>

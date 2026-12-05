@@ -1,0 +1,315 @@
+{
+  "origen": {
+    "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
+    "commit": "765d7a29ae87784c2966c3b91b7afa54ce25f3bb",
+    "archivoSeries": "reporte/diseno/prototipo/datos.json"
+  },
+  "cifras": {
+    "pctSla": {
+      "valor": 66.2,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 35,
+        "cita": "66.2 % of resolved incidents met the SLA",
+        "muestra": "66.2"
+      }
+    },
+    "medianaHoras": {
+      "valor": 6.7,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 38,
+        "cita": "resolved in 6.7 hours",
+        "muestra": "6.7"
+      }
+    },
+    "eventos": {
+      "valor": 141712,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 113,
+        "cita": "141,712 events of 24,918",
+        "muestra": "141,712"
+      }
+    },
+    "reglas": {
+      "valor": 16,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 61,
+        "cita": "16 rules live in a config table",
+        "muestra": "16"
+      }
+    },
+    "cuarentena": {
+      "valor": 10,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 63,
+        "cita": "(10 of 141,712)",
+        "muestra": "10"
+      }
+    },
+    "cifrasControl": {
+      "valor": 9,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 65,
+        "cita": "the 9 control figures agreed",
+        "muestra": "9"
+      }
+    },
+    "dimensiones": {
+      "valor": 7,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 69,
+        "cita": "seven dimensions",
+        "muestra": "seven"
+      }
+    },
+    "hechos": {
+      "valor": 2,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 69,
+        "cita": "one row per incident and one per event",
+        "muestra": "one row per incident and one per event"
+      }
+    },
+    "paginas": {
+      "valor": 6,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 132,
+        "cita": "de 6 páginas",
+        "muestra": "6"
+      }
+    },
+    "capasGate": {
+      "valor": 11,
+      "evidencia": {
+        "archivo": "docs/qa/gate.md",
+        "patron": "^\\| [a-z_]+ \\| OK \\|",
+        "conteo": 11
+      }
+    },
+    "p90Horas": {
+      "valor": 287,
+      "evidencia": {
+        "archivo": "reporte/diseno/prototipo/datos.json",
+        "ruta": "periodos.representativo.tarjetas.p90Horas",
+        "crudo": 287.90333000000004
+      }
+    },
+    "lotes": {
+      "valor": 359,
+      "evidencia": {
+        "archivo": "reporte/diseno/prototipo/datos.json",
+        "ruta": "calidad.ultimoLote.lotesPublicados",
+        "crudo": 359
+      }
+    },
+    "reglasAvisa": {
+      "valor": 3,
+      "evidencia": {
+        "archivo": "reporte/diseno/prototipo/datos.json",
+        "ruta": "calidad.ultimoLote.reglasAvisa",
+        "crudo": 3
+      }
+    },
+    "lotesFrenados": {
+      "valor": 0,
+      "evidencia": {
+        "archivo": "reporte/diseno/prototipo/datos.json",
+        "ruta": "calidad.reglas[].lotesFrena",
+        "sumandos": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "series": {
+    "abiertosPorMes": [
+      {
+        "mes": "2016-02",
+        "abiertos": 207
+      },
+      {
+        "mes": "2016-03",
+        "abiertos": 8995
+      },
+      {
+        "mes": "2016-04",
+        "abiertos": 7934
+      },
+      {
+        "mes": "2016-05",
+        "abiertos": 7508
+      },
+      {
+        "mes": "2016-06",
+        "abiertos": 5
+      },
+      {
+        "mes": "2016-07",
+        "abiertos": 14
+      },
+      {
+        "mes": "2016-08",
+        "abiertos": 15
+      },
+      {
+        "mes": "2016-09",
+        "abiertos": 12
+      },
+      {
+        "mes": "2016-10",
+        "abiertos": 16
+      },
+      {
+        "mes": "2016-11",
+        "abiertos": 26
+      },
+      {
+        "mes": "2016-12",
+        "abiertos": 37
+      },
+      {
+        "mes": "2017-01",
+        "abiertos": 94
+      },
+      {
+        "mes": "2017-02",
+        "abiertos": 55
+      }
+    ],
+    "reglas": [
+      {
+        "codigo": "CA01",
+        "avisa": true
+      },
+      {
+        "codigo": "CC01",
+        "avisa": false
+      },
+      {
+        "codigo": "CI01",
+        "avisa": false
+      },
+      {
+        "codigo": "CS01",
+        "avisa": false
+      },
+      {
+        "codigo": "CS02",
+        "avisa": false
+      },
+      {
+        "codigo": "ES01",
+        "avisa": false
+      },
+      {
+        "codigo": "FE01",
+        "avisa": false
+      },
+      {
+        "codigo": "FE02",
+        "avisa": false
+      },
+      {
+        "codigo": "FR01",
+        "avisa": false
+      },
+      {
+        "codigo": "GR01",
+        "avisa": false
+      },
+      {
+        "codigo": "PR01",
+        "avisa": false
+      },
+      {
+        "codigo": "RA01",
+        "avisa": false
+      },
+      {
+        "codigo": "RE01",
+        "avisa": true
+      },
+      {
+        "codigo": "RE02",
+        "avisa": true
+      },
+      {
+        "codigo": "SL01",
+        "avisa": false
+      },
+      {
+        "codigo": "VO01",
+        "avisa": false
+      }
+    ],
+    "capasGate": [
+      {
+        "nombre": "estilo",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "unitarias",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "integracion",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "reglas_frena",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "cifra_control",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "cuadre_modelo",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "reporte",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "seguridad",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "documentacion",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "propios",
+        "veredicto": "OK"
+      },
+      {
+        "nombre": "bpa",
+        "veredicto": "OK"
+      }
+    ]
+  }
+}
