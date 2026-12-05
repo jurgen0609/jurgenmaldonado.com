@@ -23,7 +23,7 @@ const capas = CAPAS_VISIBLES.map((nombre) => {
 
 <ul class="gate" aria-label={etiqueta}>
   {capas.map((nombre, orden) => (
-    <li style={`--orden: ${orden}`}>
+    <li class="capa-gate" style={`--orden: ${orden}`}>
       {nombre}
       <span class="veredicto">{ETIQUETA_EN_VERDE}</span>
     </li>
@@ -42,7 +42,7 @@ const capas = CAPAS_VISIBLES.map((nombre) => {
     list-style: none;
   }
 
-  li {
+  .capa-gate {
     display: flex;
     justify-content: space-between;
     gap: var(--espacio-2);

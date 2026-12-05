@@ -77,7 +77,9 @@ Todo el movimiento vive en [`src/styles/movimiento.css`](../src/styles/movimient
 - **Bajo la primera vista, cada animación espera en pausa.** `src/scripts/movimiento.mjs` pone
   `data-movimiento` en `<html>`; con esa marca, cada animación de un bloque con `data-revelar` queda en su primer
   cuadro con `animation-play-state: paused`. Un `IntersectionObserver` (umbral 0,2) le pone `data-visible` al
-  bloque una sola vez, y eso la pasa a `running`.
+  bloque una sola vez, y eso la pasa a `running`. Los selectores en pausa usan solo clases y atributos: uno con
+  selector de elemento pesaría más que la regla que reanuda y su animación no arrancaría nunca.
+  `herramientas/movimiento.test.mjs` lo comprueba.
 
 Sin JavaScript no hay `data-movimiento`, así que nada queda en pausa ni oculto: la página se ve en su estado final.
 Con movimiento reducido, el script no pone la marca y la primera vista no anima. `npm run prueba:dist` comprueba

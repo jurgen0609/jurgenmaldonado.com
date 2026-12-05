@@ -112,7 +112,11 @@
   }
 }
 
-/* Bajo la primera vista: cada animación espera en pausa, en su primer cuadro, hasta que su bloque entra. */
+/*
+  Bajo la primera vista: cada animación espera en pausa, en su primer cuadro, hasta que su bloque entra. Los selectores
+  en pausa usan solo clases y atributos: un selector de elemento les daría más peso que la regla que las reanuda
+  (herramientas/movimiento.test.mjs lo comprueba).
+*/
 :root[data-movimiento] [data-revelar] .sube,
 :root[data-movimiento] .sube[data-revelar] {
   animation: sube var(--duracion-entrada) var(--curva-salida) calc(var(--orden, 0) * var(--entrada-escalonado)) both
@@ -157,7 +161,7 @@
 }
 
 :root[data-movimiento] [data-revelar] .recorte,
-:root[data-movimiento] [data-revelar] .gate li {
+:root[data-movimiento] [data-revelar] .capa-gate {
   animation: sube var(--duracion-entrada) var(--curva-salida) calc(300ms + var(--orden, 0) * 120ms) both paused;
 }
 
