@@ -12,8 +12,9 @@
 //             haya una página por capacidad con dos fuentes y ninguna más, con su nombre, sus bloques por proyecto,
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
 //             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta;
-//             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; y que cada
-//             página declare su tarjeta para redes, con la imagen de las medidas que dice.
+//             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; que cada
+//             página declare su tarjeta para redes, con la imagen de las medidas que dice; y que el inicio y Sobre mí
+//             publiquen a la persona, citada por el mismo @id en cada autor.
 // Entradas  : las páginas, los PDF, las tarjetas, sitemap.xml y robots.txt de dist/, con los scripts que referencian;
 //             src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json,
 //             src/content/cv.json, src/content/metodo.json y las carpetas de src/content/articulos.
@@ -887,4 +888,61 @@ test("las 404 no declaran tarjeta para redes", () => {
   for (const archivo of Object.values(PAGINAS_DE_ERROR)) {
     assert.deepEqual(metadatosSociales(leerPagina(archivo)), {}, `${archivo} trae metadatos para redes`);
   }
+});
+
+// La persona (ADR 0014): el inicio y Sobre mí la publican completa, y todo autor de una página la cita por su @id.
+/**
+ * Lee los bloques de datos estructurados de una página.
+ * @param {string} html - el HTML de la página.
+ * @returns {object[]} cada bloque, ya interpretado.
+ */
+function datosEstructuradosDe(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) =>
+    JSON.parse(json),
+  );
+}
+
+/**
+ * Calcula el @id que la persona debe tener en el dominio de las canónicas.
+ * @param {string} html - el HTML de una página indexable.
+ * @returns {string} el @id.
+ */
+function idPersonaDe(html) {
+  return new URL("/#persona", html.match(PATRON_CANONICA)[1]).href;
+}
+
+for (const archivo of Object.values(PAGINAS)) {
+  test(`${archivo} publica el sitio y la persona completa, con sus perfiles públicos`, () => {
+    const html = leerPagina(archivo);
+    const nodos = datosEstructuradosDe(html).flatMap((datos) => datos["@graph"] ?? []);
+    const persona = nodos.find((nodo) => nodo["@type"] === "Person");
+    const sitio = nodos.find((nodo) => nodo["@type"] === "WebSite");
+    assert.ok(persona && sitio, `faltan el sitio o la persona en ${archivo}`);
+    assert.equal(persona["@id"], idPersonaDe(html));
+    assert.equal(persona.url, html.match(PATRON_CANONICA)[1]);
+    assert.deepEqual(persona.sameAs, [ENLACES.perfilLinkedin, ENLACES.perfilGithub]);
+    assert.deepEqual(sitio.publisher, { "@id": persona["@id"] });
+  });
+}
+
+for (const archivo of Object.values(SOBRE_MI)) {
+  test(`${archivo} es una ProfilePage con la persona como entidad principal`, () => {
+    const html = leerPagina(archivo);
+    const perfil = datosEstructuradosDe(html).find((datos) => datos["@type"] === "ProfilePage");
+    assert.ok(perfil, `falta la ProfilePage en ${archivo}`);
+    assert.equal(perfil.url, html.match(PATRON_CANONICA)[1]);
+    assert.equal(perfil.mainEntity["@id"], idPersonaDe(html));
+  });
+}
+
+test("todo autor de los datos estructurados es la persona, citada por el mismo @id", () => {
+  let autores = 0;
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    for (const datos of datosEstructuradosDe(html).filter((bloque) => bloque.author)) {
+      autores += 1;
+      assert.equal(datos.author["@id"], idPersonaDe(html), `autor de ${archivo}`);
+    }
+  }
+  assert.ok(autores > 0, "ninguna página declara autor");
 });

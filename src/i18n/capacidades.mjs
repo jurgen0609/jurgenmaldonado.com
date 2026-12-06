@@ -3,10 +3,12 @@
 //             sus rutas la que tiene fuentes para una página propia. Reúne también los textos de esa página y sus
 //             datos estructurados.
 // Entradas  : las capacidades de src/content/capacidades.json y los proyectos de src/content/proyectos/, como los
-//             entrega la colección o como se leen del disco; los artículos de src/content/articulos/ (ADR 0012).
+//             entrega la colección o como se leen del disco; los artículos de src/content/articulos/ (ADR 0012); la
+//             persona de src/i18n/persona.mjs, para author.
 // Salidas   : la constante MINIMO_FUENTES y las funciones agruparPorCapacidad, enlacesDeEvidencia,
 //             textosDeCapacidad, resumirFuentes y datosEstructuradosDeCapacidad.
 
+import { referenciaPersona } from "./persona.mjs";
 import { IDIOMAS, rutasDeCapacidad } from "./textos.mjs";
 
 // Una capacidad tiene página propia desde dos fuentes: con una sola, la página repetiría el caso (ADR 0010).
@@ -219,7 +221,6 @@ const TEXTOS_CAPACIDAD = {
     todaLaEvidenciaDe: "Toda la evidencia de {capacidad}",
   },
 };
-const AUTOR = { "@type": "Person", name: "Jurgen Maldonado" };
 
 /**
  * Devuelve los textos de interfaz de la página de una capacidad en un idioma.
@@ -270,7 +271,7 @@ export function datosEstructuradosDeCapacidad({ nombre, descripcion, idioma, url
     inLanguage: idioma,
     url,
     about: { "@type": "Thing", name: nombre },
-    author: { ...AUTOR, url: sitio },
+    author: referenciaPersona(sitio),
     mainEntity: {
       "@type": "ItemList",
       itemListElement: partes.map((parte, posicion) => ({

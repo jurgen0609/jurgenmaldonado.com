@@ -240,6 +240,7 @@ test("los datos estructurados de una capacidad son una CollectionPage con sus fu
   assert.equal(datos["@type"], "CollectionPage");
   assert.equal(datos.about.name, "Data Quality");
   assert.equal(datos.description, "Stop a <script> figure.");
+  assert.equal(datos.author["@id"], "https://ejemplo.com/#persona");
   assert.deepEqual(
     datos.mainEntity.itemListElement.map((item) => [item.position, item.name]),
     [

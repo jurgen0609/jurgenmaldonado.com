@@ -17,4 +17,4 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0011](0011-cv-publico-desde-una-fuente.md)               | El CV público desde una sola fuente, con el PDF atado a ella                             | aceptada |
 | [0012](0012-articulos-con-paridad-cifras-y-fragmentos.md) | Artículos en Markdown con paridad probada, cifras por marcador y fragmentos iguales a P1 | aceptada |
 | [0013](0013-paginas-por-capacidad.md)                     | Una página por capacidad con dos fuentes, desde una vista única                          | aceptada |
-| [0014](0014-descubrimiento-y-paginas-de-error.md)         | Descubrimiento y páginas de error: 404 por idioma, sitemap, robots y tarjetas para redes | aceptada |
+| [0014](0014-descubrimiento-y-paginas-de-error.md)         | Descubrimiento: 404 por idioma, sitemap, robots, tarjetas para redes y la persona        | aceptada |

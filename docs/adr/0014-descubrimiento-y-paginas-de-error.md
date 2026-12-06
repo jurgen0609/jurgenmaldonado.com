@@ -58,6 +58,15 @@ decisión:
   `og:image` absoluta con su tipo, ancho, alto y texto alternativo, y `twitter:card` `summary_large_image`. Las 404
   no llevan tarjeta.
 
+### La persona en los datos estructurados
+
+- **Una sola persona, con un `@id` fijo en la raíz del dominio** (`https://jurgenmaldonado.com/#persona`), armada en
+  `src/i18n/persona.mjs`: nombre, cargo en el idioma de la página, Lima como ciudad y los perfiles públicos de
+  LinkedIn y GitHub (`sameAs`).
+- **El inicio publica el sitio y la persona completa** (`WebSite`, con la persona como editora, y `Person`); **Sobre
+  mí, una `ProfilePage`** con la persona como entidad principal. Los artículos (`Article`) y las páginas de capacidad
+  (`CollectionPage`) la citan en `author` por el mismo `@id`, también desde `/es/`.
+
 ## Alternativas
 
 | Alternativa                                                | Por qué no                                                                                                        |
@@ -72,6 +81,7 @@ decisión:
 | Una tarjeta por página                                     | 28 imágenes que regenerar con cada texto, cuando la del idioma ya presenta el sitio y a quien lo firma            |
 | Tarjeta generada en el build con una librería de SVG a PNG | Una dependencia nativa más en el build de Cloudflare, para dos imágenes que cambian poco                          |
 | Dibujar la tarjeta a mano en un editor de imágenes         | Se desfasa del titular y de los tokens sin que nada lo avise                                                      |
+| La persona completa repetida en cada página                | Copias que se desfasan; con un `@id`, los buscadores unen todas las páginas a una sola persona                    |
 
 ## Consecuencias
 
@@ -86,3 +96,5 @@ decisión:
   versionar las imágenes y `herramientas/og.huella`. `herramientas/prueba-dist.mjs` prueba que cada página declare
   la tarjeta con los mismos datos que su `<head>` y que las imágenes midan lo que dicen.
 - `NAVEGADOR_HEADLESS` en el `.env` reemplaza a `CV_PDF_NAVEGADOR`: la usan el PDF del CV y las tarjetas.
+- Un dato de la persona (un perfil nuevo, el cargo) cambia en `src/i18n/persona.mjs` y llega a todas las páginas;
+  `herramientas/prueba-dist.mjs` prueba que todo autor cite el mismo `@id` que publican el inicio y Sobre mí.
