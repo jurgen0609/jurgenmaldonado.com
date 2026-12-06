@@ -1,5 +1,5 @@
 // Propósito : prueba el generador de public/_headers: el hash de cada código en línea, qué scripts cuentan, la
-//             política y los topes de Cloudflare (ADR 0005).
+//             política, el noindex de workers.dev y los topes de Cloudflare (ADR 0005 y 0015).
 // Entradas  : fragmentos de HTML armados en la prueba; hashes de referencia calculados con openssl.
 // Salidas   : el resultado de node --test; falla si un hash, la política o un tope no salen como se espera.
 // Ejecución : npm test; no lee dist/ ni escribe nada, se puede repetir.
@@ -58,11 +58,19 @@ test("el mismo código en varias páginas da un solo hash, y el orden no cambia 
 test("la política bloquea por defecto y abre solo lo del sitio, sus hashes y el reporte de Power BI", () => {
   const politica = armarPolitica({ scripts: [HASH_REFERENCIA], estilos: [HASH_VACIO] });
   assert.match(politica, /^default-src 'none'; /);
-  assert.ok(politica.includes(`script-src 'self' ${HASH_REFERENCIA};`));
+  assert.ok(politica.includes(`script-src 'self' https://static.cloudflareinsights.com ${HASH_REFERENCIA};`));
   assert.ok(politica.includes(`style-src 'self' ${HASH_VACIO};`));
   assert.ok(politica.includes("frame-src https://app.powerbi.com;"));
   assert.ok(politica.includes("frame-ancestors 'none'"));
   assert.doesNotMatch(politica, /script-src[^;]*unsafe/);
+});
+
+test("la política abre a Web Analytics solo el beacon en script-src y el envío de mediciones en connect-src", () => {
+  const directivas = armarPolitica({ scripts: [], estilos: [] }).split("; ");
+  assert.ok(directivas.includes("script-src 'self' https://static.cloudflareinsights.com"));
+  assert.ok(directivas.includes("connect-src 'self' https://cloudflareinsights.com"));
+  const otras = directivas.filter((directiva) => !/^(script|connect)-src /.test(directiva));
+  assert.ok(otras.every((directiva) => !directiva.includes("cloudflareinsights")));
 });
 
 test("el archivo lleva una regla para todo el sitio con la CSP aplicada y las cabeceras fijas", () => {
@@ -88,6 +96,18 @@ test("los assets con hash de /_astro/ quitan la caché por defecto y quedan inmu
     "  ! Cache-Control",
     "  Cache-Control: public, max-age=31536000, immutable",
   ]);
+});
+
+test("los hosts de workers.dev quedan fuera del índice y el dominio no lleva noindex", () => {
+  const lineas = generarCabeceras({ scripts: [], estilos: [] }).split("\n");
+  const regla = lineas.indexOf("https://:worker.:cuenta.workers.dev/*");
+  assert.ok(regla > 0, "falta la regla de los hosts de workers.dev");
+  assert.equal(lineas[regla + 1], "  X-Robots-Tag: noindex");
+  const otrasReglas = lineas.filter((linea, posicion) => posicion !== regla + 1);
+  assert.ok(
+    otrasReglas.every((linea) => !linea.includes("X-Robots-Tag")),
+    "noindex fuera de la regla de workers.dev",
+  );
 });
 
 test("los topes de Cloudflare se detectan: una línea larga y demasiadas reglas", () => {

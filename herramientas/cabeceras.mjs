@@ -1,6 +1,6 @@
 // Propósito : genera public/_headers desde el sitio construido: las cabeceras de seguridad, la política de seguridad
-//             de contenido con el hash de cada script y estilo en línea y la caché inmutable de /_astro/; con
-//             --comprobar solo compara (ADR 0005).
+//             de contenido con el hash de cada script y estilo en línea, la caché inmutable de /_astro/ y el noindex
+//             de los hosts de workers.dev; con --comprobar solo compara (ADR 0005 y 0015).
 // Entradas  : las páginas .html de dist/; el argumento opcional --comprobar.
 // Salidas   : public/_headers, o con --comprobar un mensaje y código 1 si el archivo no coincide con dist/ o pasa los
 //             topes de Cloudflare (100 reglas y 2.000 caracteres por línea).
@@ -23,6 +23,9 @@ export const MAXIMO_CARACTERES_LINEA = 2000;
 const NOMBRE_CSP = "Content-Security-Policy";
 // El reporte de P1 con Publish to Web, que la demo crea al clic (ADR 0008).
 const ORIGEN_REPORTE = "https://app.powerbi.com";
+// Web Analytics de Cloudflare: la zona inyecta el beacon solo en el dominio, y el beacon envía las mediciones (ADR 0015).
+const ORIGEN_BEACON = "https://static.cloudflareinsights.com";
+const ORIGEN_MEDICIONES = "https://cloudflareinsights.com";
 // Solo estos tipos ejecutan; un application/ld+json es un bloque de datos y la CSP no lo mira.
 const TIPOS_EJECUTABLES = new Set(["", "module", "text/javascript"]);
 const CABECERAS_FIJAS = [
@@ -37,6 +40,8 @@ const CABECERAS_FIJAS = [
 // Lo que Astro emite en /_astro/ lleva un hash en el nombre: un cambio es una URL nueva y nunca hace falta revalidar.
 const RUTA_INMUTABLE = "/_astro/*";
 const CACHE_INMUTABLE = "public, max-age=31536000, immutable";
+// Producción y vistas previas en workers.dev (worker.cuenta.workers.dev): el índice queda solo para el dominio (ADR 0015).
+const HOSTS_WORKERS_DEV = "https://:worker.:cuenta.workers.dev/*";
 
 /**
  * Calcula el hash que el navegador compara con la CSP: sha256 del texto del elemento, en base64.
@@ -89,13 +94,13 @@ export function hashesDePaginas(paginas) {
 export function armarPolitica(hashes) {
   const directivas = [
     "default-src 'none'",
-    ["script-src 'self'", ...hashes.scripts].join(" "),
+    ["script-src 'self'", ORIGEN_BEACON, ...hashes.scripts].join(" "),
     ["style-src 'self'", ...hashes.estilos].join(" "),
     // Los atributos style del sitio solo fijan propiedades propias (--orden, --ancho, --transicion).
     "style-src-attr 'unsafe-inline'",
     "img-src 'self'",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${ORIGEN_MEDICIONES}`,
     `frame-src ${ORIGEN_REPORTE}`,
     "base-uri 'none'",
     "form-action 'none'",
@@ -105,8 +110,9 @@ export function armarPolitica(hashes) {
 }
 
 /**
- * Arma el archivo _headers: una regla para todo el sitio con la CSP y las cabeceras fijas, y otra que cambia la
- * revalidación por defecto de Cloudflare por una caché inmutable en los assets con hash.
+ * Arma el archivo _headers: una regla para todo el sitio con la CSP y las cabeceras fijas, otra que cambia la
+ * revalidación por defecto de Cloudflare por una caché inmutable en los assets con hash, y otra que saca del índice
+ * los hosts de workers.dev.
  * @param {{ scripts: string[], estilos: string[] }} hashes - las fuentes de hash del código en línea.
  * @returns {string} el texto del archivo, con final de línea LF.
  */
@@ -120,6 +126,8 @@ export function generarCabeceras(hashes) {
     // Sin quitar antes la cabecera por defecto, Cloudflare uniría los dos valores con una coma.
     "  ! Cache-Control",
     `  Cache-Control: ${CACHE_INMUTABLE}`,
+    HOSTS_WORKERS_DEV,
+    "  X-Robots-Tag: noindex",
     "",
   ].join("\n");
 }

@@ -9,6 +9,10 @@
     // Una ruta inexistente recibe el 404.html más cercano subiendo carpetas: /es/... la española (ADR 0014).
     "not_found_handling": "404-page",
   },
+  // El dominio propio: el deploy crea su registro DNS y su certificado. www no va aquí: lo redirige una Redirect
+  // Rule de la zona (ADR 0015).
+  "routes": [{ "pattern": "jurgenmaldonado.com", "custom_domain": true }],
+  // Sigue activo por las vistas previas de los PR; _headers le pone noindex (ADR 0015).
   "workers_dev": true,
   "preview_urls": true,
   // Vista previa por rama (npx wrangler preview, ADR 0004). El comando exige el bloque aunque vaya vacío:
