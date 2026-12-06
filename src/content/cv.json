@@ -1,0 +1,308 @@
+{
+  "comun": {
+    "actualizado": "2026-12",
+    "experiencia": [
+      { "id": "bluetab", "empleador": "Bluetab", "inicio": "2026-10", "fin": "2026-11" },
+      { "id": "prediqt", "empleador": "Prediqt", "inicio": "2024-11", "fin": "2026-10" },
+      {
+        "id": "colegios-peruanos",
+        "empleador": "Colegios Peruanos (Intercorp)",
+        "inicio": "2024-04",
+        "fin": "2024-09",
+        "equipo": 2
+      },
+      { "id": "ferreyros", "empleador": "Ferreyros", "inicio": "2023-01", "fin": "2024-03", "equipo": 4 },
+      { "id": "camposol", "empleador": "Camposol", "inicio": "2022-06", "fin": "2022-12" },
+      { "id": "independiente", "empleador": null, "inicio": "2022-03", "fin": "2022-05" },
+      { "id": "oncocare", "empleador": "Oncocare (Pacífico Seguros)", "inicio": "2019-12", "fin": "2022-02" },
+      {
+        "id": "oncocare-practica",
+        "empleador": "Oncocare (Pacífico Seguros)",
+        "inicio": "2018-12",
+        "fin": "2019-11",
+        "esPractica": true
+      }
+    ],
+    "docencia": [
+      { "id": "cibertec", "institucion": "Cibertec", "inicio": "2023-11", "fin": null },
+      {
+        "id": "ucal",
+        "institucion": "Universidad de Ciencias y Artes de América Latina (UCAL)",
+        "inicio": "2024-03",
+        "fin": "2024-11"
+      }
+    ],
+    "educacion": { "institucion": "Universidad Peruana de Ciencias Aplicadas (UPC)", "inicio": 2014, "fin": 2019 },
+    "certificaciones": [
+      {
+        "id": "pl-300",
+        "nombre": "Microsoft Certified: Power BI Data Analyst Associate (PL-300)",
+        "emisor": "Microsoft"
+      },
+      { "id": "az-900", "nombre": "Microsoft Certified: Azure Fundamentals (AZ-900)", "emisor": "Microsoft" },
+      { "id": "ibm-data-science", "nombre": "Data Science Fundamentals with Python and SQL", "emisor": "IBM, Coursera" }
+    ]
+  },
+  "en": {
+    "titulo": "Senior BI and Data Engineer",
+    "ubicacion": "Lima, Peru",
+    "resumen": "Senior BI and data engineer with more than 6 years of experience building pipelines, ETL architectures and BI solutions in mining, international banking, healthcare and education. I work end to end: I gather the requirement with the business team, design the model and leave it running in production. Main stack: SQL Server, Power BI, Azure (ADF, Fabric) and Python, on tables with millions of rows. A background in finance lets me discuss a P&L or a budget control with the business in its own terms.",
+    "habilidades": [
+      {
+        "grupo": "Databases & SQL",
+        "detalle": "SQL Server (window functions, recursive CTEs, stored procedures, indexing, partitioning, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular and multidimensional); SSIS; SSRS."
+      },
+      {
+        "grupo": "ETL & Pipelines",
+        "detalle": "Azure Data Factory, SSIS, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA."
+      },
+      {
+        "grupo": "Visualization & Reporting",
+        "detalle": "Power BI Desktop and Service (DAX, dynamic RLS, deployment pipelines, workspace administration), Report Builder / Paginated Reports, Tableau, Looker (LookML), advanced Excel."
+      },
+      {
+        "grupo": "Cloud & Architecture",
+        "detalle": "Microsoft Fabric (Silver and Gold Lakehouse), Azure (ADF, Logic Apps, Functions), GCP (BigQuery); Medallion architecture, dimensional data warehouse, data marts; CI/CD in Azure DevOps."
+      }
+    ],
+    "experiencia": [
+      {
+        "rol": "Data Steward",
+        "contexto": "Data & Analytics consultancy, project-based contract",
+        "logros": [
+          "Acted as the link between the business and the technical team: agreed with the business areas on the functional definition of the critical data elements (CDEs) and their calculation rule.",
+          "Defined data quality rules with their threshold, monitored their compliance and closed each incident with the Data Owner.",
+          "Supervised the Technical Custodians and documented the lineage, the metadata and the business glossary.",
+          "Coordinated with Custodians, Data Engineers, Modelers and Product Owners the start of each request to make data available or to deprecate it."
+        ]
+      },
+      {
+        "rol": "Senior Business Intelligence",
+        "contexto": "Data & Analytics consultancy",
+        "logros": [
+          "Designed Lakehouse architectures in Microsoft Fabric (Silver and Gold layers) to consolidate financial, treasury and operational data for clients in mining, banking and healthcare.",
+          "Built the Azure Data Factory pipelines that integrate the core banking sources of a trade finance bank, with Azure SQL as the intermediate layer, cutting the consolidation time of financial reporting by 25%.",
+          "Rewrote the critical DAX measures of a consumer goods company's model and restructured it following modeling best practices: the refresh went from 30 minutes to 2, and the .pbix shrank to less than half.",
+          "Extracted the data of a mining company's fleet management systems from their databases and integrated it into the Operations analytical model.",
+          "Delivered the fixed-format financial reporting in Report Builder (Paginated Reports), which Power BI Desktop does not cover well: periodic closings for the Finance and Commercial vice presidencies.",
+          "Administered Power BI Service in production: workspaces, apps, dynamic RLS and deployment pipelines."
+        ]
+      },
+      {
+        "rol": "Data Enabler",
+        "logros": [
+          "Designed the data models of the RAW, Master and Business layers in BigQuery, under the holding's Data Governance guidelines, processing tens of GB periodically.",
+          "Developed the student dropout model in Python (scikit-learn, Random Forest), crossing academic and operational variables; it went into production generating early alerts per student.",
+          "Ensured the implementation of the holding's modeling and reporting framework in Power BI and Looker, which standardized development across the whole education vertical.",
+          "Built in Power Apps the request and approval flow for data access, which cut IT response time by 40%."
+        ]
+      },
+      {
+        "rol": "Senior Data Analyst",
+        "logros": [
+          "Led 4 analysts as Tech Lead: development standards, code reviews and the team's analytics cycle.",
+          "Designed Stage–Process–Consumption models in SQL Server on the heavy machinery operations tables, with partitioning and indexing to sustain the volume.",
+          "Delivered 20 executive dashboards to Operations management, plus the operational reports in SSRS where a structured format was needed.",
+          "Implemented the Power BI + SSIS development framework that cut deployment times by 30%."
+        ]
+      },
+      {
+        "rol": "Senior BI Analyst",
+        "logros": [
+          "Designed and implemented the Azure Data Warehouse that consolidated millions of records from several ERPs of the operations in Latin America, Europe and the US, including sources with SAP data, coordinating with the teams in Colombia, Uruguay and Europe.",
+          "Automated the manual load with Power Automate and custom REST connectors, cutting it in half.",
+          "Developed Python models to project crop yield and characterize field production."
+        ]
+      },
+      {
+        "rol": "BI Consultant",
+        "logros": [
+          "Built from scratch the analytical warehouse of a small business: dimensional model, ETLs in SQL and VBA, data marts for Operations and Finance, and the Power BI dashboards with the business indicators."
+        ]
+      },
+      {
+        "rol": "Reporting Analyst",
+        "logros": [
+          "Designed and maintained more than 15 periodic reports in SQL Server, Tableau and Excel for Finance, Commercial and Operations, defining the KPIs with the business areas.",
+          "Built the aging report of accounts receivable from insurers and the tracking of guarantee letter budgets.",
+          "Automated the recording of collections with VBA and SQL, cutting its execution time by 40%."
+        ]
+      },
+      { "rol": "Finance Intern", "logros": [] }
+    ],
+    "docencia": [
+      {
+        "rol": "Continuing Education Instructor",
+        "detalle": "Power BI Analytics (Basic, Intermediate and Advanced) and Data Bootcamp (SQL, SSIS, SSAS, Power BI)."
+      },
+      { "rol": "Instructor, Diploma in Data Analytics" }
+    ],
+    "educacion": {
+      "titulo": "Bachelor's degree in Business Administration and Finance",
+      "idiomas": ["Spanish (native)", "English (B1, reading and writing)"]
+    },
+    "pagina": {
+      "tituloPagina": "Jurgen Maldonado CV: senior BI and data engineer",
+      "descripcion": "CV of Jurgen Maldonado, senior BI and data engineer in Lima, Peru: experience, skills, teaching and certifications, as a page and as a PDF."
+    },
+    "etiquetas": {
+      "resumen": "Summary",
+      "habilidades": "Core skills",
+      "experiencia": "Professional experience",
+      "docencia": "Teaching",
+      "educacion": "Education and languages",
+      "certificaciones": "Certifications",
+      "vigente": "Present",
+      "independiente": "Independent",
+      "equipo": "{n} direct reports",
+      "descargar": "Download PDF",
+      "actualizado": "Updated"
+    },
+    "sobreMi": {
+      "tituloPagina": "About Jurgen Maldonado, BI and data engineer",
+      "descripcion": "About Jurgen Maldonado, BI and data engineer in Lima, Peru: from finance to data, career, teaching and certifications.",
+      "titulo": "About",
+      "historia": [
+        "I'm Jurgen Maldonado. I studied Business Administration and Finance at UPC and started as a finance intern at Oncocare. There I learned that a figure that doesn't reconcile with the books is a figure nobody uses, however good the report looks.",
+        "From there I moved on to building the reports myself, with SQL Server, Tableau and Excel, and then the models, pipelines and warehouses behind them, for companies and clients in mining, banking, healthcare and education.",
+        "That's why this site insists on figures that reconcile: every project comes with its control figure, its tests and its decisions in writing, so you can check the work instead of taking my word for it."
+      ],
+      "trayectoria": "Career",
+      "docencia": "Teaching",
+      "certificaciones": "Certifications",
+      "verificar": "Verify",
+      "enlaces": { "cv": "See the full CV", "comoTrabajo": "How I work" }
+    }
+  },
+  "es": {
+    "titulo": "Ingeniero Senior de BI y Datos",
+    "ubicacion": "Lima, Perú",
+    "resumen": "Ingeniero senior de BI y datos con más de 6 años de experiencia construyendo pipelines, arquitecturas ETL y soluciones de BI en minería, banca internacional, salud y educación. Trabajo end-to-end: levanto el requerimiento con el área usuaria, diseño el modelo y lo dejo corriendo en producción. Stack principal SQL Server, Power BI, Azure (ADF, Fabric) y Python, sobre tablas de millones de registros. Background en Finanzas, lo que me permite discutir un P&L o un control presupuestal con el negocio en sus términos.",
+    "habilidades": [
+      {
+        "grupo": "Bases de Datos & SQL",
+        "detalle": "SQL Server (window functions, CTEs recursivas, stored procedures, indexación, particionamiento, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular y multidimensional); SSIS; SSRS."
+      },
+      {
+        "grupo": "ETL & Pipelines",
+        "detalle": "Azure Data Factory, SSIS, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA."
+      },
+      {
+        "grupo": "Visualización & Reporting",
+        "detalle": "Power BI Desktop y Service (DAX, RLS dinámico, deployment pipelines, administración de workspaces), Report Builder / Paginated Reports, Tableau, Looker (LookML), Excel avanzado."
+      },
+      {
+        "grupo": "Cloud & Arquitectura",
+        "detalle": "Microsoft Fabric (Lakehouse Silver y Gold), Azure (ADF, Logic Apps, Functions), GCP (BigQuery); arquitectura Medallion, Data Warehouse dimensional, datamarts; CI/CD en Azure DevOps."
+      }
+    ],
+    "experiencia": [
+      {
+        "rol": "Data Steward",
+        "contexto": "Consultora de Data & Analytics, contratación por proyecto",
+        "logros": [
+          "Fui el nexo entre el negocio y el equipo técnico: acordé con las áreas usuarias la definición funcional de los datos críticos (CDEs) y su regla de cálculo.",
+          "Definí reglas de calidad con su umbral, monitoreé su cumplimiento y cerré cada incidencia con el Data Owner.",
+          "Supervisé a los Custodios Técnicos y documenté el linaje, la metadata y el glosario de negocio.",
+          "Coordiné con Custodios, Ingenieros de Datos, Modeladores y Product Owners el arranque de cada requerimiento de disponibilización o deprecación de datos."
+        ]
+      },
+      {
+        "rol": "Business Intelligence Senior",
+        "contexto": "Consultora de Data & Analytics",
+        "logros": [
+          "Diseñé arquitecturas Lakehouse en Microsoft Fabric (capas Silver y Gold) para consolidar datos financieros, de tesorería y operacionales de clientes en minería, banca y salud.",
+          "Construí los pipelines en Azure Data Factory que integran las fuentes del core bancario de un banco de comercio exterior con Azure SQL como capa intermedia, bajando el tiempo de consolidación de la reportería financiera en 25%.",
+          "Reescribí las medidas DAX críticas del modelo de una empresa de consumo masivo y lo reestructuré según buenas prácticas de modelado: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad.",
+          "Levanté los datos de los sistemas de gestión de flota de una empresa minera vía base de datos y los integré al modelo analítico de Operaciones.",
+          "Entregué la reportería financiera de formato fijo en Report Builder (Paginated Reports), que Power BI Desktop no cubre bien: cierres periódicos para las vicepresidencias de Finanzas y Comercial.",
+          "Administré Power BI Service en producción: workspaces, apps, RLS dinámico y deployment pipelines."
+        ]
+      },
+      {
+        "rol": "Data Enabler",
+        "logros": [
+          "Diseñé los modelos de datos de las capas RAW, Master y Business en BigQuery, bajo los lineamientos de Data Governance del holding, procesando decenas de GB periódicamente.",
+          "Desarrollé el modelo de deserción estudiantil en Python (scikit-learn, Random Forest) cruzando variables académicas y operativas; quedó en producción generando alertas tempranas por alumno.",
+          "Velé por la implementación del framework de modelado y reportería del holding en Power BI y Looker, que estandarizó el desarrollo en toda la vertical educación.",
+          "Construí en Power Apps el flujo de solicitud y aprobación de accesos a datos, que recortó 40% el tiempo de respuesta de TI."
+        ]
+      },
+      {
+        "rol": "Analista de Datos Senior",
+        "logros": [
+          "Lideré como Tech Lead a 4 analistas: estándares de desarrollo, code reviews y ciclo analítico del área.",
+          "Diseñé los modelos Stage–Process–Consumption en SQL Server sobre las tablas de operaciones de maquinaria pesada, con particionamiento e indexación para sostener el volumen.",
+          "Entregué 20 dashboards ejecutivos a la gerencia de Operaciones, más los reportes operacionales en SSRS para lo que necesitaba formato estructurado.",
+          "Implementé el framework de desarrollo Power BI + SSIS que redujo 30% los tiempos de despliegue."
+        ]
+      },
+      {
+        "rol": "Analista BI Senior",
+        "logros": [
+          "Diseñé e implementé el Data Warehouse en Azure que consolidó millones de registros de varios ERPs de las operaciones en Latinoamérica, Europa y EE.UU., incluyendo fuentes con datos de SAP, coordinando con los equipos de Colombia, Uruguay y Europa.",
+          "Automaticé la carga manual con Power Automate y conectores REST propios, reduciéndola a la mitad.",
+          "Desarrollé modelos en Python para proyectar rendimiento de cultivos y caracterización de producción en campo."
+        ]
+      },
+      {
+        "rol": "Consultor BI",
+        "logros": [
+          "Implementé de cero el warehouse analítico de una pyme: modelo dimensional, ETLs en SQL y VBA, datamarts para Operaciones y Finanzas, y los dashboards de Power BI con los indicadores del negocio."
+        ]
+      },
+      {
+        "rol": "Analista de Reporting",
+        "logros": [
+          "Diseñé y mantuve más de 15 reportes periódicos en SQL Server, Tableau y Excel para Finanzas, Comercial y Operaciones, definiendo los KPIs con las áreas usuarias.",
+          "Construí la reportería de antigüedad de cuentas por cobrar a aseguradoras y el seguimiento de presupuestos de cartas de garantía.",
+          "Automaticé con VBA y SQL el registro de cobranzas, reduciendo 40% su tiempo de ejecución."
+        ]
+      },
+      { "rol": "Practicante de Finanzas", "logros": [] }
+    ],
+    "docencia": [
+      {
+        "rol": "Docente de Formación Continua",
+        "detalle": "Analytics Power BI (Básico, Intermedio y Avanzado) y Bootcamp de Data (SQL, SSIS, SSAS, Power BI)."
+      },
+      { "rol": "Docente del Diplomado en Data Analytics" }
+    ],
+    "educacion": {
+      "titulo": "Bachiller en Administración y Finanzas",
+      "idiomas": ["Español (nativo)", "Inglés (B1, lectura y escritura)"]
+    },
+    "pagina": {
+      "tituloPagina": "CV de Jurgen Maldonado: ingeniero senior de BI y datos",
+      "descripcion": "CV de Jurgen Maldonado, ingeniero senior de BI y datos en Lima, Perú: experiencia, habilidades, docencia y certificaciones, en página y en PDF."
+    },
+    "etiquetas": {
+      "resumen": "Resumen",
+      "habilidades": "Habilidades principales",
+      "experiencia": "Experiencia profesional",
+      "docencia": "Docencia",
+      "educacion": "Educación e idiomas",
+      "certificaciones": "Certificaciones",
+      "vigente": "actualidad",
+      "independiente": "Independiente",
+      "equipo": "{n} personas a cargo",
+      "descargar": "Descargar PDF",
+      "actualizado": "Actualizado"
+    },
+    "sobreMi": {
+      "tituloPagina": "Sobre mí: Jurgen Maldonado, ingeniero de BI y datos",
+      "descripcion": "Sobre Jurgen Maldonado, ingeniero de BI y datos en Lima, Perú: de Finanzas a los datos, trayectoria, docencia y certificaciones.",
+      "titulo": "Sobre mí",
+      "historia": [
+        "Soy Jurgen Maldonado. Estudié Administración y Finanzas en la UPC y empecé como practicante de Finanzas en Oncocare. Ahí aprendí que una cifra que no cuadra con la contabilidad no la usa nadie, por bueno que se vea el reporte.",
+        "De ahí pasé a construir yo mismo los reportes, con SQL Server, Tableau y Excel, y después los modelos, los pipelines y los almacenes de datos que los alimentan, para empresas y clientes de minería, banca, salud y educación.",
+        "Por eso este sitio insiste en la cifra que cuadra: cada proyecto trae su cifra de control, sus pruebas y sus decisiones por escrito, para que revises el trabajo en vez de creerme."
+      ],
+      "trayectoria": "Trayectoria",
+      "docencia": "Docencia",
+      "certificaciones": "Certificaciones",
+      "verificar": "Verificar",
+      "enlaces": { "cv": "Ver el CV completo", "comoTrabajo": "Cómo trabajo" }
+    }
+  }
+}

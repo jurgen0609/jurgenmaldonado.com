@@ -1,5 +1,6 @@
 // Propósito : corre las compuertas de calidad del sitio antes de cada push y da un veredicto GO o NO-GO: las
-//             mismas del CI más el estándar de código y la lista negra, que son privados y solo corren acá.
+//             mismas del CI más el estándar de código, la lista negra y el CV público, que usan lo privado y solo
+//             corren acá.
 // Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON, GATE_LISTA_NEGRA_RUTA y, opcional, GATE_P1_RUTA
 //             (ver .env.example); el clon de P1; lychee, gitleaks y Python en el PATH.
 // Salidas   : una línea por capa en la consola, con el detalle de las que fallan, y el veredicto; código 0 con
@@ -7,14 +8,20 @@
 // Ejecución : npm run gate, desde la raíz del repo; reconstruye dist/ y se puede repetir.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { RUTAS_CV, RUTAS_PDF_CV } from "../src/i18n/textos.mjs";
+import { hallazgosPrivados } from "./contenido-privado.mjs";
 import { calcularHuella } from "./huella-dist.mjs";
+import { esPdf, rutasLocales, textoFueraDeStreams } from "./texto-pdf.mjs";
 import { esPng, textosDePng } from "./texto-png.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DIST = path.join(RAIZ, "dist");
+// Las páginas del CV dentro de dist/, como las lista readdirSync: es/cv/index.html.
+const PAGINAS_CV = Object.values(RUTAS_CV).map((ruta) => path.join(ruta, "index.html").replace(/^[\\/]+/, ""));
 const ARCHIVO_ENTORNO = path.join(RAIZ, ".env");
 const EXTENSIONES_DE_CODIGO = [".mjs", ".astro"];
 const CONTRATO_ENTORNO = ".env.example";
@@ -102,6 +109,11 @@ function buscarTerminos(ruta, terminos) {
       terminos.some((termino) => texto.toLowerCase().includes(termino)) ? [`${ruta}:${ubicacion}`] : [],
     );
   }
+  // De un PDF se leen sus metadatos y enlaces; sus páginas las cubre la capa del CV público por la huella.
+  if (esPdf(datos)) {
+    const texto = textoFueraDeStreams(datos).toLowerCase();
+    return terminos.some((termino) => texto.includes(termino)) ? [`${ruta}:metadatos`] : [];
+  }
   // Un binario que no es PNG no se sabe leer: se frena hasta revisarlo a mano o sumar su lector.
   if (datos.includes(BYTE_NULO)) {
     return [`${ruta}: binario sin lector, revisar a mano`];
@@ -113,22 +125,72 @@ function buscarTerminos(ruta, terminos) {
   );
 }
 
-function capaListaNegra() {
+/**
+ * Lee la lista negra privada, que vive fuera del repo.
+ * @returns {string[]} los términos en minúsculas.
+ * @throws {Error} si no se encuentra o si está dentro del repo.
+ */
+function leerListaNegra() {
   const rutaLista = path.resolve(RAIZ, process.env.GATE_LISTA_NEGRA_RUTA ?? LISTA_NEGRA_POR_DEFECTO);
   if (!existsSync(rutaLista)) {
-    return { exito: false, texto: `No se encontró la lista negra en ${rutaLista}` };
+    throw new Error(`No se encontró la lista negra en ${rutaLista}`);
   }
   // La lista es privada: dentro del repo terminaría publicada.
   if (rutaLista.startsWith(`${RAIZ}${path.sep}`)) {
-    return { exito: false, texto: "La lista negra está dentro del repo: tiene que vivir fuera de él" };
+    throw new Error("La lista negra está dentro del repo: tiene que vivir fuera de él");
   }
-  const terminos = readFileSync(rutaLista, "utf8")
+  return readFileSync(rutaLista, "utf8")
     .split(/\r?\n/)
     .map((termino) => termino.trim().toLowerCase())
     .filter(Boolean);
-  const coincidencias = listarArchivosDelRepo().flatMap((ruta) => buscarTerminos(ruta, terminos));
-  const texto = coincidencias.length > 0 ? coincidencias.join("\n") : `${terminos.length} términos, 0 coincidencias`;
-  return { exito: coincidencias.length === 0, texto };
+}
+
+function capaListaNegra() {
+  try {
+    const terminos = leerListaNegra();
+    const coincidencias = listarArchivosDelRepo().flatMap((ruta) => buscarTerminos(ruta, terminos));
+    const texto = coincidencias.length > 0 ? coincidencias.join("\n") : `${terminos.length} términos, 0 coincidencias`;
+    return { exito: coincidencias.length === 0, texto };
+  } catch (error) {
+    return { exito: false, texto: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/**
+ * Revisa una página de dist/: sin términos de la lista negra ni contacto privado; en el CV, tampoco una
+ * certificación en curso.
+ * @param {string} archivo - la página, relativa a dist/.
+ * @param {string[]} terminos - los términos de la lista negra.
+ * @returns {string[]} un problema por hallazgo; el término no se imprime.
+ */
+function problemasDePagina(archivo, terminos) {
+  const texto = readFileSync(path.join(DIST, archivo), "utf8");
+  const enMinusculas = texto.toLowerCase();
+  const problemas = terminos.some((termino) => enMinusculas.includes(termino)) ? [`${archivo}: lista negra`] : [];
+  const esCv = PAGINAS_CV.includes(archivo);
+  const hallazgos = hallazgosPrivados(texto).filter((hallazgo) => esCv || hallazgo !== "enCurso");
+  return [...problemas, ...hallazgos.map((hallazgo) => `${archivo}: ${hallazgo}`)];
+}
+
+function capaCvPublico() {
+  const comprobacion = correrScript("cv-pdf:comprobar");
+  const problemas = comprobacion.exito ? [] : [comprobacion.texto.trim()];
+  try {
+    const terminos = leerListaNegra();
+    const paginas = readdirSync(DIST, { recursive: true }).filter((archivo) => String(archivo).endsWith(".html"));
+    problemas.push(...paginas.flatMap((archivo) => problemasDePagina(String(archivo), terminos)));
+    for (const ruta of Object.values(RUTAS_PDF_CV)) {
+      const rutas = rutasLocales(readFileSync(path.join(RAIZ, "public", ruta)));
+      problemas.push(...rutas.map((encontrada) => `public${ruta}: ruta local en los metadatos (${encontrada})`));
+    }
+    const texto =
+      problemas.length > 0
+        ? problemas.join("\n")
+        : `PDF al día, ${paginas.length} páginas de dist/ sin lista negra ni contacto privado, metadatos sin rutas locales`;
+    return { exito: problemas.length === 0, texto };
+  } catch (error) {
+    return { exito: false, texto: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 function capaSecretos() {
@@ -145,6 +207,7 @@ const CAPAS = [
   { nombre: "contraste", ejecutar: () => correrScript("contraste") },
   { nombre: "pruebas", ejecutar: () => correrScript("test") },
   { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },
+  { nombre: "CV público", ejecutar: capaCvPublico, conDetalle: true },
   { nombre: "html-validate", ejecutar: () => correrScript("validar-html") },
   { nombre: "presupuesto JS", ejecutar: () => correrScript("prueba:dist") },
   { nombre: "enlaces", ejecutar: () => correrScript("enlaces") },

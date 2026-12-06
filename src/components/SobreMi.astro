@@ -1,0 +1,197 @@
+---
+// Propósito : arma la página Sobre mí en un idioma: la historia en primera persona, la trayectoria en una línea por
+//             empleo, la docencia, las certificaciones con su verificación si la hay, y los enlaces al CV, a How I
+//             work y a los perfiles públicos.
+// Entradas  : la prop idioma (en o es); la colección cv (ADR 0011); las rutas y los perfiles de src/i18n/textos.mjs.
+// Salidas   : el contenido de /about/ o /es/sobre-mi/, sin la cabecera ni el pie, que pone Base.astro.
+
+import { cvDelSitio } from "../i18n/contenido.mjs";
+import { formatearAnios } from "../i18n/cv.mjs";
+import { ENLACES, RUTAS_COMO_TRABAJO, RUTAS_CV } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const cv = await cvDelSitio();
+const { comun } = cv;
+const textos = idioma === "es" ? cv.es : cv.en;
+const { sobreMi, etiquetas } = textos;
+
+// Una línea por empleo: el empleador, el rol y los años; el detalle vive en el CV.
+const trayectoria = comun.experiencia.map((empleo, posicion) => ({
+  id: empleo.id,
+  empleador: empleo.empleador ?? etiquetas.independiente,
+  rol: textos.experiencia[posicion].rol,
+  anios: formatearAnios(empleo, etiquetas.vigente),
+}));
+const docencia = comun.docencia.map((curso, posicion) => ({
+  id: curso.id,
+  empleador: curso.institucion,
+  rol: textos.docencia[posicion].rol,
+  anios: formatearAnios(curso, etiquetas.vigente),
+}));
+const enlaces = [
+  { texto: sobreMi.enlaces.cv, url: RUTAS_CV[idioma], esPrincipal: true },
+  { texto: sobreMi.enlaces.comoTrabajo, url: RUTAS_COMO_TRABAJO[idioma] },
+  { texto: "LinkedIn", url: ENLACES.perfilLinkedin },
+  { texto: "GitHub", url: ENLACES.perfilGithub },
+];
+---
+
+<article class="sobre-mi" aria-labelledby="titulo-sobre-mi">
+  <div class="historia">
+    <h1 id="titulo-sobre-mi">{sobreMi.titulo}</h1>
+    {sobreMi.historia.map((parrafo) => (
+      <p>{parrafo}</p>
+    ))}
+    <ul class="enlaces">
+      {enlaces.map((enlace) => (
+        <li>
+          <a class={enlace.esPrincipal ? "boton" : "subraya"} href={enlace.url}>
+            {enlace.texto}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="datos">
+    <section aria-labelledby="sobre-mi-trayectoria">
+      <h2 id="sobre-mi-trayectoria">{sobreMi.trayectoria}</h2>
+      <ul class="lineas trayectoria">
+        {trayectoria.map((empleo) => (
+          <li data-empleo={empleo.id}>
+            <span class="empleador">{empleo.empleador}</span>
+            <span class="rol">{empleo.rol}</span>
+            <span class="anios">{empleo.anios}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sobre-mi-docencia">
+      <h2 id="sobre-mi-docencia">{sobreMi.docencia}</h2>
+      <ul class="lineas">
+        {docencia.map((curso) => (
+          <li data-docencia={curso.id}>
+            <span class="empleador">{curso.empleador}</span>
+            <span class="rol">{curso.rol}</span>
+            <span class="anios">{curso.anios}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sobre-mi-certificaciones">
+      <h2 id="sobre-mi-certificaciones">{sobreMi.certificaciones}</h2>
+      <ul class="lineas">
+        {comun.certificaciones.map((certificacion) => (
+          <li data-certificacion={certificacion.id}>
+            <span class="empleador">{certificacion.nombre}</span>
+            <span class="rol">{certificacion.emisor}</span>
+            {certificacion.verificacion && (
+              <a class="anios subraya" href={certificacion.verificacion}>
+                {sobreMi.verificar}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</article>
+
+<style>
+  .sobre-mi {
+    padding: var(--espacio-16) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espacio-12) var(--espacio-16);
+    align-items: start;
+  }
+
+  h1 {
+    margin: 0 0 var(--espacio-6);
+    font-size: var(--texto-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+  }
+
+  .historia p {
+    margin: 0 0 var(--espacio-4);
+    max-width: var(--ancho-lectura);
+    font-size: var(--texto-lg);
+    color: var(--color-tinta-suave);
+  }
+
+  .historia p:first-of-type {
+    color: var(--color-tinta);
+  }
+
+  .enlaces {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-4) var(--espacio-6);
+    list-style: none;
+  }
+
+  section + section {
+    margin-top: var(--espacio-12);
+  }
+
+  h2 {
+    margin: 0 0 var(--espacio-4);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-tinta-tenue);
+  }
+
+  .lineas {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lineas li {
+    padding: var(--espacio-3) 0;
+    border-top: 1px solid var(--color-linea);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--espacio-4);
+  }
+
+  .lineas li:last-child {
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .empleador {
+    font-weight: 600;
+  }
+
+  .rol {
+    grid-column: 1;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+  }
+
+  .anios {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .sobre-mi {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--espacio-12);
+    }
+  }
+</style>

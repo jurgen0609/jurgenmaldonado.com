@@ -1,8 +1,8 @@
 // Propósito : reúne los textos de interfaz del sitio por idioma, las rutas de cada página en los dos idiomas
 //             y los enlaces externos.
 // Entradas  : ninguna.
-// Salidas   : las constantes IDIOMAS, RUTAS_INICIO, ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto y
-//             textosDe.
+// Salidas   : las constantes IDIOMAS, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
+//             ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto y textosDe.
 
 export const IDIOMAS = ["en", "es"];
 
@@ -24,6 +24,18 @@ export function rutasDeProyecto(id) {
   return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_PROYECTOS[codigo]}${id}/`]));
 }
 
+// Las páginas sueltas de S2d (ADR 0011): en español la carpeta es el slug y se traduce.
+/** @type {Record<string, string>} */
+export const RUTAS_SOBRE_MI = { en: "/about/", es: "/es/sobre-mi/" };
+/** @type {Record<string, string>} */
+export const RUTAS_COMO_TRABAJO = { en: "/how-i-work/", es: "/es/como-trabajo/" };
+/** @type {Record<string, string>} */
+export const RUTAS_CV = { en: "/cv/", es: "/es/cv/" };
+// El PDF del CV en cada idioma, que genera herramientas/cv-pdf.mjs en public/.
+export const NOMBRE_PDF_CV = "jurgen-maldonado-cv.pdf";
+/** @type {Record<string, string>} */
+export const RUTAS_PDF_CV = { en: `${RUTAS_CV.en}${NOMBRE_PDF_CV}`, es: `${RUTAS_CV.es}${NOMBRE_PDF_CV}` };
+
 export const ENLACES = {
   perfilGithub: "https://github.com/jurgen0609",
   perfilLinkedin: "https://www.linkedin.com/in/jurgenmaldonado/",
@@ -44,9 +56,13 @@ export const TEXTOS = {
     etiquetaNavegacion: "Sections, language and display",
     navCapacidades: "Capabilities",
     navProyectos: "Projects",
+    navSobreMi: "About",
+    navCv: "CV",
+    pdfCv: "CV in PDF",
     contactar: "Get in touch",
     modoClaro: "Light mode",
     licencia: "Site code under the MIT license. Content and brand: all rights reserved.",
+    metodoDelCaso: "The method behind this project: how I work",
   },
   es: {
     tituloPagina: "Jurgen Maldonado: ingeniero de BI y datos",
@@ -58,9 +74,13 @@ export const TEXTOS = {
     etiquetaNavegacion: "Secciones, idioma y vista",
     navCapacidades: "Capacidades",
     navProyectos: "Proyectos",
+    navSobreMi: "Sobre mí",
+    navCv: "CV",
+    pdfCv: "CV en PDF",
     contactar: "Escríbeme",
     modoClaro: "Modo claro",
     licencia: "Código del sitio con licencia MIT. Contenido y marca: todos los derechos reservados.",
+    metodoDelCaso: "El método detrás de este proyecto: cómo trabajo",
   },
 };
 

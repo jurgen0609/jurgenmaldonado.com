@@ -1,8 +1,8 @@
 ---
 // Propósito : presenta, capacidad por capacidad, lo que un proyecto demuestra (ADR 0010): el detalle de lo
 //             construido, la decisión con la alternativa que se descartó y la prueba, con enlaces a sus registros de
-//             decisión (ADR) y a su código en el repo del proyecto. Cada bloque lleva el id de su capacidad: es el
-//             ancla a la que enlaza la tarjeta del inicio.
+//             decisión (ADR) y a su código en el repo del proyecto; el bloque de DataOps enlaza además a How I work.
+//             Cada bloque lleva el id de su capacidad: es el ancla a la que enlaza la tarjeta del inicio.
 // Entradas  : las props idioma, id (el proyecto en la colección proyectos) y ancla (el id de la sección); la
 //             taxonomía de la colección capacidades; las cifras de P1 por marcador.
 // Salidas   : la sección con un bloque por capacidad con evidencia, en el orden de la taxonomía, y la captura de la
@@ -14,15 +14,19 @@ import { Picture } from "astro:assets";
 import { agruparPorCapacidad, enlacesDeEvidencia } from "../i18n/capacidades.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
 import { capacidadesDelSitio, proyectoDe } from "../i18n/contenido.mjs";
+import { RUTAS_COMO_TRABAJO, textosDe } from "../i18n/textos.mjs";
 
 // Anchos que se publican de una captura y el ancho que ocupa en cada pantalla.
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
 const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+// La capacidad que demuestra el método de trabajo (spec, gate y CI): su bloque enlaza a How I work (ADR 0011).
+const CAPACIDAD_DEL_METODO = "dataops";
 
 /** @type {{ idioma: "en" | "es", id: string, ancla: string }} */
 const { idioma, id, ancla } = Astro.props;
 const proyecto = await proyectoDe(id);
 const { titulo, introduccion, etiquetas } = idioma === "es" ? proyecto.es.capacidades : proyecto.en.capacidades;
+const { metodoDelCaso } = textosDe(idioma);
 const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...proyecto }], idioma).map((capacidad) => {
   const [evidencia] = capacidad.evidencias;
   return { ...capacidad, evidencia, ...enlacesDeEvidencia(evidencia, proyecto.comun.repo) };
@@ -75,6 +79,13 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
                   {archivo.nombre}
                 </a>
               ))}
+            </p>
+          )}
+          {idCapacidad === CAPACIDAD_DEL_METODO && (
+            <p class="registros metodo">
+              <a class="subraya" href={RUTAS_COMO_TRABAJO[idioma]}>
+                {metodoDelCaso}
+              </a>
             </p>
           )}
         </div>
@@ -199,6 +210,16 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
   .registros a {
     color: var(--color-tinta);
     font-family: var(--fuente-tecnica);
+  }
+
+  /* El enlace al método es una frase, no un archivo: va en la fuente del texto. */
+  .registros.metodo {
+    margin-top: var(--espacio-4);
+    font-size: var(--texto-sm);
+  }
+
+  .registros.metodo a {
+    font-family: inherit;
   }
 
   .captura {

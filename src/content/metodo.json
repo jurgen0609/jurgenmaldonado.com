@@ -1,0 +1,156 @@
+{
+  "comun": {
+    "pasos": [
+      {
+        "id": "problema",
+        "evidencias": ["https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/docs/spec.md"]
+      },
+      {
+        "id": "aprobacion",
+        "evidencias": [
+          "https://github.com/jurgen0609/itsm-analytics-e2e/tree/main/docs/adr",
+          "https://github.com/jurgen0609/jurgenmaldonado.com/tree/main/docs/adr"
+        ]
+      },
+      {
+        "id": "plan",
+        "evidencias": ["https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/docs/plan.md"]
+      },
+      {
+        "id": "construccion",
+        "evidencias": [
+          "https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/docs/adr/0007-linters-publicos-y-propios.md",
+          "https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/docs/qa/gate.md"
+        ]
+      },
+      {
+        "id": "verificacion",
+        "evidencias": [
+          "https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/herramientas/gate_qa.py",
+          "https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/.github/workflows/ci.yml",
+          "https://github.com/jurgen0609/jurgenmaldonado.com/blob/main/herramientas/gate-local.mjs"
+        ]
+      }
+    ],
+    "toolkits": [
+      { "id": "code-toolkit", "nombre": "code-toolkit" },
+      { "id": "pbi-toolkit", "nombre": "pbi-toolkit" },
+      { "id": "layout-toolkit", "nombre": "layout-toolkit" },
+      { "id": "sda", "nombre": "SDA (Spec-Driven Analytics)" }
+    ]
+  },
+  "en": {
+    "tituloPagina": "How I work: Jurgen Maldonado, BI and data engineer",
+    "descripcion": "The five steps Jurgen Maldonado follows in every data project, from the spec to the approved merge, each with its proof in a public repo.",
+    "titulo": "How I work",
+    "introduccion": "Five steps, the same in every project. Each one leaves a document or a check in a public repo, linked below, so you can see the step instead of reading about it.",
+    "etiquetaEvidencia": "Proof",
+    "pasos": [
+      {
+        "titulo": "Pin down the problem and the control figure",
+        "texto": "Before building, I write the spec: the business questions, the grain of each fact, the quality rules and the control figure the finished model has to reconcile with. If the figure doesn't match at the end, the project isn't done.",
+        "evidencias": ["Project 1 spec"]
+      },
+      {
+        "titulo": "Present the architecture and wait for approval",
+        "texto": "Before writing code I present the architecture and an implementation guide, and nothing is built until they are approved. Each decision is recorded as an ADR, with the alternative I discarded and why.",
+        "evidencias": ["Project 1 ADRs", "This site's ADRs"]
+      },
+      {
+        "titulo": "Plan in stages, each with its definition of done",
+        "texto": "The plan splits the work into stages. Each stage closes with a written definition of done: a check that passes or fails, not an impression.",
+        "evidencias": ["Project 1 plan"]
+      },
+      {
+        "titulo": "Build with an agent, inside my own standards",
+        "texto": "I build with Claude Code, an AI coding agent, working inside standards I wrote: naming, headers, comments and linters for SQL, Python, PowerShell and JavaScript. The agent speeds up the work; the standards decide what is acceptable.",
+        "evidencias": ["Project 1 ADR on public and private linters", "Project 1 gate report"]
+      },
+      {
+        "titulo": "Verify automatically, approve as a person",
+        "texto": "Linters, tests and a gate give a GO or NO-GO verdict before every push, and CI repeats the checks on GitHub. The final approval is a person's: nothing reaches the main branch without it.",
+        "evidencias": ["Project 1 gate", "Project 1 CI", "This site's gate"]
+      }
+    ],
+    "toolkits": {
+      "titulo": "My own toolkits",
+      "introduccion": "The standards of step 4 live in four toolkits I built for Claude Code. Their code is private; what they produce is public.",
+      "nota": "No link to their code: they are the base of my practice. Their output is in the repos linked above.",
+      "filas": [
+        {
+          "descripcion": "Code standard for SQL, Python, PowerShell, JavaScript, Power Query M and DAX, with one checker that runs the linters and reviews headers and comments.",
+          "produce": "The style layer of each gate: OK or FAIL per file."
+        },
+        {
+          "descripcion": "Power BI reports as code (PBIP, PBIR and TMDL): DAX measures, report pages and a static linter for the report.",
+          "produce": "The pbir-lint result in the Project 1 gate report."
+        },
+        {
+          "descripcion": "Generates the header, filter row and footer of a dashboard as SVG from a theme and a spec, plus the grid for the visuals.",
+          "produce": "The page chrome of the Project 1 report."
+        },
+        {
+          "descripcion": "My framework for BI and data projects: the cycle of spec, plan, build and validation, with what to ask and check in each domain.",
+          "produce": "Specs, plans and validation checklists for each increment."
+        }
+      ]
+    }
+  },
+  "es": {
+    "tituloPagina": "Cómo trabajo: Jurgen Maldonado, ingeniero de BI y datos",
+    "descripcion": "Los cinco pasos que sigue Jurgen Maldonado en cada proyecto de datos, de la spec al merge aprobado, cada uno con su prueba en un repo público.",
+    "titulo": "Cómo trabajo",
+    "introduccion": "Cinco pasos, los mismos en cada proyecto. Cada uno deja un documento o una comprobación en un repo público, enlazado abajo, para que veas el paso en vez de leer sobre él.",
+    "etiquetaEvidencia": "Prueba",
+    "pasos": [
+      {
+        "titulo": "Fijar el problema y la cifra de control",
+        "texto": "Antes de construir escribo la spec: las preguntas de negocio, el grano de cada hecho, las reglas de calidad y la cifra de control con la que tiene que cuadrar el modelo terminado. Si al final la cifra no cuadra, el proyecto no está hecho.",
+        "evidencias": ["Spec del proyecto 1"]
+      },
+      {
+        "titulo": "Presentar la arquitectura y esperar la aprobación",
+        "texto": "Antes de escribir código presento la arquitectura y una guía de implementación, y nada se construye hasta que se aprueban. Cada decisión queda en un ADR, con la alternativa que descarté y por qué.",
+        "evidencias": ["ADR del proyecto 1", "ADR de este sitio"]
+      },
+      {
+        "titulo": "Planificar por tramos, cada uno con su «hecho»",
+        "texto": "El plan parte el trabajo en tramos. Cada tramo cierra con un «hecho» escrito: una comprobación que pasa o falla, no una impresión.",
+        "evidencias": ["Plan del proyecto 1"]
+      },
+      {
+        "titulo": "Construir con un agente, dentro de estándares propios",
+        "texto": "Construyo con Claude Code, un agente de IA para programar, dentro de estándares que escribí: nombres, cabeceras, comentarios y linters para SQL, Python, PowerShell y JavaScript. El agente acelera el trabajo; los estándares deciden qué se acepta.",
+        "evidencias": ["ADR del proyecto 1 sobre linters públicos y propios", "Reporte del gate del proyecto 1"]
+      },
+      {
+        "titulo": "Verificar en automático, aprobar como persona",
+        "texto": "Linters, pruebas y un gate dan un veredicto GO o NO-GO antes de cada push, y el CI repite las comprobaciones en GitHub. La aprobación final es de una persona: nada llega a la rama principal sin ella.",
+        "evidencias": ["Gate del proyecto 1", "CI del proyecto 1", "Gate de este sitio"]
+      }
+    ],
+    "toolkits": {
+      "titulo": "Mis toolkits",
+      "introduccion": "Los estándares del paso 4 viven en cuatro toolkits que construí para Claude Code. Su código es privado; lo que producen es público.",
+      "nota": "Sin enlace a su código: son la base de mi práctica. Su resultado está en los repos enlazados arriba.",
+      "filas": [
+        {
+          "descripcion": "Estándar de código para SQL, Python, PowerShell, JavaScript, Power Query M y DAX, con un verificador que corre los linters y revisa cabeceras y comentarios.",
+          "produce": "La capa de estilo de cada gate: OK o FALLA por archivo."
+        },
+        {
+          "descripcion": "Reportes de Power BI como código (PBIP, PBIR y TMDL): medidas DAX, páginas del reporte y un linter estático del reporte.",
+          "produce": "El resultado de pbir-lint en el reporte del gate del proyecto 1."
+        },
+        {
+          "descripcion": "Genera como SVG la cabecera, la fila de filtros y el pie de un tablero desde un tema y un spec, más la grilla para los visuales.",
+          "produce": "El marco de las páginas del reporte del proyecto 1."
+        },
+        {
+          "descripcion": "Mi marco para proyectos de BI y datos: el ciclo de spec, plan, construcción y validación, con qué preguntar y comprobar en cada dominio.",
+          "produce": "Specs, planes y listas de validación para cada incremento."
+        }
+      ]
+    }
+  }
+}

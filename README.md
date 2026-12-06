@@ -7,14 +7,15 @@ Spanish at `/es/`) built with Astro and served by Cloudflare Workers.
 > con Astro y servido por Cloudflare Workers. Cada cambio entra por pull request con el CI en verde, y
 > Cloudflare publica lo que llega a `main`. El inicio se ordena por capacidades, con la evidencia en el JSON de
 > cada proyecto. Las cifras del proyecto 1 salen de su repo con evidencia, y la página se ve completa sin
-> JavaScript. Las decisiones están en [`docs/adr/`](docs/adr/README.md).
+> JavaScript. Sobre mí, Cómo trabajo y el CV (en página y en PDF) salen de una sola fuente pública. Las
+> decisiones están en [`docs/adr/`](docs/adr/README.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
   rama[Branch] --> pr[Pull request]
-  pr --> ci[CI: check, lint, tokens, contrast, tests, build, HTML, built-site tests, links, Lighthouse, gitleaks]
+  pr --> ci[CI: check, lint, tokens, contrast, tests, build, CV PDF, HTML, built-site tests, links, Lighthouse, gitleaks]
   pr --> preview[Workers Builds: branch preview URL]
   ci -->|green| main[main, protected]
   main --> deploy[Workers Builds: production deploy]
@@ -25,11 +26,13 @@ flowchart LR
   with dark and light modes, self-hosted fonts and WCAG 2.2 contrast checked in CI. Guide:
   [`docs/marca.md`](docs/marca.md).
 - **Quality gates (CI):** `astro check`, ESLint and Prettier, design tokens in sync, contrast of 38 color
-  pairs, unit tests (design system, content, capability evidence and project 1 figures against their evidence), two builds with the same sha256 fingerprint
-  of `dist/`, html-validate, tests over the built site (content without JavaScript, one card per capability with evidence
+  pairs, unit tests (design system, content, capability evidence, project 1 figures against their evidence, and the
+  CV and the method), two builds with the same sha256 fingerprint of `dist/`, the CV PDF in step with its page,
+  html-validate, tests over the built site (content without JavaScript, one card per capability with evidence
   and no meters or stars, links to anchors that exist in the case, the architecture only in the case, data
-  attribution, the case demo as a plain link, contact links in every footer, an English and Spanish pair for
-  every page, and the JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
+  attribution, the case demo as a plain link, contact links and the CV PDF in every footer, About and CV in every
+  header, the same jobs and order in About and the CV, the five steps of How I work with their proof, no link to a
+  repo that is not public, an English and Spanish pair for every page, and the JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
   Lighthouse CI (90+ in all four categories, mobile) and gitleaks over the full history (one scoped exception, the public Power BI link, in
   [`.gitleaks.toml`](.gitleaks.toml)).
 - **Branch protection:** a ruleset with no bypass ([`docs/github/ruleset-main.json`](docs/github/ruleset-main.json)).
@@ -49,6 +52,13 @@ flowchart LR
   [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e) with the line, path or count that
   proves it ([ADR 0007](docs/adr/0007-cifras-de-p1-con-evidencia.md)). The page is complete without JavaScript;
   motion is CSS plus three small modules, within 30 kB of compressed JavaScript per page.
+- **About, How I work and CV:** `/about/`, `/how-i-work/` and `/cv/` (`/es/sobre-mi/`, `/es/como-trabajo/` and
+  `/es/cv/`), from two collections ([ADR 0011](docs/adr/0011-cv-publico-desde-una-fuente.md)):
+  [`src/content/cv.json`](src/content/cv.json), the public version of the CV, and
+  [`src/content/metodo.json`](src/content/metodo.json), the five steps of the method, each with its proof in a
+  public repo. The PDF is printed from the CV page with headless Edge by `npm run cv-pdf` and committed to
+  `public/`, with a fingerprint of the built page in `herramientas/cv.huella`; CI fails if the page changed and
+  the PDF was not regenerated.
 - **DNS and mail:** [`docs/dns.md`](docs/dns.md).
 
 ## Development
@@ -61,7 +71,8 @@ npm run gate       # local gate: CI checks plus the private code standard and bl
 ```
 
 `npm run gate` needs a `.env` (see [`.env.example`](.env.example)), [lychee](https://lychee.cli.rs/) and
-[gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`.
+[gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`. `npm run cv-pdf` needs a Chromium browser, set
+in `CV_PDF_NAVEGADOR` in the `.env`.
 
 | Script                       | What it does                                                             |
 | ---------------------------- | ------------------------------------------------------------------------ |
@@ -72,8 +83,10 @@ npm run gate       # local gate: CI checks plus the private code standard and bl
 | `npm run contraste`          | WCAG 2.2 contrast of the color pairs, dark and light                     |
 | `npm run datos-p1`           | generate `src/datos/p1.json` from the pinned commit of P1                |
 | `npm run datos-p1:comprobar` | check that `p1.json` matches P1 (needs the P1 clone)                     |
-| `npm test`                   | unit tests: design system, content and P1 figures                        |
+| `npm test`                   | unit tests: design system, content, P1 figures, the CV and the method    |
 | `npm run build`              | static build into `dist/`                                                |
+| `npm run cv-pdf`             | build, print the CV pages into PDF and write their fingerprint           |
+| `npm run cv-pdf:comprobar`   | check that the CV PDFs match the built pages, without a browser          |
 | `npm run validar-html`       | html-validate over `dist/`                                               |
 | `npm run prueba:dist`        | tests over `dist/`: content without JS, language pairs and the JS budget |
 | `npm run enlaces`            | lychee over `dist/`                                                      |

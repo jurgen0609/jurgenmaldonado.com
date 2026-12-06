@@ -2,15 +2,18 @@
 //             lista no tiene el largo esperado, el build falla.
 // Entradas  : src/content/inicio.json, con una entrada por idioma (en y es); src/content/capacidades.json, la
 //             taxonomía de capacidades; src/content/proyectos/*.json, un archivo por proyecto con sus datos comunes,
-//             su evidencia por capacidad y sus textos en los dos idiomas.
+//             su evidencia por capacidad y sus textos en los dos idiomas; src/content/cv.json, el CV público, y
+//             src/content/metodo.json, el método de How I work (ADR 0011).
 // Salidas   : la colección inicio, una entrada por idioma; la colección capacidades, una entrada por capacidad; la
-//             colección proyectos, una entrada por proyecto.
+//             colección proyectos, una entrada por proyecto; las colecciones cv y metodo, una entrada cada una.
 
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 import CAPACIDADES from "./content/capacidades.json" with { type: "json" };
+import { problemasDelCv } from "./i18n/cv.mjs";
+import { problemasDelMetodo } from "./i18n/metodo.mjs";
 
 const DATOS_DEL_RESUMEN = 3;
 // Los mini gráficos que acompañan la prueba de una capacidad en el inicio.
@@ -60,6 +63,13 @@ const inicio = defineCollection({
       tableroVivo: texto,
       codigo: texto,
       capacidades: texto,
+    }),
+    // La sección About lleva a Sobre mí, How I work y el CV (ADR 0011); sus rutas viven en textos.mjs.
+    sobreMi: z.object({
+      seccion: texto,
+      titulo: texto,
+      parrafo: texto,
+      enlaces: z.object({ sobreMi: texto, comoTrabajo: texto, cv: texto }),
     }),
     contacto: z.object({ pregunta: texto }),
   }),
@@ -213,4 +223,132 @@ const proyectos = defineCollection({
   schema: esquemaDeProyecto,
 });
 
-export const collections = { inicio, capacidades, proyectos };
+// El CV público (ADR 0011): un mes se escribe AAAA-MM y un periodo abierto lleva fin null.
+const MES = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Mes inválido: se escribe AAAA-MM");
+const ANIO = z.number().int().min(1900);
+
+const periodo = { inicio: MES, fin: MES.nullable() };
+
+const comunDelCv = z
+  .object({
+    actualizado: MES,
+    experiencia: z
+      .array(
+        z
+          .object({
+            id: texto,
+            // null en un trabajo independiente: el nombre lo pone cada idioma (etiquetas.independiente).
+            empleador: texto.nullable(),
+            ...periodo,
+            equipo: z.number().int().positive().optional(),
+            esPractica: z.boolean().optional(),
+          })
+          .strict(),
+      )
+      .min(1),
+    docencia: z.array(z.object({ id: texto, institucion: texto, ...periodo }).strict()).min(1),
+    educacion: z.object({ institucion: texto, inicio: ANIO, fin: ANIO }).strict(),
+    certificaciones: z
+      .array(z.object({ id: texto, nombre: texto, emisor: texto, verificacion: z.url().optional() }).strict())
+      .min(1),
+  })
+  .strict();
+
+const textosDelCv = z
+  .object({
+    titulo: texto,
+    ubicacion: texto,
+    resumen: texto,
+    habilidades: z.array(z.object({ grupo: texto, detalle: texto }).strict()).min(1),
+    experiencia: z.array(z.object({ rol: texto, contexto: texto.optional(), logros: z.array(texto) }).strict()).min(1),
+    docencia: z.array(z.object({ rol: texto, detalle: texto.optional() }).strict()).min(1),
+    educacion: z.object({ titulo: texto, idiomas: z.array(texto).min(1) }).strict(),
+    pagina: z.object({ tituloPagina: texto, descripcion: texto }).strict(),
+    etiquetas: z
+      .object({
+        resumen: texto,
+        habilidades: texto,
+        experiencia: texto,
+        docencia: texto,
+        educacion: texto,
+        certificaciones: texto,
+        vigente: texto,
+        independiente: texto,
+        // Con {n} donde va la cantidad de personas.
+        equipo: texto.includes("{n}"),
+        descargar: texto,
+        actualizado: texto,
+      })
+      .strict(),
+    sobreMi: z
+      .object({
+        tituloPagina: texto,
+        descripcion: texto,
+        titulo: texto,
+        historia: z.array(texto).min(1),
+        trayectoria: texto,
+        docencia: texto,
+        certificaciones: texto,
+        verificar: texto,
+        enlaces: z.object({ cv: texto, comoTrabajo: texto }).strict(),
+      })
+      .strict(),
+  })
+  .strict();
+
+const cv = defineCollection({
+  loader: glob({ pattern: "cv.json", base: "src/content" }),
+  schema: z
+    .object({ comun: comunDelCv, en: textosDelCv, es: textosDelCv })
+    .strict()
+    .superRefine((datos, contexto) => {
+      for (const mensaje of problemasDelCv(datos)) {
+        contexto.addIssue({ code: "custom", message: mensaje });
+      }
+    }),
+});
+
+// El método de How I work: 5 pasos, cada uno con su evidencia en un repo público, y los toolkits sin enlace.
+const PASOS_DEL_METODO = 5;
+
+const comunDelMetodo = z
+  .object({
+    pasos: z.array(z.object({ id: texto, evidencias: z.array(z.url()).min(1) }).strict()).length(PASOS_DEL_METODO),
+    toolkits: z.array(z.object({ id: texto, nombre: texto }).strict()).min(1),
+  })
+  .strict();
+
+const textosDelMetodo = z
+  .object({
+    tituloPagina: texto,
+    descripcion: texto,
+    titulo: texto,
+    introduccion: texto,
+    etiquetaEvidencia: texto,
+    pasos: z
+      .array(z.object({ titulo: texto, texto, evidencias: z.array(texto).min(1) }).strict())
+      .length(PASOS_DEL_METODO),
+    toolkits: z
+      .object({
+        titulo: texto,
+        introduccion: texto,
+        nota: texto,
+        filas: z.array(z.object({ descripcion: texto, produce: texto }).strict()).min(1),
+      })
+      .strict(),
+  })
+  .strict();
+
+const metodo = defineCollection({
+  loader: glob({ pattern: "metodo.json", base: "src/content" }),
+  schema: z
+    .object({ comun: comunDelMetodo, en: textosDelMetodo, es: textosDelMetodo })
+    .strict()
+    .superRefine((datos, contexto) => {
+      for (const mensaje of problemasDelMetodo(datos)) {
+        contexto.addIssue({ code: "custom", message: mensaje });
+      }
+    }),
+});
+
+export const collections = { inicio, capacidades, proyectos, cv, metodo };

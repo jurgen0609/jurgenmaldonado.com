@@ -13,5 +13,6 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0008](0008-demo-del-reporte-al-clic.md)         | Demo del reporte de P1 al clic, en el marco de su captura    | aceptada |
 | [0009](0009-coleccion-de-proyectos-y-rutas.md)   | Colección de proyectos y rutas por idioma                    | aceptada |
 | [0010](0010-inicio-por-capacidades.md)           | El inicio por capacidades, con la evidencia en cada proyecto | aceptada |
+| [0011](0011-cv-publico-desde-una-fuente.md)      | El CV público desde una sola fuente, con el PDF atado a ella | aceptada |
 
 El 0005 queda reservado para la política de seguridad de contenido (CSP) de S3.

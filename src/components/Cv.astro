@@ -1,0 +1,386 @@
+---
+// Propósito : arma el CV completo en un idioma, en una columna de texto real que un ATS lee en orden, con su hoja
+//             de impresión A4: sin la cabecera ni el pie del sitio, en modo claro y sin partir un empleo entre
+//             páginas.
+// Entradas  : la prop idioma (en o es); la colección cv (ADR 0011); el correo y los perfiles de src/i18n/textos.mjs.
+// Salidas   : el contenido de /cv/ o /es/cv/, sin la cabecera ni el pie, que pone Base.astro y que la impresión oculta.
+
+import { cvDelSitio } from "../i18n/contenido.mjs";
+import { formatearMes, formatearPeriodo, textoDeEnlace } from "../i18n/cv.mjs";
+import { ENLACES, RUTAS_PDF_CV } from "../i18n/textos.mjs";
+
+const SEPARADOR = ", ";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const cv = await cvDelSitio();
+const { comun } = cv;
+const textos = idioma === "es" ? cv.es : cv.en;
+const { etiquetas } = textos;
+const sitio = Astro.site?.href ?? "/";
+
+const contacto = [
+  { texto: textos.ubicacion },
+  { texto: ENLACES.correo, url: `mailto:${ENLACES.correo}` },
+  { texto: textoDeEnlace(ENLACES.perfilLinkedin), url: ENLACES.perfilLinkedin },
+  { texto: textoDeEnlace(ENLACES.perfilGithub), url: ENLACES.perfilGithub },
+  { texto: textoDeEnlace(sitio), url: sitio },
+];
+
+// El nombre del empleador, su contexto y el equipo a cargo van en una línea, armada acá: Astro quita el espacio
+// entre dos expresiones en líneas distintas.
+const empleos = comun.experiencia.map((empleo, posicion) => {
+  const texto = textos.experiencia[posicion];
+  const equipo = empleo.equipo ? etiquetas.equipo.replace("{n}", String(empleo.equipo)) : undefined;
+  return {
+    id: empleo.id,
+    rol: texto.rol,
+    empresa: [empleo.empleador ?? etiquetas.independiente, texto.contexto, equipo].filter(Boolean).join(SEPARADOR),
+    periodo: formatearPeriodo(empleo, idioma, etiquetas.vigente),
+    logros: texto.logros,
+  };
+});
+
+const docencia = comun.docencia.map((curso, posicion) => ({
+  id: curso.id,
+  rol: textos.docencia[posicion].rol,
+  institucion: curso.institucion,
+  periodo: formatearPeriodo(curso, idioma, etiquetas.vigente),
+  detalle: textos.docencia[posicion].detalle,
+}));
+
+const periodoEducacion = `${comun.educacion.inicio} – ${comun.educacion.fin}`;
+const certificaciones = comun.certificaciones.map((certificacion) => ({
+  ...certificacion,
+  texto: `${certificacion.nombre}${SEPARADOR}${certificacion.emisor}`,
+}));
+const actualizado = `${etiquetas.actualizado}: ${formatearMes(comun.actualizado, idioma)}`;
+---
+
+<article class="cv" aria-labelledby="titulo-cv">
+  <header class="encabezado">
+    <h1 id="titulo-cv">Jurgen Maldonado</h1>
+    <p class="cargo">{textos.titulo}</p>
+    <ul class="contacto">
+      {contacto.map((dato) => (
+        <li>{dato.url ? <a href={dato.url}>{dato.texto}</a> : dato.texto}</li>
+      ))}
+    </ul>
+    <div class="acciones">
+      <a class="boton" href={RUTAS_PDF_CV[idioma]} download type="application/pdf">
+        {etiquetas.descargar}
+      </a>
+      <p class="actualizado">
+        <time datetime={comun.actualizado}>{actualizado}</time>
+      </p>
+    </div>
+  </header>
+
+  <section aria-labelledby="cv-resumen">
+    <h2 id="cv-resumen">{etiquetas.resumen}</h2>
+    <p>{textos.resumen}</p>
+  </section>
+
+  <section aria-labelledby="cv-habilidades">
+    <h2 id="cv-habilidades">{etiquetas.habilidades}</h2>
+    <ul class="habilidades">
+      {textos.habilidades.map((habilidad) => (
+        <li>
+          <strong>{`${habilidad.grupo}:`}</strong> {habilidad.detalle}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="cv-experiencia">
+    <h2 id="cv-experiencia">{etiquetas.experiencia}</h2>
+    {empleos.map((empleo) => (
+      <article class="empleo" id={empleo.id}>
+        <div class="empleo-cabeza">
+          <h3>{empleo.rol}</h3>
+          <p class="periodo">{empleo.periodo}</p>
+        </div>
+        <p class="empresa">{empleo.empresa}</p>
+        {empleo.logros.length > 0 && (
+          <ul class="logros">
+            {empleo.logros.map((logro) => (
+              <li>{logro}</li>
+            ))}
+          </ul>
+        )}
+      </article>
+    ))}
+  </section>
+
+  <section aria-labelledby="cv-docencia">
+    <h2 id="cv-docencia">{etiquetas.docencia}</h2>
+    {docencia.map((curso) => (
+      <article class="empleo" id={curso.id}>
+        <div class="empleo-cabeza">
+          <h3>{curso.rol}</h3>
+          <p class="periodo">{curso.periodo}</p>
+        </div>
+        <p class="empresa">{curso.institucion}</p>
+        {curso.detalle && <p class="detalle">{curso.detalle}</p>}
+      </article>
+    ))}
+  </section>
+
+  <section aria-labelledby="cv-educacion">
+    <h2 id="cv-educacion">{etiquetas.educacion}</h2>
+    <div class="empleo">
+      <div class="empleo-cabeza">
+        <h3>{textos.educacion.titulo}</h3>
+        <p class="periodo">{periodoEducacion}</p>
+      </div>
+      <p class="empresa">{comun.educacion.institucion}</p>
+      <p class="detalle">{textos.educacion.idiomas.join(SEPARADOR)}</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="cv-certificaciones">
+    <h2 id="cv-certificaciones">{etiquetas.certificaciones}</h2>
+    <ul class="certificaciones">
+      {certificaciones.map((certificacion) => (
+        <li>
+          {certificacion.verificacion ? (
+            <a href={certificacion.verificacion}>{certificacion.texto}</a>
+          ) : (
+            certificacion.texto
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+</article>
+
+<style>
+  .cv {
+    max-width: 50rem;
+    margin: 0 auto;
+    padding: var(--espacio-12) 0 var(--espacio-16);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--texto-3xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.1;
+  }
+
+  .cargo {
+    margin: var(--espacio-2) 0 0;
+    font-size: var(--texto-lg);
+    color: var(--color-tinta-suave);
+  }
+
+  .contacto {
+    margin: var(--espacio-4) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1) var(--espacio-6);
+    list-style: none;
+    font-size: var(--texto-sm);
+    color: var(--color-tinta-suave);
+  }
+
+  .acciones {
+    margin-top: var(--espacio-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-3) var(--espacio-6);
+  }
+
+  .actualizado {
+    margin: 0;
+    font-size: var(--texto-sm);
+    color: var(--color-tinta-tenue);
+  }
+
+  section {
+    margin-top: var(--espacio-12);
+    padding-top: var(--espacio-6);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  h2 {
+    margin: 0 0 var(--espacio-4);
+    font-size: var(--texto-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-tinta-tenue);
+  }
+
+  section > p,
+  .habilidades,
+  .certificaciones {
+    margin: 0;
+    max-width: var(--ancho-lectura);
+    color: var(--color-tinta-suave);
+  }
+
+  .habilidades,
+  .certificaciones {
+    padding-left: 1.2em;
+  }
+
+  .habilidades li,
+  .certificaciones li,
+  .logros li {
+    margin-bottom: var(--espacio-2);
+  }
+
+  strong {
+    color: var(--color-tinta);
+    font-weight: 600;
+  }
+
+  .empleo + .empleo {
+    margin-top: var(--espacio-8);
+  }
+
+  .empleo-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0 var(--espacio-4);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+  }
+
+  .periodo {
+    margin: 0;
+    font-size: var(--texto-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-tinta-tenue);
+    white-space: nowrap;
+  }
+
+  .empresa {
+    margin: var(--espacio-1) 0 0;
+    color: var(--color-tinta);
+  }
+
+  .detalle {
+    margin: var(--espacio-2) 0 0;
+    color: var(--color-tinta-suave);
+  }
+
+  .logros {
+    margin: var(--espacio-3) 0 0;
+    max-width: var(--ancho-lectura);
+    padding-left: 1.2em;
+    color: var(--color-tinta-suave);
+  }
+
+  /* A4 con márgenes fijos: el PDF del CV sale de esta hoja (herramientas/cv-pdf.mjs). */
+  @page {
+    size: A4;
+    margin: 11mm 14mm;
+  }
+
+  @media print {
+    /* Gana a :root y a :root[data-modo]: el CV se imprime en claro aunque la página esté en oscuro. */
+    :global(:root[lang]) {
+      color-scheme: light;
+    }
+
+    :global(.cabecera),
+    :global(.pie),
+    :global(.saltar),
+    .acciones {
+      display: none;
+    }
+
+    :global(body) {
+      font-size: 9pt;
+      line-height: 1.33;
+    }
+
+    :global(main) {
+      max-width: none;
+      padding: 0;
+    }
+
+    .cv {
+      max-width: none;
+      padding: 0;
+    }
+
+    h1 {
+      font-size: 18pt;
+    }
+
+    .cargo {
+      margin-top: 2pt;
+      font-size: 11pt;
+    }
+
+    .contacto {
+      margin-top: 3pt;
+      gap: 0 12pt;
+      font-size: 8.5pt;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    section {
+      margin-top: 7pt;
+      padding-top: 5pt;
+    }
+
+    h2 {
+      margin-bottom: 4pt;
+      font-size: 8pt;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10pt;
+    }
+
+    .periodo {
+      font-size: 8.5pt;
+    }
+
+    .empresa {
+      margin-top: 1pt;
+    }
+
+    .empleo {
+      break-inside: avoid;
+    }
+
+    .empleo + .empleo {
+      margin-top: 6pt;
+    }
+
+    .logros {
+      margin-top: 2pt;
+    }
+
+    .habilidades li,
+    .certificaciones li,
+    .logros li {
+      margin-bottom: 1pt;
+    }
+
+    section > p,
+    .habilidades,
+    .certificaciones,
+    .logros {
+      max-width: none;
+    }
+  }
+</style>

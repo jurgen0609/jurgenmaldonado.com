@@ -1,0 +1,93 @@
+---
+// Propósito : presenta en el inicio la sección About: un párrafo sobre la persona y los enlaces a Sobre mí, How I
+//             work y el CV (ADR 0011). El detalle vive en esas páginas.
+// Entradas  : la prop idioma; la sección sobreMi de la colección inicio en ese idioma; las rutas de textos.mjs.
+// Salidas   : la sección About, entre los proyectos y el contacto.
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_SOBRE_MI } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { sobreMi } = await contenidoDe(idioma);
+const enlaces = [
+  { texto: sobreMi.enlaces.sobreMi, url: RUTAS_SOBRE_MI[idioma], esPrincipal: true },
+  { texto: sobreMi.enlaces.comoTrabajo, url: RUTAS_COMO_TRABAJO[idioma] },
+  { texto: sobreMi.enlaces.cv, url: RUTAS_CV[idioma] },
+];
+---
+
+<section class="sobre-mi-inicio" aria-labelledby="titulo-sobre-mi-inicio" data-revelar>
+  <div>
+    <p class="seccion">{sobreMi.seccion}</p>
+    <h2 id="titulo-sobre-mi-inicio">{sobreMi.titulo}</h2>
+  </div>
+  <div>
+    <p class="parrafo">{sobreMi.parrafo}</p>
+    <ul class="enlaces">
+      {enlaces.map((enlace) => (
+        <li>
+          <a class={enlace.esPrincipal ? "boton" : "subraya"} href={enlace.url}>
+            {enlace.texto}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sobre-mi-inicio {
+    margin-top: var(--espacio-24);
+    padding-top: 4.5rem;
+    border-top: 1px solid var(--color-linea);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espacio-8) var(--espacio-16);
+    align-items: start;
+  }
+
+  .seccion {
+    margin: 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+  }
+
+  h2 {
+    margin: 10px 0 0;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .parrafo {
+    margin: 0;
+    max-width: var(--ancho-lectura);
+    font-size: var(--texto-lg);
+    color: var(--color-tinta-suave);
+  }
+
+  .enlaces {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-4) var(--espacio-6);
+    list-style: none;
+  }
+
+  @media (max-width: 900px) {
+    .sobre-mi-inicio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    h2 {
+      font-size: var(--texto-2xl);
+    }
+  }
+</style>
