@@ -364,13 +364,15 @@ const ID_PROYECTOS = readdirSync(CARPETA_PROYECTOS)
 const FECHA = z
   .string()
   .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "Fecha inválida: se escribe AAAA-MM-DD");
+// El título es también el title de la página: más de 70 caracteres se corta en los buscadores (html-validate).
+const TITULO_DE_ARTICULO = 70;
 const RUTA_EN_EL_REPO = z.string().regex(/^[\w./-]+$/, "Ruta inválida: relativa a la raíz del repo del proyecto");
 
 const articulos = defineCollection({
   loader: glob({ pattern: "*/{en,es}.md", base: "src/content/articulos" }),
   schema: z
     .object({
-      titulo: texto,
+      titulo: texto.max(TITULO_DE_ARTICULO),
       entradilla: texto,
       fecha: FECHA,
       orden: z.number().int().positive(),

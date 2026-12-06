@@ -1,10 +1,12 @@
-// Propósito : entrega el contenido del inicio en un idioma, la taxonomía de capacidades, los proyectos, el CV y el
-//             método, tipados por el esquema de su colección.
-// Entradas  : las colecciones inicio, capacidades, proyectos, cv y metodo de src/content.config.mjs.
-// Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio y
-//             proyectosDelSitio.
+// Propósito : entrega el contenido del inicio en un idioma, la taxonomía de capacidades, los proyectos, el CV, el
+//             método y los artículos, tipados por el esquema de su colección.
+// Entradas  : las colecciones inicio, capacidades, proyectos, cv, metodo y articulos de src/content.config.mjs.
+// Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio,
+//             proyectosDelSitio y articulosDelSitio.
 
 import { getCollection, getEntry } from "astro:content";
+
+import { armarArticulos } from "./articulos.mjs";
 
 /**
  * Lee el contenido del inicio en un idioma.
@@ -82,4 +84,16 @@ export async function proyectosDelSitio() {
   return entradas
     .map((entrada) => ({ id: entrada.id, ...entrada.data }))
     .sort((uno, otro) => uno.comun.clave.localeCompare(otro.comun.clave, "en", { numeric: true }));
+}
+
+/**
+ * Lee los artículos de un idioma (ADR 0012), en el orden declarado, cada uno con sus rutas y su tiempo de lectura.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns los artículos, cada uno con su entrada de la colección; falla si a un artículo le falta un idioma.
+ */
+export async function articulosDelSitio(idioma) {
+  const entradas = await getCollection("articulos");
+  return /** @type {{ slug: string, entrada: import("astro:content").CollectionEntry<"articulos">, rutas: Record<string, string>, minutos: number }[]} */ (
+    armarArticulos(entradas, idioma)
+  );
 }

@@ -1,5 +1,5 @@
 ---
-titulo: "Reprocess without counting twice: a raw layer versioned by business hash"
+titulo: "Reprocess without counting twice: raw data versioned by business hash"
 entradilla: "Draft."
 fecha: "2026-12-06"
 orden: 1
@@ -49,9 +49,5 @@ Draft.
 Draft.
 
 ## What changes at scale
-
-Draft.
-
-## Read the code
 
 Draft.

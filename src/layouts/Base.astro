@@ -5,7 +5,8 @@
 //             públicos, el CV en PDF y la licencia.
 // Entradas  : las props idioma (uno de IDIOMAS), rutas (la ruta de la página en cada idioma) y, en una página que
 //             no es el inicio, titulo y descripcion; el modo guardado en localStorage bajo la clave modo.
-// Salidas   : el documento HTML completo, con el contenido de la página en el slot.
+// Salidas   : el documento HTML completo, con el contenido de la página en el slot y, en el slot cabeza, lo que la
+//             página suma al head (los datos estructurados de un artículo).
 
 import { Font } from "astro:assets";
 
@@ -87,6 +88,7 @@ const urlPorIdioma = Object.fromEntries(
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--fuente-alojada-texto" preload />
     <Font cssVariable="--fuente-alojada-tecnica" />
+    <slot name="cabeza" />
   </head>
   <body>
     <a class="saltar" href="#contenido">

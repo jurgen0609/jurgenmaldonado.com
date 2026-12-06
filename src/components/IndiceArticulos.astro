@@ -1,0 +1,109 @@
+---
+// Propósito : arma el índice de los artículos en un idioma (ADR 0012): título, introducción y una entrada por
+//             artículo con su capacidad, su título, su entradilla y su tiempo de lectura, en el orden declarado.
+// Entradas  : la prop idioma (en o es); las colecciones articulos y capacidades; los textos de src/i18n/articulos.mjs.
+// Salidas   : el contenido de /writing/ o /es/articulos/, sin la cabecera ni el pie, que pone Base.astro.
+
+import { textosDeArticulos } from "../i18n/articulos.mjs";
+import { rellenar } from "../i18n/cifras.mjs";
+import { articulosDelSitio, capacidadesDelSitio } from "../i18n/contenido.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const textos = textosDeArticulos(idioma);
+const capacidades = await capacidadesDelSitio();
+const nombres = new Map(capacidades.map((capacidad) => [capacidad.id, capacidad.nombre]));
+const entradas = (await articulosDelSitio(idioma)).map((articulo) => ({
+  slug: articulo.slug,
+  url: articulo.rutas[idioma],
+  capacidad: nombres.get(articulo.entrada.data.capacidad) ?? articulo.entrada.data.capacidad,
+  titulo: rellenar(articulo.entrada.data.titulo, idioma),
+  entradilla: rellenar(articulo.entrada.data.entradilla, idioma),
+  minutos: textos.minutos.replace("{n}", String(articulo.minutos)),
+}));
+---
+
+<section class="indice" aria-labelledby="titulo-indice">
+  <h1 id="titulo-indice">{textos.tituloIndice}</h1>
+  <p class="introduccion">{textos.introduccionIndice}</p>
+  <ol class="lista">
+    {entradas.map((entrada) => (
+      <li data-articulo={entrada.slug}>
+        <p class="capacidad">{entrada.capacidad}</p>
+        <h2>
+          <a href={entrada.url}>{entrada.titulo}</a>
+        </h2>
+        <p class="entradilla">{entrada.entradilla}</p>
+        <p class="minutos">{entrada.minutos}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .indice {
+    max-width: var(--ancho-lectura);
+    margin: 0 auto;
+    padding: var(--espacio-16) 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--texto-display);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1;
+  }
+
+  .introduccion {
+    margin: var(--espacio-6) 0 0;
+    font-size: var(--texto-lg);
+    color: var(--color-tinta-suave);
+  }
+
+  .lista {
+    margin: var(--espacio-12) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista li {
+    padding: var(--espacio-6) 0;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .capacidad {
+    margin: 0;
+    color: var(--color-pasa);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  h2 {
+    margin: var(--espacio-1) 0 0;
+    font-size: var(--texto-xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .entradilla {
+    margin: var(--espacio-2) 0 0;
+    color: var(--color-tinta-suave);
+  }
+
+  .minutos {
+    margin: var(--espacio-2) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+  }
+</style>

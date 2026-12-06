@@ -1,0 +1,33 @@
+---
+// Propósito : publica en inglés, idioma principal del sitio, la página de cada artículo de la colección articulos.
+// Entradas  : la colección articulos (ADR 0012); las rutas y los datos estructurados de src/i18n/articulos.mjs.
+// Salidas   : dist/writing/<slug>/index.html, una página por artículo.
+
+import Articulo from "../../components/Articulo.astro";
+import Base from "../../layouts/Base.astro";
+import { datosEstructurados } from "../../i18n/articulos.mjs";
+import { rellenar } from "../../i18n/cifras.mjs";
+import { articulosDelSitio } from "../../i18n/contenido.mjs";
+
+export async function getStaticPaths() {
+  const articulos = await articulosDelSitio("en");
+  return articulos.map((articulo) => ({ params: { slug: articulo.slug }, props: { articulo } }));
+}
+
+const { articulo } = Astro.props;
+const titulo = rellenar(articulo.entrada.data.titulo, "en");
+const entradilla = rellenar(articulo.entrada.data.entradilla, "en");
+const datos = datosEstructurados({
+  titulo,
+  entradilla,
+  fecha: articulo.entrada.data.fecha,
+  idioma: "en",
+  url: new URL(articulo.rutas.en, Astro.site).href,
+  sitio: new URL("/", Astro.site).href,
+});
+---
+
+<Base idioma="en" rutas={articulo.rutas} titulo={titulo} descripcion={entradilla}>
+  <script type="application/ld+json" slot="cabeza" is:inline set:html={datos} />
+  <Articulo idioma="en" slug={articulo.slug} />
+</Base>

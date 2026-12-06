@@ -4,7 +4,9 @@
 // Entradas  : las entradas de la colección articulos, como las entrega Astro (id «<slug>/<idioma>», data y body), o el
 //             texto de dos archivos Markdown en las pruebas.
 // Salidas   : las constantes RUTAS_INDICE_ARTICULOS y CAMPOS_COMUNES_ARTICULO, y las funciones rutasDeArticulo,
-//             partirIdArticulo, minutosDeLectura, armarArticulos, vecinosDe, prosaDe, estructuraDe y problemasDeParidad.
+//             textosDeArticulos, formatearFecha, partirIdArticulo, minutosDeLectura, armarArticulos, vecinosDe,
+//             prosaDe, estructuraDe, problemasDeParidad y datosEstructurados. Los textos de interfaz de los artículos
+//             viven acá.
 
 import { IDIOMAS } from "./textos.mjs";
 
@@ -191,4 +193,95 @@ export function vecinosDe(articulos, slug) {
     throw new Error(`Artículo inválido en vecinosDe: ${slug}`);
   }
   return { anterior: articulos[posicion - 1] ?? null, siguiente: articulos[posicion + 1] ?? null };
+}
+
+// Los textos de interfaz de los artículos; {n} es la cantidad de minutos y {capacidad}, su nombre.
+const TEXTOS_ARTICULOS = {
+  en: {
+    tituloIndice: "Writing",
+    tituloPaginaIndice: "Writing: Jurgen Maldonado",
+    descripcionIndice:
+      "Decisions from my data projects, one per article: what I chose, what I ruled out and how it is proven, with the code that backs each claim.",
+    introduccionIndice:
+      "Each article takes one decision from a project of mine, the alternative I ruled out and how it is proven. Every figure comes from the project's repository, and every code fragment is the code at a fixed commit.",
+    minutos: "{n} min read",
+    proyecto: "From the project",
+    paraSeguir: "Read the code",
+    adrs: "Decision records",
+    codigo: "Code",
+    bloqueCaso: "The {capacidad} block in the case study",
+    anterior: "Previous",
+    siguiente: "Next",
+    todos: "All articles",
+    navegacion: "More articles",
+  },
+  es: {
+    tituloIndice: "Artículos",
+    tituloPaginaIndice: "Artículos: Jurgen Maldonado",
+    descripcionIndice:
+      "Decisiones de mis proyectos de datos, una por artículo: qué elegí, qué descarté y cómo se prueba, con el código que respalda cada afirmación.",
+    introduccionIndice:
+      "Cada artículo toma una decisión de un proyecto mío, la alternativa que descarté y cómo se prueba. Cada cifra sale del repositorio del proyecto y cada fragmento de código es el código en un commit fijo.",
+    minutos: "{n} min de lectura",
+    proyecto: "Del proyecto",
+    paraSeguir: "Para seguir",
+    adrs: "Registros de decisión",
+    codigo: "Código",
+    bloqueCaso: "El bloque {capacidad} en el caso",
+    anterior: "Anterior",
+    siguiente: "Siguiente",
+    todos: "Todos los artículos",
+    navegacion: "Más artículos",
+  },
+};
+const LOCALES_FECHA = { en: "en-US", es: "es-ES" };
+const AUTOR = { "@type": "Person", name: "Jurgen Maldonado" };
+
+/**
+ * Arma los datos estructurados de un artículo (schema.org Article), listos para un script application/ld+json.
+ * @param {{ titulo: string, entradilla: string, fecha: string, idioma: string, url: string, sitio: string }} articulo -
+ *   los textos ya rellenados, la fecha AAAA-MM-DD, el idioma y las URL absolutas del artículo y del sitio.
+ * @returns {string} el JSON, con «<» escapado para que el texto no pueda cerrar el script.
+ */
+export function datosEstructurados({ titulo, entradilla, fecha, idioma, url, sitio }) {
+  const datos = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: titulo,
+    description: entradilla,
+    datePublished: fecha,
+    inLanguage: idioma,
+    mainEntityOfPage: url,
+    author: { ...AUTOR, url: sitio },
+  };
+  return JSON.stringify(datos).replaceAll("<", "\\u003c");
+}
+
+/**
+ * Devuelve los textos de interfaz de los artículos en un idioma.
+ * @param {string} idioma - en o es.
+ * @returns {typeof TEXTOS_ARTICULOS.en} los textos.
+ * @throws {Error} si el idioma no está en IDIOMAS.
+ */
+export function textosDeArticulos(idioma) {
+  if (!IDIOMAS.includes(idioma)) {
+    throw new Error(`Idioma inválido en textosDeArticulos: ${idioma}`);
+  }
+  return TEXTOS_ARTICULOS[/** @type {"en" | "es"} */ (idioma)];
+}
+
+/**
+ * Escribe la fecha de un artículo con el formato largo del idioma.
+ * @param {string} fecha - la fecha AAAA-MM-DD del frontmatter.
+ * @param {string} idioma - en o es.
+ * @returns {string} la fecha, como «December 6, 2026» o «6 de diciembre de 2026».
+ * @throws {Error} si el idioma no tiene formato de fecha.
+ */
+export function formatearFecha(fecha, idioma) {
+  const locale = LOCALES_FECHA[/** @type {"en" | "es"} */ (idioma)];
+  if (!locale) {
+    throw new Error(`Idioma inválido en formatearFecha: ${idioma}`);
+  }
+  // La fecha del frontmatter es un día, sin hora: se lee y se escribe en UTC para que la zona no la mueva.
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${fecha}T00:00:00Z`));
 }

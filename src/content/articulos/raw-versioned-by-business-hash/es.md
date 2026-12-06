@@ -1,5 +1,5 @@
 ---
-titulo: "Reprocesar sin contar dos veces: una capa RAW versionada por hash de negocio"
+titulo: "Reprocesar sin contar dos veces: RAW versionada por hash de negocio"
 entradilla: "Borrador."
 fecha: "2026-12-06"
 orden: 1
@@ -49,9 +49,5 @@ Borrador.
 Borrador.
 
 ## Qué cambia a escala
-
-Borrador.
-
-## Para seguir
 
 Borrador.
