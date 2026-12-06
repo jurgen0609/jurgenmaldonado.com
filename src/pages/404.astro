@@ -1,0 +1,22 @@
+---
+// Propósito : publica la página de dirección inexistente en inglés, que Cloudflare sirve con estado 404 para toda
+//             ruta fuera de /es/ (ADR 0014).
+// Entradas  : el componente NoEncontrada y los textos de src/i18n/textos.mjs.
+// Salidas   : dist/404.html.
+
+import Base from "../layouts/Base.astro";
+import NoEncontrada from "../components/NoEncontrada.astro";
+import { RUTAS_INICIO, textosDe } from "../i18n/textos.mjs";
+
+const textos = textosDe("en");
+---
+
+<Base
+  idioma="en"
+  rutas={RUTAS_INICIO}
+  titulo={textos.noEncontradaTitulo}
+  descripcion={textos.noEncontradaTexto}
+  esPaginaDeError
+>
+  <NoEncontrada idioma="en" />
+</Base>

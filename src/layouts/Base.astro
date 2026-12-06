@@ -4,7 +4,8 @@
 //             el selector de idioma, el interruptor de modo y el contacto, y pie con los artículos, el correo, los
 //             perfiles públicos, el CV en PDF y la licencia.
 // Entradas  : las props idioma (uno de IDIOMAS), rutas (la ruta de la página en cada idioma) y, en una página que
-//             no es el inicio, titulo y descripcion; el modo guardado en localStorage bajo la clave modo.
+//             no es el inicio, titulo y descripcion; esPaginaDeError en la 404, que no tiene par en el otro idioma
+//             ni se indexa; el modo guardado en localStorage bajo la clave modo.
 // Salidas   : el documento HTML completo, con el contenido de la página en el slot y, en el slot cabeza, lo que la
 //             página suma al head (los datos estructurados de un artículo).
 
@@ -23,13 +24,17 @@ import {
 } from "../i18n/textos.mjs";
 import "../styles/tokens.css";
 
-/** @type {{ idioma: string, rutas: Record<string, string>, titulo?: string, descripcion?: string }} */
-const { idioma, rutas, titulo, descripcion } = Astro.props;
+/**
+ * @type {{ idioma: string, rutas: Record<string, string>, titulo?: string, descripcion?: string,
+ *   esPaginaDeError?: boolean }}
+ */
+const { idioma, rutas, titulo, descripcion, esPaginaDeError = false } = Astro.props;
 const textos = textosDe(idioma);
 const otroIdioma = IDIOMAS.find((codigo) => codigo !== idioma) ?? idioma;
 const rutaInicio = RUTAS_INICIO[idioma];
-// Las anclas de la cabecera son secciones del inicio: desde otra página llevan la ruta del inicio delante.
-const prefijoAnclas = rutas[idioma] === rutaInicio ? "" : rutaInicio;
+// Las anclas de la cabecera son secciones del inicio: desde otra página llevan la ruta del inicio delante. La 404 se
+// sirve en cualquier dirección, así que también.
+const prefijoAnclas = rutas[idioma] === rutaInicio && !esPaginaDeError ? "" : rutaInicio;
 // Las páginas de la cabecera marcan con aria-current la que se está viendo.
 const paginasNav = [
   { texto: textos.navSobreMi, url: RUTAS_SOBRE_MI[idioma] },
@@ -80,11 +85,18 @@ const urlPorIdioma = Object.fromEntries(
         }
       }
     </style>
-    <link rel="canonical" href={urlPorIdioma[idioma]} />
-    {IDIOMAS.map((codigo) => (
-      <link rel="alternate" hreflang={codigo} href={urlPorIdioma[codigo]} />
-    ))}
-    <link rel="alternate" hreflang="x-default" href={urlPorIdioma.en} />
+    {/* La 404 no es una página del sitio: sin canónica ni pares, y fuera de los buscadores si se pide directo. */}
+    {esPaginaDeError ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={urlPorIdioma[idioma]} />
+        {IDIOMAS.map((codigo) => (
+          <link rel="alternate" hreflang={codigo} href={urlPorIdioma[codigo]} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={urlPorIdioma.en} />
+      </>
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--fuente-alojada-texto" preload />
@@ -117,7 +129,7 @@ const urlPorIdioma = Object.fromEntries(
             href={rutas[otroIdioma]}
             hreflang={otroIdioma}
             lang={otroIdioma}
-            aria-label={textos.etiquetaOtroIdioma}
+            aria-label={esPaginaDeError ? undefined : textos.etiquetaOtroIdioma}
           >
             {textos.nombreOtroIdioma}
           </a>

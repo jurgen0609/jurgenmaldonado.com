@@ -1,0 +1,69 @@
+---
+// Propósito : arma la página de una dirección que no existe (ADR 0014): el aviso y los lugares desde donde seguir,
+//             el inicio, los proyectos y los artículos de su idioma.
+// Entradas  : la prop idioma (en o es); los textos y las rutas de src/i18n/textos.mjs y src/i18n/articulos.mjs.
+// Salidas   : el contenido de dist/404.html o dist/es/404.html, sin la cabecera ni el pie, que pone Base.astro.
+
+import { RUTAS_INDICE_ARTICULOS } from "../i18n/articulos.mjs";
+import { ANCLAS, RUTAS_INICIO, textosDe } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const textos = textosDe(idioma);
+const destinos = [
+  { texto: textos.noEncontradaInicio, url: RUTAS_INICIO[idioma] },
+  { texto: textos.navProyectos, url: `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}` },
+  { texto: textos.navArticulos, url: RUTAS_INDICE_ARTICULOS[idioma] },
+];
+---
+
+<section class="no-encontrada" aria-labelledby="titulo-no-encontrada">
+  <p class="codigo">404</p>
+  <h1 id="titulo-no-encontrada">{textos.noEncontradaTitulo}</h1>
+  <p class="texto">{textos.noEncontradaTexto}</p>
+  <ul class="destinos">
+    {destinos.map((destino) => (
+      <li>
+        <a class="subraya" href={destino.url}>
+          {destino.texto}
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .no-encontrada {
+    max-width: var(--ancho-lectura);
+    margin: 0 auto;
+    padding: var(--espacio-16) 0;
+  }
+
+  .codigo {
+    margin: 0 0 var(--espacio-3);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-sm);
+    color: var(--color-tinta-tenue);
+  }
+
+  h1 {
+    margin: 0 0 var(--espacio-4);
+    font-size: var(--texto-3xl);
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.1;
+  }
+
+  .texto {
+    margin: 0 0 var(--espacio-8);
+    color: var(--color-tinta-suave);
+  }
+
+  .destinos {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-3) var(--espacio-8);
+    list-style: none;
+  }
+</style>

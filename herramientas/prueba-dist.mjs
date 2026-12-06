@@ -11,7 +11,7 @@
 //             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado; y que
 //             haya una página por capacidad con dos fuentes y ninguna más, con su nombre, sus bloques por proyecto,
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
-//             sus artículos.
+//             sus artículos; y que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta.
 // Entradas  : las páginas y los PDF de dist/, con los scripts que referencian; src/datos/stack.json,
 //             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
 //             src/content/metodo.json y las carpetas de src/content/articulos.
@@ -28,10 +28,12 @@ import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.m
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import {
+  ANCLAS,
   ENLACES,
   PROYECTO_P1,
   RUTAS_COMO_TRABAJO,
   RUTAS_CV,
+  RUTAS_INICIO,
   RUTAS_PDF_CV,
   RUTAS_SOBRE_MI,
   rutasDeProyecto,
@@ -726,3 +728,24 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
     }
   });
 }
+
+// Las páginas de dirección inexistente (ADR 0014): una por idioma, en el archivo donde Cloudflare la busca.
+const PAGINAS_DE_ERROR = { en: "404.html", es: "es/404.html" };
+
+for (const [idioma, archivo] of Object.entries(PAGINAS_DE_ERROR)) {
+  test(`${archivo} está en su idioma, fuera de los buscadores y con los caminos de vuelta`, () => {
+    const html = leerPagina(archivo);
+    assert.ok(html.includes(`<html lang="${idioma}"`), `${archivo} no declara ${idioma}`);
+    assert.ok(html.includes('<meta name="robots" content="noindex">'), `falta noindex en ${archivo}`);
+    // El enlace de idioma del header lleva hreflang en un <a>; lo que no debe estar es el <link> de la cabecera.
+    assert.doesNotMatch(html, /<link[^>]+(rel="canonical"|hreflang=)/, `${archivo} trae canónica o pares de idioma`);
+    const inicio = RUTAS_INICIO[idioma];
+    for (const url of [inicio, `${inicio}#${ANCLAS.proyectos}`, RUTAS_INDICE_ARTICULOS[idioma]]) {
+      assert.ok(html.includes(`href="${url}"`), `falta el enlace a ${url} en ${archivo}`);
+    }
+  });
+}
+
+test("ninguna 404 de idioma queda como carpeta en dist", () => {
+  assert.ok(!existsSync(path.join(DIST, "es", "404")), "dist/es/404/ existe: la integración de salida no corrió");
+});
