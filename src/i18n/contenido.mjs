@@ -2,11 +2,12 @@
 //             método y los artículos, tipados por el esquema de su colección.
 // Entradas  : las colecciones inicio, capacidades, proyectos, cv, metodo y articulos de src/content.config.mjs.
 // Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio,
-//             proyectosDelSitio, articulosDelSitio y resumenesDeArticulos.
+//             proyectosDelSitio, articulosDelSitio, resumenesDeArticulos y vistaDeCapacidades.
 
 import { getCollection, getEntry } from "astro:content";
 
 import { armarArticulos, textosDeArticulos } from "./articulos.mjs";
+import { agruparPorCapacidad } from "./capacidades.mjs";
 import { rellenar } from "./cifras.mjs";
 
 /**
@@ -121,4 +122,20 @@ export async function resumenesDeArticulos(idioma) {
       minutos: textos.minutos.replace("{n}", String(articulo.minutos)),
     };
   });
+}
+
+/**
+ * Arma la vista por capacidad de todo el sitio en un idioma (ADR 0013): la taxonomía con la evidencia de todos los
+ * proyectos y todos los artículos. Es la única que decide qué capacidad tiene página; el inicio, el caso, los
+ * artículos y las páginas por capacidad la leen.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns las capacidades con evidencia, en el orden de la taxonomía, cada una con su página o null.
+ */
+export async function vistaDeCapacidades(idioma) {
+  return agruparPorCapacidad(
+    await capacidadesDelSitio(),
+    await proyectosDelSitio(),
+    idioma,
+    await resumenesDeArticulos(idioma),
+  );
 }

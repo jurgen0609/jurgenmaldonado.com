@@ -4,13 +4,12 @@
 //             y el enlace al bloque de la capacidad en cada proyecto que la prueba. El nivel se demuestra: no hay
 //             barras, estrellas ni porcentajes.
 // Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía, los proyectos y los
-//             artículos, que agruparPorCapacidad junta; las cifras de P1 por marcador.
+//             artículos, que vistaDeCapacidades junta; las cifras de P1 por marcador.
 // Salidas   : la sección de capacidades, con el ancla de la cabecera; una capacidad sin evidencia no sale.
 
 import GraficoEvidencia from "./GraficoEvidencia.astro";
-import { agruparPorCapacidad } from "../i18n/capacidades.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
-import { capacidadesDelSitio, contenidoDe, proyectosDelSitio, resumenesDeArticulos } from "../i18n/contenido.mjs";
+import { contenidoDe, vistaDeCapacidades } from "../i18n/contenido.mjs";
 import { ANCLAS, rutasDeProyecto } from "../i18n/textos.mjs";
 
 // Las tarjetas entran escalonadas por columna: con tres columnas, la cuarta vuelve a empezar.
@@ -20,15 +19,11 @@ const COLUMNAS = 3;
 const { idioma } = Astro.props;
 const { capacidades: textos } = await contenidoDe(idioma);
 const { etiquetas } = textos;
-const vista = agruparPorCapacidad(
-  await capacidadesDelSitio(),
-  await proyectosDelSitio(),
-  idioma,
-  await resumenesDeArticulos(idioma),
-).map((capacidad) => {
+const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
   const [principal] = capacidad.evidencias;
   return {
     ...capacidad,
+    articulo: capacidad.articulos[0] ?? null,
     textos: principal.textos,
     grafico: principal.grafico,
     enlaces: capacidad.evidencias.map((evidencia) => ({

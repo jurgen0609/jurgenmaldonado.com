@@ -2,7 +2,7 @@
 //             y los enlaces externos.
 // Entradas  : ninguna.
 // Salidas   : las constantes IDIOMAS, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
-//             ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto y textosDe.
+//             ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto, rutasDeCapacidad y textosDe.
 
 export const IDIOMAS = ["en", "es"];
 
@@ -22,6 +22,18 @@ const CARPETAS_PROYECTOS = { en: "/projects/", es: "/es/proyectos/" };
  */
 export function rutasDeProyecto(id) {
   return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_PROYECTOS[codigo]}${id}/`]));
+}
+
+// Carpeta de las páginas por capacidad en cada idioma: se traduce la carpeta y no el id (ADR 0010).
+const CARPETAS_CAPACIDADES = { en: "/capabilities/", es: "/es/capacidades/" };
+
+/**
+ * Devuelve la ruta de la página de una capacidad en cada idioma.
+ * @param {string} id - el id de la capacidad en la taxonomía.
+ * @returns {Record<string, string>} la ruta por idioma.
+ */
+export function rutasDeCapacidad(id) {
+  return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_CAPACIDADES[codigo]}${id}/`]));
 }
 
 // Las páginas sueltas de S2d (ADR 0011): en español la carpeta es el slug y se traduce.
