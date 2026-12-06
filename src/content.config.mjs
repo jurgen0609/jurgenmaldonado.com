@@ -64,6 +64,13 @@ const inicio = defineCollection({
       codigo: texto,
       capacidades: texto,
     }),
+    // La sección About lleva a Sobre mí, How I work y el CV (ADR 0011); sus rutas viven en textos.mjs.
+    sobreMi: z.object({
+      seccion: texto,
+      titulo: texto,
+      parrafo: texto,
+      enlaces: z.object({ sobreMi: texto, comoTrabajo: texto, cv: texto }),
+    }),
     contacto: z.object({ pregunta: texto }),
   }),
 });

@@ -59,6 +59,16 @@
       "codigo": "Code on GitHub",
       "capacidades": "What it proves:"
     },
+    "sobreMi": {
+      "seccion": "About",
+      "titulo": "Finance first, then data",
+      "parrafo": "I studied Business Administration and Finance and started in a finance team, where a figure that doesn't reconcile is a figure nobody uses. Since then I've built the reports, the models and the pipelines behind them, and I teach Power BI at Cibertec.",
+      "enlaces": {
+        "sobreMi": "My story",
+        "comoTrabajo": "How I work",
+        "cv": "CV"
+      }
+    },
     "contacto": {
       "pregunta": "Have a data problem worth auditing?"
     }
@@ -122,6 +132,16 @@
       "tableroVivo": "Tablero en vivo",
       "codigo": "Código en GitHub",
       "capacidades": "Lo que prueba:"
+    },
+    "sobreMi": {
+      "seccion": "Sobre mí",
+      "titulo": "Primero las finanzas, después los datos",
+      "parrafo": "Estudié Administración y Finanzas y empecé en un equipo de Finanzas, donde una cifra que no cuadra no la usa nadie. Desde entonces construyo los reportes, los modelos y los pipelines que los alimentan, y enseño Power BI en Cibertec.",
+      "enlaces": {
+        "sobreMi": "Mi historia",
+        "comoTrabajo": "Cómo trabajo",
+        "cv": "CV"
+      }
     },
     "contacto": {
       "pregunta": "¿Tienes un problema de datos que vale la pena auditar?"
