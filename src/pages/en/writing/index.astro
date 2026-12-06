@@ -1,20 +1,20 @@
 ---
-// Propósito : publica en español el índice de los artículos en /es/articulos/ (ADR 0012).
+// Propósito : publica en inglés el índice de los artículos en /en/writing/ (ADR 0012).
 // Entradas  : la colección articulos; los textos y las rutas de src/i18n/articulos.mjs.
-// Salidas   : dist/es/articulos/index.html.
+// Salidas   : dist/en/writing/index.html.
 
 import IndiceArticulos from "../../../components/IndiceArticulos.astro";
 import Base from "../../../layouts/Base.astro";
 import { RUTAS_INDICE_ARTICULOS, textosDeArticulos } from "../../../i18n/articulos.mjs";
 
-const textos = textosDeArticulos("es");
+const textos = textosDeArticulos("en");
 ---
 
 <Base
-  idioma="es"
+  idioma="en"
   rutas={RUTAS_INDICE_ARTICULOS}
   titulo={textos.tituloPaginaIndice}
   descripcion={textos.descripcionIndice}
 >
-  <IndiceArticulos idioma="es" />
+  <IndiceArticulos idioma="en" />
 </Base>

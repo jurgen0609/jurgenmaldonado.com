@@ -2,7 +2,7 @@
 //             idioma como <idioma>/404.html, donde not_found_handling la busca, y escribe el sitemap con cada página
 //             indexable y sus pares de idioma.
 // Entradas  : la carpeta de salida que Astro pasa al gancho astro:build:done, con las páginas ya construidas.
-// Salidas   : dist/es/404.html en lugar de dist/es/404/index.html; dist/sitemap.xml, una entrada por página con su
+// Salidas   : dist/en/404.html en lugar de dist/en/404/index.html; dist/sitemap.xml, una entrada por página con su
 //             canónica y sus hreflang, ordenadas por URL.
 // Ejecución : la corre astro build al terminar, desde astro.config.mjs; se puede repetir.
 
@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Astro solo nombra 404.html la de la raíz; las de las carpetas de idioma salen como una página más.
-const IDIOMAS_CON_CARPETA = ["es"];
+const IDIOMAS_CON_CARPETA = ["en"];
 const NOMBRE_404 = "404";
 const NOMBRE_SITEMAP = "sitemap.xml";
 const PATRON_CANONICA = /<link rel="canonical" href="([^"]+)"/;

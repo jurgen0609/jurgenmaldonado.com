@@ -185,12 +185,12 @@ test("una capacidad tiene página desde dos fuentes, y un artículo cuenta como 
   assert.deepEqual(
     vista.map((capacidad) => [capacidad.id, capacidad.fuentes, capacidad.pagina?.es ?? null]),
     [
-      ["data-quality", 2, "/es/capacidades/data-quality/"],
+      ["data-quality", 2, "/capacidades/data-quality/"],
       ["data-modeling", 1, null],
-      ["dataops", 2, "/es/capacidades/dataops/"],
+      ["dataops", 2, "/capacidades/dataops/"],
     ],
   );
-  assert.deepEqual(vista[0].pagina, { en: "/capabilities/data-quality/", es: "/es/capacidades/data-quality/" });
+  assert.deepEqual(vista[0].pagina, { en: "/en/capabilities/data-quality/", es: "/capacidades/data-quality/" });
 });
 
 test("un artículo solo no da página a una capacidad sin evidencia de un proyecto", () => {

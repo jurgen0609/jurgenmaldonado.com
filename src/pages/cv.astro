@@ -1,5 +1,5 @@
 ---
-// Propósito : publica el CV en inglés, idioma principal del sitio, en /cv/ (ADR 0011).
+// Propósito : publica el CV en español, idioma principal del sitio, en /cv/ (ADR 0011).
 // Entradas  : la colección cv y las rutas de src/i18n/textos.mjs.
 // Salidas   : dist/cv/index.html, la página que herramientas/cv-pdf.mjs imprime como PDF.
 
@@ -8,9 +8,9 @@ import Cv from "../components/Cv.astro";
 import { cvDelSitio } from "../i18n/contenido.mjs";
 import { RUTAS_CV } from "../i18n/textos.mjs";
 
-const { pagina } = (await cvDelSitio()).en;
+const { pagina } = (await cvDelSitio()).es;
 ---
 
-<Base idioma="en" rutas={RUTAS_CV} titulo={pagina.tituloPagina} descripcion={pagina.descripcion}>
-  <Cv idioma="en" />
+<Base idioma="es" rutas={RUTAS_CV} titulo={pagina.tituloPagina} descripcion={pagina.descripcion}>
+  <Cv idioma="es" />
 </Base>

@@ -20,7 +20,7 @@ import { esPng, textosDePng } from "./texto-png.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(RAIZ, "dist");
-// Las páginas del CV dentro de dist/, como las lista readdirSync: es/cv/index.html.
+// Las páginas del CV dentro de dist/, como las lista readdirSync: en/cv/index.html.
 const PAGINAS_CV = Object.values(RUTAS_CV).map((ruta) => path.join(ruta, "index.html").replace(/^[\\/]+/, ""));
 const ARCHIVO_ENTORNO = path.join(RAIZ, ".env");
 const EXTENSIONES_DE_CODIGO = [".mjs", ".astro"];

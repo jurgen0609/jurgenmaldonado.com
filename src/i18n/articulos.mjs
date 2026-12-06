@@ -12,7 +12,7 @@ import { referenciaPersona } from "./persona.mjs";
 import { IDIOMAS } from "./textos.mjs";
 
 // La carpeta se traduce y el slug no: un artículo tiene un solo nombre en los dos idiomas (ADR 0012).
-const CARPETAS_ARTICULOS = { en: "/writing/", es: "/es/articulos/" };
+const CARPETAS_ARTICULOS = { en: "/en/writing/", es: "/articulos/" };
 /** @type {Record<string, string>} */
 export const RUTAS_INDICE_ARTICULOS = { ...CARPETAS_ARTICULOS };
 // El frontmatter que no cambia con el idioma: el par tiene que declararlo igual.

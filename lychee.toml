@@ -10,7 +10,7 @@ include_mail = false
 no_progress = true
 cache = false
 
-# Un directorio enlazado (/es/) vale si tiene su index.html, como lo sirve Workers.
+# Un directorio enlazado (/en/) vale si tiene su index.html, como lo sirve Workers.
 index_files = ["index.html"]
 
 # LinkedIn responde 999 a todo cliente automático aunque el perfil exista: se revisa a mano.

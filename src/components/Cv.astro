@@ -3,11 +3,11 @@
 //             de impresión A4: sin la cabecera ni el pie del sitio, en modo claro y sin partir un empleo entre
 //             páginas.
 // Entradas  : la prop idioma (en o es); la colección cv (ADR 0011); el correo y los perfiles de src/i18n/textos.mjs.
-// Salidas   : el contenido de /cv/ o /es/cv/, sin la cabecera ni el pie, que pone Base.astro y que la impresión oculta.
+// Salidas   : el contenido de /cv/ o /en/cv/, sin la cabecera ni el pie, que pone Base.astro y que la impresión oculta.
 
 import { cvDelSitio } from "../i18n/contenido.mjs";
 import { formatearMes, formatearPeriodo, textoDeEnlace } from "../i18n/cv.mjs";
-import { ENLACES, RUTAS_PDF_CV } from "../i18n/textos.mjs";
+import { ENLACES, RUTAS_INICIO, RUTAS_PDF_CV } from "../i18n/textos.mjs";
 
 const SEPARADOR = ", ";
 
@@ -17,14 +17,16 @@ const cv = await cvDelSitio();
 const { comun } = cv;
 const textos = idioma === "es" ? cv.es : cv.en;
 const { etiquetas } = textos;
-const sitio = Astro.site?.href ?? "/";
+// El texto muestra el dominio, que se lee impreso; el enlace lleva al inicio del idioma del CV (ADR 0016).
+const dominio = Astro.site?.href ?? "/";
+const inicioDelIdioma = new URL(RUTAS_INICIO[idioma], dominio).href;
 
 const contacto = [
   { texto: textos.ubicacion },
   { texto: ENLACES.correo, url: `mailto:${ENLACES.correo}` },
   { texto: textoDeEnlace(ENLACES.perfilLinkedin), url: ENLACES.perfilLinkedin },
   { texto: textoDeEnlace(ENLACES.perfilGithub), url: ENLACES.perfilGithub },
-  { texto: textoDeEnlace(sitio), url: sitio },
+  { texto: textoDeEnlace(dominio), url: inicioDelIdioma },
 ];
 
 // El nombre del empleador, su contexto y el equipo a cargo van en una línea, armada acá: Astro quita el espacio

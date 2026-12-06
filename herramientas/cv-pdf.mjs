@@ -1,9 +1,9 @@
-// Propósito : genera el PDF del CV en EN y ES imprimiendo /cv/ y /es/cv/ con un navegador headless, y guarda la
+// Propósito : genera el PDF del CV en EN y ES imprimiendo /cv/ y /en/cv/ con un navegador headless, y guarda la
 //             huella de las páginas que lo producen; con --comprobar, revisa sin navegador que el PDF siga al día
 //             (ADR 0011).
-// Entradas  : dist/ ya construido (dist/cv/index.html, dist/es/cv/index.html y su CSS); .env con NAVEGADOR_HEADLESS,
+// Entradas  : dist/ ya construido (dist/cv/index.html, dist/en/cv/index.html y su CSS); .env con NAVEGADOR_HEADLESS,
 //             la ruta de Edge o Chrome (ver .env.example), solo para generar.
-// Salidas   : public/cv/jurgen-maldonado-cv.pdf, public/es/cv/jurgen-maldonado-cv.pdf y herramientas/cv.huella; con
+// Salidas   : public/cv/jurgen-maldonado-cv.pdf, public/en/cv/jurgen-maldonado-cv.pdf y herramientas/cv.huella; con
 //             --comprobar, una línea con el veredicto. Código 0 si todo está al día, 1 si no.
 // Ejecución : npm run cv-pdf (construye y genera; con la huella igual y los PDF presentes no reescribe nada, salvo
 //             con --forzar); npm run cv-pdf:comprobar en el gate y el CI, después del build. Se puede repetir.
@@ -28,7 +28,7 @@ const TIEMPO_LIMITE_MS = 30000;
 
 /**
  * Convierte una ruta del sitio en el archivo de dist/ que la sirve.
- * @param {string} ruta - la ruta del sitio, como /es/cv/.
+ * @param {string} ruta - la ruta del sitio, como /en/cv/.
  * @returns {string} la ruta absoluta del archivo.
  */
 function archivoDeRuta(ruta) {
@@ -38,7 +38,7 @@ function archivoDeRuta(ruta) {
 }
 
 /**
- * Calcula la huella de lo que se imprime: el HTML de /cv/ y /es/cv/ ya construido y el CSS que enlaza. Los nombres
+ * Calcula la huella de lo que se imprime: el HTML de /cv/ y /en/cv/ ya construido y el CSS que enlaza. Los nombres
  * del CSS y de las fuentes llevan su propio hash, así que la huella cambia con el contenido, el formato y el estilo.
  * @returns {string} el sha256 en hexadecimal.
  * @throws {Error} si el sitio no está construido.
