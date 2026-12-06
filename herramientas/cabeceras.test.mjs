@@ -1,0 +1,88 @@
+// Propósito : prueba el generador de public/_headers: el hash de cada código en línea, qué scripts cuentan, la
+//             política y los topes de Cloudflare (ADR 0005).
+// Entradas  : fragmentos de HTML armados en la prueba; hashes de referencia calculados con openssl.
+// Salidas   : el resultado de node --test; falla si un hash, la política o un tope no salen como se espera.
+// Ejecución : npm test; no lee dist/ ni escribe nada, se puede repetir.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  MAXIMO_CARACTERES_LINEA,
+  MAXIMO_REGLAS,
+  armarPolitica,
+  codigoEnLinea,
+  fuenteDeHash,
+  generarCabeceras,
+  hashesDePaginas,
+  problemasDeTopes,
+} from "./cabeceras.mjs";
+
+// Calculados con: printf '%s' "<texto>" | openssl dgst -sha256 -binary | base64.
+const HASH_VACIO = "'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='";
+const SCRIPT_REFERENCIA = 'console.log("hola");\n';
+const HASH_REFERENCIA = "'sha256-xVCZP9vyrJ5RtE/k3VcGVnKBxmYJKUxKk4jALBj8Lm8='";
+
+test("el hash coincide con el de openssl, con el formato que lee la CSP", () => {
+  assert.equal(fuenteDeHash(""), HASH_VACIO);
+  assert.equal(fuenteDeHash(SCRIPT_REFERENCIA), HASH_REFERENCIA);
+});
+
+test("un CRLF da el mismo hash que un LF, como lo normaliza el navegador", () => {
+  assert.equal(fuenteDeHash(SCRIPT_REFERENCIA.replace("\n", "\r\n")), HASH_REFERENCIA);
+});
+
+test("cuentan los scripts que ejecutan en línea y no los de src ni los bloques de datos", () => {
+  const html = [
+    "<script>uno()</script>",
+    '<script type="module">dos()</script>',
+    '<script type="module" src="/_astro/tres.js"></script>',
+    '<script type="application/ld+json">{"@type":"Person"}</script>',
+  ].join("");
+  assert.deepEqual(codigoEnLinea(html).scripts, ["uno()", "dos()"]);
+});
+
+test("cuentan todos los estilos en línea, con o sin atributos", () => {
+  const html = '<style>a{color:red}</style><style data-x="1">b{color:blue}</style>';
+  assert.deepEqual(codigoEnLinea(html).estilos, ["a{color:red}", "b{color:blue}"]);
+});
+
+test("el mismo código en varias páginas da un solo hash, y el orden no cambia el resultado", () => {
+  const paginas = ["<script>a()</script><style>x{}</style>", "<style>x{}</style><script>a()</script>"];
+  const hashes = hashesDePaginas(paginas);
+  assert.equal(hashes.scripts.length, 1);
+  assert.equal(hashes.estilos.length, 1);
+  assert.deepEqual(hashesDePaginas([...paginas].reverse()), hashes);
+});
+
+test("la política bloquea por defecto y abre solo lo del sitio, sus hashes y el reporte de Power BI", () => {
+  const politica = armarPolitica({ scripts: [HASH_REFERENCIA], estilos: [HASH_VACIO] });
+  assert.match(politica, /^default-src 'none'; /);
+  assert.ok(politica.includes(`script-src 'self' ${HASH_REFERENCIA};`));
+  assert.ok(politica.includes(`style-src 'self' ${HASH_VACIO};`));
+  assert.ok(politica.includes("frame-src https://app.powerbi.com;"));
+  assert.ok(politica.includes("frame-ancestors 'none'"));
+  assert.doesNotMatch(politica, /script-src[^;]*unsafe/);
+});
+
+test("el archivo lleva una regla para todo el sitio con la CSP y las cabeceras fijas", () => {
+  const texto = generarCabeceras({ scripts: [], estilos: [] });
+  const lineas = texto.split("\n");
+  assert.match(lineas[0], /^# /);
+  assert.equal(lineas[1], "/*");
+  for (const nombre of ["Content-Security-Policy", "Strict-Transport-Security", "X-Content-Type-Options"]) {
+    assert.ok(
+      lineas.some((linea) => linea.startsWith(`  ${nombre}`)),
+      `falta ${nombre}`,
+    );
+  }
+  assert.ok(texto.endsWith("\n"));
+});
+
+test("los topes de Cloudflare se detectan: una línea larga y demasiadas reglas", () => {
+  assert.deepEqual(problemasDeTopes(generarCabeceras({ scripts: [], estilos: [] })), []);
+  const lineaLarga = `/*\n  X-Prueba: ${"a".repeat(MAXIMO_CARACTERES_LINEA)}\n`;
+  assert.equal(problemasDeTopes(lineaLarga).length, 1);
+  const reglas = Array.from({ length: MAXIMO_REGLAS + 1 }, (_, posicion) => `/r${posicion}\n  X-Prueba: 1`).join("\n");
+  assert.equal(problemasDeTopes(reglas).length, 1);
+});
