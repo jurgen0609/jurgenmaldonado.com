@@ -100,25 +100,34 @@ export function textoVisible(html) {
  * @param {string} texto - el texto en español.
  * @param {{ ingles: string, traduccion: string, patron: RegExp }[]} glosario - lo que devuelve leerGlosario.
  * @param {string[]} [nombresPropios] - lo que devuelve leerNombresPropios: se tapan antes de buscar.
- * @returns {{ ingles: string, encontrada: string, contexto: string }[]} cada traducción, con su contexto.
+ * @returns {{ ingles: string, encontrada: string, contexto: string }[]} cada traducción, con su contexto, en el orden
+ *   del texto.
  */
 export function traduccionesEn(texto, glosario, nombresPropios = []) {
-  // Se tapan con espacios del mismo largo, para que el contexto siga alineado con el texto original.
-  const normalizado = nombresPropios.reduce(
+  // Lo encontrado y los nombres propios se tapan con espacios del mismo largo: el contexto sigue alineado con el
+  // texto original y una frase larga («almacén de datos») no se cuenta otra vez por su palabra corta («almacén»).
+  const tapar = (parcial, desde, largo) =>
+    `${parcial.slice(0, desde)}${" ".repeat(largo)}${parcial.slice(desde + largo)}`;
+  let normalizado = nombresPropios.reduce(
     (parcial, nombre) => parcial.replaceAll(nombre, " ".repeat(nombre.length)),
     normalizar(texto),
   );
-  return glosario.flatMap(({ ingles, patron }) =>
-    [...normalizado.matchAll(patron)].map((coincidencia) => {
-      const desde = Math.max(0, coincidencia.index - CARACTERES_CONTEXTO);
-      const hasta = coincidencia.index + coincidencia[0].length + CARACTERES_CONTEXTO;
-      return {
-        ingles,
-        encontrada: texto.slice(coincidencia.index, coincidencia.index + coincidencia[0].length),
-        contexto: texto.slice(desde, hasta).trim(),
-      };
-    }),
-  );
+  const hallazgos = [];
+  const deMasLargaAMasCorta = [...glosario].sort((una, otra) => otra.traduccion.length - una.traduccion.length);
+  for (const { ingles, patron } of deMasLargaAMasCorta) {
+    for (const coincidencia of [...normalizado.matchAll(patron)]) {
+      const largo = coincidencia[0].length;
+      hallazgos.push({ indice: coincidencia.index, ingles, largo });
+      normalizado = tapar(normalizado, coincidencia.index, largo);
+    }
+  }
+  return hallazgos
+    .sort((uno, otro) => uno.indice - otro.indice)
+    .map(({ indice, ingles, largo }) => ({
+      ingles,
+      encontrada: texto.slice(indice, indice + largo),
+      contexto: texto.slice(Math.max(0, indice - CARACTERES_CONTEXTO), indice + largo + CARACTERES_CONTEXTO).trim(),
+    }));
 }
 
 /**

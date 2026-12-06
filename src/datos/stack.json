@@ -166,7 +166,7 @@
         },
         {
           "nombre": "Tableau",
-          "detalle": { "en": "dashboards", "es": "tableros" },
+          "detalle": { "en": "dashboards", "es": "dashboards" },
           "sigla": "TB",
           "p1": false
         },
@@ -263,18 +263,18 @@
       "p1": true
     },
     {
-      "nombre": { "en": "Dimensional modeling", "es": "Modelado dimensional" },
+      "nombre": { "en": "Dimensional modeling", "es": "Dimensional modeling" },
       "detalle": { "en": "star schemas with a written grain", "es": "modelos estrella con el grano escrito" },
       "p1": true
     },
     {
       "nombre": { "en": "Incremental, idempotent loads", "es": "Cargas incrementales e idempotentes" },
-      "detalle": { "en": "watermarks; reprocess without duplicates", "es": "marcas de agua; reprocesar sin duplicar" },
+      "detalle": { "en": "watermarks; reprocess without duplicates", "es": "watermarks; reprocesar sin duplicar" },
       "p1": true
     },
     {
-      "nombre": { "en": "Declarative data quality", "es": "Calidad de datos declarativa" },
-      "detalle": { "en": "rules that stop or warn, quarantine", "es": "reglas que frenan o avisan, cuarentena" },
+      "nombre": { "en": "Declarative data quality", "es": "Data quality declarativa" },
+      "detalle": { "en": "rules that stop or warn, quarantine", "es": "reglas que frenan o avisan, quarantine" },
       "p1": true
     },
     {

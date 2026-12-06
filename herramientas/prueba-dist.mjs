@@ -17,9 +17,10 @@
 //             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
 //             _headers saque del índice solo los hosts de workers.dev; y que cada URL anterior al ADR 0016 llegue
-//             a una página de dist/ en su idioma, con _redirects publicado.
+//             a una página de dist/ en su idioma, con _redirects publicado; y que ninguna página en español traduzca
+//             un término técnico del glosario.
 // Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, _redirects, sitemap.xml y robots.txt de dist/,
-//             con los scripts que referencian; herramientas/urls-anteriores.json; src/datos/stack.json,
+//             con los scripts que referencian; herramientas/urls-anteriores.json y glosario.json; src/datos/stack.json,
 //             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
 //             src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
@@ -49,6 +50,7 @@ import {
   rutasDeProyecto,
 } from "../src/i18n/textos.mjs";
 import { codigoEnLinea, fuenteDeHash } from "./cabeceras.mjs";
+import { traduccionesEnDist } from "./glosario.mjs";
 import { leerUrlsAnteriores, RUTA_REDIRECCIONES } from "./redirecciones.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
@@ -810,6 +812,14 @@ test("cada URL anterior llega a una página de dist/ en su idioma, y ninguna red
 
 test("_redirects llega a dist/ igual que en public/", () => {
   assert.equal(readFileSync(path.join(DIST, "_redirects"), "utf8"), readFileSync(RUTA_REDIRECCIONES, "utf8"));
+});
+
+// El glosario (ADR 0016): el texto en español escribe en inglés los términos técnicos, fuera del código.
+test("ninguna página en español traduce un término técnico del glosario", () => {
+  const hallazgos = traduccionesEnDist().map(
+    ({ archivo, ingles, encontrada }) => `${archivo}: «${encontrada}» se escribe ${ingles}`,
+  );
+  assert.deepEqual(hallazgos, [], `traducciones del glosario en dist (npm run glosario las lista con su contexto)`);
 });
 
 // El sitemap y robots.txt (ADR 0014): el sitemap repite la canónica y los pares de idioma que declara cada página.

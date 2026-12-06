@@ -75,6 +75,14 @@ test("un nombre de página del reporte de P1 se descuenta como página o sin tra
   assert.deepEqual(buscar("<p>Calidad de datos declarativa, en la página Calidad de datos.</p>"), ["Calidad de datos"]);
 });
 
+test("una frase larga se cuenta una vez y no otra por su palabra corta, y el reporte sigue el orden del texto", () => {
+  assert.deepEqual(encontradasEn("<p>El almacén de datos, después el almacén y un lote.</p>"), [
+    "almacén de datos",
+    "almacén",
+    "lote",
+  ]);
+});
+
 test("las entidades del HTML se resuelven antes de buscar", () => {
   assert.deepEqual(encontradasEn("<p>almac&#233;n&nbsp;de datos y marca de&#x20;agua</p>"), [
     "almacén de datos",

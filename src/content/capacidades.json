@@ -18,7 +18,7 @@
     "orden": 3,
     "nombre": "Data Modeling",
     "en": { "descripcion": "Structuring data so that each KPI has one definition, and it reconciles." },
-    "es": { "descripcion": "Estructurar el dato para que cada indicador tenga una sola definición, y que cuadre." }
+    "es": { "descripcion": "Estructurar el dato para que cada KPI tenga una sola definición, y que cuadre." }
   },
   {
     "id": "bi-visualization",

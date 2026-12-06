@@ -117,7 +117,7 @@
       {
         "rol": "BI Consultant",
         "logros": [
-          "Built from scratch the analytical warehouse of a small business: dimensional model, ETLs in SQL and VBA, data marts for Operations and Finance, and the Power BI dashboards with the business indicators."
+          "Built from scratch the analytical warehouse of a small business: dimensional model, ETLs in SQL and VBA, data marts for Operations and Finance, and the Power BI dashboards with the business KPIs."
         ]
       },
       {
@@ -213,7 +213,7 @@
         "logros": [
           "Diseñé arquitecturas Lakehouse en Microsoft Fabric (capas Silver y Gold) para consolidar datos financieros, de tesorería y operacionales de clientes en minería, banca y salud.",
           "Construí los pipelines en Azure Data Factory que integran las fuentes del core bancario de un banco de comercio exterior con Azure SQL como capa intermedia, bajando el tiempo de consolidación de la reportería financiera en 25%.",
-          "Reescribí las medidas DAX críticas del modelo de una empresa de consumo masivo y lo reestructuré según buenas prácticas de modelado: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad.",
+          "Reescribí las medidas DAX críticas del modelo de una empresa de consumo masivo y lo reestructuré según buenas prácticas de data modeling: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad.",
           "Levanté los datos de los sistemas de gestión de flota de una empresa minera vía base de datos y los integré al modelo analítico de Operaciones.",
           "Entregué la reportería financiera de formato fijo en Report Builder (Paginated Reports), que Power BI Desktop no cubre bien: cierres periódicos para las vicepresidencias de Finanzas y Comercial.",
           "Administré Power BI Service en producción: workspaces, apps, RLS dinámico y deployment pipelines."
@@ -224,7 +224,7 @@
         "logros": [
           "Diseñé los modelos de datos de las capas RAW, Master y Business en BigQuery, bajo los lineamientos de Data Governance del holding, procesando decenas de GB periódicamente.",
           "Desarrollé el modelo de deserción estudiantil en Python (scikit-learn, Random Forest) cruzando variables académicas y operativas; quedó en producción generando alertas tempranas por alumno.",
-          "Velé por la implementación del framework de modelado y reportería del holding en Power BI y Looker, que estandarizó el desarrollo en toda la vertical educación.",
+          "Velé por la implementación del framework de data modeling y reportería del holding en Power BI y Looker, que estandarizó el desarrollo en toda la vertical educación.",
           "Construí en Power Apps el flujo de solicitud y aprobación de accesos a datos, que recortó 40% el tiempo de respuesta de TI."
         ]
       },
@@ -248,7 +248,7 @@
       {
         "rol": "Consultor BI",
         "logros": [
-          "Implementé de cero el warehouse analítico de una pyme: modelo dimensional, ETLs en SQL y VBA, datamarts para Operaciones y Finanzas, y los dashboards de Power BI con los indicadores del negocio."
+          "Implementé de cero el warehouse analítico de una pyme: modelo dimensional, ETLs en SQL y VBA, datamarts para Operaciones y Finanzas, y los dashboards de Power BI con los KPIs del negocio."
         ]
       },
       {
@@ -295,7 +295,7 @@
       "titulo": "Sobre mí",
       "historia": [
         "Soy Jurgen Maldonado. Estudié Administración y Finanzas en la UPC y empecé como practicante de Finanzas en Oncocare. Ahí aprendí que una cifra que no cuadra con la contabilidad no la usa nadie, por bueno que se vea el reporte.",
-        "De ahí pasé a construir yo mismo los reportes, con SQL Server, Tableau y Excel, y después los modelos, los pipelines y los almacenes de datos que los alimentan, para empresas y clientes de minería, banca, salud y educación.",
+        "De ahí pasé a construir yo mismo los reportes, con SQL Server, Tableau y Excel, y después los modelos, los pipelines y los data warehouses que los alimentan, para empresas y clientes de minería, banca, salud y educación.",
         "Por eso este sitio insiste en la cifra que cuadra: cada proyecto trae su cifra de control, sus pruebas y sus decisiones por escrito, para que revises el trabajo en vez de creerme."
       ],
       "trayectoria": "Trayectoria",

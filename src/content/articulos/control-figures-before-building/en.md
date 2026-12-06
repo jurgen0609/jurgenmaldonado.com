@@ -62,7 +62,7 @@ The result is written to `docs/qa/cuadre-modelo.json` and committed, with the ex
 
 Change a measure, a relationship or a table and the fingerprint moves. The gate says NO-GO, locally and in CI, until someone measures again. The same layer rereads section 8 on every run, so a figure edited in the spec that no longer matches, or a renamed row, breaks it too.
 
-Writing the figures down early paid off in a way I did not expect. The spec prints {pctSlaControl} % next to {incidentesEnSlaLog} of {incidentes} incidents, but the SLA indicator in the model measures over resolved incidents: {enSlaResueltosLog} of {incidentesResueltosLog}. Both round to {pctSlaControl} %, by coincidence. The headline the site shows, {pctSla} %, is the same indicator over a third population, the {resueltosPeriodo} incidents resolved in the representative period, {enSlaPeriodo} of them on time. Three numbers, one definition, and the population of each one written next to it. Without the control figures I would have had one percentage and an argument.
+Writing the figures down early paid off in a way I did not expect. The spec prints {pctSlaControl} % next to {incidentesEnSlaLog} of {incidentes} incidents, but the SLA KPI in the model measures over resolved incidents: {enSlaResueltosLog} of {incidentesResueltosLog}. Both round to {pctSlaControl} %, by coincidence. The headline the site shows, {pctSla} %, is the same KPI over a third population, the {resueltosPeriodo} incidents resolved in the representative period, {enSlaPeriodo} of them on time. Three numbers, one definition, and the population of each one written next to it. Without the control figures I would have had one percentage and an argument.
 
 ## What I ruled out
 

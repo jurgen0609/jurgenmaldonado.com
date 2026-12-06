@@ -83,7 +83,7 @@
     "resumen": {
       "ubicacion": "Ingeniero de BI y datos, Lima, Perú",
       "titular": "Analítica que cuadra.",
-      "parrafo": "Soy Jurgen Maldonado. Hace más de 6 años construyo pipelines, almacenes de datos y reportes de Power BI para equipos de negocio. Llevo un problema de datos del sistema de origen al tablero, y cada etapa deja una prueba que se puede revisar.",
+      "parrafo": "Soy Jurgen Maldonado. Hace más de 6 años construyo pipelines, data warehouses y reportes de Power BI para equipos de negocio. Llevo un problema de datos del sistema de origen al dashboard, y cada etapa deja una prueba que se puede revisar.",
       "datos": [
         {
           "valor": 6,
@@ -134,9 +134,9 @@
     },
     "proyectos": {
       "seccion": "Proyectos",
-      "titulo": "Del sistema de origen al tablero",
+      "titulo": "Del sistema de origen al dashboard",
       "leerCaso": "Leer el caso",
-      "tableroVivo": "Tablero en vivo",
+      "tableroVivo": "Dashboard en vivo",
       "codigo": "Código en GitHub",
       "capacidades": "Lo que prueba:"
     },

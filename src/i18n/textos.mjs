@@ -100,7 +100,7 @@ export const TEXTOS = {
   es: {
     tituloPagina: "Jurgen Maldonado: ingeniero de BI y datos",
     descripcion:
-      "Ingeniero de BI y datos en Lima, Perú. Pipelines, almacenes de datos y reportes de Power BI, del sistema de origen al tablero, con una prueba en cada etapa.",
+      "Ingeniero de BI y datos en Lima, Perú. Pipelines, data warehouses y reportes de Power BI, del sistema de origen al dashboard, con una prueba en cada etapa.",
     saltarAlContenido: "Saltar al contenido",
     nombreOtroIdioma: "English",
     etiquetaOtroIdioma: "View this page in English",

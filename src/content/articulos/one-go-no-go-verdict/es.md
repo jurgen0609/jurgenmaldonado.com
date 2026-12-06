@@ -82,7 +82,7 @@ El lado del CI solo mueve resultados. El workflow tiene {jobsCi} jobs, y el últ
 
 `if: always()` es la línea importante. Sin ella, un job que falla haría saltar el gate, y el resumen nunca diría qué capa falló ni por qué. El gate también corre las capas que no necesitan base de datos. Dos de ellas, mis linters privados y el analizador, dan no aplica en el CI, cada una con su motivo. Las acciones van fijadas a un hash de commit, y el checkout no guarda el token.
 
-El job de integración que está detrás levanta SQL Server y la API simulada con Docker Compose, crea credenciales aleatorias nuevas en cada corrida y las enmascara en el log. Descarga la fuente pública una vez, verifica su sha256 y la deja en caché. La capa de simulación reproduce después el log completo semana a semana sobre una base que recrea cada vez: {lotesSemanales} lotes, y cada uno tiene que publicar.
+El job de integración que está detrás levanta SQL Server y la API simulada con Docker Compose, crea credenciales aleatorias nuevas en cada corrida y las enmascara en el log. Descarga la fuente pública una vez, verifica su sha256 y la deja en caché. La capa de simulación reproduce después el log completo semana a semana sobre una base que recrea cada vez: {lotesSemanales} batches, y cada uno tiene que publicar.
 
 Una cosa más que me enseñó a no confiar en los códigos de salida. Tabular Editor sale con 0 cuando el analizador encuentra problemas, y también cuando ni siquiera puede cargar el modelo, en cuyo caso no reporta hallazgos. La capa del analizador exige la línea que dice que el análisis corrió, y falla si la salida dice que el modelo no cargó.
 
@@ -100,7 +100,7 @@ Solo linters públicos, en todos lados. Es más simple, pero el gate local perde
 
 El veredicto tiene sus propias pruebas unitarias. Todas las capas en ok es GO. No aplica no bloquea. Una falla es NO-GO. Una capa que falta pasa a ser una falla que dice "sin resultado" y deja el veredicto en NO-GO. Ningún resultado no es GO. Los resultados además sobreviven la ida y vuelta por JSON, que es como viajan entre jobs.
 
-La última corrida local está en el repo. Cerró en GO con las {capasGate} capas en ok: {pruebasUnitarias} pruebas unitarias y {pruebasIntegracion} de integración pasando, el despliegue reejecutado sin cambios, {lotesSemanales} lotes semanales publicados sin ningún freno, CC01 en cero en el último lote con {cuadresUltimoLote} cuadres sin diferencia, la evidencia del modelo todavía igual a su huella, gitleaks limpio sobre toda la historia y ningún término de la lista en todo el repo.
+La última corrida local está en el repo. Cerró en GO con las {capasGate} capas en ok: {pruebasUnitarias} pruebas unitarias y {pruebasIntegracion} de integración pasando, el despliegue reejecutado sin cambios, {lotesSemanales} batches semanales publicados sin ningún freno, CC01 en cero en el último batch con {cuadresUltimoLote} cuadres sin diferencia, la evidencia del modelo todavía igual a su huella, gitleaks limpio sobre toda la historia y ningún término de la lista en todo el repo.
 
 ## Qué cambia a escala
 

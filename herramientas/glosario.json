@@ -3,8 +3,15 @@
   "terminos": [
     { "ingles": "dashboard", "traducciones": ["tablero", "tableros"] },
     {
-      "ingles": "data warehouse",
-      "traducciones": ["almacén de datos", "almacenes de datos", "bodega de datos", "bodegas de datos"]
+      "ingles": "data warehouse, warehouse",
+      "traducciones": [
+        "almacén de datos",
+        "almacenes de datos",
+        "almacén",
+        "almacenes",
+        "bodega de datos",
+        "bodegas de datos"
+      ]
     },
     { "ingles": "batch", "traducciones": ["lote", "lotes"] },
     { "ingles": "watermark", "traducciones": ["marca de agua", "marcas de agua"] },
