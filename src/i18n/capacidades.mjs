@@ -1,10 +1,16 @@
-// Propósito : arma la vista por capacidad (ADR 0010): junta bajo cada capacidad la evidencia de cada fuente y su
-//             artículo, en el orden de la taxonomía, y deja fuera la capacidad que no tiene evidencia.
+// Propósito : arma la vista por capacidad (ADR 0010 y 0013): junta bajo cada capacidad la evidencia de cada proyecto
+//             y sus artículos, en el orden de la taxonomía, deja fuera la capacidad que no tiene evidencia y marca con
+//             sus rutas la que tiene fuentes para una página propia. Reúne también los textos de esa página y sus
+//             datos estructurados.
 // Entradas  : las capacidades de src/content/capacidades.json y los proyectos de src/content/proyectos/, como los
 //             entrega la colección o como se leen del disco; los artículos de src/content/articulos/ (ADR 0012).
-// Salidas   : las funciones agruparPorCapacidad y enlacesDeEvidencia.
+// Salidas   : la constante MINIMO_FUENTES y las funciones agruparPorCapacidad, enlacesDeEvidencia,
+//             textosDeCapacidad, resumirFuentes y datosEstructuradosDeCapacidad.
 
-import { IDIOMAS } from "./textos.mjs";
+import { IDIOMAS, rutasDeCapacidad } from "./textos.mjs";
+
+// Una capacidad tiene página propia desde dos fuentes: con una sola, la página repetiría el caso (ADR 0010).
+export const MINIMO_FUENTES = 2;
 
 // Un ADR se nombra por el número con que empieza su archivo, como en el índice del repo.
 const PATRON_NUMERO_ADR = /(\d{4})-[^/]+\.md$/;
@@ -75,17 +81,30 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
  * @property {string} capacidad - el id de la capacidad que explica.
  * @property {string} titulo - su título, con las cifras resueltas.
  * @property {string} url - su ruta en el idioma de la vista.
+ * @property {string} [entradilla] - su entradilla, con las cifras resueltas.
+ * @property {string} [minutos] - su tiempo de lectura, ya escrito.
  */
 
 /**
- * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma, con el primer artículo que la explica. Una
- * capacidad sin evidencia no sale: la taxonomía puede declararla (governance, ai) antes de que haya algo que la pruebe.
+ * @typedef {object} CapacidadDeLaVista una capacidad con evidencia, en el idioma de la vista.
+ * @property {string} id - el id de la capacidad en la taxonomía.
+ * @property {string} nombre - su nombre, el mismo en los dos idiomas.
+ * @property {string} descripcion - su línea en el idioma de la vista.
+ * @property {EvidenciaDeLaVista[]} evidencias - la evidencia de cada proyecto que la prueba.
+ * @property {ArticuloDeLaVista[]} articulos - los artículos que la explican, en su orden.
+ * @property {number} fuentes - cuántas fuentes la prueban: cada evidencia de un proyecto y cada artículo.
+ * @property {Record<string, string> | null} pagina - la ruta de su página en cada idioma; null sin fuentes para ella.
+ */
+
+/**
+ * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma, con los artículos que la explican, y le da
+ * página a la que llega a MINIMO_FUENTES. Una capacidad sin evidencia no sale: la taxonomía puede declararla
+ * (governance, ai) antes de que haya algo que la pruebe.
  * @param {{ id: string, orden: number, nombre: string, en: { descripcion: string }, es: { descripcion: string } }[]} capacidades - la taxonomía.
  * @param {FuenteDeEvidencia[]} proyectos - cada proyecto con su id.
  * @param {"en" | "es"} idioma - el idioma de la vista.
  * @param {ArticuloDeLaVista[]} [articulos] - los artículos del idioma, en su orden; sin ellos, ninguna lleva artículo.
- * @returns {{ id: string, nombre: string, descripcion: string, evidencias: EvidenciaDeLaVista[], articulo: ArticuloDeLaVista | null }[]}
- *   las capacidades con evidencia, en el orden de la taxonomía.
+ * @returns {CapacidadDeLaVista[]} las capacidades con evidencia, en el orden de la taxonomía.
  * @throws {Error} si el idioma no está en IDIOMAS, si una evidencia es inválida (ver evidenciasDe) o si un artículo
  *   nombra una capacidad fuera de la taxonomía.
  */
@@ -101,13 +120,20 @@ export function agruparPorCapacidad(capacidades, proyectos, idioma, articulos = 
   const evidencias = proyectos.flatMap((proyecto) => evidenciasDe(proyecto, idioma, idsValidos));
   return [...capacidades]
     .sort((una, otra) => una.orden - otra.orden)
-    .map((capacidad) => ({
-      id: capacidad.id,
-      nombre: capacidad.nombre,
-      descripcion: capacidad[idioma].descripcion,
-      evidencias: evidencias.filter((evidencia) => evidencia.capacidad === capacidad.id),
-      articulo: articulos.find((articulo) => articulo.capacidad === capacidad.id) ?? null,
-    }))
+    .map((capacidad) => {
+      const propias = evidencias.filter((evidencia) => evidencia.capacidad === capacidad.id);
+      const explicaciones = articulos.filter((articulo) => articulo.capacidad === capacidad.id);
+      const fuentes = propias.length + explicaciones.length;
+      return {
+        id: capacidad.id,
+        nombre: capacidad.nombre,
+        descripcion: capacidad[idioma].descripcion,
+        evidencias: propias,
+        articulos: explicaciones,
+        fuentes,
+        pagina: fuentes >= MINIMO_FUENTES ? rutasDeCapacidad(capacidad.id) : null,
+      };
+    })
     .filter((capacidad) => capacidad.evidencias.length > 0);
 }
 
@@ -139,4 +165,121 @@ export function enlacesDeEvidencia(evidencia, repo) {
     })),
     archivos: evidencia.codigo.map((ruta) => ({ nombre: ruta, url: urlEnElRepo(repo, ruta) })),
   };
+}
+
+// Los textos de interfaz de la página de una capacidad (ADR 0013); {capacidad}, {clave}, {descripcion}, {fuentes} y
+// {lista} se reemplazan al armarla.
+const TEXTOS_CAPACIDAD = {
+  en: {
+    etiqueta: "Capability",
+    tituloPagina: "{capacidad}: Jurgen Maldonado",
+    descripcion: "{descripcion} {fuentes}, with the decision records and the code behind it.",
+    volver: "All capabilities",
+    fuentes: "Evidence from {lista}",
+    proyecto: ["project", "projects"],
+    articulo: ["article", "articles"],
+    conjuncion: "and",
+    enProyectos: "In the projects",
+    articulos: "Articles",
+    otras: "Other capabilities",
+    etiquetas: {
+      construido: "Built",
+      decision: "Decision",
+      alternativa: "Ruled out",
+      prueba: "Proof",
+      adrs: "Decision records:",
+      codigo: "Code:",
+    },
+    verCaso: "The {capacidad} block in the {clave} case study",
+    todaLaEvidencia: "All evidence",
+    todaLaEvidenciaDe: "All {capacidad} evidence",
+  },
+  es: {
+    etiqueta: "Capacidad",
+    tituloPagina: "{capacidad}: Jurgen Maldonado",
+    descripcion: "{descripcion} {fuentes}, con los registros de decisión y el código que la respaldan.",
+    volver: "Todas las capacidades",
+    fuentes: "Evidencia de {lista}",
+    proyecto: ["proyecto", "proyectos"],
+    articulo: ["artículo", "artículos"],
+    conjuncion: "y",
+    enProyectos: "En los proyectos",
+    articulos: "Artículos",
+    otras: "Otras capacidades",
+    etiquetas: {
+      construido: "Construido",
+      decision: "Decisión",
+      alternativa: "Descartado",
+      prueba: "Prueba",
+      adrs: "Registros de decisión:",
+      codigo: "Código:",
+    },
+    verCaso: "El bloque {capacidad} en el caso {clave}",
+    todaLaEvidencia: "Toda la evidencia",
+    todaLaEvidenciaDe: "Toda la evidencia de {capacidad}",
+  },
+};
+const AUTOR = { "@type": "Person", name: "Jurgen Maldonado" };
+
+/**
+ * Devuelve los textos de interfaz de la página de una capacidad en un idioma.
+ * @param {string} idioma - en o es.
+ * @returns {typeof TEXTOS_CAPACIDAD.en} los textos.
+ * @throws {Error} si el idioma no está en IDIOMAS.
+ */
+export function textosDeCapacidad(idioma) {
+  if (!IDIOMAS.includes(idioma)) {
+    throw new Error(`Idioma inválido en textosDeCapacidad: ${idioma}`);
+  }
+  return TEXTOS_CAPACIDAD[/** @type {"en" | "es"} */ (idioma)];
+}
+
+/**
+ * Escribe de qué fuentes sale la evidencia de una capacidad, como «Evidence from 1 project and 1 article».
+ * @param {{ evidencias: unknown[], articulos: unknown[] }} capacidad - la capacidad de la vista: una evidencia por
+ *   proyecto y sus artículos.
+ * @param {string} idioma - en o es.
+ * @returns {string} la frase, sin punto final; omite la parte que no tiene fuentes.
+ * @throws {Error} si el idioma no está en IDIOMAS.
+ */
+export function resumirFuentes(capacidad, idioma) {
+  const textos = textosDeCapacidad(idioma);
+  const partes = [
+    [capacidad.evidencias.length, textos.proyecto],
+    [capacidad.articulos.length, textos.articulo],
+  ]
+    .filter(([cantidad]) => cantidad > 0)
+    .map(([cantidad, formas]) => `${cantidad} ${cantidad === 1 ? formas[0] : formas[1]}`);
+  return textos.fuentes.replace("{lista}", partes.join(` ${textos.conjuncion} `));
+}
+
+/**
+ * Arma los datos estructurados de la página de una capacidad (schema.org CollectionPage), listos para un script
+ * application/ld+json: la capacidad como tema y sus fuentes como lista, en el orden de la página.
+ * @param {{ nombre: string, descripcion: string, idioma: string, url: string, sitio: string,
+ *   partes: { nombre: string, url: string }[] }} pagina - el nombre y la descripción de la capacidad, el idioma, las
+ *   URL absolutas de la página y del sitio, y cada fuente con su nombre y su URL absoluta.
+ * @returns {string} el JSON, con «<» escapado para que el texto no pueda cerrar el script.
+ */
+export function datosEstructuradosDeCapacidad({ nombre, descripcion, idioma, url, sitio, partes }) {
+  const datos = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: nombre,
+    description: descripcion,
+    inLanguage: idioma,
+    url,
+    about: { "@type": "Thing", name: nombre },
+    author: { ...AUTOR, url: sitio },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: partes.map((parte, posicion) => ({
+        "@type": "ListItem",
+        position: posicion + 1,
+        name: parte.nombre,
+        url: parte.url,
+      })),
+    },
+  };
+  return JSON.stringify(datos).replaceAll("<", "\\u003c");
 }

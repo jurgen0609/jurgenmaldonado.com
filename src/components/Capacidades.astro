@@ -1,16 +1,16 @@
 ---
 // Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010): lo construido, la decisión,
 //             la alternativa que se descartó, el artículo que la explica (ADR 0012) y la prueba con su mini gráfico,
-//             y el enlace al bloque de la capacidad en cada proyecto que la prueba. El nivel se demuestra: no hay
-//             barras, estrellas ni porcentajes.
+//             el enlace a la página de la capacidad si la tiene (ADR 0013) y al bloque de la capacidad en cada
+//             proyecto que la prueba. El nivel se demuestra: no hay barras, estrellas ni porcentajes.
 // Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía, los proyectos y los
-//             artículos, que agruparPorCapacidad junta; las cifras de P1 por marcador.
+//             artículos, que vistaDeCapacidades junta; las cifras de P1 por marcador.
 // Salidas   : la sección de capacidades, con el ancla de la cabecera; una capacidad sin evidencia no sale.
 
 import GraficoEvidencia from "./GraficoEvidencia.astro";
-import { agruparPorCapacidad } from "../i18n/capacidades.mjs";
+import { textosDeCapacidad } from "../i18n/capacidades.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
-import { capacidadesDelSitio, contenidoDe, proyectosDelSitio, resumenesDeArticulos } from "../i18n/contenido.mjs";
+import { contenidoDe, vistaDeCapacidades } from "../i18n/contenido.mjs";
 import { ANCLAS, rutasDeProyecto } from "../i18n/textos.mjs";
 
 // Las tarjetas entran escalonadas por columna: con tres columnas, la cuarta vuelve a empezar.
@@ -20,22 +20,32 @@ const COLUMNAS = 3;
 const { idioma } = Astro.props;
 const { capacidades: textos } = await contenidoDe(idioma);
 const { etiquetas } = textos;
-const vista = agruparPorCapacidad(
-  await capacidadesDelSitio(),
-  await proyectosDelSitio(),
-  idioma,
-  await resumenesDeArticulos(idioma),
-).map((capacidad) => {
+const { todaLaEvidencia } = textosDeCapacidad(idioma);
+const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
   const [principal] = capacidad.evidencias;
   return {
     ...capacidad,
+    articulo: capacidad.articulos[0] ?? null,
     textos: principal.textos,
     grafico: principal.grafico,
-    enlaces: capacidad.evidencias.map((evidencia) => ({
-      texto: `${textos.verEn} ${evidencia.clave}`,
-      etiqueta: `${textos.verEn} ${evidencia.clave}: ${capacidad.nombre}`,
-      url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`,
-    })),
+    enlaces: [
+      ...(capacidad.pagina
+        ? [
+            {
+              texto: todaLaEvidencia,
+              etiqueta: `${todaLaEvidencia}: ${capacidad.nombre}`,
+              url: capacidad.pagina[idioma],
+              esPagina: true,
+            },
+          ]
+        : []),
+      ...capacidad.evidencias.map((evidencia) => ({
+        texto: `${textos.verEn} ${evidencia.clave}`,
+        etiqueta: `${textos.verEn} ${evidencia.clave}: ${capacidad.nombre}`,
+        url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`,
+        esPagina: false,
+      })),
+    ],
   };
 });
 ---
@@ -92,7 +102,12 @@ const vista = agruparPorCapacidad(
         </dl>
         <p class="enlaces">
           {capacidad.enlaces.map((enlace) => (
-            <a class="subraya" href={enlace.url} aria-label={enlace.etiqueta}>
+            <a
+              class="subraya"
+              href={enlace.url}
+              aria-label={enlace.etiqueta}
+              data-pagina-capacidad={enlace.esPagina ? "" : undefined}
+            >
               {enlace.texto}
               <span aria-hidden="true">→</span>
             </a>

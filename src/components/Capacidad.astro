@@ -1,0 +1,443 @@
+---
+// Propósito : arma la página de una capacidad en un idioma (ADR 0013): cabecera con su nombre, su línea y de qué
+//             fuentes sale su evidencia; un bloque por proyecto con lo construido, el detalle, la decisión con la
+//             alternativa descartada, la prueba con su mini gráfico y los enlaces a sus ADR, a su código y a su bloque
+//             en el caso; los artículos que la explican y las otras capacidades con página. El nivel se demuestra: no
+//             hay barras, estrellas ni porcentajes.
+// Entradas  : las props idioma (en o es) e id (la capacidad en la taxonomía); la vista de paginaDeCapacidad; las
+//             cifras de P1 por marcador.
+// Salidas   : el contenido de /capabilities/<id>/ o /es/capacidades/<id>/, sin la cabecera ni el pie, que pone
+//             Base.astro.
+
+import GraficoEvidencia from "./GraficoEvidencia.astro";
+import { textosDeCapacidad } from "../i18n/capacidades.mjs";
+import { rellenar } from "../i18n/cifras.mjs";
+import { paginaDeCapacidad } from "../i18n/contenido.mjs";
+import { ANCLAS, RUTAS_INICIO } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es", id: string }} */
+const { idioma, id } = Astro.props;
+const textos = textosDeCapacidad(idioma);
+const { etiquetas } = textos;
+const { capacidad, proyectos, fuentes, otras } = await paginaDeCapacidad(id, idioma);
+const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.capacidades}`;
+const bloques = proyectos.map((proyecto) => ({
+  ...proyecto,
+  textos: proyecto.evidencia.textos,
+  verCaso: textos.verCaso.replace("{capacidad}", capacidad.nombre).replace("{clave}", proyecto.evidencia.clave),
+}));
+---
+
+<article class="pagina-capacidad" aria-labelledby="titulo-capacidad" data-capacidad={id}>
+  <header class="cabeza">
+    <a class="volver enlace-nav" href={rutaVolver}>
+      {textos.volver}
+    </a>
+    <p class="etiqueta">{textos.etiqueta}</p>
+    <h1 id="titulo-capacidad">{capacidad.nombre}</h1>
+    <p class="descripcion">{capacidad.descripcion}</p>
+    <p class="fuentes">{fuentes}</p>
+  </header>
+
+  <section class="proyectos" aria-labelledby="titulo-proyectos">
+    <h2 id="titulo-proyectos">{textos.enProyectos}</h2>
+    <ol class="bloques">
+      {bloques.map((bloque) => (
+        <li class="bloque" data-proyecto={bloque.evidencia.proyecto} data-revelar>
+          <div class="lado sube">
+            <h3>
+              <a href={bloque.rutaCaso}>{bloque.nombre}</a>
+            </h3>
+            <p class="construido">
+              <span class="rotulo">{etiquetas.construido}</span>
+              {rellenar(bloque.textos.construido, idioma)}
+            </p>
+            <div class="prueba">
+              {bloque.evidencia.grafico && bloque.textos.etiquetaGrafico && (
+                <div class="grafico">
+                  <GraficoEvidencia
+                    grafico={bloque.evidencia.grafico}
+                    etiqueta={rellenar(bloque.textos.etiquetaGrafico, idioma)}
+                  />
+                </div>
+              )}
+              <p>
+                <span class="rotulo">{etiquetas.prueba}</span>
+                <b>{rellenar(bloque.textos.pruebaCifra, idioma)}</b>{" "}
+                <span>{rellenar(bloque.textos.pruebaTexto, idioma)}</span>
+              </p>
+            </div>
+          </div>
+          <div class="cuerpo sube" style="--orden: 1">
+            <p class="detalle">{rellenar(bloque.textos.detalle, idioma)}</p>
+            <dl class="razon">
+              <div>
+                <dt>{etiquetas.decision}</dt>
+                <dd>{rellenar(bloque.textos.decision, idioma)}</dd>
+              </div>
+              <div>
+                <dt>{etiquetas.alternativa}</dt>
+                <dd>{rellenar(bloque.textos.alternativa, idioma)}</dd>
+              </div>
+            </dl>
+            {bloque.registros.length > 0 && (
+              <p class="registros">
+                {etiquetas.adrs}
+                {bloque.registros.map((registro) => (
+                  <a class="subraya" href={registro.url}>
+                    {registro.nombre}
+                  </a>
+                ))}
+              </p>
+            )}
+            {bloque.archivos.length > 0 && (
+              <p class="registros">
+                {etiquetas.codigo}
+                {bloque.archivos.map((archivo) => (
+                  <a class="subraya" href={archivo.url}>
+                    {archivo.nombre}
+                  </a>
+                ))}
+              </p>
+            )}
+            <p class="ver-caso">
+              <a class="subraya" href={bloque.rutaCaso} data-caso>
+                {bloque.verCaso}
+                <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {capacidad.articulos.length > 0 && (
+    <section class="articulos" aria-labelledby="titulo-articulos">
+      <h2 id="titulo-articulos">{textos.articulos}</h2>
+      <ul class="lista-articulos">
+        {capacidad.articulos.map((articulo, posicion) => (
+          <li class="tarjeta-articulo sube" style={`--orden: ${posicion}`} data-revelar>
+            <a class="titulo-articulo" href={articulo.url} data-articulo>
+              {articulo.titulo}
+            </a>
+            {articulo.entradilla && <p class="entradilla">{articulo.entradilla}</p>}
+            {articulo.minutos && <p class="minutos">{articulo.minutos}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {otras.length > 0 && (
+    <nav class="otras" aria-labelledby="titulo-otras">
+      <h2 id="titulo-otras">{textos.otras}</h2>
+      <ul class="lista-otras">
+        {otras.map((otra) => (
+          <li>
+            <a href={otra.url} data-otra={otra.id}>
+              <span class="nombre-otra">{otra.nombre}</span>
+              <span class="descripcion-otra">{otra.descripcion}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</article>
+
+<style>
+  .pagina-capacidad {
+    padding: var(--espacio-12) 0 var(--espacio-16);
+  }
+
+  .volver {
+    font-size: var(--texto-sm);
+  }
+
+  .etiqueta {
+    margin: var(--espacio-8) 0 0;
+    color: var(--color-pasa);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  h1 {
+    margin: var(--espacio-2) 0 0;
+    font-size: var(--texto-display);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .descripcion {
+    margin: var(--espacio-4) 0 0;
+    max-width: 48ch;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-lg);
+    line-height: 1.5;
+  }
+
+  .fuentes {
+    margin: var(--espacio-6) 0 0;
+    padding-bottom: var(--espacio-8);
+    border-bottom: 1px solid var(--color-linea);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--texto-xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.2;
+  }
+
+  .proyectos,
+  .articulos,
+  .otras {
+    padding-top: var(--espacio-12);
+  }
+
+  .bloques {
+    margin: var(--espacio-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bloque {
+    padding: var(--espacio-8) 0;
+    border-top: 1px solid var(--color-linea-marco);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--espacio-6) var(--espacio-12);
+  }
+
+  .bloque:last-child {
+    padding-bottom: 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  h3 a,
+  .titulo-articulo {
+    color: var(--color-tinta);
+    text-decoration: none;
+  }
+
+  h3 a:hover,
+  .titulo-articulo:hover {
+    text-decoration: underline;
+  }
+
+  .rotulo {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .construido {
+    margin: var(--espacio-3) 0 0;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.55;
+  }
+
+  .prueba {
+    margin-top: var(--espacio-6);
+    font-size: var(--texto-sm);
+    line-height: 1.55;
+  }
+
+  .grafico {
+    max-width: 17rem;
+    min-height: 4.5rem;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .prueba p {
+    margin: var(--espacio-3) 0 0;
+    color: var(--color-tinta-suave);
+  }
+
+  .prueba b {
+    color: var(--color-tinta);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .detalle {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+
+  .razon {
+    margin: var(--espacio-6) 0 0;
+    display: grid;
+    gap: var(--espacio-3);
+    font-size: var(--texto-sm);
+    line-height: 1.6;
+  }
+
+  .razon div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--espacio-4);
+  }
+
+  .razon dt {
+    color: var(--color-tinta-tenue);
+  }
+
+  .razon dd {
+    margin: 0;
+    color: var(--color-tinta-suave);
+  }
+
+  .registros {
+    margin: var(--espacio-4) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1) var(--espacio-3);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .registros + .registros {
+    margin-top: var(--espacio-2);
+  }
+
+  .registros a {
+    color: var(--color-tinta);
+    font-family: var(--fuente-tecnica);
+    overflow-wrap: anywhere;
+  }
+
+  .ver-caso {
+    margin: var(--espacio-6) 0 0;
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  .ver-caso a {
+    display: inline-flex;
+    gap: var(--espacio-1);
+  }
+
+  .lista-articulos {
+    margin: var(--espacio-6) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-6);
+  }
+
+  .tarjeta-articulo {
+    padding: var(--espacio-6);
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .titulo-articulo {
+    color: var(--color-tinta);
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .entradilla {
+    margin: var(--espacio-3) 0 0;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.6;
+  }
+
+  .minutos {
+    margin: var(--espacio-3) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .lista-otras {
+    margin: var(--espacio-6) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espacio-4);
+  }
+
+  /* El enlace llena su celda con flex: con height 100% el padding se suma y la tarjeta desborda la fila. */
+  .lista-otras li {
+    display: flex;
+  }
+
+  .lista-otras a {
+    flex: 1;
+    padding: var(--espacio-4) var(--espacio-6);
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-1);
+    color: var(--color-tinta);
+    text-decoration: none;
+    transition: background-color var(--duracion-micro) var(--curva-salida);
+  }
+
+  .lista-otras a:hover {
+    background: var(--color-realce);
+  }
+
+  .nombre-otra {
+    font-weight: 600;
+  }
+
+  .descripcion-otra {
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 860px) {
+    .bloque {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lista-otras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .lista-articulos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .razon div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .tarjeta-articulo {
+      padding: var(--espacio-4);
+    }
+  }
+</style>

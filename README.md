@@ -68,6 +68,10 @@ flowchart LR
   figure is written as `{id}` and resolved from `p1.json` at build time; a code fragment names its lines in P1
   (`fuente="path#Lx-Ly"`) and the local gate checks it against that commit. Code is highlighted by Shiki with a
   theme built from the design tokens.
+- **Capabilities:** `/capabilities/<id>/` and `/es/capacidades/<id>/`, one page per capability with evidence from
+  two sources or more, a project or an article ([ADR 0013](docs/adr/0013-paginas-por-capacidad.md)). A single view
+  of the site decides which capability has a page; the home cards, the case blocks and the articles link to it only
+  when it exists. There is no index: the Capabilities section of the home is.
 - **DNS and mail:** [`docs/dns.md`](docs/dns.md).
 
 ## Development

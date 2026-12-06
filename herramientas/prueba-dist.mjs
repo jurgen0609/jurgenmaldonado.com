@@ -8,7 +8,10 @@
 //             JavaScript, que traiga en la cabecera Sobre mí y el CV, en su pie el correo, los perfiles y el CV en
 //             PDF, y en línea el opt-in de la transición entre páginas, y que cada página tenga su par en el otro
 //             idioma, enlazado con hreflang; que cada artículo esté en los dos idiomas y en su índice, en orden, con
-//             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado.
+//             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado; y que
+//             haya una página por capacidad con dos fuentes y ninguna más, con su nombre, sus bloques por proyecto,
+//             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
+//             sus artículos.
 // Entradas  : las páginas y los PDF de dist/, con los scripts que referencian; src/datos/stack.json,
 //             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
 //             src/content/metodo.json y las carpetas de src/content/articulos.
@@ -567,3 +570,159 @@ test("cada página trae en el pie el índice de artículos de su idioma", () => 
     assert.ok(pie.includes(`href="${ruta}"`), `falta ${ruta} en el pie de ${archivo}`);
   }
 });
+
+// Las páginas por capacidad (ADR 0010 y 0013): la vista esperada se arma con la evidencia de los proyectos y la
+// capacidad de cada artículo, leída de su frontmatter.
+const CARPETAS_CAPACIDADES = { en: "capabilities", es: path.join("es", "capacidades") };
+const RUTAS_VOLVER = { en: "/#capacidades", es: "/es/#capacidades" };
+
+/**
+ * Arma la vista por capacidad que el sitio tiene que publicar en un idioma, con sus artículos.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns la vista de agruparPorCapacidad, con la página de cada capacidad o null.
+ */
+function vistaEsperada(idioma) {
+  const articulos = SLUGS_ARTICULOS.map((slug) => ({
+    capacidad: CAPACIDAD_DE_ARTICULO.get(slug) ?? "",
+    titulo: slug,
+    url: rutasDeArticulo(slug)[idioma],
+  }));
+  return agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, articulos);
+}
+
+/**
+ * Corta el bloque de una capacidad en el caso: desde su id hasta el bloque siguiente o el fin de la lista.
+ * @param {string} html - el HTML del caso.
+ * @param {string} id - el id de la capacidad.
+ * @returns {string} el HTML del bloque.
+ */
+function bloqueDelCaso(html, id) {
+  const inicio = html.indexOf(`id="${id}"`);
+  assert.ok(inicio >= 0, `falta el bloque ${id} en el caso`);
+  const siguiente = html.indexOf('<li class="capacidad', inicio + 1);
+  return html.slice(inicio, siguiente >= 0 ? siguiente : html.indexOf("</ol>", inicio));
+}
+
+for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
+  const vista = vistaEsperada(idioma);
+  const conPagina = vista.filter((capacidad) => capacidad.pagina);
+
+  test(`dist trae en ${CARPETAS_CAPACIDADES[idioma]} una página por capacidad con dos fuentes, y ninguna más`, () => {
+    assert.ok(conPagina.length > 0, "la prueba necesita al menos una capacidad con página");
+    const publicadas = readdirSync(path.join(DIST, CARPETAS_CAPACIDADES[idioma])).sort();
+    assert.deepEqual(publicadas, conPagina.map((capacidad) => capacidad.id).sort());
+    for (const capacidad of CAPACIDADES.filter((una) => !conPagina.some((otra) => otra.id === una.id))) {
+      assert.ok(
+        !existsSync(path.join(DIST, CARPETAS_CAPACIDADES[idioma], capacidad.id)),
+        `sale la página de ${capacidad.id}, que no tiene dos fuentes`,
+      );
+    }
+  });
+
+  for (const capacidad of conPagina) {
+    const archivo = path.join(CARPETAS_CAPACIDADES[idioma], capacidad.id, "index.html");
+
+    test(`${archivo} trae su nombre, vuelve a la sección del inicio y no autocalifica`, () => {
+      const html = leerPagina(archivo);
+      const principal = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+      assert.equal(
+        html
+          .match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]
+          .replaceAll("&amp;", "&")
+          .trim(),
+        capacidad.nombre,
+      );
+      assert.equal(
+        html.match(/<title>([^<]+)<\/title>/)?.[1].replaceAll("&amp;", "&"),
+        `${capacidad.nombre}: Jurgen Maldonado`,
+      );
+      assert.ok(principal.includes(`href="${RUTAS_VOLVER[idioma]}"`), `no vuelve a ${RUTAS_VOLVER[idioma]}`);
+      assert.doesNotMatch(principal, PATRON_AUTOCALIFICACION);
+      assert.doesNotMatch(principal, PATRON_MARCADOR_SIN_RESOLVER);
+    });
+
+    test(`${archivo} trae un bloque por proyecto, enlazado a un ancla que existe en su caso`, () => {
+      const html = leerPagina(archivo);
+      const proyectos = [...html.matchAll(/data-proyecto="([\w-]+)"/g)].map((coincidencia) => coincidencia[1]);
+      assert.deepEqual(
+        proyectos,
+        capacidad.evidencias.map((evidencia) => evidencia.proyecto),
+      );
+      for (const proyecto of proyectos) {
+        const ruta = rutasDeProyecto(proyecto)[idioma];
+        assert.ok(html.includes(`href="${ruta}#${capacidad.id}"`), `no enlaza ${ruta}#${capacidad.id}`);
+        const caso = leerPagina(path.join(...ruta.split("/").filter(Boolean), "index.html"));
+        assert.ok(caso.includes(`id="${capacidad.id}"`), `falta el ancla ${capacidad.id} en ${ruta}`);
+      }
+    });
+
+    test(`${archivo} lista sus artículos y las otras capacidades con página, y nada más`, () => {
+      const html = leerPagina(archivo);
+      const articulos = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*data-articulo/g)].map((uno) => uno[1]);
+      assert.deepEqual(
+        articulos,
+        capacidad.articulos.map((articulo) => articulo.url),
+      );
+      const otras = [...html.matchAll(/data-otra="([\w-]+)"/g)].map((coincidencia) => coincidencia[1]);
+      assert.deepEqual(
+        otras,
+        conPagina.filter((otra) => otra.id !== capacidad.id).map((otra) => otra.id),
+      );
+    });
+
+    test(`${archivo} trae los datos estructurados de una CollectionPage con sus fuentes en orden`, () => {
+      const html = leerPagina(archivo);
+      const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+      assert.ok(json, `faltan los datos estructurados en ${archivo}`);
+      const datos = JSON.parse(json);
+      assert.equal(datos["@type"], "CollectionPage");
+      assert.equal(datos.inLanguage, idioma);
+      assert.equal(datos.about.name, capacidad.nombre);
+      assert.equal(new URL(datos.url).pathname, capacidad.pagina?.[idioma]);
+      const esperadas = [
+        ...capacidad.evidencias.map((evidencia) => `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`),
+        ...capacidad.articulos.map((articulo) => articulo.url),
+      ];
+      assert.deepEqual(
+        datos.mainEntity.itemListElement.map((item) => {
+          const url = new URL(item.url);
+          return `${url.pathname}${url.hash}`;
+        }),
+        esperadas,
+      );
+    });
+  }
+
+  test(`${PAGINAS[idioma]} enlaza la página de cada capacidad que la tiene, y solo esas`, () => {
+    const seccion = seccionDe(leerPagina(PAGINAS[idioma]), "capacidades");
+    const tarjetas = seccion.split(/<li class="tarjeta/).slice(1);
+    assert.equal(tarjetas.length, vista.length);
+    vista.forEach((capacidad, posicion) => {
+      const enlaces = [...tarjetas[posicion].matchAll(/<a [^>]*href="([^"]+)"[^>]*data-pagina-capacidad/g)].map(
+        (coincidencia) => coincidencia[1],
+      );
+      assert.deepEqual(enlaces, capacidad.pagina ? [capacidad.pagina[idioma]] : [], `tarjeta ${capacidad.id}`);
+    });
+  });
+
+  test(`${CASOS[idioma]} enlaza desde cada bloque la página de su capacidad, si la tiene`, () => {
+    const html = leerPagina(CASOS[idioma]);
+    for (const capacidad of vista.filter((una) => una.evidencias.some((e) => e.proyecto === PROYECTO_P1))) {
+      const enlaces = [...bloqueDelCaso(html, capacidad.id).matchAll(/href="([^"]+)" data-pagina-capacidad/g)].map(
+        (coincidencia) => coincidencia[1],
+      );
+      assert.deepEqual(enlaces, capacidad.pagina ? [capacidad.pagina[idioma]] : [], `bloque ${capacidad.id}`);
+    }
+  });
+
+  test(`cada artículo en ${idioma} enlaza la página de su capacidad, si la tiene`, () => {
+    for (const slug of SLUGS_ARTICULOS) {
+      const html = leerPagina(path.join(rutasDeArticulo(slug)[idioma], "index.html"));
+      const capacidad = vista.find((una) => una.id === CAPACIDAD_DE_ARTICULO.get(slug));
+      const enlaces = new Set(
+        [...html.matchAll(/href="([^"]+)" data-pagina-capacidad/g)].map((coincidencia) => coincidencia[1]),
+      );
+      assert.deepEqual([...enlaces], capacidad?.pagina ? [capacidad.pagina[idioma]] : [], `artículo ${slug}`);
+    }
+  });
+}
