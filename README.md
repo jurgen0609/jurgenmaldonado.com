@@ -1,119 +1,135 @@
 # jurgenmaldonado.com
 
-Personal site of Jurgen Maldonado, BI and Analytics Engineer: a static, bilingual site (English at `/`,
-Spanish at `/es/`) built with Astro and served by Cloudflare Workers.
+Sitio personal de Jurgen Maldonado, BI and Analytics Engineer: un sitio estático y bilingüe (español en `/`,
+inglés en `/en/`), hecho con Astro y servido por Cloudflare Workers. El texto en español escribe en inglés los
+términos técnicos (dashboard, batch, data warehouse), y una prueba del CI lo hace cumplir.
 
-> **Resumen en español:** sitio personal estático y bilingüe (inglés en `/`, español en `/es/`), hecho
-> con Astro y servido por Cloudflare Workers. Cada cambio entra por pull request con el CI en verde, y
-> Cloudflare publica lo que llega a `main`. El inicio se ordena por capacidades, con la evidencia en el JSON de
-> cada proyecto. Las cifras del proyecto 1 salen de su repo con evidencia, y la página se ve completa sin
-> JavaScript. Sobre mí, Cómo trabajo y el CV (en página y en PDF) salen de una sola fuente pública. Los artículos
-> van en Markdown, en los dos idiomas con la misma estructura, con las cifras por marcador y los fragmentos iguales
-> al código de P1. Las decisiones están en [`docs/adr/`](docs/adr/README.md).
+> **English summary:** a static, bilingual personal site (Spanish at `/`, English at `/en/`), built with Astro and
+> served by Cloudflare Workers. Every change goes through a pull request with CI green, and Cloudflare deploys what
+> reaches `main`. The URLs from before the move to Spanish at the root answer with a 301 to their new address. The
+> home is organized by capability, with the evidence in each project's JSON. Project 1 figures come from its repo
+> with evidence, and the page is complete without JavaScript. About, How I work and the CV (page and PDF) come
+> from a single public source. Articles are Markdown, in both languages with the same structure, with figures by
+> marker and code fragments identical to P1. Decisions live in [`docs/adr/`](docs/adr/README.md).
 
-## How it works
+## Cómo funciona
 
 ```mermaid
 flowchart LR
-  rama[Branch] --> pr[Pull request]
-  pr --> ci[CI: check, lint, tokens, contrast, tests, build, CV PDF, HTML, built-site tests, links, Lighthouse, gitleaks]
-  pr --> preview[Workers Builds: branch preview URL]
-  ci -->|green| main[main, protected]
-  main --> deploy[Workers Builds: production deploy]
+  rama[Rama] --> pr[Pull request]
+  pr --> ci[CI: check, lint, tokens, contraste, pruebas, build, CV en PDF, HTML, pruebas sobre el sitio, enlaces, Lighthouse, gitleaks]
+  pr --> preview[Workers Builds: URL de vista previa de la rama]
+  ci -->|en verde| main[main, protegida]
+  main --> deploy[Workers Builds: deploy a producción]
 ```
 
-- **Stack:** Astro 7 (static output), Node 26 (pinned in `.nvmrc`), Cloudflare Workers static assets.
-- **Design system:** design tokens in [`diseno/tokens.json`](diseno/tokens.json) (DTCG), generated into CSS
-  with dark and light modes, self-hosted fonts and WCAG 2.2 contrast checked in CI. Guide:
+- **Stack:** Astro 7 (salida estática), Node 26 (fijado en `.nvmrc`) y Cloudflare Workers static assets.
+- **Sistema de diseño:** design tokens en [`diseno/tokens.json`](diseno/tokens.json) (DTCG), generados a CSS con
+  modo oscuro y claro, fuentes alojadas en el sitio y el contraste WCAG 2.2 revisado en el CI. Guía:
   [`docs/marca.md`](docs/marca.md).
-- **Quality gates (CI):** `astro check`, ESLint and Prettier, design tokens in sync, contrast of 50 color
-  pairs, unit tests (design system, content, capability evidence, project 1 figures against their evidence, the
-  CV and the method, and the articles: language parity, figures by marker and fragment ranges), two builds with the same sha256 fingerprint of `dist/`, the CV PDF in step with its page,
-  html-validate, tests over the built site (content without JavaScript, one card per capability with evidence
-  and no meters or stars, links to anchors that exist in the case, the architecture only in the case, data
-  attribution, the case demo as a plain link, contact links and the CV PDF in every footer, About and CV in every
-  header, the same jobs and order in About and the CV, the five steps of How I work with their proof, no link to a
-  repo that is not public, an English and Spanish pair for every page, every article in its index and on the home
-  page with its figures resolved, its structured data and each fragment linked to P1 at the pinned commit, and the
-  JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
-  Lighthouse CI (90+ in all four categories, mobile) and gitleaks over the full history (one scoped exception, the public Power BI link, in
-  [`.gitleaks.toml`](.gitleaks.toml)).
-- **Branch protection:** a ruleset with no bypass ([`docs/github/ruleset-main.json`](docs/github/ruleset-main.json)).
-- **Supply chain:** actions pinned by commit SHA, binaries checked by sha256, dependencies installed with
-  `npm install --before=<today minus 14 days>` and locked.
-- **Content:** the home page texts live in a content collection with a schema, in English and Spanish
-  ([`src/content/inicio.json`](src/content/inicio.json)). The home is organized by capability
-  ([ADR 0010](docs/adr/0010-inicio-por-capacidades.md)): a taxonomy in
-  [`src/content/capacidades.json`](src/content/capacidades.json) and, in each project's JSON, its evidence per
-  capability (what was built, the decision, the alternative ruled out and the proof, with its decision records and
-  code). The home cards and the blocks of each case are built from that single source, and a capability without
-  evidence is not shown. Each project is a JSON file in
-  [`src/content/proyectos/`](src/content/proyectos/) that builds its case page at `/projects/<id>/` and
-  `/es/proyectos/<id>/` ([ADR 0009](docs/adr/0009-coleccion-de-proyectos-y-rutas.md)); the live Power BI report
-  loads only on click, in the frame of its screenshot ([ADR 0008](docs/adr/0008-demo-del-reporte-al-clic.md)). Every figure of project 1 comes from
-  [`src/datos/p1.json`](src/datos/p1.json), generated from a pinned commit of
-  [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e) with the line, path or count that
-  proves it ([ADR 0007](docs/adr/0007-cifras-de-p1-con-evidencia.md)). The page is complete without JavaScript;
-  motion is CSS plus three small modules, within 30 kB of compressed JavaScript per page.
-- **About, How I work and CV:** `/about/`, `/how-i-work/` and `/cv/` (`/es/sobre-mi/`, `/es/como-trabajo/` and
-  `/es/cv/`), from two collections ([ADR 0011](docs/adr/0011-cv-publico-desde-una-fuente.md)):
-  [`src/content/cv.json`](src/content/cv.json), the public version of the CV, and
-  [`src/content/metodo.json`](src/content/metodo.json), the five steps of the method, each with its proof in a
-  public repo. The PDF is printed from the CV page with headless Edge by `npm run cv-pdf` and committed to
-  `public/`, with a fingerprint of the built page in `herramientas/cv.huella`; CI fails if the page changed and
-  the PDF was not regenerated.
-- **Writing:** `/writing/<slug>/` and `/es/articulos/<slug>/`, one decision of project 1 per article
-  ([ADR 0012](docs/adr/0012-articulos-con-paridad-cifras-y-fragmentos.md)). Each article is a folder in
-  [`src/content/articulos/`](src/content/articulos/) with `en.md` and `es.md` that must share their structure. A
-  figure is written as `{id}` and resolved from `p1.json` at build time; a code fragment names its lines in P1
-  (`fuente="path#Lx-Ly"`) and the local gate checks it against that commit. Code is highlighted by Shiki with a
-  theme built from the design tokens.
-- **Capabilities:** `/capabilities/<id>/` and `/es/capacidades/<id>/`, one page per capability with evidence from
-  two sources or more, a project or an article ([ADR 0013](docs/adr/0013-paginas-por-capacidad.md)). A single view
-  of the site decides which capability has a page; the home cards, the case blocks and the articles link to it only
-  when it exists. There is no index: the Capabilities section of the home is.
-- **DNS and mail:** [`docs/dns.md`](docs/dns.md).
+- **Quality gates (CI):** `astro check`, ESLint y Prettier, design tokens al día, 50 mediciones de contraste (los
+  pares de color en modo oscuro y claro), pruebas unitarias (sistema de diseño, contenido, evidencia por capacidad,
+  cifras del proyecto 1 contra su evidencia, el CV y el método, los artículos con su paridad de idioma, sus cifras
+  por marcador y sus rangos de fragmentos, las 301 de las URL anteriores y el detector del glosario), dos builds con
+  la misma huella sha256 de `dist/`, el CV en PDF al día con su página, html-validate, pruebas sobre el sitio
+  construido (contenido sin JavaScript, una tarjeta por capacidad con evidencia y sin medidores ni estrellas, enlaces
+  a anclas que existen en el caso, la arquitectura solo en el caso, la atribución de los datos, la demo del caso
+  como enlace simple, los enlaces de contacto y el CV en PDF en cada pie, Sobre mí y el CV en cada cabecera, los
+  mismos empleos y en el mismo orden en Sobre mí y el CV, los cinco pasos de Cómo trabajo con su prueba, ningún
+  enlace a un repo que no sea público, el par en español e inglés de cada página con `x-default` al español, cada
+  artículo en su índice y en el inicio con sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a
+  P1 en el commit fijado, cada URL anterior con su página nueva en su idioma, ninguna página en español que traduzca
+  un término del glosario y el presupuesto de JavaScript), lychee (enlaces internos, canónica y `hreflang` contra
+  `dist/`), Lighthouse CI (90 o más en las cuatro categorías, en móvil) y gitleaks sobre toda la historia (con una
+  excepción acotada, el enlace público de Power BI, en [`.gitleaks.toml`](.gitleaks.toml)).
+- **Protección de la rama:** un ruleset sin bypass ([`docs/github/ruleset-main.json`](docs/github/ruleset-main.json)).
+- **Cadena de suministro:** actions fijadas por SHA de commit, binarios comprobados por sha256 y dependencias
+  instaladas con `npm install --before=<hoy menos 14 días>` y bloqueadas.
+- **Idiomas y redirecciones:** el español vive en la raíz y el inglés en `/en/`, cada uno con los nombres de sus
+  rutas ([ADR 0016](docs/adr/0016-espanol-en-la-raiz.md), que reemplaza al 0003). Las URL anteriores (`/es/...` y
+  las carpetas en inglés en la raíz) responden con 301 a su par desde [`public/_redirects`](public/_redirects), y
+  una prueba las recorre con la lista fija de [`herramientas/urls-anteriores.json`](herramientas/urls-anteriores.json):
+  las 28 del sitemap anterior y las que estaban fuera de él. `npm run redirecciones -- --base <origen>` hace la misma
+  comprobación por HTTP contra un deploy.
+- **Glosario:** [`herramientas/glosario.json`](herramientas/glosario.json) lista los términos técnicos que el
+  español escribe en inglés y las traducciones que se rechazan. La prueba lee el texto visible de cada página en
+  español, sin el código, y descuenta los nombres propios declarados (las páginas del reporte de P1). Lo que depende
+  del sentido (indicador, esquema, medida, consulta) se revisa a mano.
+- **Contenido:** los textos del inicio viven en una content collection con schema, en español e inglés
+  ([`src/content/inicio.json`](src/content/inicio.json)). El inicio se ordena por capacidad
+  ([ADR 0010](docs/adr/0010-inicio-por-capacidades.md)): una taxonomía en
+  [`src/content/capacidades.json`](src/content/capacidades.json) y, en el JSON de cada proyecto, su evidencia por
+  capacidad (lo construido, la decisión, la alternativa descartada y la prueba, con sus ADR y su código). Las
+  tarjetas del inicio y los bloques de cada caso salen de esa única fuente, y una capacidad sin evidencia no se
+  muestra. Cada proyecto es un JSON en [`src/content/proyectos/`](src/content/proyectos/) que arma su página de caso
+  en `/proyectos/<id>/` y `/en/projects/<id>/` ([ADR 0009](docs/adr/0009-coleccion-de-proyectos-y-rutas.md)); el
+  reporte de Power BI en vivo carga solo al clic, en el marco de su captura
+  ([ADR 0008](docs/adr/0008-demo-del-reporte-al-clic.md)). Cada cifra del proyecto 1 sale de
+  [`src/datos/p1.json`](src/datos/p1.json), generado desde un commit fijado de
+  [itsm-analytics-e2e](https://github.com/jurgen0609/itsm-analytics-e2e) con la línea, la ruta o el conteo que la
+  prueba ([ADR 0007](docs/adr/0007-cifras-de-p1-con-evidencia.md)). La página está completa sin JavaScript; el
+  movimiento es CSS más tres módulos chicos, dentro de 30 kB de JavaScript comprimido por página.
+- **Sobre mí, Cómo trabajo y CV:** `/sobre-mi/`, `/como-trabajo/` y `/cv/` (`/en/about/`, `/en/how-i-work/` y
+  `/en/cv/`), desde dos colecciones ([ADR 0011](docs/adr/0011-cv-publico-desde-una-fuente.md)):
+  [`src/content/cv.json`](src/content/cv.json), la versión pública del CV, y
+  [`src/content/metodo.json`](src/content/metodo.json), los cinco pasos del método, cada uno con su prueba en un repo
+  público. El PDF se imprime desde la página del CV con Edge headless (`npm run cv-pdf`) y se versiona en `public/`,
+  con una huella de la página construida en `herramientas/cv.huella`; el CI falla si la página cambió y el PDF no se
+  regeneró.
+- **Artículos:** `/articulos/<slug>/` y `/en/writing/<slug>/`, una decisión del proyecto 1 por artículo
+  ([ADR 0012](docs/adr/0012-articulos-con-paridad-cifras-y-fragmentos.md)). Cada artículo es una carpeta en
+  [`src/content/articulos/`](src/content/articulos/) con `es.md` y `en.md`, que tienen que compartir su estructura.
+  Una cifra se escribe como `{id}` y se resuelve desde `p1.json` en el build; un fragmento de código nombra sus
+  líneas en P1 (`fuente="ruta#Lx-Ly"`) y el gate local lo compara con ese commit. Shiki resalta el código con un
+  tema armado desde los design tokens.
+- **Capacidades:** `/capacidades/<id>/` y `/en/capabilities/<id>/`, una página por capacidad con evidencia de dos
+  fuentes o más, un proyecto o un artículo ([ADR 0013](docs/adr/0013-paginas-por-capacidad.md)). Una sola vista del
+  sitio decide qué capacidad tiene página; las tarjetas del inicio, los bloques del caso y los artículos la enlazan
+  solo si existe. No hay índice: la sección Capacidades del inicio cumple ese papel.
+- **DNS y correo:** [`docs/dns.md`](docs/dns.md).
 
-## Development
+## Desarrollo
 
 ```bash
-fnm use            # or nvm use: Node from .nvmrc
+fnm use            # o nvm use: el Node de .nvmrc
 npm ci
 npm run dev        # http://localhost:4321
-npm run gate       # local gate: CI checks plus the private code standard and blocklist
+npm run gate       # gate local: las comprobaciones del CI más el estándar de código privado y la lista negra
 ```
 
-`npm run gate` needs a `.env` (see [`.env.example`](.env.example)), [lychee](https://lychee.cli.rs/) and
-[gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`. `npm run cv-pdf` and `npm run og` need a
-Chromium browser, set in `NAVEGADOR_HEADLESS` in the `.env`.
+`npm run gate` necesita un `.env` (ver [`.env.example`](.env.example)), [lychee](https://lychee.cli.rs/) y
+[gitleaks](https://github.com/gitleaks/gitleaks) en el `PATH`. `npm run cv-pdf` y `npm run og` necesitan un
+navegador Chromium, indicado en `NAVEGADOR_HEADLESS` del `.env`.
 
-| Script                        | What it does                                                              |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| `npm run check`               | `astro check`                                                             |
-| `npm run lint`                | ESLint and `prettier --check`                                             |
-| `npm run tokens`              | generate `src/styles/tokens.css` from `diseno/tokens.json`                |
-| `npm run tokens:comprobar`    | check that `tokens.css` matches the tokens                                |
-| `npm run contraste`           | WCAG 2.2 contrast of the color pairs, dark and light                      |
-| `npm run datos-p1`            | generate `src/datos/p1.json` from the pinned commit of P1                 |
-| `npm run datos-p1:comprobar`  | check that `p1.json` and the article fragments match P1 (needs the clone) |
-| `npm test`                    | unit tests: design system, content, P1 figures, CV, method and articles   |
-| `npm run build`               | static build into `dist/`                                                 |
-| `npm run cv-pdf`              | build, print the CV pages into PDF and write their fingerprint            |
-| `npm run cv-pdf:comprobar`    | check that the CV PDFs match the built pages, without a browser           |
-| `npm run cabeceras`           | write `public/_headers` with the CSP hashes of the inline code in `dist/` |
-| `npm run cabeceras:comprobar` | check that `_headers` matches `dist/` and Cloudflare's limits             |
-| `npm run og`                  | draw the social card of each language and write their fingerprint         |
-| `npm run og:comprobar`        | check that the social cards match their inputs, without a browser         |
-| `npm run validar-html`        | html-validate over `dist/`                                                |
-| `npm run prueba:dist`         | tests over `dist/`: content without JS, language pairs and the JS budget  |
-| `npm run enlaces`             | lychee over `dist/`                                                       |
-| `npm run huella`              | sha256 fingerprint of `dist/`                                             |
-| `npm run lighthouse`          | Lighthouse CI over `dist/`                                                |
+| Script                        | Qué hace                                                                                             |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm run check`               | `astro check`                                                                                        |
+| `npm run lint`                | ESLint y `prettier --check`                                                                          |
+| `npm run tokens`              | genera `src/styles/tokens.css` desde `diseno/tokens.json`                                            |
+| `npm run tokens:comprobar`    | comprueba que `tokens.css` coincida con los tokens                                                   |
+| `npm run contraste`           | contraste WCAG 2.2 de los pares de color, en oscuro y claro                                          |
+| `npm run datos-p1`            | genera `src/datos/p1.json` desde el commit fijado de P1                                              |
+| `npm run datos-p1:comprobar`  | comprueba que `p1.json` y los fragmentos de los artículos coincidan con P1 (pide el clon)            |
+| `npm test`                    | pruebas unitarias: sistema de diseño, contenido, cifras de P1, CV, método, artículos, 301 y glosario |
+| `npm run build`               | build estático en `dist/`                                                                            |
+| `npm run cv-pdf`              | construye, imprime las páginas del CV en PDF y escribe su huella                                     |
+| `npm run cv-pdf:comprobar`    | comprueba que los PDF del CV coincidan con las páginas construidas, sin navegador                    |
+| `npm run cabeceras`           | escribe `public/_headers` con los hashes de la CSP del código en línea de `dist/`                    |
+| `npm run cabeceras:comprobar` | comprueba que `_headers` coincida con `dist/` y con los topes de Cloudflare                          |
+| `npm run og`                  | dibuja la tarjeta para redes de cada idioma y escribe su huella                                      |
+| `npm run og:comprobar`        | comprueba que las tarjetas coincidan con sus entradas, sin navegador                                 |
+| `npm run glosario`            | lista cada traducción del glosario en las páginas en español de `dist/`, con su contexto             |
+| `npm run redirecciones`       | con `-- --base <origen>`, comprueba por HTTP las 301 de las URL anteriores en un deploy              |
+| `npm run validar-html`        | html-validate sobre `dist/`                                                                          |
+| `npm run prueba:dist`         | pruebas sobre `dist/`: contenido sin JS, pares de idioma, 301, glosario y presupuesto de JS          |
+| `npm run enlaces`             | lychee sobre `dist/`                                                                                 |
+| `npm run huella`              | huella sha256 de `dist/`                                                                             |
+| `npm run lighthouse`          | Lighthouse CI sobre `dist/`                                                                          |
 
-## License
+## Licencia
 
-The site code is under the [MIT license](LICENSE). The content (texts, images and brand) is not: all
-rights reserved. The project 1 screenshot and figures derive from the _Incident management process enriched
-event log_ (Amaral, Fantinato and Peres, 2018, UCI Machine Learning Repository,
-[doi:10.24432/C57S4H](https://doi.org/10.24432/C57S4H)), under
+El código del sitio está bajo la [licencia MIT](LICENSE). El contenido (textos, imágenes y marca) no: todos los
+derechos reservados. La captura y las cifras del proyecto 1 derivan del _Incident management process enriched
+event log_ (Amaral, Fantinato y Peres, 2018, UCI Machine Learning Repository,
+[doi:10.24432/C57S4H](https://doi.org/10.24432/C57S4H)), bajo
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
