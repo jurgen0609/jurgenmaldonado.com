@@ -43,17 +43,35 @@ decisión:
   `https://jurgenmaldonado.com/sitemap.xml`. El sitio existe para que lo encuentren y lo citen, y lo que publica ya
   es público.
 
+### Tarjetas para redes
+
+- **Una tarjeta por idioma, de 1200 x 630, dibujada desde el sistema de diseño.** `herramientas/og.mjs` arma un HTML
+  con `tokens.css`, las dos fuentes alojadas y el rol y el titular del resumen del inicio (`inicio.json`), lo captura
+  con Edge headless y lo deja en `public/og/en.png` y `public/og/es.png`. El navegador se abre con
+  `herramientas/navegador.mjs`, el mismo que imprime el PDF del CV.
+- **Una huella ata las imágenes a lo que las produce**, como el PDF del CV (ADR 0011): el HTML de la tarjeta lleva
+  los tokens y las fuentes adentro, así que la huella cambia con un texto, un token, una fuente o el diseño, y da
+  igual en Windows y en Linux. `npm run og:comprobar` la revisa sin navegador en el gate (capa «tarjetas para
+  redes») y en el CI.
+- **`Base.astro` declara la tarjeta en cada página indexable:** `og:title`, `og:description`, `og:url` (la canónica),
+  `og:type` (`article` en los artículos), `og:locale` y su alternativo (`en_US` y `es_PE`), `og:site_name`,
+  `og:image` absoluta con su tipo, ancho, alto y texto alternativo, y `twitter:card` `summary_large_image`. Las 404
+  no llevan tarjeta.
+
 ## Alternativas
 
-| Alternativa                                              | Por qué no                                                                                                        |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Una sola 404 bilingüe                                    | Mezcla dos idiomas bajo un solo `lang`, y quien llega desde `/es/` lee primero en inglés                          |
-| Elegir el idioma por `Accept-Language` en un Worker      | Pide código de Worker (ADR 0001), y la ruta pedida ya dice el idioma                                              |
-| `"not_found_handling": "single-page-application"`        | Respondería el inicio con estado 200 en toda ruta inexistente: un 404 blando para los buscadores                  |
-| `build.format: "file"` para que Astro escriba `404.html` | Cambia las URL de las 28 páginas del sitio por una sola, y rompe canónicas y enlaces ya publicados                |
-| `@astrojs/sitemap`                                       | Una dependencia más para 28 URL, y arma los pares por el prefijo de idioma: con rutas traducidas no los encuentra |
-| `lastmod` con la fecha del build                         | Cambia en cada corrida y rompe la huella del build reproducible que comprueba el CI                               |
-| Bloquear los rastreadores de entrenamiento de IA         | El sitio quiere que lo citen también desde un asistente, y lo que publica ya es público                           |
+| Alternativa                                                | Por qué no                                                                                                        |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Una sola 404 bilingüe                                      | Mezcla dos idiomas bajo un solo `lang`, y quien llega desde `/es/` lee primero en inglés                          |
+| Elegir el idioma por `Accept-Language` en un Worker        | Pide código de Worker (ADR 0001), y la ruta pedida ya dice el idioma                                              |
+| `"not_found_handling": "single-page-application"`          | Respondería el inicio con estado 200 en toda ruta inexistente: un 404 blando para los buscadores                  |
+| `build.format: "file"` para que Astro escriba `404.html`   | Cambia las URL de las 28 páginas del sitio por una sola, y rompe canónicas y enlaces ya publicados                |
+| `@astrojs/sitemap`                                         | Una dependencia más para 28 URL, y arma los pares por el prefijo de idioma: con rutas traducidas no los encuentra |
+| `lastmod` con la fecha del build                           | Cambia en cada corrida y rompe la huella del build reproducible que comprueba el CI                               |
+| Bloquear los rastreadores de entrenamiento de IA           | El sitio quiere que lo citen también desde un asistente, y lo que publica ya es público                           |
+| Una tarjeta por página                                     | 28 imágenes que regenerar con cada texto, cuando la del idioma ya presenta el sitio y a quien lo firma            |
+| Tarjeta generada en el build con una librería de SVG a PNG | Una dependencia nativa más en el build de Cloudflare, para dos imágenes que cambian poco                          |
+| Dibujar la tarjeta a mano en un editor de imágenes         | Se desfasa del titular y de los tokens sin que nada lo avise                                                      |
 
 ## Consecuencias
 
@@ -64,3 +82,7 @@ decisión:
 - El `noindex` y la falta de canónica dejan la página fuera del índice aunque alguien enlace su ruta directa.
 - Una página nueva entra sola al sitemap si declara su canónica; `herramientas/prueba-dist.mjs` prueba que el sitemap
   y las páginas digan lo mismo, y que `robots.txt` anuncie el sitemap del dominio de las canónicas.
+- Cambiar el titular o el rol del inicio, un token o una fuente deja el CI en rojo hasta correr `npm run og` y
+  versionar las imágenes y `herramientas/og.huella`. `herramientas/prueba-dist.mjs` prueba que cada página declare
+  la tarjeta con los mismos datos que su `<head>` y que las imágenes midan lo que dicen.
+- `NAVEGADOR_HEADLESS` en el `.env` reemplaza a `CV_PDF_NAVEGADOR`: la usan el PDF del CV y las tarjetas.

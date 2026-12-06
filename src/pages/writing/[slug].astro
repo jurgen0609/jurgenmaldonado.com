@@ -27,7 +27,7 @@ const datos = datosEstructurados({
 });
 ---
 
-<Base idioma="en" rutas={articulo.rutas} titulo={titulo} descripcion={entradilla}>
+<Base idioma="en" rutas={articulo.rutas} titulo={titulo} descripcion={entradilla} tipo="article">
   <script type="application/ld+json" slot="cabeza" is:inline set:html={datos} />
   <Articulo idioma="en" slug={articulo.slug} />
 </Base>

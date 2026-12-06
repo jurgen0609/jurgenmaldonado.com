@@ -29,6 +29,8 @@
     "cv-pdf:comprobar": "node herramientas/cv-pdf.mjs --comprobar",
     "cabeceras": "node herramientas/cabeceras.mjs",
     "cabeceras:comprobar": "node herramientas/cabeceras.mjs --comprobar",
+    "og": "node herramientas/og.mjs",
+    "og:comprobar": "node herramientas/og.mjs --comprobar",
     "lighthouse": "lhci autorun",
     "gate": "node herramientas/gate-local.mjs"
   },

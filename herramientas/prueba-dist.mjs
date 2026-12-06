@@ -11,9 +11,10 @@
 //             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado; y que
 //             haya una página por capacidad con dos fuentes y ninguna más, con su nombre, sus bloques por proyecto,
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
-//             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta; y
-//             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie.
-// Entradas  : las páginas, los PDF, sitemap.xml y robots.txt de dist/, con los scripts que referencian;
+//             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta;
+//             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; y que cada
+//             página declare su tarjeta para redes, con la imagen de las medidas que dice.
+// Entradas  : las páginas, los PDF, las tarjetas, sitemap.xml y robots.txt de dist/, con los scripts que referencian;
 //             src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json,
 //             src/content/cv.json, src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
@@ -31,10 +32,13 @@ import { formatearCifra } from "../src/i18n/formato.mjs";
 import {
   ANCLAS,
   ENLACES,
+  LOCALES_OG,
+  MEDIDAS_OG,
   PROYECTO_P1,
   RUTAS_COMO_TRABAJO,
   RUTAS_CV,
   RUTAS_INICIO,
+  RUTAS_OG,
   RUTAS_PDF_CV,
   RUTAS_SOBRE_MI,
   rutasDeProyecto,
@@ -453,6 +457,18 @@ test("cada página trae en el pie el CV en PDF de su idioma, y el PDF está en d
   }
 });
 
+// El CV se imprime en A4 y cabe en dos páginas (Cv.astro): si pasa, la hoja de impresión dejó de pisar las reglas
+// globales y la cabecera, el pie o la letra de pantalla salen en el papel.
+const PAGINAS_MAXIMAS_CV = 2;
+
+test(`el PDF del CV de cada idioma cabe en ${PAGINAS_MAXIMAS_CV} páginas`, () => {
+  for (const ruta of Object.values(RUTAS_PDF_CV)) {
+    const pdf = readFileSync(path.join(DIST, ruta)).toString("latin1");
+    const paginas = pdf.match(/\/Type\s*\/Page(?!s)\b/g)?.length ?? 0;
+    assert.ok(paginas >= 1 && paginas <= PAGINAS_MAXIMAS_CV, `${ruta} tiene ${paginas} páginas`);
+  }
+});
+
 // Los artículos (ADR 0012): uno por carpeta de src/content/articulos, en el orden de su frontmatter.
 const CARPETA_ARTICULOS = path.join(RAIZ, "src", "content", "articulos");
 const SLUGS_ARTICULOS = readdirSync(CARPETA_ARTICULOS, { withFileTypes: true })
@@ -794,4 +810,81 @@ test("robots.txt permite todo el sitio y anuncia el sitemap del dominio de las c
     .map((linea) => linea.trim())
     .filter((linea) => linea !== "" && !linea.startsWith("#"));
   assert.deepEqual(lineas, ["User-agent: *", "Allow: /", `Sitemap: ${new URL("/sitemap.xml", canonicaInicio).href}`]);
+});
+
+// La tarjeta para redes (ADR 0014): cada página indexable la declara con los mismos datos que su head, y la imagen
+// mide lo que dicen sus metadatos.
+const ENTIDADES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#34;": '"', "&#39;": "'" };
+
+/**
+ * Decodifica las entidades que Astro escribe en un texto o un atributo, para comparar los dos.
+ * @param {string} texto - el texto tal como sale en el HTML.
+ * @returns {string} el texto con sus entidades resueltas.
+ */
+function decodificar(texto) {
+  return texto.replace(/&(?:amp|lt|gt|quot|#34|#39);/g, (entidad) => ENTIDADES[entidad]);
+}
+
+/**
+ * Lee los metadatos Open Graph y de Twitter de una página.
+ * @param {string} html - el HTML de la página.
+ * @returns {Record<string, string>} el contenido de cada propiedad, decodificado.
+ */
+function metadatosSociales(html) {
+  const metas = [...html.matchAll(/<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"/g)];
+  return Object.fromEntries(metas.map(([, nombre, valor]) => [nombre, decodificar(valor)]));
+}
+
+/**
+ * Lee el ancho y el alto de un PNG de dist/ desde su cabecera IHDR.
+ * @param {string} ruta - la ruta de la imagen en el sitio.
+ * @returns {{ ancho: number, alto: number }} sus medidas en píxeles.
+ */
+function medidasDePng(ruta) {
+  const archivo = path.join(DIST, ruta);
+  assert.ok(existsSync(archivo), `falta ${ruta} en dist`);
+  const bytes = readFileSync(archivo);
+  assert.equal(bytes.subarray(1, 4).toString("latin1"), "PNG", `${ruta} no es un PNG`);
+  return { ancho: bytes.readUInt32BE(16), alto: bytes.readUInt32BE(20) };
+}
+
+const ARCHIVOS_DE_ARTICULO = new Set(
+  SLUGS_ARTICULOS.flatMap((slug) => Object.values(rutasDeArticulo(slug))).map((ruta) =>
+    archivoDeUrl(new URL(ruta, "https://sitio.test").href),
+  ),
+);
+
+test("cada página declara su tarjeta para redes con su título, descripción, canónica, idioma e imagen", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const idioma = idiomaDe(html);
+    const canonica = html.match(PATRON_CANONICA)[1];
+    const meta = metadatosSociales(html);
+    assert.equal(meta["og:title"], decodificar(html.match(/<title>([^<]*)<\/title>/)[1]), `og:title en ${archivo}`);
+    assert.equal(
+      meta["og:description"],
+      decodificar(html.match(/<meta name="description" content="([^"]*)"/)[1]),
+      `og:description en ${archivo}`,
+    );
+    assert.equal(meta["og:url"], canonica, `og:url en ${archivo}`);
+    assert.equal(meta["og:type"], ARCHIVOS_DE_ARTICULO.has(archivo) ? "article" : "website", `og:type en ${archivo}`);
+    assert.equal(meta["og:locale"], LOCALES_OG[idioma], `og:locale en ${archivo}`);
+    assert.equal(meta["og:image"], new URL(RUTAS_OG[idioma], canonica).href, `og:image en ${archivo}`);
+    assert.equal(meta["og:image:width"], String(MEDIDAS_OG.ancho), `og:image:width en ${archivo}`);
+    assert.equal(meta["og:image:height"], String(MEDIDAS_OG.alto), `og:image:height en ${archivo}`);
+    assert.ok(meta["og:image:alt"]?.length > 0, `falta og:image:alt en ${archivo}`);
+    assert.equal(meta["twitter:card"], "summary_large_image", `twitter:card en ${archivo}`);
+  }
+});
+
+test("las tarjetas para redes de dist miden lo que declaran las páginas", () => {
+  for (const ruta of Object.values(RUTAS_OG)) {
+    assert.deepEqual(medidasDePng(ruta), MEDIDAS_OG, `medidas de ${ruta}`);
+  }
+});
+
+test("las 404 no declaran tarjeta para redes", () => {
+  for (const archivo of Object.values(PAGINAS_DE_ERROR)) {
+    assert.deepEqual(metadatosSociales(leerPagina(archivo)), {}, `${archivo} trae metadatos para redes`);
+  }
 });

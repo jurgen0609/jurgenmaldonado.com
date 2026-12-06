@@ -209,6 +209,7 @@ const CAPAS = [
   { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },
   { nombre: "CV público", ejecutar: capaCvPublico, conDetalle: true },
   { nombre: "cabeceras", ejecutar: () => correrScript("cabeceras:comprobar") },
+  { nombre: "tarjetas para redes", ejecutar: () => correrScript("og:comprobar") },
   { nombre: "html-validate", ejecutar: () => correrScript("validar-html") },
   { nombre: "presupuesto JS", ejecutar: () => correrScript("prueba:dist") },
   { nombre: "enlaces", ejecutar: () => correrScript("enlaces") },

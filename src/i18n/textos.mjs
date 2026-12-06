@@ -47,6 +47,14 @@ export const RUTAS_CV = { en: "/cv/", es: "/es/cv/" };
 export const NOMBRE_PDF_CV = "jurgen-maldonado-cv.pdf";
 /** @type {Record<string, string>} */
 export const RUTAS_PDF_CV = { en: `${RUTAS_CV.en}${NOMBRE_PDF_CV}`, es: `${RUTAS_CV.es}${NOMBRE_PDF_CV}` };
+// La tarjeta para redes de cada idioma, que dibuja herramientas/og.mjs en public/ (ADR 0014).
+/** @type {Record<string, string>} */
+export const RUTAS_OG = { en: "/og/en.png", es: "/og/es.png" };
+// El tamaño que recomiendan las redes para una imagen grande, en proporción 1,91 a 1.
+export const MEDIDAS_OG = { ancho: 1200, alto: 630 };
+// El idioma y la región de cada página para Open Graph: el español es el de Perú.
+/** @type {Record<string, string>} */
+export const LOCALES_OG = { en: "en_US", es: "es_PE" };
 
 export const ENLACES = {
   perfilGithub: "https://github.com/jurgen0609",

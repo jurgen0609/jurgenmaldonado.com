@@ -1,23 +1,29 @@
 ---
-// Propósito : arma el documento de cada página con el sistema B: idioma, metadatos, hreflang, fuentes alojadas,
-//             favicon, enlace para saltar al contenido, cabecera fija con las secciones del inicio, Sobre mí y el CV,
-//             el selector de idioma, el interruptor de modo y el contacto, y pie con los artículos, el correo, los
-//             perfiles públicos, el CV en PDF y la licencia.
+// Propósito : arma el documento de cada página con el sistema B: idioma, metadatos, hreflang, tarjeta para redes,
+//             fuentes alojadas, favicon, enlace para saltar al contenido, cabecera fija con las secciones del inicio,
+//             Sobre mí y el CV, el selector de idioma, el interruptor de modo y el contacto, y pie con los artículos,
+//             el correo, los perfiles públicos, el CV en PDF y la licencia.
 // Entradas  : las props idioma (uno de IDIOMAS), rutas (la ruta de la página en cada idioma) y, en una página que
-//             no es el inicio, titulo y descripcion; esPaginaDeError en la 404, que no tiene par en el otro idioma
-//             ni se indexa; el modo guardado en localStorage bajo la clave modo.
+//             no es el inicio, titulo y descripcion; tipo, article en un artículo; esPaginaDeError en la 404, que no
+//             tiene par en el otro idioma ni se indexa; el resumen del inicio para el texto alternativo de la
+//             tarjeta; el modo guardado en localStorage bajo la clave modo.
 // Salidas   : el documento HTML completo, con el contenido de la página en el slot y, en el slot cabeza, lo que la
 //             página suma al head (los datos estructurados de un artículo).
 
 import { Font } from "astro:assets";
 
 import { RUTAS_INDICE_ARTICULOS } from "../i18n/articulos.mjs";
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { NOMBRE_PERSONA } from "../i18n/persona.mjs";
 import {
   ANCLAS,
   ENLACES,
   IDIOMAS,
+  LOCALES_OG,
+  MEDIDAS_OG,
   RUTAS_CV,
   RUTAS_INICIO,
+  RUTAS_OG,
   RUTAS_PDF_CV,
   RUTAS_SOBRE_MI,
   textosDe,
@@ -26,9 +32,9 @@ import "../styles/tokens.css";
 
 /**
  * @type {{ idioma: string, rutas: Record<string, string>, titulo?: string, descripcion?: string,
- *   esPaginaDeError?: boolean }}
+ *   tipo?: "website" | "article", esPaginaDeError?: boolean }}
  */
-const { idioma, rutas, titulo, descripcion, esPaginaDeError = false } = Astro.props;
+const { idioma, rutas, titulo, descripcion, tipo = "website", esPaginaDeError = false } = Astro.props;
 const textos = textosDe(idioma);
 const otroIdioma = IDIOMAS.find((codigo) => codigo !== idioma) ?? idioma;
 const rutaInicio = RUTAS_INICIO[idioma];
@@ -44,6 +50,11 @@ const paginasNav = [
 const urlPorIdioma = Object.fromEntries(
   IDIOMAS.map((codigo) => [codigo, new URL(rutas[codigo] ?? "/", Astro.site).href]),
 );
+const tituloFinal = titulo ?? textos.tituloPagina;
+const descripcionFinal = descripcion ?? textos.descripcion;
+// La tarjeta para redes repite el resumen del inicio (herramientas/og.mjs): su texto alternativo dice lo mismo.
+const { resumen } = await contenidoDe(idioma);
+const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`;
 ---
 
 <!doctype html>
@@ -51,8 +62,8 @@ const urlPorIdioma = Object.fromEntries(
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{titulo ?? textos.tituloPagina}</title>
-    <meta name="description" content={descripcion ?? textos.descripcion} />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descripcionFinal} />
     <meta name="color-scheme" content="dark light" />
     {/* Aplica el modo guardado antes de pintar, para que la página no parpadee al abrir en claro. */}
     <script is:inline>
@@ -85,7 +96,7 @@ const urlPorIdioma = Object.fromEntries(
         }
       }
     </style>
-    {/* La 404 no es una página del sitio: sin canónica ni pares, y fuera de los buscadores si se pide directo. */}
+    {/* La 404 no es una página del sitio: sin canónica, pares ni tarjeta, y fuera de los buscadores si se pide directo. */}
     {esPaginaDeError ? (
       <meta name="robots" content="noindex" />
     ) : (
@@ -95,6 +106,19 @@ const urlPorIdioma = Object.fromEntries(
           <link rel="alternate" hreflang={codigo} href={urlPorIdioma[codigo]} />
         ))}
         <link rel="alternate" hreflang="x-default" href={urlPorIdioma.en} />
+        <meta property="og:type" content={tipo} />
+        <meta property="og:site_name" content={NOMBRE_PERSONA} />
+        <meta property="og:title" content={tituloFinal} />
+        <meta property="og:description" content={descripcionFinal} />
+        <meta property="og:url" content={urlPorIdioma[idioma]} />
+        <meta property="og:locale" content={LOCALES_OG[idioma]} />
+        <meta property="og:locale:alternate" content={LOCALES_OG[otroIdioma]} />
+        <meta property="og:image" content={new URL(RUTAS_OG[idioma], Astro.site).href} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content={String(MEDIDAS_OG.ancho)} />
+        <meta property="og:image:height" content={String(MEDIDAS_OG.alto)} />
+        <meta property="og:image:alt" content={altTarjeta} />
+        <meta name="twitter:card" content="summary_large_image" />
       </>
     )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
