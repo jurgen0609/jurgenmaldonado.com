@@ -7,10 +7,11 @@
 //             a un repo que no sea público; que toda página atribuya los datos de P1 y quepa en el presupuesto de
 //             JavaScript, que traiga en la cabecera Sobre mí y el CV, en su pie el correo, los perfiles y el CV en
 //             PDF, y en línea el opt-in de la transición entre páginas, y que cada página tenga su par en el otro
-//             idioma, enlazado con hreflang.
+//             idioma, enlazado con hreflang; que cada artículo esté en los dos idiomas y en su índice, en orden, con
+//             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado.
 // Entradas  : las páginas y los PDF de dist/, con los scripts que referencian; src/datos/stack.json,
-//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json y
-//             src/content/metodo.json.
+//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
+//             src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -20,6 +21,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
+import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import {
@@ -442,5 +444,126 @@ test("cada página trae en el pie el CV en PDF de su idioma, y el PDF está en d
     const pdf = path.join(DIST, ruta);
     assert.ok(existsSync(pdf), `falta ${ruta} en dist: corre npm run cv-pdf`);
     assert.equal(readFileSync(pdf).subarray(0, 5).toString("latin1"), "%PDF-");
+  }
+});
+
+// Los artículos (ADR 0012): uno por carpeta de src/content/articulos, en el orden de su frontmatter.
+const CARPETA_ARTICULOS = path.join(RAIZ, "src", "content", "articulos");
+const SLUGS_ARTICULOS = readdirSync(CARPETA_ARTICULOS, { withFileTypes: true })
+  .filter((entrada) => entrada.isDirectory())
+  .map((entrada) => ({
+    slug: entrada.name,
+    orden: Number(
+      readFileSync(path.join(CARPETA_ARTICULOS, entrada.name, "en.md"), "utf8").match(/^orden: (\d+)$/m)?.[1],
+    ),
+  }))
+  .sort((uno, otro) => uno.orden - otro.orden)
+  .map((articulo) => articulo.slug);
+const PATRON_MARCADOR_SIN_RESOLVER = /\{[A-Za-z]\w*\}/;
+const PATRON_PERMALINK_P1 = new RegExp(
+  String.raw`^${DATOS_P1.origen.repo}/blob/${DATOS_P1.origen.commit}/[\w./-]+#L\d+-L\d+$`,
+);
+
+for (const idioma of ["en", "es"]) {
+  const rutaIndice = RUTAS_INDICE_ARTICULOS[idioma];
+
+  test(`el índice ${rutaIndice} lista cada artículo en el orden declarado`, () => {
+    const html = leerPagina(path.join(rutaIndice, "index.html"));
+    const listados = [...html.matchAll(/<li data-articulo="([\w-]+)"/g)].map((coincidencia) => coincidencia[1]);
+    assert.deepEqual(listados, SLUGS_ARTICULOS);
+    for (const slug of SLUGS_ARTICULOS) {
+      assert.ok(html.includes(`href="${rutasDeArticulo(slug)[idioma]}"`), `el índice no enlaza ${slug}`);
+    }
+  });
+
+  for (const slug of SLUGS_ARTICULOS) {
+    const archivo = path.join(rutasDeArticulo(slug)[idioma], "index.html");
+
+    test(`${archivo} trae las cifras resueltas: ningún marcador fuera del código`, () => {
+      const html = leerPagina(archivo).replace(/<pre[\s\S]*?<\/pre>/g, "");
+      const principal = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+      assert.doesNotMatch(principal, PATRON_MARCADOR_SIN_RESOLVER);
+    });
+
+    test(`${archivo} trae los datos estructurados de un Article de su idioma, con el título de la página`, () => {
+      const html = leerPagina(archivo);
+      const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+      assert.ok(json, `faltan los datos estructurados en ${archivo}`);
+      const datos = JSON.parse(json);
+      assert.equal(datos["@type"], "Article");
+      assert.equal(datos.inLanguage, idioma);
+      assert.equal(datos.headline, html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].trim());
+      assert.match(datos.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+    });
+
+    test(`${archivo} enlaza cada fragmento a sus líneas en P1, en el commit fijado`, () => {
+      const html = leerPagina(archivo);
+      const bloques = html.match(/<pre class="[^"]*codigo/g)?.length ?? 0;
+      const enlaces = [...html.matchAll(/<figcaption><a href="([^"]+)">/g)].map((coincidencia) => coincidencia[1]);
+      assert.equal(enlaces.length, bloques, `hay fragmentos sin pie en ${archivo}`);
+      for (const enlace of enlaces) {
+        assert.match(enlace, PATRON_PERMALINK_P1);
+      }
+    });
+  }
+}
+
+// El inicio y el pie con los artículos (ADR 0012): la capacidad de cada artículo, leída de su frontmatter.
+const CAPACIDAD_DE_ARTICULO = new Map(
+  SLUGS_ARTICULOS.map((slug) => [
+    slug,
+    readFileSync(path.join(CARPETA_ARTICULOS, slug, "en.md"), "utf8").match(/^capacidad: "([\w-]+)"$/m)?.[1],
+  ]),
+);
+
+for (const [idioma, archivo] of Object.entries(PAGINAS)) {
+  test(`${archivo} pone los artículos entre los proyectos y About`, () => {
+    const html = leerPagina(archivo);
+    const posiciones = ['id="proyectos"', 'id="articulos"', 'id="titulo-sobre-mi-inicio"'].map((id) =>
+      html.indexOf(id),
+    );
+    assert.ok(
+      posiciones.every((posicion) => posicion >= 0),
+      `falta una sección: ${posiciones.join(", ")}`,
+    );
+    assert.deepEqual(
+      posiciones,
+      [...posiciones].sort((una, otra) => una - otra),
+    );
+  });
+
+  test(`${archivo} lista cada artículo en el orden declarado y enlaza el índice`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "articulos");
+    const listados = [...seccion.matchAll(/<li [^>]*data-articulo="([\w-]+)"/g)].map((coincidencia) => coincidencia[1]);
+    assert.deepEqual(listados, SLUGS_ARTICULOS);
+    for (const slug of SLUGS_ARTICULOS) {
+      assert.ok(seccion.includes(`href="${rutasDeArticulo(slug)[idioma]}"`), `la sección no enlaza ${slug}`);
+    }
+    assert.ok(seccion.includes(`href="${RUTAS_INDICE_ARTICULOS[idioma]}"`), "la sección no enlaza el índice");
+  });
+
+  test(`${archivo} muestra en cada tarjeta de capacidad su artículo, y ninguno en la que no lo tiene`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "capacidades");
+    const tarjetas = seccion.split(/<li class="tarjeta/).slice(1);
+    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma);
+    assert.equal(tarjetas.length, vista.length);
+    vista.forEach((capacidad, posicion) => {
+      const articulos = [...tarjetas[posicion].matchAll(/<a [^>]*href="([^"]+)"[^>]*data-articulo/g)].map(
+        (coincidencia) => coincidencia[1],
+      );
+      const esperado = SLUGS_ARTICULOS.filter((slug) => CAPACIDAD_DE_ARTICULO.get(slug) === capacidad.id)
+        .slice(0, 1)
+        .map((slug) => rutasDeArticulo(slug)[idioma]);
+      assert.deepEqual(articulos, esperado, `artículo de la tarjeta ${capacidad.id}`);
+    });
+  });
+}
+
+test("cada página trae en el pie el índice de artículos de su idioma", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const ruta = RUTAS_INDICE_ARTICULOS[idiomaDe(html)];
+    const pie = html.slice(html.indexOf('<footer class="pie'), html.indexOf("</footer>"));
+    assert.ok(pie.includes(`href="${ruta}"`), `falta ${ruta} en el pie de ${archivo}`);
   }
 });

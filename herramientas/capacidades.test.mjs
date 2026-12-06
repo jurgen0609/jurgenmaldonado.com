@@ -1,6 +1,6 @@
 // Propósito : prueba la vista por capacidad (ADR 0010): la taxonomía, la evidencia de cada proyecto, cómo
-//             agruparPorCapacidad la junta, la ordena y deja fuera la capacidad sin evidencia, y los enlaces de la
-//             evidencia al repo del proyecto.
+//             agruparPorCapacidad la junta con su artículo, la ordena y deja fuera la capacidad sin evidencia, y los
+//             enlaces de la evidencia al repo del proyecto.
 // Entradas  : src/content/capacidades.json y src/content/proyectos/*.json del repo; enlacesDeEvidencia, con una
 //             evidencia de prueba.
 // Salidas   : el resultado de node --test; falla si una evidencia no tiene prueba, si la vista no sale como se espera o
@@ -125,6 +125,31 @@ test("una capacidad sin evidencia no sale en la vista", () => {
     ["data-quality", "dataops"],
   );
   assert.equal(vista[0].evidencias[0].clave, "PX");
+});
+
+test("cada capacidad lleva su primer artículo, y la que no tiene artículo lleva null", () => {
+  const articulos = [
+    { capacidad: "dataops", titulo: "Uno", url: "/writing/uno/" },
+    { capacidad: "dataops", titulo: "Dos", url: "/writing/dos/" },
+  ];
+  const vista = agruparPorCapacidad(CAPACIDADES, [proyectoDePrueba(["dataops", "data-quality"])], "en", articulos);
+  assert.deepEqual(
+    vista.map((capacidad) => [capacidad.id, capacidad.articulo?.url ?? null]),
+    [
+      ["data-quality", null],
+      ["dataops", "/writing/uno/"],
+    ],
+  );
+  const sinArticulos = agruparPorCapacidad(CAPACIDADES, [proyectoDePrueba(["dataops"])], "en");
+  assert.equal(sinArticulos[0].articulo, null);
+});
+
+test("la vista rechaza un artículo de una capacidad fuera de la taxonomía", () => {
+  const ajeno = [{ capacidad: "sql-magic", titulo: "Uno", url: "/writing/uno/" }];
+  assert.throws(
+    () => agruparPorCapacidad(CAPACIDADES, [proyectoDePrueba(["dataops"])], "en", ajeno),
+    /Capacidad inválida en el artículo \/writing\/uno\/: sql-magic/,
+  );
 });
 
 test("la vista rechaza una capacidad fuera de la taxonomía, una repetida y un idioma inválido", () => {

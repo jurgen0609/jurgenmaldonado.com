@@ -14,6 +14,8 @@ const MINIMO_NO_TEXTO = 3;
 const TINTAS = ["tinta", "tinta-suave", "tinta-tenue"];
 const FONDOS_DE_TEXTO = ["fondo", "superficie", "realce"];
 const ESTADOS = ["pasa", "avisa", "frena"];
+// El resaltado de los fragmentos de código de los artículos, sobre el fondo del bloque y el de la página.
+const TINTAS_DE_CODIGO = ["codigo-clave", "codigo-cadena", "codigo-constante"];
 
 export const PARES = [
   ...TINTAS.flatMap((tinta) => FONDOS_DE_TEXTO.map((fondo) => [tinta, fondo, MINIMO_TEXTO])),
@@ -22,6 +24,7 @@ export const PARES = [
   ["linea-control", "fondo", MINIMO_NO_TEXTO],
   ["linea-control", "superficie", MINIMO_NO_TEXTO],
   ["tinta", "contexto", MINIMO_NO_TEXTO],
+  ...TINTAS_DE_CODIGO.flatMap((tinta) => ["realce", "superficie"].map((fondo) => [tinta, fondo, MINIMO_TEXTO])),
 ];
 
 /**

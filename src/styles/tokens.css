@@ -17,6 +17,9 @@
   --color-pasa: light-dark(#1c7146, #4cc38a);
   --color-avisa: light-dark(#8a5800, #e3b24a);
   --color-frena: light-dark(#b42318, #ff8a7a);
+  --color-codigo-clave: light-dark(#6b3fc0, #c4a7ff);
+  --color-codigo-cadena: light-dark(#0b6577, #7cc7d9);
+  --color-codigo-constante: light-dark(#9a4a00, #f0b37e);
   --fuente-texto: "Hanken Grotesk", system-ui, sans-serif;
   --fuente-tecnica: "JetBrains Mono", ui-monospace, monospace;
   --texto-xs: 0.75rem;

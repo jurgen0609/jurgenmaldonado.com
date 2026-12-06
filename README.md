@@ -7,8 +7,9 @@ Spanish at `/es/`) built with Astro and served by Cloudflare Workers.
 > con Astro y servido por Cloudflare Workers. Cada cambio entra por pull request con el CI en verde, y
 > Cloudflare publica lo que llega a `main`. El inicio se ordena por capacidades, con la evidencia en el JSON de
 > cada proyecto. Las cifras del proyecto 1 salen de su repo con evidencia, y la página se ve completa sin
-> JavaScript. Sobre mí, Cómo trabajo y el CV (en página y en PDF) salen de una sola fuente pública. Las
-> decisiones están en [`docs/adr/`](docs/adr/README.md).
+> JavaScript. Sobre mí, Cómo trabajo y el CV (en página y en PDF) salen de una sola fuente pública. Los artículos
+> van en Markdown, en los dos idiomas con la misma estructura, con las cifras por marcador y los fragmentos iguales
+> al código de P1. Las decisiones están en [`docs/adr/`](docs/adr/README.md).
 
 ## How it works
 
@@ -25,14 +26,16 @@ flowchart LR
 - **Design system:** design tokens in [`diseno/tokens.json`](diseno/tokens.json) (DTCG), generated into CSS
   with dark and light modes, self-hosted fonts and WCAG 2.2 contrast checked in CI. Guide:
   [`docs/marca.md`](docs/marca.md).
-- **Quality gates (CI):** `astro check`, ESLint and Prettier, design tokens in sync, contrast of 38 color
-  pairs, unit tests (design system, content, capability evidence, project 1 figures against their evidence, and the
-  CV and the method), two builds with the same sha256 fingerprint of `dist/`, the CV PDF in step with its page,
+- **Quality gates (CI):** `astro check`, ESLint and Prettier, design tokens in sync, contrast of 50 color
+  pairs, unit tests (design system, content, capability evidence, project 1 figures against their evidence, the
+  CV and the method, and the articles: language parity, figures by marker and fragment ranges), two builds with the same sha256 fingerprint of `dist/`, the CV PDF in step with its page,
   html-validate, tests over the built site (content without JavaScript, one card per capability with evidence
   and no meters or stars, links to anchors that exist in the case, the architecture only in the case, data
   attribution, the case demo as a plain link, contact links and the CV PDF in every footer, About and CV in every
   header, the same jobs and order in About and the CV, the five steps of How I work with their proof, no link to a
-  repo that is not public, an English and Spanish pair for every page, and the JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
+  repo that is not public, an English and Spanish pair for every page, every article in its index and on the home
+  page with its figures resolved, its structured data and each fragment linked to P1 at the pinned commit, and the
+  JavaScript budget), lychee (internal links, canonical and `hreflang` checked against `dist/`),
   Lighthouse CI (90+ in all four categories, mobile) and gitleaks over the full history (one scoped exception, the public Power BI link, in
   [`.gitleaks.toml`](.gitleaks.toml)).
 - **Branch protection:** a ruleset with no bypass ([`docs/github/ruleset-main.json`](docs/github/ruleset-main.json)).
@@ -59,6 +62,12 @@ flowchart LR
   public repo. The PDF is printed from the CV page with headless Edge by `npm run cv-pdf` and committed to
   `public/`, with a fingerprint of the built page in `herramientas/cv.huella`; CI fails if the page changed and
   the PDF was not regenerated.
+- **Writing:** `/writing/<slug>/` and `/es/articulos/<slug>/`, one decision of project 1 per article
+  ([ADR 0012](docs/adr/0012-articulos-con-paridad-cifras-y-fragmentos.md)). Each article is a folder in
+  [`src/content/articulos/`](src/content/articulos/) with `en.md` and `es.md` that must share their structure. A
+  figure is written as `{id}` and resolved from `p1.json` at build time; a code fragment names its lines in P1
+  (`fuente="path#Lx-Ly"`) and the local gate checks it against that commit. Code is highlighted by Shiki with a
+  theme built from the design tokens.
 - **DNS and mail:** [`docs/dns.md`](docs/dns.md).
 
 ## Development
@@ -74,24 +83,24 @@ npm run gate       # local gate: CI checks plus the private code standard and bl
 [gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`. `npm run cv-pdf` needs a Chromium browser, set
 in `CV_PDF_NAVEGADOR` in the `.env`.
 
-| Script                       | What it does                                                             |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `npm run check`              | `astro check`                                                            |
-| `npm run lint`               | ESLint and `prettier --check`                                            |
-| `npm run tokens`             | generate `src/styles/tokens.css` from `diseno/tokens.json`               |
-| `npm run tokens:comprobar`   | check that `tokens.css` matches the tokens                               |
-| `npm run contraste`          | WCAG 2.2 contrast of the color pairs, dark and light                     |
-| `npm run datos-p1`           | generate `src/datos/p1.json` from the pinned commit of P1                |
-| `npm run datos-p1:comprobar` | check that `p1.json` matches P1 (needs the P1 clone)                     |
-| `npm test`                   | unit tests: design system, content, P1 figures, the CV and the method    |
-| `npm run build`              | static build into `dist/`                                                |
-| `npm run cv-pdf`             | build, print the CV pages into PDF and write their fingerprint           |
-| `npm run cv-pdf:comprobar`   | check that the CV PDFs match the built pages, without a browser          |
-| `npm run validar-html`       | html-validate over `dist/`                                               |
-| `npm run prueba:dist`        | tests over `dist/`: content without JS, language pairs and the JS budget |
-| `npm run enlaces`            | lychee over `dist/`                                                      |
-| `npm run huella`             | sha256 fingerprint of `dist/`                                            |
-| `npm run lighthouse`         | Lighthouse CI over `dist/`                                               |
+| Script                       | What it does                                                              |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `npm run check`              | `astro check`                                                             |
+| `npm run lint`               | ESLint and `prettier --check`                                             |
+| `npm run tokens`             | generate `src/styles/tokens.css` from `diseno/tokens.json`                |
+| `npm run tokens:comprobar`   | check that `tokens.css` matches the tokens                                |
+| `npm run contraste`          | WCAG 2.2 contrast of the color pairs, dark and light                      |
+| `npm run datos-p1`           | generate `src/datos/p1.json` from the pinned commit of P1                 |
+| `npm run datos-p1:comprobar` | check that `p1.json` and the article fragments match P1 (needs the clone) |
+| `npm test`                   | unit tests: design system, content, P1 figures, CV, method and articles   |
+| `npm run build`              | static build into `dist/`                                                 |
+| `npm run cv-pdf`             | build, print the CV pages into PDF and write their fingerprint            |
+| `npm run cv-pdf:comprobar`   | check that the CV PDFs match the built pages, without a browser           |
+| `npm run validar-html`       | html-validate over `dist/`                                                |
+| `npm run prueba:dist`        | tests over `dist/`: content without JS, language pairs and the JS budget  |
+| `npm run enlaces`            | lychee over `dist/`                                                       |
+| `npm run huella`             | sha256 fingerprint of `dist/`                                             |
+| `npm run lighthouse`         | Lighthouse CI over `dist/`                                                |
 
 ## License
 

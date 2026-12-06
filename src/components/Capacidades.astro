@@ -1,15 +1,16 @@
 ---
 // Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010): lo construido, la decisión,
-//             la alternativa que se descartó y la prueba con su mini gráfico, y el enlace al bloque de la capacidad
-//             en cada proyecto que la prueba. El nivel se demuestra: no hay barras, estrellas ni porcentajes.
-// Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía y los proyectos, que
-//             agruparPorCapacidad junta; las cifras de P1 por marcador.
+//             la alternativa que se descartó, el artículo que la explica (ADR 0012) y la prueba con su mini gráfico,
+//             y el enlace al bloque de la capacidad en cada proyecto que la prueba. El nivel se demuestra: no hay
+//             barras, estrellas ni porcentajes.
+// Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía, los proyectos y los
+//             artículos, que agruparPorCapacidad junta; las cifras de P1 por marcador.
 // Salidas   : la sección de capacidades, con el ancla de la cabecera; una capacidad sin evidencia no sale.
 
 import GraficoEvidencia from "./GraficoEvidencia.astro";
 import { agruparPorCapacidad } from "../i18n/capacidades.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
-import { capacidadesDelSitio, contenidoDe, proyectosDelSitio } from "../i18n/contenido.mjs";
+import { capacidadesDelSitio, contenidoDe, proyectosDelSitio, resumenesDeArticulos } from "../i18n/contenido.mjs";
 import { ANCLAS, rutasDeProyecto } from "../i18n/textos.mjs";
 
 // Las tarjetas entran escalonadas por columna: con tres columnas, la cuarta vuelve a empezar.
@@ -19,7 +20,12 @@ const COLUMNAS = 3;
 const { idioma } = Astro.props;
 const { capacidades: textos } = await contenidoDe(idioma);
 const { etiquetas } = textos;
-const vista = agruparPorCapacidad(await capacidadesDelSitio(), await proyectosDelSitio(), idioma).map((capacidad) => {
+const vista = agruparPorCapacidad(
+  await capacidadesDelSitio(),
+  await proyectosDelSitio(),
+  idioma,
+  await resumenesDeArticulos(idioma),
+).map((capacidad) => {
   const [principal] = capacidad.evidencias;
   return {
     ...capacidad,
@@ -56,6 +62,16 @@ const vista = agruparPorCapacidad(await capacidadesDelSitio(), await proyectosDe
             <dt>{etiquetas.alternativa}</dt>
             <dd>{rellenar(capacidad.textos.alternativa, idioma)}</dd>
           </div>
+          {capacidad.articulo && (
+            <div class="articulo">
+              <dt>{etiquetas.articulo}</dt>
+              <dd>
+                <a class="subraya" href={capacidad.articulo.url} data-articulo>
+                  {capacidad.articulo.titulo}
+                </a>
+              </dd>
+            </div>
+          )}
           <div class="prueba">
             <dt>{etiquetas.prueba}</dt>
             <dd>
@@ -168,7 +184,15 @@ const vista = agruparPorCapacidad(await capacidadesDelSitio(), await proyectosDe
     color: var(--color-tinta-suave);
   }
 
-  /* La prueba baja al pie de la tarjeta: en una fila, los gráficos quedan alineados. */
+  .articulo a {
+    color: var(--color-tinta);
+    font-weight: 500;
+  }
+
+  /*
+    La prueba baja al pie de la tarjeta: en una fila, los gráficos quedan alineados, también junto a una tarjeta sin
+    artículo, porque el artículo va antes de la prueba.
+  */
   .prueba {
     margin-top: auto;
     padding-top: var(--espacio-3);

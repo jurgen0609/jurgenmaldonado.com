@@ -1,14 +1,16 @@
 ---
 // Propósito : arma el documento de cada página con el sistema B: idioma, metadatos, hreflang, fuentes alojadas,
 //             favicon, enlace para saltar al contenido, cabecera fija con las secciones del inicio, Sobre mí y el CV,
-//             el selector de idioma, el interruptor de modo y el contacto, y pie con el correo, los perfiles
-//             públicos, el CV en PDF y la licencia.
+//             el selector de idioma, el interruptor de modo y el contacto, y pie con los artículos, el correo, los
+//             perfiles públicos, el CV en PDF y la licencia.
 // Entradas  : las props idioma (uno de IDIOMAS), rutas (la ruta de la página en cada idioma) y, en una página que
 //             no es el inicio, titulo y descripcion; el modo guardado en localStorage bajo la clave modo.
-// Salidas   : el documento HTML completo, con el contenido de la página en el slot.
+// Salidas   : el documento HTML completo, con el contenido de la página en el slot y, en el slot cabeza, lo que la
+//             página suma al head (los datos estructurados de un artículo).
 
 import { Font } from "astro:assets";
 
+import { RUTAS_INDICE_ARTICULOS } from "../i18n/articulos.mjs";
 import {
   ANCLAS,
   ENLACES,
@@ -87,6 +89,7 @@ const urlPorIdioma = Object.fromEntries(
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <Font cssVariable="--fuente-alojada-texto" preload />
     <Font cssVariable="--fuente-alojada-tecnica" />
+    <slot name="cabeza" />
   </head>
   <body>
     <a class="saltar" href="#contenido">
@@ -134,6 +137,11 @@ const urlPorIdioma = Object.fromEntries(
     {/* El pie va en toda página: el contacto y los perfiles quedan a mano también donde no hay sección de contacto. */}
     <footer class="pie">
       <ul class="pie-enlaces">
+        <li>
+          <a class="enlace-nav" href={RUTAS_INDICE_ARTICULOS[idioma]}>
+            {textos.navArticulos}
+          </a>
+        </li>
         <li>
           <a class="enlace-nav" href={`mailto:${ENLACES.correo}`}>
             {ENLACES.correo}

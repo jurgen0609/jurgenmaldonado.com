@@ -1,0 +1,349 @@
+---
+// Propósito : arma la página de un artículo en un idioma (ADR 0012): cabecera con la capacidad, el título, la
+//             entradilla, la fecha, el tiempo de lectura y el proyecto de origen; el cuerpo en Markdown con las cifras de
+//             P1 ya resueltas y los fragmentos resaltados; y el pie con los registros de decisión, el código y el bloque
+//             de la capacidad en el caso, el artículo anterior y el siguiente.
+// Entradas  : las props idioma (en o es) y slug; las colecciones articulos, capacidades y proyectos; los textos de
+//             src/i18n/articulos.mjs.
+// Salidas   : el contenido de /writing/<slug>/ o /es/articulos/<slug>/, sin la cabecera ni el pie, que pone Base.astro.
+
+import { render } from "astro:content";
+
+import { formatearFecha, RUTAS_INDICE_ARTICULOS, textosDeArticulos, vecinosDe } from "../i18n/articulos.mjs";
+import { enlacesDeEvidencia } from "../i18n/capacidades.mjs";
+import { rellenar } from "../i18n/cifras.mjs";
+import { articulosDelSitio, capacidadesDelSitio, proyectoDe } from "../i18n/contenido.mjs";
+import { rutasDeProyecto } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es", slug: string }} */
+const { idioma, slug } = Astro.props;
+const textos = textosDeArticulos(idioma);
+const articulos = await articulosDelSitio(idioma);
+const articulo = articulos.find((candidato) => candidato.slug === slug);
+if (!articulo) {
+  throw new Error(`Artículo inválido en Articulo.astro: ${slug}`);
+}
+const { data } = articulo.entrada;
+const { Content } = await render(articulo.entrada);
+const capacidad = (await capacidadesDelSitio()).find((candidata) => candidata.id === data.capacidad);
+const proyecto = await proyectoDe(data.proyecto);
+const nombreProyecto = (idioma === "es" ? proyecto.es : proyecto.en).nombre;
+const rutaProyecto = rutasDeProyecto(data.proyecto)[idioma];
+// El bloque de la capacidad en el caso tiene por ancla el id de la capacidad (ADR 0010).
+const rutaBloque = `${rutaProyecto}#${data.capacidad}`;
+const { registros, archivos } = enlacesDeEvidencia(data, proyecto.comun.repo);
+const { anterior, siguiente } = vecinosDe(articulos, slug);
+const vecinos = [
+  { etiqueta: textos.anterior, articulo: anterior, rel: "prev" },
+  { etiqueta: textos.siguiente, articulo: siguiente, rel: "next" },
+].filter((vecino) => vecino.articulo);
+const minutos = textos.minutos.replace("{n}", String(articulo.minutos));
+const bloqueCaso = textos.bloqueCaso.replace("{capacidad}", capacidad?.nombre ?? data.capacidad);
+---
+
+<article class="articulo" aria-labelledby="titulo-articulo" data-articulo={slug}>
+  <header class="cabeza">
+    <a class="volver enlace-nav" href={RUTAS_INDICE_ARTICULOS[idioma]}>
+      {textos.todos}
+    </a>
+    <p class="capacidad">{capacidad?.nombre}</p>
+    <h1 id="titulo-articulo">{rellenar(data.titulo, idioma)}</h1>
+    <p class="entradilla">{rellenar(data.entradilla, idioma)}</p>
+    <p class="datos">
+      <time datetime={data.fecha}>{formatearFecha(data.fecha, idioma)}</time>
+      <span>{minutos}</span>
+      <span>
+        {textos.proyecto} <a href={rutaProyecto}>{nombreProyecto}</a>
+      </span>
+    </p>
+  </header>
+
+  <div class="cuerpo">
+    <Content />
+  </div>
+
+  <section class="seguir" aria-labelledby="para-seguir">
+    <h2 id="para-seguir">{textos.paraSeguir}</h2>
+    <dl>
+      <dt>{textos.adrs}</dt>
+      <dd>
+        <ul>
+          {registros.map((registro) => (
+            <li>
+              <a href={registro.url}>{registro.nombre}</a>
+            </li>
+          ))}
+        </ul>
+      </dd>
+      <dt>{textos.codigo}</dt>
+      <dd>
+        <ul>
+          {archivos.map((archivo) => (
+            <li>
+              <a class="ruta" href={archivo.url}>
+                {archivo.nombre}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </dd>
+    </dl>
+    <p>
+      <a class="subraya" href={rutaBloque}>
+        {bloqueCaso}
+      </a>
+    </p>
+  </section>
+
+  {vecinos.length > 0 && (
+    <nav class="vecinos" aria-label={textos.navegacion}>
+      {vecinos.map((vecino) => (
+        <a class={`vecino vecino-${vecino.rel}`} href={vecino.articulo?.rutas[idioma]} rel={vecino.rel}>
+          <span class="etiqueta">{vecino.etiqueta}</span>
+          <span class="titulo-vecino">{rellenar(vecino.articulo?.entrada.data.titulo ?? "", idioma)}</span>
+        </a>
+      ))}
+    </nav>
+  )}
+</article>
+
+<style>
+  .articulo {
+    max-width: var(--ancho-lectura);
+    margin: 0 auto;
+    padding: var(--espacio-12) 0 var(--espacio-16);
+  }
+
+  .volver {
+    font-size: var(--texto-sm);
+  }
+
+  .capacidad {
+    margin: var(--espacio-8) 0 0;
+    color: var(--color-pasa);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  h1 {
+    margin: var(--espacio-2) 0 0;
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .entradilla {
+    margin: var(--espacio-4) 0 0;
+    font-size: var(--texto-lg);
+    color: var(--color-tinta-suave);
+    line-height: 1.5;
+  }
+
+  .datos {
+    margin: var(--espacio-6) 0 0;
+    padding-bottom: var(--espacio-8);
+    border-bottom: 1px solid var(--color-linea);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1) var(--espacio-6);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+  }
+
+  .cuerpo {
+    padding-top: var(--espacio-4);
+  }
+
+  .cuerpo :global(h2) {
+    margin: var(--espacio-12) 0 var(--espacio-3);
+    font-size: var(--texto-xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.2;
+  }
+
+  .cuerpo :global(h3) {
+    margin: var(--espacio-8) 0 var(--espacio-2);
+    font-size: var(--texto-lg);
+    font-weight: 600;
+  }
+
+  .cuerpo :global(p),
+  .cuerpo :global(li) {
+    color: var(--color-tinta-suave);
+  }
+
+  .cuerpo :global(p) {
+    margin: 0 0 var(--espacio-4);
+  }
+
+  .cuerpo :global(strong) {
+    color: var(--color-tinta);
+    font-weight: 600;
+  }
+
+  .cuerpo :global(ul),
+  .cuerpo :global(ol) {
+    margin: 0 0 var(--espacio-4);
+    padding-left: var(--espacio-6);
+  }
+
+  .cuerpo :global(li) {
+    margin-bottom: var(--espacio-2);
+  }
+
+  .cuerpo :global(:not(pre) > code) {
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+    background: var(--color-realce);
+    color: var(--color-tinta);
+    font-family: var(--fuente-tecnica);
+    font-size: 0.88em;
+    overflow-wrap: anywhere;
+  }
+
+  /* El fragmento hace scroll dentro de su bloque: a 390 px no ensancha la página. */
+  .cuerpo :global(.fragmento) {
+    margin: var(--espacio-6) 0;
+  }
+
+  .cuerpo :global(.codigo) {
+    margin: 0;
+    padding: var(--espacio-4);
+    overflow-x: auto;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-control);
+    background: var(--color-realce);
+    color: var(--color-tinta);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+    line-height: 1.6;
+    tab-size: 4;
+  }
+
+  .cuerpo :global(.fragmento figcaption) {
+    margin-top: var(--espacio-2);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .cuerpo :global(.fragmento figcaption a) {
+    color: var(--color-tinta-tenue);
+  }
+
+  .cuerpo :global(.tono-codigo-clave) {
+    color: var(--color-codigo-clave);
+  }
+
+  .cuerpo :global(.tono-codigo-cadena) {
+    color: var(--color-codigo-cadena);
+  }
+
+  .cuerpo :global(.tono-codigo-constante) {
+    color: var(--color-codigo-constante);
+  }
+
+  .cuerpo :global(.tono-tinta-tenue) {
+    color: var(--color-tinta-tenue);
+  }
+
+  .seguir {
+    margin-top: var(--espacio-12);
+    padding-top: var(--espacio-8);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .seguir h2 {
+    margin: 0 0 var(--espacio-4);
+    font-size: var(--texto-xl);
+    font-weight: 600;
+  }
+
+  .seguir dl {
+    margin: 0 0 var(--espacio-4);
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--espacio-2) var(--espacio-6);
+    font-size: var(--texto-sm);
+  }
+
+  .seguir dt {
+    color: var(--color-tinta-tenue);
+  }
+
+  .seguir dd {
+    margin: 0;
+  }
+
+  .seguir ul {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-1) var(--espacio-4);
+    list-style: none;
+  }
+
+  .ruta {
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .vecinos {
+    margin-top: var(--espacio-12);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-4);
+  }
+
+  .vecino {
+    padding: var(--espacio-4);
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    display: grid;
+    gap: var(--espacio-1);
+    text-decoration: none;
+    transition: border-color var(--duracion-corta) var(--curva-salida);
+  }
+
+  .vecino:hover {
+    border-color: var(--color-linea-control);
+  }
+
+  .vecino-next {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  .etiqueta {
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .titulo-vecino {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 600px) {
+    .seguir dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .seguir dd + dt {
+      margin-top: var(--espacio-2);
+    }
+
+    .vecinos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .vecino-next {
+      grid-column: 1;
+    }
+  }
+</style>

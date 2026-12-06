@@ -3,9 +3,13 @@
 // Entradas  : src/content/inicio.json, con una entrada por idioma (en y es); src/content/capacidades.json, la
 //             taxonomía de capacidades; src/content/proyectos/*.json, un archivo por proyecto con sus datos comunes,
 //             su evidencia por capacidad y sus textos en los dos idiomas; src/content/cv.json, el CV público, y
-//             src/content/metodo.json, el método de How I work (ADR 0011).
+//             src/content/metodo.json, el método de How I work (ADR 0011); src/content/articulos/<slug>/{en,es}.md,
+//             un artículo por carpeta con un Markdown por idioma (ADR 0012).
 // Salidas   : la colección inicio, una entrada por idioma; la colección capacidades, una entrada por capacidad; la
-//             colección proyectos, una entrada por proyecto; las colecciones cv y metodo, una entrada cada una.
+//             colección proyectos, una entrada por proyecto; las colecciones cv y metodo, una entrada cada una; la
+//             colección articulos, una entrada por artículo e idioma.
+
+import { readdirSync } from "node:fs";
 
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
@@ -53,7 +57,7 @@ const inicio = defineCollection({
       seccion: texto,
       titulo: texto,
       introduccion: texto,
-      etiquetas: z.object({ construido: texto, decision: texto, alternativa: texto, prueba: texto }),
+      etiquetas: z.object({ construido: texto, decision: texto, alternativa: texto, articulo: texto, prueba: texto }),
       verEn: texto,
     }),
     proyectos: z.object({
@@ -64,6 +68,8 @@ const inicio = defineCollection({
       codigo: texto,
       capacidades: texto,
     }),
+    // La sección de artículos (ADR 0012): las entradas se arman desde la colección articulos.
+    articulos: z.object({ seccion: texto, titulo: texto, introduccion: texto }),
     // La sección About lleva a Sobre mí, How I work y el CV (ADR 0011); sus rutas viven en textos.mjs.
     sobreMi: z.object({
       seccion: texto,
@@ -351,4 +357,33 @@ const metodo = defineCollection({
     }),
 });
 
-export const collections = { inicio, capacidades, proyectos, cv, metodo };
+// Un artículo por carpeta, con un Markdown por idioma (ADR 0012). El esquema es estricto: una clave que no está acá
+// rompe el build. La paridad entre los dos idiomas la prueba herramientas/articulos.test.mjs.
+const CARPETA_PROYECTOS = "src/content/proyectos";
+const ID_PROYECTOS = readdirSync(CARPETA_PROYECTOS)
+  .filter((archivo) => archivo.endsWith(".json"))
+  .map((archivo) => archivo.replace(/\.json$/, ""));
+const FECHA = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "Fecha inválida: se escribe AAAA-MM-DD");
+// El título es también el title de la página: más de 70 caracteres se corta en los buscadores (html-validate).
+const TITULO_DE_ARTICULO = 70;
+const RUTA_EN_EL_REPO = z.string().regex(/^[\w./-]+$/, "Ruta inválida: relativa a la raíz del repo del proyecto");
+
+const articulos = defineCollection({
+  loader: glob({ pattern: "*/{en,es}.md", base: "src/content/articulos" }),
+  schema: z
+    .object({
+      titulo: texto.max(TITULO_DE_ARTICULO),
+      entradilla: texto,
+      fecha: FECHA,
+      orden: z.number().int().positive(),
+      capacidad: z.enum(ID_CAPACIDADES),
+      proyecto: z.enum(ID_PROYECTOS),
+      adrs: z.array(RUTA_EN_EL_REPO).min(1),
+      codigo: z.array(RUTA_EN_EL_REPO).min(1),
+    })
+    .strict(),
+});
+
+export const collections = { inicio, capacidades, proyectos, cv, metodo, articulos };

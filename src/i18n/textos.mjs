@@ -43,7 +43,13 @@ export const ENLACES = {
 };
 
 // Anclas de las secciones del inicio, compartidas por la cabecera y los componentes.
-export const ANCLAS = { stack: "stack", capacidades: "capacidades", proyectos: "proyectos", contacto: "contacto" };
+export const ANCLAS = {
+  stack: "stack",
+  capacidades: "capacidades",
+  proyectos: "proyectos",
+  articulos: "articulos",
+  contacto: "contacto",
+};
 
 export const TEXTOS = {
   en: {
@@ -59,6 +65,7 @@ export const TEXTOS = {
     navSobreMi: "About",
     navCv: "CV",
     pdfCv: "CV in PDF",
+    navArticulos: "Writing",
     contactar: "Get in touch",
     modoClaro: "Light mode",
     licencia: "Site code under the MIT license. Content and brand: all rights reserved.",
@@ -77,6 +84,7 @@ export const TEXTOS = {
     navSobreMi: "Sobre mí",
     navCv: "CV",
     pdfCv: "CV en PDF",
+    navArticulos: "Artículos",
     contactar: "Escríbeme",
     modoClaro: "Modo claro",
     licencia: "Código del sitio con licencia MIT. Contenido y marca: todos los derechos reservados.",

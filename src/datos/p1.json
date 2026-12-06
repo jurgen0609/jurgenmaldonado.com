@@ -241,6 +241,273 @@
           0
         ]
       }
+    },
+    "columnasContrato": {
+      "valor": 36,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 31,
+        "cita": "sha256 del arreglo JSON de las 36 columnas",
+        "muestra": "36"
+      }
+    },
+    "duplicadosClave": {
+      "valor": 5,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 48,
+        "cita": "(GR01, 5 casos)",
+        "muestra": "5"
+      }
+    },
+    "hashesDistintos": {
+      "valor": 141712,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 58,
+        "cita": "141.712 hashes distintos",
+        "muestra": "141.712",
+        "formato": "es"
+      }
+    },
+    "filasReproceso": {
+      "valor": 0,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 53,
+        "cita": "0 filas nuevas",
+        "muestra": "0"
+      }
+    },
+    "solapeMinutos": {
+      "valor": 60,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 20,
+        "cita": "`solape_minutos` (60)",
+        "muestra": "60"
+      }
+    },
+    "refrescoHoras": {
+      "valor": 24,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 23,
+        "cita": "`refresco_horas_sin_eventos` (24)",
+        "muestra": "24"
+      }
+    },
+    "refrescoTope": {
+      "valor": 1000,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 24,
+        "cita": "`refresco_tope_incidentes` (1.000)",
+        "muestra": "1.000",
+        "formato": "es"
+      }
+    },
+    "barridoLotes": {
+      "valor": 7,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 27,
+        "cita": "`barrido_cada_lotes` (7)",
+        "muestra": "7"
+      }
+    },
+    "barridoDias": {
+      "valor": 7,
+      "evidencia": {
+        "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
+        "linea": 28,
+        "cita": "`barrido_dias` (7)",
+        "muestra": "7"
+      }
+    },
+    "umbralFreno": {
+      "valor": 10,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 132,
+        "cita": "FRENA sobre 10 en un lote (E6)",
+        "muestra": "10"
+      }
+    },
+    "lotesFrenadosCalibracion": {
+      "valor": 6,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 205,
+        "cita": "un solo evento sobrante frenaba 6 lotes",
+        "muestra": "6"
+      }
+    },
+    "duplicadosEntreLotes": {
+      "valor": 4,
+      "evidencia": {
+        "archivo": "docs/adr/0010-reglas-sobre-estado-candidato.md",
+        "linea": 13,
+        "cita": "4 de los 5",
+        "muestra": "4"
+      }
+    },
+    "viajesPorLote": {
+      "valor": 14,
+      "evidencia": {
+        "archivo": "docs/adr/0010-reglas-sobre-estado-candidato.md",
+        "linea": 44,
+        "cita": "14 viajes por lote",
+        "muestra": "14"
+      }
+    },
+    "eventosTransicion": {
+      "valor": 141702,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 156,
+        "cita": "| Eventos en `hecho_transicion` | 141.702 |",
+        "muestra": "141.702",
+        "formato": "es"
+      }
+    },
+    "incidentesResueltosLog": {
+      "valor": 24905,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 158,
+        "cita": "| Incidentes con fecha de resolución | 24.905 |",
+        "muestra": "24.905",
+        "formato": "es"
+      }
+    },
+    "incidentesEnSlaLog": {
+      "valor": 15803,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 159,
+        "cita": "| Incidentes con `made_sla=true` | 15.803 (63,4 %) |",
+        "muestra": "15.803",
+        "formato": "es"
+      }
+    },
+    "pctSlaControl": {
+      "valor": 63.4,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 159,
+        "cita": "15.803 (63,4 %)",
+        "muestra": "63,4",
+        "formato": "es"
+      }
+    },
+    "medianaHorasLog": {
+      "valor": 16.08,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 160,
+        "cita": "| Mediana de horas a resolución | 16,08 |",
+        "muestra": "16,08",
+        "formato": "es"
+      }
+    },
+    "mediaHorasLog": {
+      "valor": 167.28,
+      "evidencia": {
+        "archivo": "docs/spec.md",
+        "linea": 161,
+        "cita": "| Promedio de horas a resolución | 167,28 |",
+        "muestra": "167,28",
+        "formato": "es"
+      }
+    },
+    "enSlaResueltosLog": {
+      "valor": 15790,
+      "evidencia": {
+        "archivo": "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md",
+        "linea": 21,
+        "cita": "K1 mide sobre los resueltos: 15.790 / 24.905",
+        "muestra": "15.790",
+        "formato": "es"
+      }
+    },
+    "cifrasModelo": {
+      "valor": 9,
+      "evidencia": {
+        "archivo": "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md",
+        "linea": 61,
+        "cita": "9 de 9 cifras cuadran",
+        "muestra": "9"
+      }
+    },
+    "cuadresPorLote": {
+      "valor": 3,
+      "evidencia": {
+        "archivo": "docs/adr/0011-gold-en-la-transaccion-de-publicacion.md",
+        "linea": 28,
+        "cita": "**Por lote, 3 cuadres entre capas**",
+        "muestra": "3"
+      }
+    },
+    "cuadresUltimoLote": {
+      "valor": 12,
+      "evidencia": {
+        "archivo": "docs/qa/gate.md",
+        "linea": 11,
+        "cita": "12 cuadres sin diferencia",
+        "muestra": "12"
+      }
+    },
+    "resueltosPeriodo": {
+      "valor": 23350,
+      "evidencia": {
+        "archivo": "reporte/diseno/prototipo/datos.json",
+        "ruta": "periodos.representativo.tarjetas.conResolucion",
+        "crudo": 23350
+      }
+    },
+    "enSlaPeriodo": {
+      "valor": 15462,
+      "evidencia": {
+        "archivo": "reporte/diseno/prototipo/datos.json",
+        "ruta": "periodos.representativo.tarjetas.enSla",
+        "crudo": 15462
+      }
+    },
+    "pruebasUnitarias": {
+      "valor": 291,
+      "evidencia": {
+        "archivo": "docs/qa/gate.md",
+        "linea": 8,
+        "cita": "291 passed",
+        "muestra": "291"
+      }
+    },
+    "pruebasIntegracion": {
+      "valor": 66,
+      "evidencia": {
+        "archivo": "docs/qa/gate.md",
+        "linea": 9,
+        "cita": "66 passed",
+        "muestra": "66"
+      }
+    },
+    "lotesSemanales": {
+      "valor": 52,
+      "evidencia": {
+        "archivo": "docs/qa/gate.md",
+        "linea": 10,
+        "cita": "52 lotes publicados, 0 FRENA",
+        "muestra": "52"
+      }
+    },
+    "jobsCi": {
+      "valor": 5,
+      "evidencia": {
+        "archivo": ".github/workflows/ci.yml",
+        "patron": "^ {4}runs-on: ",
+        "conteo": 5
+      }
     }
   },
   "series": {
