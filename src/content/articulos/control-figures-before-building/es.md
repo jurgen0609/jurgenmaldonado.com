@@ -1,6 +1,6 @@
 ---
 titulo: "Cifras de control acordadas antes de construir y cuadradas por batch"
-entradilla: "Antes de que el caso ITSM tuviera un warehouse, su spec ya decía cuánto tenían que dar las cifras. Cada batch cuadra contra ellas dentro de la transacción de publicación, y el modelo semántico guarda evidencia versionada de que también cuadra."
+entradilla: "Antes de que el caso ITSM tuviera un warehouse, su spec ya decía cuánto tenían que dar las cifras. Cada batch cuadra contra ellas dentro de la transacción de publicación, y el semantic model guarda evidencia versionada de que también cuadra."
 fecha: "2026-12-06"
 orden: 3
 capacidad: "data-modeling"
@@ -15,7 +15,7 @@ codigo: ["dw/089_ctrl_publicacion.sql", "herramientas/cuadre_modelo.py"]
 
 ## La situación
 
-La mayoría de las cifras equivocadas de un dashboard no están lo bastante equivocadas como para notarse. Un join que pierde unas filas, un filtro que se cuela, una medida que cuenta como resueltos incidentes abiertos: el total se mueve una fracción de punto y nadie puede decir si está bien, porque nadie escribió antes qué era estar bien.
+La mayoría de las cifras equivocadas de un dashboard no están lo bastante equivocadas como para notarse. Un join que pierde unas filas, un filtro que se cuela, una measure que cuenta como resueltos incidentes abiertos: el total se mueve una fracción de punto y nadie puede decir si está bien, porque nadie escribió antes qué era estar bien.
 
 En el caso ITSM lo escribí primero. La sección 8 de la spec lista las cifras de control, calculadas directo del CSV de la fuente por el perfil de datos y las reglas de quarantine, antes de que existiera un warehouse o un modelo: {eventos} eventos en RAW, {eventosTransicion} eventos en el hecho de transiciones, {incidentes} incidentes, {incidentesResueltosLog} con fecha de resolución, {incidentesEnSlaLog} que cumplieron el SLA, una mediana de {medianaHorasLog} horas a resolución y un promedio de {mediaHorasLog}, más reaperturas y reasignaciones. La regla que las acompaña es corta. El pipeline y el reporte tienen que cuadrar exacto con ellas.
 
@@ -45,7 +45,7 @@ O se publican juntos el batch, el watermark y gold, o no se publica ninguno. El 
 
 Hay un detalle ahí que me costó dejar bien. El resultado de CC01 se escribe después de cerrar la transacción, en las dos ramas. Si se escribiera adentro, un freno revertiría su propio registro, y la página de calidad mostraría un batch frenado sin motivo.
 
-El warehouse fue la mitad fácil. El modelo semántico costó más, porque el reporte lee medidas y no tablas, y solo Power BI Desktop o un servicio de pago evalúan DAX. El CI corre en Linux y no tiene ninguno de los dos. Así que la medición corre en local: un script de PowerShell encuentra Desktop con el proyecto abierto, corre una consulta DAX por ADOMD con las mismas medidas que pinta el reporte, sin filtros, y le pasa el resultado a Python, que decide si cuadra. No hay más tolerancia que la precisión que imprime la spec.
+El warehouse fue la mitad fácil. El semantic model costó más, porque el reporte lee measures y no tablas, y solo Power BI Desktop o un servicio de pago evalúan DAX. El CI corre en Linux y no tiene ninguno de los dos. Así que la medición corre en local: un script de PowerShell encuentra Desktop con el proyecto abierto, corre una query DAX por ADOMD con las mismas measures que pinta el reporte, sin filtros, y le pasa el resultado a Python, que decide si cuadra. No hay más tolerancia que la precisión que imprime la spec.
 
 El resultado se escribe en `docs/qa/cuadre-modelo.json` y entra al repo, con el valor esperado según la spec y según `cfg`, el valor obtenido y una huella sha256 de la definición TMDL del modelo. El CI no puede medir, pero sí puede comprobar que la evidencia todavía describe el modelo que está en el repo:
 
@@ -60,7 +60,7 @@ El resultado se escribe en `docs/qa/cuadre-modelo.json` y entra al repo, con el 
         )
 ```
 
-Si cambia una medida, una relación o una tabla, la huella se mueve. El gate da NO-GO, en local y en el CI, hasta que alguien vuelva a medir. La misma capa relee la sección 8 en cada corrida, así que una cifra editada en la spec que ya no cuadra, o una fila renombrada, también la rompe.
+Si cambia una measure, una relación o una tabla, la huella se mueve. El gate da NO-GO, en local y en el CI, hasta que alguien vuelva a medir. La misma capa relee la sección 8 en cada corrida, así que una cifra editada en la spec que ya no cuadra, o una fila renombrada, también la rompe.
 
 Escribir las cifras temprano rindió de una forma que no esperaba. La spec imprime {pctSlaControl} % junto a {incidentesEnSlaLog} de {incidentes} incidentes, pero el KPI de SLA del modelo mide sobre los resueltos: {enSlaResueltosLog} de {incidentesResueltosLog}. Los dos redondean a {pctSlaControl} %, por coincidencia. El titular que muestra el sitio, {pctSla} %, es el mismo KPI sobre una tercera población, los {resueltosPeriodo} incidentes resueltos en el período representativo, {enSlaPeriodo} de ellos a tiempo. Tres números, una sola definición, y la población de cada uno escrita al lado. Sin las cifras de control habría tenido un porcentaje y una discusión.
 
@@ -72,7 +72,7 @@ Escribir las cifras fijas en el procedimiento. Quedarían escondidas del desplie
 
 Reconstruir desde el inicio solo los incidentes que tocó un batch. Es más código y dos caminos de carga antes de saber si hacen falta. Queda como camino de crecimiento, con su disparador escrito en el ADR.
 
-Para el modelo: correr DAX en el CI, que en Linux no tiene motor tabular y no justifica un servicio de pago para un portafolio; evidencia sin huella, que quedaría vieja sin aviso la primera vez que cambie una medida; y una huella solo de las medidas que se cuadran, porque una relación o una tabla también pueden mover las cifras, y separar qué afecta a qué no vale el riesgo.
+Para el modelo: correr DAX en el CI, que en Linux no tiene motor tabular y no justifica un servicio de pago para un portafolio; evidencia sin huella, que quedaría vieja sin aviso la primera vez que cambie una measure; y una huella solo de las measures que se cuadran, porque una relación o una tabla también pueden mover las cifras, y separar qué afecta a qué no vale el riesgo.
 
 ## Cómo se prueba
 

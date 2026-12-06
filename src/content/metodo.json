@@ -139,7 +139,7 @@
           "produce": "La capa de estilo de cada gate: OK o FALLA por archivo."
         },
         {
-          "descripcion": "Reportes de Power BI como código (PBIP, PBIR y TMDL): medidas DAX, páginas del reporte y un linter estático del reporte.",
+          "descripcion": "Reportes de Power BI como código (PBIP, PBIR y TMDL): DAX measures, páginas del reporte y un linter estático del reporte.",
           "produce": "El resultado de pbir-lint en el reporte del gate del proyecto 1."
         },
         {

@@ -46,12 +46,19 @@ Hechos de la plataforma que pesan en la decisión, leídos en la documentación 
   por HTTP contra el deploy de prueba y el dominio.
 - **`x-default`, canónicas, `hreflang` y sitemap pasan al español en la raíz.** El `@id` de la persona no cambia,
   porque ya cuelga de la raíz del dominio (ADR 0014).
-- **Glosario de términos técnicos que se quedan en inglés**, en un archivo del repo, con una prueba en el gate y el
-  CI que falla si el texto en español usa una traducción prohibida. Quedan en inglés: dashboard (no tablero), data
-  warehouse (no almacén de datos), batch (no lote), watermark (no marca de agua), quarantine (no cuarentena), data
-  quality (no calidad de datos), data modeling o dimensional modeling (no modelado), quality gate (no compuerta de
-  calidad). Se quedan en español «ingesta» y «cifra de control». «Indicador» pasa a KPI solo cuando es un KPI: como
-  depende del sentido, no entra a la prueba y se resuelve en la pasada del contenido.
+- **Glosario de términos técnicos que se quedan en inglés** (`herramientas/glosario.json`), con una prueba en el
+  gate y el CI que falla si el texto visible de una página en español usa una traducción prohibida, fuera del código.
+  Quedan en inglés: dashboard (no tablero), data warehouse o warehouse (no almacén), batch (no lote), watermark (no
+  marca de agua), quarantine (no cuarentena), data quality (no calidad de datos), data modeling o dimensional
+  modeling (no modelado), quality gate (no compuerta de calidad), data engineering (no ingeniería de datos), semantic
+  model (no modelo semántico), reporting (no reportería), lineage (no linaje) y orchestrator (no orquestador). Se
+  quedan en español «ingesta» y «cifra de control».
+- **Lo que depende del sentido no entra a la prueba** y se revisa a mano: «indicador» pasa a KPI cuando nombra un
+  KPI, «esquema» a schema, «medida» a measure y «consulta» a query cuando son el término técnico («a medida que» se
+  queda).
+- **Los nombres de las páginas del reporte de P1 son nombres propios** y se citan como se llaman («la página Calidad
+  de datos»): el glosario los declara y la prueba los descuenta en esa forma y dentro de un elemento con
+  `translate="no"`.
 - Los textos de interfaz siguen en `src/i18n/textos.mjs` con las mismas claves en los dos idiomas, y la prueba de
   paridad sigue exigiendo el par de cada ruta.
 

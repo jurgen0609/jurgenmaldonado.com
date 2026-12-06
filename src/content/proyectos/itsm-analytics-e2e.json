@@ -490,13 +490,13 @@
         "construido": "Una API ITSM simulada con fallas reales, ingesta incremental por watermark y una capa raw que guarda cada versión de una fila por su hash.",
         "decision": "Servir la fuente como una API viva, con su propio reloj y cursor, y cargarla por watermark con pasadas de refresco y barrido.",
         "alternativa": "Leer el CSV directo no deja incrementos, paginación ni fallas que resolver; una recarga completa relee todo en cada corrida y no escala.",
-        "detalle": "Un servicio en FastAPI reproduce el registro con su propio reloj, paginación por cursor y fallas inyectables (caídas, límites de peticiones, páginas parciales, cambios de esquema), y oculta los campos futuros de cada evento, así el pipeline enfrenta lo mismo que con una herramienta ITSM en vivo. Un proceso en Python lee los eventos nuevos por watermark, reintenta ante errores 5xx y 429, y guarda cada versión de una fila por su hash sha256. Cada corrida es un batch, auditado paso a paso.",
+        "detalle": "Un servicio en FastAPI reproduce el registro con su propio reloj, paginación por cursor y fallas inyectables (caídas, límites de peticiones, páginas parciales, cambios de schema), y oculta los campos futuros de cada evento, así el pipeline enfrenta lo mismo que con una herramienta ITSM en vivo. Un proceso en Python lee los eventos nuevos por watermark, reintenta ante errores 5xx y 429, y guarda cada versión de una fila por su hash sha256. Cada corrida es un batch, auditado paso a paso.",
         "pruebaCifra": "{eventos} eventos",
         "pruebaTexto": "en {lotes} batches diarios",
         "etiquetaGrafico": "Incidentes abiertos por mes, de febrero de 2016 a febrero de 2017: la mayoría de marzo a mayo de 2016, después una cola larga"
       },
       {
-        "construido": "{reglas} reglas declarativas en T-SQL, del contrato de esquema y la frescura al volumen y los dominios, que frenan el batch o avisan, con una quarantine que guarda el motivo.",
+        "construido": "{reglas} reglas declarativas en T-SQL, del schema contract y la frescura al volumen y los dominios, que frenan el batch o avisan, con una quarantine que guarda el motivo.",
         "decision": "Un batch que rompe una regla que frena no se publica, y el reporte queda en el último batch bueno.",
         "alternativa": "Publicar igual y marcar el problema en el reporte mostraría una cifra que la regla dice que no es confiable.",
         "detalle": "{reglas} reglas viven en una tabla de configuración con su severidad. Una regla que frena retiene el batch y el reporte queda en el último batch bueno; una que avisa publica y se ve en la página de calidad. Los eventos malos van a quarantine con su motivo: {cuarentena} de {eventos}.",
@@ -512,16 +512,16 @@
         "construido": "Un modelo estrella con {hechos} tablas de hechos y {dimensiones} dimensiones, y cifras de control acordadas antes de construir.",
         "decision": "Gold se reconstruye dentro de la transacción de publicación, y las cifras de control se miden antes del commit.",
         "alternativa": "Medir las cifras de control después del commit dejaría publicado un gold que no cuadra.",
-        "detalle": "Un modelo estrella en SQL Server: {hechos} tablas de hechos con el grano escrito, {dimensiones} dimensiones con claves estables y medidas DAX definidas una sola vez en TMDL. Cada batch cuadra los conteos de filas entre capas. Con el registro completo cargado, las {cifrasControl} cifras de control acordadas antes de construir tienen que coincidir a dos decimales, y cualquier diferencia revierte la publicación entera. El modelo semántico se cuadra contra las mismas cifras.",
+        "detalle": "Un modelo estrella en SQL Server: {hechos} tablas de hechos con el grano escrito, {dimensiones} dimensiones con claves estables y DAX measures definidas una sola vez en TMDL. Cada batch cuadra los conteos de filas entre capas. Con el registro completo cargado, las {cifrasControl} cifras de control acordadas antes de construir tienen que coincidir a dos decimales, y cualquier diferencia revierte la publicación entera. El semantic model se cuadra contra las mismas cifras.",
         "pruebaCifra": "{cifrasControl} de {cifrasControl} cifras de control",
         "pruebaTexto": "cuadradas a dos decimales",
         "etiquetaGrafico": "Modelo estrella: {hechos} tablas de hechos unidas a {dimensiones} dimensiones"
       },
       {
-        "construido": "Un reporte de Power BI de {paginas} páginas guardado como código, con visuales Deneb y HTML alimentados por medidas y una capa de cómo leer en cada página.",
+        "construido": "Un reporte de Power BI de {paginas} páginas guardado como código, con visuales Deneb y HTML alimentados por measures y una capa de cómo leer en cada página.",
         "decision": "Publicar un snapshot en import con Publish to Web, para que el reporte abra sin cuenta.",
         "alternativa": "Un gateway con refresco programado obligaría a tener una PC encendida y expondría el SQL Server local, para una fuente que no cambia.",
-        "detalle": "El reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer. Cada página abre con el hallazgo como título, así un gerente tiene la respuesta antes de leer el gráfico, y una página de data quality muestra lo que marcaron las reglas. Un modo claro y uno oscuro cambian el chrome de la página con bookmarks, y los colores de cada visual salen de medidas.",
+        "detalle": "El reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer. Cada página abre con el hallazgo como título, así un gerente tiene la respuesta antes de leer el gráfico, y una página de data quality muestra lo que marcaron las reglas. Un modo claro y uno oscuro cambian el chrome de la página con bookmarks, y los colores de cada visual salen de measures.",
         "pruebaCifra": "{paginas} páginas",
         "pruebaTexto": "en vivo, con un enlace público",
         "etiquetaGrafico": "Detalle de la página de resumen del reporte"

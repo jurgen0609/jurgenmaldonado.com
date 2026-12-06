@@ -11,7 +11,7 @@ codigo: ["herramientas/gate_qa.py", ".github/workflows/ci.yml"]
 
 ## La situación
 
-Al final del caso ITSM había mucho que revisar antes de dar un cambio por terminado: linters de Python y SQL, pruebas unitarias, pruebas de integración contra SQL Server y la API simulada, una simulación del log completo, las cifras de control, el cuadre del modelo semántico, el proyecto de Power BI contra sus esquemas, secretos, documentación, mis linters propios y el Best Practice Analyzer.
+Al final del caso ITSM había mucho que revisar antes de dar un cambio por terminado: linters de Python y SQL, pruebas unitarias, pruebas de integración contra SQL Server y la API simulada, una simulación del log completo, las cifras de control, el cuadre del semantic model, el proyecto de Power BI contra sus schemas, secretos, documentación, mis linters propios y el Best Practice Analyzer.
 
 Esas revisiones corren en dos lugares muy distintos. Mi máquina es Windows, con Power BI Desktop, Tabular Editor y herramientas que no publico. GitHub Actions es Linux, público, y no tiene nada de eso. La forma habitual en que esto sale mal es silenciosa. El YAML del workflow decide una cosa, un script local decide otra, y un día una revisión deja de correr en uno de los dos y todo sigue en verde.
 

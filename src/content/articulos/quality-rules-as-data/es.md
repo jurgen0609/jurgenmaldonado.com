@@ -63,11 +63,11 @@ El orden es fijo. Primero la quarantine (GR01 y ES01, las reglas que retiran fil
         WHERE reg.EsActiva = 1;
 ```
 
-Los umbrales se copian a cada fila de resultado a propósito. Si una regla se recalibra el mes que viene, la auditoría de los batches del mes pasado sigue mostrando los números con los que se juzgaron. Python solo lee el resultado y frena el batch si alguna regla dice FRENA. El contrato de esquema, que la ingesta revisa al cargar, aplica la misma comparación contra la misma tabla.
+Los umbrales se copian a cada fila de resultado a propósito. Si una regla se recalibra el mes que viene, la auditoría de los batches del mes pasado sigue mostrando los números con los que se juzgaron. Python solo lee el resultado y frena el batch si alguna regla dice FRENA. El schema contract, que la ingesta revisa al cargar, aplica la misma comparación contra la misma tabla.
 
 ## Lo que descarté
 
-Una consulta por regla, enviada desde Python. Habrían sido {viajesPorLote} viajes por batch y la lógica repartida entre dos lenguajes.
+Una query por regla, enviada desde Python. Habrían sido {viajesPorLote} viajes por batch y la lógica repartida entre dos lenguajes.
 
 GR01 revisada solo dentro del batch. La simulación diaria mostró que {duplicadosEntreLotes} de los {duplicadosClave} duplicados llegan en batches distintos, así que la versión que gana puede aparecer después de que la que pierde ya se publicó. GR01 compara contra todo el estado, y si la que pierde estaba publicada, pasa a quarantine en el batch que trae a la ganadora.
 

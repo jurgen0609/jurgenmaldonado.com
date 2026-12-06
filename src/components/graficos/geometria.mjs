@@ -1,5 +1,5 @@
 // Propósito : calcula en el build la geometría de los mini gráficos de las etapas de P1, para dibujarlos como SVG
-//             sin JavaScript en el navegador: las barras de incidentes por mes y el esquema en estrella.
+//             sin JavaScript en el navegador: las barras de incidentes por mes y el star schema.
 // Entradas  : las series y cifras de src/datos/p1.json que les pasa cada componente.
 // Salidas   : las funciones geometriaBarras y geometriaEstrella.
 
@@ -68,7 +68,7 @@ function alturasDeLado(cantidad) {
 }
 
 /**
- * Calcula un esquema en estrella: los hechos apilados al centro y las dimensiones a los lados, unidas al centro.
+ * Calcula un star schema: los hechos apilados al centro y las dimensiones a los lados, unidas al centro.
  * Con una cantidad impar de dimensiones, la que sobra va arriba.
  * @param {number} hechos - la cantidad de tablas de hechos.
  * @param {number} dimensiones - la cantidad de dimensiones.

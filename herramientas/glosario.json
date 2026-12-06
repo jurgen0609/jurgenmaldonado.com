@@ -24,7 +24,12 @@
       "ingles": "data modeling, dimensional modeling",
       "traducciones": ["modelado", "modelados", "modelamiento"]
     },
-    { "ingles": "quality gate", "traducciones": ["compuerta de calidad", "compuertas de calidad"] }
+    { "ingles": "quality gate", "traducciones": ["compuerta de calidad", "compuertas de calidad"] },
+    { "ingles": "data engineering", "traducciones": ["ingeniería de datos"] },
+    { "ingles": "semantic model", "traducciones": ["modelo semántico", "modelos semánticos"] },
+    { "ingles": "reporting", "traducciones": ["reportería", "reporterías"] },
+    { "ingles": "lineage", "traducciones": ["linaje", "linajes"] },
+    { "ingles": "orchestrator", "traducciones": ["orquestador", "orquestadores"] }
   ],
   "seQuedanEnEspanol": ["ingesta", "cifra de control"],
   "nombresPropios": {
@@ -35,6 +40,18 @@
     {
       "palabra": "indicador",
       "criterio": "pasa a KPI solo cuando nombra un KPI; depende del sentido, así que no entra a la prueba"
+    },
+    {
+      "palabra": "esquema",
+      "criterio": "pasa a schema cuando nombra la estructura de datos (schema contract, star schema), no un plan o un dibujo"
+    },
+    {
+      "palabra": "medida",
+      "criterio": "pasa a measure cuando es una medida de un modelo (DAX measures); «a medida que» se queda"
+    },
+    {
+      "palabra": "consulta",
+      "criterio": "pasa a query cuando es una consulta a una base o a un modelo, no una consultoría o una pregunta"
     }
   ]
 }

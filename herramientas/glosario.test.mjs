@@ -24,12 +24,12 @@ function encontradasEn(html) {
   return traduccionesEn(textoVisible(html), GLOSARIO).map((hallazgo) => hallazgo.encontrada.toLowerCase());
 }
 
-test("el glosario declara los 8 términos del ADR 0016 y lo que se queda en español", () => {
-  assert.equal(DECLARADO.terminos.length, 8);
+test("el glosario declara los 13 términos del ADR 0016 y lo que se queda en español", () => {
+  assert.equal(DECLARADO.terminos.length, 13);
   assert.deepEqual(DECLARADO.seQuedanEnEspanol, ["ingesta", "cifra de control"]);
   assert.deepEqual(
     DECLARADO.revisionManual.map((entrada) => entrada.palabra),
-    ["indicador"],
+    ["indicador", "esquema", "medida", "consulta"],
   );
 });
 
@@ -57,6 +57,7 @@ test("el código, los scripts y los estilos quedan fuera; los atributos leídos,
 
 test("lo que se queda en español y lo que va a revisión manual no se marcan", () => {
   assert.deepEqual(encontradasEn("<p>La ingesta, la cifra de control y el indicador.</p>"), []);
+  assert.deepEqual(encontradasEn("<p>Un esquema, una medida y una consulta, a medida que avanza.</p>"), []);
 });
 
 test("cada hallazgo dice el término en inglés y trae el texto original con su contexto", () => {

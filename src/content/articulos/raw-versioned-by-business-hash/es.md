@@ -17,7 +17,7 @@ Una ventana que solo pide lo posterior a la última fecha cargada pierde esos ev
 
 ## La decisión
 
-Versiono RAW por un hash de negocio. Cada evento lleva el sha256 de sus {columnasContrato} columnas de la fuente, serializadas como un arreglo JSON en el orden del contrato de esquema. No entra nada de la extracción: ni el reloj de la API, ni el batch, ni la fecha de carga. La misma versión de un evento da el mismo hash en cada corrida, y un índice único sobre ese hash hace que una segunda copia no tenga dónde caer.
+Versiono RAW por un hash de negocio. Cada evento lleva el sha256 de sus {columnasContrato} columnas de la fuente, serializadas como un arreglo JSON en el orden del schema contract. No entra nada de la extracción: ni el reloj de la API, ni el batch, ni la fecha de carga. La misma versión de un evento da el mismo hash en cada corrida, y un índice único sobre ese hash hace que una segunda copia no tenga dónde caer.
 
 Con eso resuelto, releer pasa a ser un seguro barato y no un riesgo. Cada batch extrae en tres pasadas y carga una sola vez:
 
@@ -92,8 +92,8 @@ En la simulación diaria del log completo, RAW termina con {eventos} eventos y {
 
 ## Qué cambia a escala
 
-El hash depende del nombre y del orden de las {columnasContrato} columnas. Es un acoplamiento real, y prefiero que sea ruidoso. La regla de contrato de esquema CS01 frena el batch antes de calcular cualquier hash si una columna cambia de nombre, aparece o se mueve, así un cambio de esquema pasa a ser una migración deliberada y no un recálculo silencioso de la historia.
+El hash depende del nombre y del orden de las {columnasContrato} columnas. Es un acoplamiento real, y prefiero que sea ruidoso. La regla de schema contract CS01 frena el batch antes de calcular cualquier hash si una columna cambia de nombre, aparece o se mueve, así un cambio de schema pasa a ser una migración deliberada y no un recálculo silencioso de la historia.
 
-Con N fuentes, `ctrl.marca_agua` ya guarda una fila por fuente, y el contrato pasa a ser uno por fuente. Con un orquestador, cada batch es una tarea que reintenta sola. Los parámetros de las tres pasadas viven en `cfg.parametro` y se calibran con un commit, así que moverlos es un cambio revisado y no una edición de código. Un índice filtrado sobre las filas sin publicar mantiene pequeña la búsqueda de lo pendiente mientras RAW crece.
+Con N fuentes, `ctrl.marca_agua` ya guarda una fila por fuente, y el contrato pasa a ser uno por fuente. Con un orchestrator, cada batch es una tarea que reintenta sola. Los parámetros de las tres pasadas viven en `cfg.parametro` y se calibran con un commit, así que moverlos es un cambio revisado y no una edición de código. Un índice filtrado sobre las filas sin publicar mantiene pequeña la búsqueda de lo pendiente mientras RAW crece.
 
 Lo primero que revisaría frente a una fuente real es el tope del refresco. En la simulación, muchos batches califican más incidentes de los que el tope permite, y la mayoría son tickets resueltos que esperan el cierre automático, quietos por naturaleza. Mantuve {refrescoTope} y dejé que el barrido cubra el resto. Una fuente con otra política de cierre podría justificar otro número. Eso es un cambio de una fila, con su evidencia en el commit.

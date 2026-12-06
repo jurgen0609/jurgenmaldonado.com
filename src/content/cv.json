@@ -203,7 +203,7 @@
         "logros": [
           "Fui el nexo entre el negocio y el equipo técnico: acordé con las áreas usuarias la definición funcional de los datos críticos (CDEs) y su regla de cálculo.",
           "Definí reglas de calidad con su umbral, monitoreé su cumplimiento y cerré cada incidencia con el Data Owner.",
-          "Supervisé a los Custodios Técnicos y documenté el linaje, la metadata y el glosario de negocio.",
+          "Supervisé a los Custodios Técnicos y documenté el lineage, la metadata y el glosario de negocio.",
           "Coordiné con Custodios, Ingenieros de Datos, Modeladores y Product Owners el arranque de cada requerimiento de disponibilización o deprecación de datos."
         ]
       },
@@ -212,10 +212,10 @@
         "contexto": "Consultora de Data & Analytics",
         "logros": [
           "Diseñé arquitecturas Lakehouse en Microsoft Fabric (capas Silver y Gold) para consolidar datos financieros, de tesorería y operacionales de clientes en minería, banca y salud.",
-          "Construí los pipelines en Azure Data Factory que integran las fuentes del core bancario de un banco de comercio exterior con Azure SQL como capa intermedia, bajando el tiempo de consolidación de la reportería financiera en 25%.",
-          "Reescribí las medidas DAX críticas del modelo de una empresa de consumo masivo y lo reestructuré según buenas prácticas de data modeling: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad.",
+          "Construí los pipelines en Azure Data Factory que integran las fuentes del core bancario de un banco de comercio exterior con Azure SQL como capa intermedia, bajando el tiempo de consolidación del reporting financiero en 25%.",
+          "Reescribí las DAX measures críticas del modelo de una empresa de consumo masivo y lo reestructuré según buenas prácticas de data modeling: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad.",
           "Levanté los datos de los sistemas de gestión de flota de una empresa minera vía base de datos y los integré al modelo analítico de Operaciones.",
-          "Entregué la reportería financiera de formato fijo en Report Builder (Paginated Reports), que Power BI Desktop no cubre bien: cierres periódicos para las vicepresidencias de Finanzas y Comercial.",
+          "Entregué el reporting financiero de formato fijo en Report Builder (Paginated Reports), que Power BI Desktop no cubre bien: cierres periódicos para las vicepresidencias de Finanzas y Comercial.",
           "Administré Power BI Service en producción: workspaces, apps, RLS dinámico y deployment pipelines."
         ]
       },
@@ -224,7 +224,7 @@
         "logros": [
           "Diseñé los modelos de datos de las capas RAW, Master y Business en BigQuery, bajo los lineamientos de Data Governance del holding, procesando decenas de GB periódicamente.",
           "Desarrollé el modelo de deserción estudiantil en Python (scikit-learn, Random Forest) cruzando variables académicas y operativas; quedó en producción generando alertas tempranas por alumno.",
-          "Velé por la implementación del framework de data modeling y reportería del holding en Power BI y Looker, que estandarizó el desarrollo en toda la vertical educación.",
+          "Velé por la implementación del framework de data modeling y reporting del holding en Power BI y Looker, que estandarizó el desarrollo en toda la vertical educación.",
           "Construí en Power Apps el flujo de solicitud y aprobación de accesos a datos, que recortó 40% el tiempo de respuesta de TI."
         ]
       },
@@ -255,7 +255,7 @@
         "rol": "Analista de Reporting",
         "logros": [
           "Diseñé y mantuve más de 15 reportes periódicos en SQL Server, Tableau y Excel para Finanzas, Comercial y Operaciones, definiendo los KPIs con las áreas usuarias.",
-          "Construí la reportería de antigüedad de cuentas por cobrar a aseguradoras y el seguimiento de presupuestos de cartas de garantía.",
+          "Construí el reporting de antigüedad de cuentas por cobrar a aseguradoras y el seguimiento de presupuestos de cartas de garantía.",
           "Automaticé con VBA y SQL el registro de cobranzas, reduciendo 40% su tiempo de ejecución."
         ]
       },
