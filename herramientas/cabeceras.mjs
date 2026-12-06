@@ -1,5 +1,6 @@
-// Propósito : genera public/_headers desde el sitio construido: las cabeceras de seguridad y la política de seguridad
-//             de contenido con el hash de cada script y estilo en línea; con --comprobar solo compara (ADR 0005).
+// Propósito : genera public/_headers desde el sitio construido: las cabeceras de seguridad, la política de seguridad
+//             de contenido con el hash de cada script y estilo en línea y la caché inmutable de /_astro/; con
+//             --comprobar solo compara (ADR 0005).
 // Entradas  : las páginas .html de dist/; el argumento opcional --comprobar.
 // Salidas   : public/_headers, o con --comprobar un mensaje y código 1 si el archivo no coincide con dist/ o pasa los
 //             topes de Cloudflare (100 reglas y 2.000 caracteres por línea).
@@ -33,6 +34,9 @@ const CABECERAS_FIJAS = [
   ["X-Frame-Options", "DENY"],
   ["Cross-Origin-Opener-Policy", "same-origin"],
 ];
+// Lo que Astro emite en /_astro/ lleva un hash en el nombre: un cambio es una URL nueva y nunca hace falta revalidar.
+const RUTA_INMUTABLE = "/_astro/*";
+const CACHE_INMUTABLE = "public, max-age=31536000, immutable";
 
 /**
  * Calcula el hash que el navegador compara con la CSP: sha256 del texto del elemento, en base64.
@@ -101,13 +105,23 @@ export function armarPolitica(hashes) {
 }
 
 /**
- * Arma el archivo _headers: una regla para todo el sitio con la CSP y las cabeceras fijas.
+ * Arma el archivo _headers: una regla para todo el sitio con la CSP y las cabeceras fijas, y otra que cambia la
+ * revalidación por defecto de Cloudflare por una caché inmutable en los assets con hash.
  * @param {{ scripts: string[], estilos: string[] }} hashes - las fuentes de hash del código en línea.
  * @returns {string} el texto del archivo, con final de línea LF.
  */
 export function generarCabeceras(hashes) {
   const cabeceras = [[NOMBRE_CSP, armarPolitica(hashes)], ...CABECERAS_FIJAS];
-  return [COMENTARIO, "/*", ...cabeceras.map(([nombre, valor]) => `  ${nombre}: ${valor}`), ""].join("\n");
+  return [
+    COMENTARIO,
+    "/*",
+    ...cabeceras.map(([nombre, valor]) => `  ${nombre}: ${valor}`),
+    RUTA_INMUTABLE,
+    // Sin quitar antes la cabecera por defecto, Cloudflare uniría los dos valores con una coma.
+    "  ! Cache-Control",
+    `  Cache-Control: ${CACHE_INMUTABLE}`,
+    "",
+  ].join("\n");
 }
 
 /**

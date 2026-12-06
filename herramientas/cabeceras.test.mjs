@@ -79,6 +79,16 @@ test("el archivo lleva una regla para todo el sitio con la CSP y las cabeceras f
   assert.ok(texto.endsWith("\n"));
 });
 
+test("los assets con hash de /_astro/ quitan la caché por defecto y quedan inmutables, después de la regla general", () => {
+  const lineas = generarCabeceras({ scripts: [], estilos: [] }).split("\n");
+  const regla = lineas.indexOf("/_astro/*");
+  assert.ok(regla > lineas.indexOf("/*"), "la regla de /_astro/ va después de la general");
+  assert.deepEqual(lineas.slice(regla + 1, regla + 3), [
+    "  ! Cache-Control",
+    "  Cache-Control: public, max-age=31536000, immutable",
+  ]);
+});
+
 test("los topes de Cloudflare se detectan: una línea larga y demasiadas reglas", () => {
   assert.deepEqual(problemasDeTopes(generarCabeceras({ scripts: [], estilos: [] })), []);
   const lineaLarga = `/*\n  X-Prueba: ${"a".repeat(MAXIMO_CARACTERES_LINEA)}\n`;
