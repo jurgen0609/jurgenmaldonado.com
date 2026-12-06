@@ -79,9 +79,11 @@ Hechos de la plataforma que pesan en la decisión, leídos en la documentación 
 
 - De las 28 URL del sitemap, 26 responden 301 a su par y 2 (`/` y `/cv/`) cambian de idioma en el mismo lugar: un
   enlace en inglés a la raíz o al CV abre ahora en español, a un clic de su versión en inglés.
-- Si la query no se conserva en el 301, o `_headers` no se suma a la respuesta, se anota aquí con lo medido en el
-  deploy de prueba. Las 301 se comprueban en una cuenta temporal antes del merge, porque la vista previa del PR no
-  aplicó `_headers` ni la 404 en S3a.
+- Medido el 2026-12-06 en un deploy de prueba en una cuenta temporal, porque la vista previa del PR no aplica
+  `_headers` ni la 404 (S3a): las 34 URL de la lista responden como se espera; el 301 conserva la query
+  (`/about/?origen=prueba` va a `/en/about/?origen=prueba`) y lleva todas las cabeceras de `_headers`, CSP y HSTS
+  incluidas, aunque la redirección se aplica antes que los assets. Una ruta inexistente recibe la 404 de su idioma:
+  `/no-existe` la española y `/en/no-existe/x/` la inglesa, con las mismas cabeceras.
 - Los ADR 0009 a 0015 citan las rutas de antes (`/es/proyectos/`, `/cv/` en inglés). No se editan: se leen con el
   mapa de este ADR.
 - El README del sitio pasa a español principal con un resumen en inglés. El de P1 y el de perfil (S4) siguen la misma
