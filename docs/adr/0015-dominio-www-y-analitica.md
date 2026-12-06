@@ -38,10 +38,9 @@ beacon.min.js" integrity=...>`) en el HTML que pasa por el proxy de la zona, y e
   es solo del dominio, aunque alguien enlace la URL de `workers.dev`.
 - **Web Analytics automático en el dominio**, sin snippet en el código: el beacon solo existe donde la zona lo inyecta,
   así que no cuenta las vistas previas ni las cargas de Lighthouse del CI. La CSP (ADR 0005) suma
-  `https://static.cloudflareinsights.com` en `script-src` y `https://cloudflareinsights.com` en `connect-src`. El envío
-  automático va a `/cdn-cgi/rum` del dominio, que ya cubre `'self'`; `https://cloudflareinsights.com` es el destino del
-  beacon cuando no lo inyecta la zona, y se permite para que un cambio de modo no pierda mediciones en silencio. Si el
-  recorrido de CSP sobre el dominio muestra que ese origen no se usa, se puede quitar sin otro cambio.
+  `https://static.cloudflareinsights.com` en `script-src`. El envío automático va a `/cdn-cgi/rum` del dominio, que ya
+  cubre `'self'` en `connect-src`. `https://cloudflareinsights.com`, el destino del beacon cuando se instala como
+  snippet, no se permite: pasar a snippet sería un cambio de decisión, con su propio ADR.
 - **Los cambios de la zona se anotan en `docs/dns.md`** en el mismo PR, como el correo.
 
 ## Alternativas
@@ -67,4 +66,15 @@ beacon.min.js" integrity=...>`) en el HTML que pasa por el proxy de la zona, y e
 - Un hostname nuevo (un subdominio para otro proyecto) se agrega en la zona y en `docs/dns.md`; el HSTS con
   `includeSubDomains` (ADR 0005) lo obliga a tener HTTPS desde el primer día.
 - `herramientas/cabeceras.test.mjs` y `herramientas/prueba-dist.mjs` prueban que el `noindex` alcanza solo a los
-  hosts de `workers.dev` y que la CSP abre a Web Analytics solo el beacon y el envío de mediciones.
+  hosts de `workers.dev` y que la CSP abre a Web Analytics solo el beacon.
+
+## Comprobado en producción (2026-12-06)
+
+Tras el merge de S3b (`688ef07`), sobre `https://jurgenmaldonado.com`:
+
+- **La zona inyecta el beacon en las respuestas del Worker con Custom Domain.** Va antes de `</body>` y depende del
+  User-Agent: `curl` sin agente, o con uno corto, no lo recibe, y un agente de navegador sí. Las 28 páginas son iguales
+  a `dist/` salvo ese script, y las 404 son idénticas.
+- **El beacon envía a `/cdn-cgi/rum` del dominio** (POST con respuesta 204), medido por CDP en `/`, `/es/` y el caso;
+  ninguna petición a `https://cloudflareinsights.com`. Por eso ese origen salió de `connect-src`.
+- Web Analytics registró las visitas de la verificación en el panel.
