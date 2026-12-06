@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { leerGlosario, textoVisible, traduccionesEn } from "./glosario.mjs";
+import { leerGlosario, leerNombresPropios, textoVisible, traduccionesEn } from "./glosario.mjs";
 
 const GLOSARIO = leerGlosario();
 const DECLARADO = JSON.parse(readFileSync(path.join(import.meta.dirname, "glosario.json"), "utf8"));
@@ -64,6 +64,15 @@ test("cada hallazgo dice el término en inglés y trae el texto original con su 
   assert.equal(hallazgo.ingles, "batch");
   assert.equal(hallazgo.encontrada, "Lote");
   assert.equal(hallazgo.contexto, "Se cargó el último Lote del día.");
+});
+
+test("un nombre de página del reporte de P1 se descuenta como página o sin traducir, y en ningún otro lugar", () => {
+  const nombres = leerNombresPropios();
+  const buscar = (html) => traduccionesEn(textoVisible(html), GLOSARIO, nombres).map((hallazgo) => hallazgo.encontrada);
+  assert.deepEqual(buscar("<p>La página Calidad de datos lista las cifras.</p>"), []);
+  assert.deepEqual(buscar('<img alt="Página Calidad de datos del reporte">'), []);
+  assert.deepEqual(buscar('<td class="pagina" translate="no">Calidad de datos</td>'), []);
+  assert.deepEqual(buscar("<p>Calidad de datos declarativa, en la página Calidad de datos.</p>"), ["Calidad de datos"]);
 });
 
 test("las entidades del HTML se resuelven antes de buscar", () => {

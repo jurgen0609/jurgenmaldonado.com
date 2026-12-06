@@ -20,6 +20,10 @@
     { "ingles": "quality gate", "traducciones": ["compuerta de calidad", "compuertas de calidad"] }
   ],
   "seQuedanEnEspanol": ["ingesta", "cifra de control"],
+  "nombresPropios": {
+    "criterio": "Las páginas del reporte de P1 se citan como se llaman. La prueba las descuenta en la forma «página <nombre>» y dentro de un elemento con translate=\"no\".",
+    "paginasDelReporteP1": ["Resumen", "SLA y resolución", "Backlog", "Flujo", "Tiempo en espera", "Calidad de datos"]
+  },
   "revisionManual": [
     {
       "palabra": "indicador",

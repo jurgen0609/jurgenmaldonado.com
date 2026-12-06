@@ -1,8 +1,10 @@
 // Propósito : hace cumplir el glosario del ADR 0016 en el texto en español: busca en el texto visible de cada página
-//             en español de dist/ las traducciones de términos técnicos que se escriben en inglés, fuera del código.
+//             en español de dist/ las traducciones de términos técnicos que se escriben en inglés, fuera del código y
+//             de los nombres propios que declara el glosario.
 // Entradas  : herramientas/glosario.json y las páginas .html de dist/ con lang="es".
-// Salidas   : las funciones leerGlosario, textoVisible, traduccionesEn y traduccionesEnDist; por línea de comandos, una
-//             línea por traducción encontrada, con su página y su contexto. Código 0 sin traducciones, 1 con alguna.
+// Salidas   : las funciones leerGlosario, leerNombresPropios, textoVisible, traduccionesEn y traduccionesEnDist; por
+//             línea de comandos, una línea por traducción encontrada, con su página y su contexto. Código 0 sin
+//             traducciones, 1 con alguna.
 // Ejecución : npm run build y después npm run glosario; solo lee, se puede repetir.
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -14,6 +16,10 @@ const RUTA_GLOSARIO = path.join(RAIZ, "herramientas", "glosario.json");
 const IDIOMA_REVISADO = "es";
 // El código se queda como en P1 (ADR 0012): sus identificadores en español no son prosa.
 const PATRON_BLOQUES_FUERA = /<(script|style|pre|code)\b[^>]*>[\s\S]*?<\/\1>/gi;
+// Un elemento con translate="no" lleva un nombre propio, como el de una página del reporte de P1.
+const PATRON_SIN_TRADUCIR = /<(\w+)\b[^>]*\btranslate="no"[^>]*>[\s\S]*?<\/\1>/gi;
+// La forma en que el texto cita una página del reporte de P1.
+const PREFIJO_PAGINA = "página ";
 // Los atributos que se leen como texto: el alternativo de una imagen, los rótulos y los metadatos.
 const PATRON_ATRIBUTOS_LEIDOS = /\s(?:alt|title|aria-label|content)="([^"]*)"/gi;
 const PATRON_ETIQUETA = /<[^>]+>/g;
@@ -27,8 +33,7 @@ const CARACTERES_CONTEXTO = 40;
  * @returns {{ ingles: string, traduccion: string, patron: RegExp }[]} las traducciones prohibidas.
  */
 export function leerGlosario() {
-  const glosario = JSON.parse(readFileSync(RUTA_GLOSARIO, "utf8"));
-  return glosario.terminos.flatMap((termino) =>
+  return leerArchivoGlosario().terminos.flatMap((termino) =>
     termino.traducciones.map((traduccion) => {
       const cuerpo = normalizar(traduccion)
         .split(/\s+/)
@@ -41,6 +46,24 @@ export function leerGlosario() {
       };
     }),
   );
+}
+
+/**
+ * Arma las formas en que el texto cita un nombre propio del glosario, ya normalizadas: «página <nombre>».
+ * @returns {string[]} las citas que la búsqueda descuenta.
+ */
+export function leerNombresPropios() {
+  const { paginasDelReporteP1 } = leerArchivoGlosario().nombresPropios;
+  return paginasDelReporteP1.map((nombre) => normalizar(`${PREFIJO_PAGINA}${nombre}`));
+}
+
+/**
+ * Lee el archivo del glosario.
+ * @returns {{ terminos: { ingles: string, traducciones: string[] }[],
+ *   nombresPropios: { paginasDelReporteP1: string[] } }} el glosario de herramientas/glosario.json.
+ */
+function leerArchivoGlosario() {
+  return JSON.parse(readFileSync(RUTA_GLOSARIO, "utf8"));
 }
 
 /**
@@ -58,7 +81,7 @@ function normalizar(texto) {
  * @returns {string} el texto visible, con las entidades resueltas.
  */
 export function textoVisible(html) {
-  const sinCodigo = html.replace(PATRON_BLOQUES_FUERA, " ");
+  const sinCodigo = html.replace(PATRON_BLOQUES_FUERA, " ").replace(PATRON_SIN_TRADUCIR, " ");
   const atributos = [...sinCodigo.matchAll(PATRON_ATRIBUTOS_LEIDOS)].map((coincidencia) => coincidencia[1]);
   const cuerpo = sinCodigo.replace(PATRON_ETIQUETA, " ");
   return [cuerpo, ...atributos]
@@ -76,10 +99,15 @@ export function textoVisible(html) {
  * Busca las traducciones prohibidas en un texto.
  * @param {string} texto - el texto en español.
  * @param {{ ingles: string, traduccion: string, patron: RegExp }[]} glosario - lo que devuelve leerGlosario.
+ * @param {string[]} [nombresPropios] - lo que devuelve leerNombresPropios: se tapan antes de buscar.
  * @returns {{ ingles: string, encontrada: string, contexto: string }[]} cada traducción, con su contexto.
  */
-export function traduccionesEn(texto, glosario) {
-  const normalizado = normalizar(texto);
+export function traduccionesEn(texto, glosario, nombresPropios = []) {
+  // Se tapan con espacios del mismo largo, para que el contexto siga alineado con el texto original.
+  const normalizado = nombresPropios.reduce(
+    (parcial, nombre) => parcial.replaceAll(nombre, " ".repeat(nombre.length)),
+    normalizar(texto),
+  );
   return glosario.flatMap(({ ingles, patron }) =>
     [...normalizado.matchAll(patron)].map((coincidencia) => {
       const desde = Math.max(0, coincidencia.index - CARACTERES_CONTEXTO);
@@ -99,6 +127,7 @@ export function traduccionesEn(texto, glosario) {
  */
 export function traduccionesEnDist() {
   const glosario = leerGlosario();
+  const nombresPropios = leerNombresPropios();
   return readdirSync(DIST, { recursive: true })
     .filter((archivo) => archivo.endsWith(".html"))
     .sort()
@@ -107,7 +136,7 @@ export function traduccionesEnDist() {
       if (!html.includes(`<html lang="${IDIOMA_REVISADO}"`)) {
         return [];
       }
-      return traduccionesEn(textoVisible(html), glosario).map((hallazgo) => ({ archivo, ...hallazgo }));
+      return traduccionesEn(textoVisible(html), glosario, nombresPropios).map((hallazgo) => ({ archivo, ...hallazgo }));
     });
 }
 
