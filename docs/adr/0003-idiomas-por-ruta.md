@@ -1,6 +1,6 @@
 # ADR 0003: idiomas por ruta, inglés en la raíz y español en /es/
 
-- Estado: aceptada
+- Estado: reemplazada por [ADR 0016](0016-espanol-en-la-raiz.md)
 - Fecha: 2026-12-04
 - Tramo: S1, esqueleto del sitio
 

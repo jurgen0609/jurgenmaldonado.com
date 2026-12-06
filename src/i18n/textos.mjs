@@ -1,19 +1,21 @@
 // Propósito : reúne los textos de interfaz del sitio por idioma, las rutas de cada página en los dos idiomas
 //             y los enlaces externos.
 // Entradas  : ninguna.
-// Salidas   : las constantes IDIOMAS, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
+// Salidas   : las constantes IDIOMAS, IDIOMA_PREDETERMINADO, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
 //             ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto, rutasDeCapacidad y textosDe.
 
-export const IDIOMAS = ["en", "es"];
+export const IDIOMAS = ["es", "en"];
+// El idioma de la raíz, sin prefijo, y el de x-default; el inglés vive en /en/ (ADR 0016).
+export const IDIOMA_PREDETERMINADO = "es";
 
 /** @type {Record<string, string>} */
-export const RUTAS_INICIO = { en: "/", es: "/es/" };
+export const RUTAS_INICIO = { en: "/en/", es: "/" };
 
 // El id de P1 en la colección proyectos: el nombre de su archivo y de su repo.
 export const PROYECTO_P1 = "itsm-analytics-e2e";
 
 // Carpeta de las páginas de proyecto en cada idioma; cada proyecto suma su id (ADR 0008).
-const CARPETAS_PROYECTOS = { en: "/projects/", es: "/es/proyectos/" };
+const CARPETAS_PROYECTOS = { en: "/en/projects/", es: "/proyectos/" };
 
 /**
  * Devuelve la ruta de la página de un proyecto en cada idioma.
@@ -25,7 +27,7 @@ export function rutasDeProyecto(id) {
 }
 
 // Carpeta de las páginas por capacidad en cada idioma: se traduce la carpeta y no el id (ADR 0010).
-const CARPETAS_CAPACIDADES = { en: "/capabilities/", es: "/es/capacidades/" };
+const CARPETAS_CAPACIDADES = { en: "/en/capabilities/", es: "/capacidades/" };
 
 /**
  * Devuelve la ruta de la página de una capacidad en cada idioma.
@@ -38,11 +40,11 @@ export function rutasDeCapacidad(id) {
 
 // Las páginas sueltas de S2d (ADR 0011): en español la carpeta es el slug y se traduce.
 /** @type {Record<string, string>} */
-export const RUTAS_SOBRE_MI = { en: "/about/", es: "/es/sobre-mi/" };
+export const RUTAS_SOBRE_MI = { en: "/en/about/", es: "/sobre-mi/" };
 /** @type {Record<string, string>} */
-export const RUTAS_COMO_TRABAJO = { en: "/how-i-work/", es: "/es/como-trabajo/" };
+export const RUTAS_COMO_TRABAJO = { en: "/en/how-i-work/", es: "/como-trabajo/" };
 /** @type {Record<string, string>} */
-export const RUTAS_CV = { en: "/cv/", es: "/es/cv/" };
+export const RUTAS_CV = { en: "/en/cv/", es: "/cv/" };
 // El PDF del CV en cada idioma, que genera herramientas/cv-pdf.mjs en public/.
 export const NOMBRE_PDF_CV = "jurgen-maldonado-cv.pdf";
 /** @type {Record<string, string>} */
@@ -75,7 +77,7 @@ export const TEXTOS = {
   en: {
     tituloPagina: "Jurgen Maldonado: BI and data engineer",
     descripcion:
-      "BI and data engineer in Lima, Peru. Pipelines, warehouses and Power BI reports, from the source system to the dashboard, with a proof at every stage.",
+      "BI and data engineer in Lima, Peru. Data Engineering, Data Quality, Data Modeling and BI & Visualization, with a proof at every stage.",
     saltarAlContenido: "Skip to content",
     nombreOtroIdioma: "Español",
     etiquetaOtroIdioma: "Ver esta página en español",
@@ -98,7 +100,7 @@ export const TEXTOS = {
   es: {
     tituloPagina: "Jurgen Maldonado: ingeniero de BI y datos",
     descripcion:
-      "Ingeniero de BI y datos en Lima, Perú. Pipelines, almacenes de datos y reportes de Power BI, del sistema de origen al tablero, con una prueba en cada etapa.",
+      "Ingeniero de BI y datos en Lima, Perú. Data Engineering, Data Quality, Data Modeling y BI & Visualization, con una prueba en cada etapa.",
     saltarAlContenido: "Saltar al contenido",
     nombreOtroIdioma: "English",
     etiquetaOtroIdioma: "View this page in English",

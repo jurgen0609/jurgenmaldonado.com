@@ -1,0 +1,57 @@
+{
+  "descripcion": "Términos técnicos que el texto en español escribe en inglés, con las traducciones que la prueba del glosario rechaza (ADR 0016). La comparación ignora mayúsculas y tildes.",
+  "terminos": [
+    { "ingles": "dashboard", "traducciones": ["tablero", "tableros"] },
+    {
+      "ingles": "data warehouse, warehouse",
+      "traducciones": [
+        "almacén de datos",
+        "almacenes de datos",
+        "almacén",
+        "almacenes",
+        "bodega de datos",
+        "bodegas de datos"
+      ]
+    },
+    { "ingles": "batch", "traducciones": ["lote", "lotes"] },
+    { "ingles": "watermark", "traducciones": ["marca de agua", "marcas de agua"] },
+    { "ingles": "quarantine", "traducciones": ["cuarentena", "cuarentenas"] },
+    {
+      "ingles": "data quality",
+      "traducciones": ["calidad de datos", "calidad de los datos", "calidad del dato", "calidad de dato"]
+    },
+    {
+      "ingles": "data modeling, dimensional modeling",
+      "traducciones": ["modelado", "modelados", "modelamiento"]
+    },
+    { "ingles": "quality gate", "traducciones": ["compuerta de calidad", "compuertas de calidad"] },
+    { "ingles": "data engineering", "traducciones": ["ingeniería de datos"] },
+    { "ingles": "semantic model", "traducciones": ["modelo semántico", "modelos semánticos"] },
+    { "ingles": "reporting", "traducciones": ["reportería", "reporterías"] },
+    { "ingles": "lineage", "traducciones": ["linaje", "linajes"] },
+    { "ingles": "orchestrator", "traducciones": ["orquestador", "orquestadores"] }
+  ],
+  "seQuedanEnEspanol": ["ingesta", "cifra de control"],
+  "nombresPropios": {
+    "criterio": "Las páginas del reporte de P1 se citan como se llaman. La prueba las descuenta en la forma «página <nombre>» y dentro de un elemento con translate=\"no\".",
+    "paginasDelReporteP1": ["Resumen", "SLA y resolución", "Backlog", "Flujo", "Tiempo en espera", "Calidad de datos"]
+  },
+  "revisionManual": [
+    {
+      "palabra": "indicador",
+      "criterio": "pasa a KPI solo cuando nombra un KPI; depende del sentido, así que no entra a la prueba"
+    },
+    {
+      "palabra": "esquema",
+      "criterio": "pasa a schema cuando nombra la estructura de datos (schema contract, star schema), no un plan o un dibujo"
+    },
+    {
+      "palabra": "medida",
+      "criterio": "pasa a measure cuando es una medida de un modelo (DAX measures); «a medida que» se queda"
+    },
+    {
+      "palabra": "consulta",
+      "criterio": "pasa a query cuando es una consulta a una base o a un modelo, no una consultoría o una pregunta"
+    }
+  ]
+}

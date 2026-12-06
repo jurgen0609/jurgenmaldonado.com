@@ -1,4 +1,4 @@
-// Propósito : configura el build estático del sitio, sus idiomas por ruta (EN en /, ES en /es/), las fuentes
+// Propósito : configura el build estático del sitio, sus idiomas por ruta (ES en /, EN en /en/), las fuentes
 //             alojadas en el propio sitio, el Markdown de los artículos (marcadores de cifras y resaltado del código) y
 //             el ajuste de la salida para Cloudflare.
 // Entradas  : los woff2 latinos de @fontsource-variable en node_modules; el plugin de marcadores y el tema de
@@ -75,9 +75,9 @@ export default defineConfig({
   // La 404 de cada idioma queda donde Cloudflare la busca (ADR 0014).
   integrations: [salidaDelSitio()],
   i18n: {
-    locales: ["en", "es"],
-    defaultLocale: "en",
-    // El inglés, idioma principal, vive en la raíz sin prefijo; el español, en /es/.
+    locales: ["es", "en"],
+    defaultLocale: "es",
+    // El español, idioma principal, vive en la raíz sin prefijo; el inglés, en /en/ (ADR 0016).
     routing: { prefixDefaultLocale: false },
   },
   // Los artículos (ADR 0012): las cifras de P1 se resuelven en el build y el código se resalta con los tokens, sin JS.

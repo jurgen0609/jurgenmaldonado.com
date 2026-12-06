@@ -1,0 +1,16 @@
+# Redirecciones permanentes de las URL anteriores al ADR 0016: el español pasó de /es/ a la raíz y el inglés a /en/.
+# Las prueba herramientas/redirecciones.test.mjs con las URL de herramientas/urls-anteriores.json. Sin código,
+# Cloudflare responde 302: cada regla lleva el 301 escrito. Gana la primera regla que coincide, y las estáticas van
+# antes que las de splat.
+/es / 301
+/es/ / 301
+/about /en/about/ 301
+/about/ /en/about/ 301
+/how-i-work /en/how-i-work/ 301
+/how-i-work/ /en/how-i-work/ 301
+/writing /en/writing/ 301
+/writing/ /en/writing/ 301
+/es/* /:splat 301
+/writing/* /en/writing/:splat 301
+/projects/* /en/projects/:splat 301
+/capabilities/* /en/capabilities/:splat 301

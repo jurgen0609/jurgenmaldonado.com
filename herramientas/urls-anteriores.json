@@ -1,0 +1,89 @@
+{
+  "fuente": "sitemap.xml de https://jurgenmaldonado.com en el commit 161c907, leído el 2026-12-06 (ADR 0016)",
+  "sitemap": [
+    { "anterior": "/", "nueva": "/", "idioma": "es" },
+    { "anterior": "/about/", "nueva": "/en/about/", "idioma": "en" },
+    {
+      "anterior": "/capabilities/data-engineering/",
+      "nueva": "/en/capabilities/data-engineering/",
+      "idioma": "en"
+    },
+    { "anterior": "/capabilities/data-modeling/", "nueva": "/en/capabilities/data-modeling/", "idioma": "en" },
+    { "anterior": "/capabilities/data-quality/", "nueva": "/en/capabilities/data-quality/", "idioma": "en" },
+    { "anterior": "/capabilities/dataops/", "nueva": "/en/capabilities/dataops/", "idioma": "en" },
+    { "anterior": "/cv/", "nueva": "/cv/", "idioma": "es" },
+    { "anterior": "/es/", "nueva": "/", "idioma": "es" },
+    { "anterior": "/es/articulos/", "nueva": "/articulos/", "idioma": "es" },
+    {
+      "anterior": "/es/articulos/control-figures-before-building/",
+      "nueva": "/articulos/control-figures-before-building/",
+      "idioma": "es"
+    },
+    {
+      "anterior": "/es/articulos/one-go-no-go-verdict/",
+      "nueva": "/articulos/one-go-no-go-verdict/",
+      "idioma": "es"
+    },
+    {
+      "anterior": "/es/articulos/quality-rules-as-data/",
+      "nueva": "/articulos/quality-rules-as-data/",
+      "idioma": "es"
+    },
+    {
+      "anterior": "/es/articulos/raw-versioned-by-business-hash/",
+      "nueva": "/articulos/raw-versioned-by-business-hash/",
+      "idioma": "es"
+    },
+    {
+      "anterior": "/es/capacidades/data-engineering/",
+      "nueva": "/capacidades/data-engineering/",
+      "idioma": "es"
+    },
+    { "anterior": "/es/capacidades/data-modeling/", "nueva": "/capacidades/data-modeling/", "idioma": "es" },
+    { "anterior": "/es/capacidades/data-quality/", "nueva": "/capacidades/data-quality/", "idioma": "es" },
+    { "anterior": "/es/capacidades/dataops/", "nueva": "/capacidades/dataops/", "idioma": "es" },
+    { "anterior": "/es/como-trabajo/", "nueva": "/como-trabajo/", "idioma": "es" },
+    { "anterior": "/es/cv/", "nueva": "/cv/", "idioma": "es" },
+    {
+      "anterior": "/es/proyectos/itsm-analytics-e2e/",
+      "nueva": "/proyectos/itsm-analytics-e2e/",
+      "idioma": "es"
+    },
+    { "anterior": "/es/sobre-mi/", "nueva": "/sobre-mi/", "idioma": "es" },
+    { "anterior": "/how-i-work/", "nueva": "/en/how-i-work/", "idioma": "en" },
+    {
+      "anterior": "/projects/itsm-analytics-e2e/",
+      "nueva": "/en/projects/itsm-analytics-e2e/",
+      "idioma": "en"
+    },
+    { "anterior": "/writing/", "nueva": "/en/writing/", "idioma": "en" },
+    {
+      "anterior": "/writing/control-figures-before-building/",
+      "nueva": "/en/writing/control-figures-before-building/",
+      "idioma": "en"
+    },
+    {
+      "anterior": "/writing/one-go-no-go-verdict/",
+      "nueva": "/en/writing/one-go-no-go-verdict/",
+      "idioma": "en"
+    },
+    {
+      "anterior": "/writing/quality-rules-as-data/",
+      "nueva": "/en/writing/quality-rules-as-data/",
+      "idioma": "en"
+    },
+    {
+      "anterior": "/writing/raw-versioned-by-business-hash/",
+      "nueva": "/en/writing/raw-versioned-by-business-hash/",
+      "idioma": "en"
+    }
+  ],
+  "fueraDelSitemap": [
+    { "anterior": "/es", "nueva": "/", "idioma": "es" },
+    { "anterior": "/about", "nueva": "/en/about/", "idioma": "en" },
+    { "anterior": "/how-i-work", "nueva": "/en/how-i-work/", "idioma": "en" },
+    { "anterior": "/writing", "nueva": "/en/writing/", "idioma": "en" },
+    { "anterior": "/cv/jurgen-maldonado-cv.pdf", "nueva": "/cv/jurgen-maldonado-cv.pdf", "idioma": "es" },
+    { "anterior": "/es/cv/jurgen-maldonado-cv.pdf", "nueva": "/cv/jurgen-maldonado-cv.pdf", "idioma": "es" }
+  ]
+}

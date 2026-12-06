@@ -6,7 +6,7 @@
   "compatibility_date": "2026-11-18",
   "assets": {
     "directory": "./dist",
-    // Una ruta inexistente recibe el 404.html más cercano subiendo carpetas: /es/... la española (ADR 0014).
+    // Una ruta inexistente recibe el 404.html más cercano subiendo carpetas: /en/... la inglesa (ADR 0014 y 0016).
     "not_found_handling": "404-page",
   },
   // El dominio propio: el deploy crea su registro DNS y su certificado. www no va aquí: lo redirige una Redirect

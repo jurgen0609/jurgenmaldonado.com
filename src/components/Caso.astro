@@ -106,7 +106,10 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
           {caso.preguntas.filas.map((fila) => (
             <tr>
               <td>{fila.pregunta}</td>
-              <td class="pagina">{fila.pagina}</td>
+              {/* El nombre de la página es el del reporte de P1: un nombre propio, que el glosario no traduce. */}
+              <td class="pagina" translate="no">
+                {fila.pagina}
+              </td>
             </tr>
           ))}
         </tbody>

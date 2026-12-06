@@ -15,7 +15,7 @@ import {
 import { ENLACES } from "../src/i18n/textos.mjs";
 
 const SITIO = "https://ejemplo.test/";
-const SITIO_ES = "https://ejemplo.test/es/";
+const SITIO_EN = "https://ejemplo.test/en/";
 const ID_PERSONA = "https://ejemplo.test/#persona";
 
 test("la referencia a la persona tiene el mismo @id desde el inicio de cualquier idioma", () => {
@@ -25,17 +25,17 @@ test("la referencia a la persona tiene el mismo @id desde el inicio de cualquier
     name: NOMBRE_PERSONA,
     url: SITIO,
   });
-  assert.equal(referenciaPersona(SITIO_ES)["@id"], ID_PERSONA);
-  assert.equal(referenciaPersona(SITIO_ES).url, SITIO_ES);
+  assert.equal(referenciaPersona(SITIO_EN)["@id"], ID_PERSONA);
+  assert.equal(referenciaPersona(SITIO_EN).url, SITIO_EN);
 });
 
 test("el inicio publica el sitio, editado por la persona, y la persona completa en su idioma", () => {
-  const datos = JSON.parse(datosEstructuradosDelInicio({ idioma: "es", sitio: SITIO_ES }));
+  const datos = JSON.parse(datosEstructuradosDelInicio({ idioma: "es", sitio: SITIO }));
   const [sitio, persona] = datos["@graph"];
   assert.equal(sitio["@type"], "WebSite");
   assert.equal(sitio["@id"], "https://ejemplo.test/#sitio");
   assert.equal(sitio.url, SITIO);
-  assert.deepEqual(sitio.inLanguage, ["en", "es"]);
+  assert.deepEqual(sitio.inLanguage, ["es", "en"]);
   assert.deepEqual(sitio.publisher, { "@id": ID_PERSONA });
   assert.equal(persona["@id"], ID_PERSONA);
   assert.equal(persona.jobTitle, "Ingeniero de BI y datos");

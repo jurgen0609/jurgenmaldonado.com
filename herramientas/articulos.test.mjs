@@ -196,7 +196,7 @@ test("la vista arma los pares en orden y exige los dos idiomas", () => {
     ["a", "b"],
   );
   assert.equal(articulos[0].entrada.id, "a/es");
-  assert.deepEqual(articulos[0].rutas, { en: "/writing/a/", es: "/es/articulos/a/" });
+  assert.deepEqual(articulos[0].rutas, { en: "/en/writing/a/", es: "/articulos/a/" });
   assert.throws(() => armarArticulos([entrada("a/en", 1)], "en"), /le falta es\.md/);
   assert.throws(() => armarArticulos([...entradas, entrada("c/en", 1), entrada("c/es", 1)], "en"), /comparten orden/);
   assert.throws(() => armarArticulos([entrada("a/pt", 1)], "en"), /Artículo inválido/);
@@ -218,8 +218,8 @@ test("los vecinos de un artículo son el anterior y el siguiente de la lista", (
 
 test("las rutas de un artículo traducen la carpeta y conservan el slug", () => {
   assert.deepEqual(rutasDeArticulo("one-go-no-go-verdict"), {
-    en: "/writing/one-go-no-go-verdict/",
-    es: "/es/articulos/one-go-no-go-verdict/",
+    en: "/en/writing/one-go-no-go-verdict/",
+    es: "/articulos/one-go-no-go-verdict/",
   });
 });
 

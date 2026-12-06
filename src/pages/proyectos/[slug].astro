@@ -1,7 +1,7 @@
 ---
-// Propósito : publica en inglés la página de cada proyecto de la colección proyectos.
+// Propósito : publica en español la página de cada proyecto de la colección proyectos.
 // Entradas  : la colección proyectos; las rutas de src/i18n/textos.mjs.
-// Salidas   : dist/projects/<id>/index.html, una página por proyecto.
+// Salidas   : dist/proyectos/<id>/index.html, una página por proyecto.
 
 import { getCollection } from "astro:content";
 
@@ -15,9 +15,9 @@ export async function getStaticPaths() {
 }
 
 const { proyecto } = Astro.props;
-const textos = proyecto.data.en;
+const textos = proyecto.data.es;
 ---
 
-<Base idioma="en" rutas={rutasDeProyecto(proyecto.id)} titulo={textos.tituloPagina} descripcion={textos.descripcion}>
-  <Caso idioma="en" id={proyecto.id} />
+<Base idioma="es" rutas={rutasDeProyecto(proyecto.id)} titulo={textos.tituloPagina} descripcion={textos.descripcion}>
+  <Caso idioma="es" id={proyecto.id} />
 </Base>

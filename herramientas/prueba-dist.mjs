@@ -7,7 +7,7 @@
 //             a un repo que no sea público; que toda página atribuya los datos de P1 y quepa en el presupuesto de
 //             JavaScript, que traiga en la cabecera Sobre mí y el CV, en su pie el correo, los perfiles y el CV en
 //             PDF, y en línea el opt-in de la transición entre páginas, y que cada página tenga su par en el otro
-//             idioma, enlazado con hreflang; que cada artículo esté en los dos idiomas y en su índice, en orden, con
+//             idioma, enlazado con hreflang, con el español en la raíz y en x-default; que cada artículo esté en los dos idiomas y en su índice, en orden, con
 //             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado; y que
 //             haya una página por capacidad con dos fuentes y ninguna más, con su nombre, sus bloques por proyecto,
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
@@ -16,11 +16,13 @@
 //             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio y Sobre mí
 //             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
-//             _headers saque del índice solo los hosts de workers.dev.
-// Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, sitemap.xml y robots.txt de dist/, con los
-//             scripts que referencian; src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json,
-//             src/content/proyectos/*.json, src/content/cv.json, src/content/metodo.json y las carpetas de
-//             src/content/articulos.
+//             _headers saque del índice solo los hosts de workers.dev; y que cada URL anterior al ADR 0016 llegue
+//             a una página de dist/ en su idioma, con _redirects publicado; y que ninguna página en español traduzca
+//             un término técnico del glosario.
+// Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, _redirects, sitemap.xml y robots.txt de dist/,
+//             con los scripts que referencian; herramientas/urls-anteriores.json y glosario.json; src/datos/stack.json,
+//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
+//             src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -48,13 +50,15 @@ import {
   rutasDeProyecto,
 } from "../src/i18n/textos.mjs";
 import { codigoEnLinea, fuenteDeHash } from "./cabeceras.mjs";
+import { traduccionesEnDist } from "./glosario.mjs";
+import { leerUrlsAnteriores, RUTA_REDIRECCIONES } from "./redirecciones.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
-const PAGINAS = { en: "index.html", es: path.join("es", "index.html") };
+const PAGINAS = { en: path.join("en", "index.html"), es: "index.html" };
 const CASOS = {
-  en: path.join("projects", PROYECTO_P1, "index.html"),
-  es: path.join("es", "proyectos", PROYECTO_P1, "index.html"),
+  en: path.join("en", "projects", PROYECTO_P1, "index.html"),
+  es: path.join("proyectos", PROYECTO_P1, "index.html"),
 };
 // Presupuesto de docs/marca.md: 30 kB de JavaScript comprimido por página.
 const PRESUPUESTO_JS_BYTES = 30 * 1024;
@@ -74,8 +78,8 @@ const PROYECTO = PROYECTOS.find((proyecto) => proyecto.id === PROYECTO_P1);
 const CAPACIDADES = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "capacidades.json"), "utf8"));
 // Lo que se lee como autocalificación (ADR 0010): un medidor, una barra de progreso o estrellas.
 const PATRON_AUTOCALIFICACION = /<meter[\s>]|<progress[\s>]|role="(?:progressbar|meter|slider)"|[★☆]/;
-// Un enlace a la página de un proyecto con un ancla: /projects/<id>/#<ancla> o /es/proyectos/<id>/#<ancla>.
-const PATRON_ENLACE_AL_CASO = /href="((?:\/es\/proyectos|\/projects)\/([\w-]+)\/)#([\w-]+)"/g;
+// Un enlace a la página de un proyecto con un ancla: /proyectos/<id>/#<ancla> o /en/projects/<id>/#<ancla>.
+const PATRON_ENLACE_AL_CASO = /href="((?:\/proyectos|\/en\/projects)\/([\w-]+)\/)#([\w-]+)"/g;
 
 /**
  * Lee una página del sitio construido.
@@ -342,6 +346,14 @@ test("cada página tiene su par en el otro idioma y las dos se enlazan con los m
     const alternas = alternasDe(leerPagina(archivo));
     assert.deepEqual(Object.keys(alternas).sort(), ["en", "es", "x-default"], `hreflang incompletos en ${archivo}`);
     assert.ok(Object.values(alternas).map(archivoDeUrl).includes(archivo), `${archivo} no está entre sus alternas`);
+    // El español es el idioma por defecto, en la raíz, y el inglés vive en /en/ (ADR 0016).
+    assert.equal(alternas["x-default"], alternas.es, `x-default no apunta al español en ${archivo}`);
+    assert.match(new URL(alternas.en).pathname, /^\/en\//, `la página en inglés de ${archivo} no está en /en/`);
+    assert.doesNotMatch(
+      new URL(alternas.es).pathname,
+      /^\/(en|es)\//,
+      `la página en español de ${archivo} tiene prefijo`,
+    );
     for (const idioma of ["en", "es"]) {
       const par = archivoDeUrl(alternas[idioma]);
       assert.deepEqual(alternasDe(leerPagina(par)), alternas, `${par} no enlaza igual que ${archivo}`);
@@ -352,8 +364,8 @@ test("cada página tiene su par en el otro idioma y las dos se enlazan con los m
 // Las páginas de S2d (ADR 0011): Sobre mí y el CV salen de la misma fuente.
 const CV = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "cv.json"), "utf8"));
 const IDS_DE_EMPLEO = CV.comun.experiencia.map((empleo) => empleo.id);
-const SOBRE_MI = { en: path.join("about", "index.html"), es: path.join("es", "sobre-mi", "index.html") };
-const PAGINAS_CV = { en: path.join("cv", "index.html"), es: path.join("es", "cv", "index.html") };
+const SOBRE_MI = { en: path.join("en", "about", "index.html"), es: path.join("sobre-mi", "index.html") };
+const PAGINAS_CV = { en: path.join("en", "cv", "index.html"), es: path.join("cv", "index.html") };
 
 for (const archivo of Object.values(SOBRE_MI)) {
   test(`${archivo} trae a los mismos empleadores que el CV, en el mismo orden`, () => {
@@ -374,7 +386,7 @@ for (const archivo of Object.values(PAGINAS_CV)) {
 
 // How I work (ADR 0011): los 5 pasos con su prueba, y los toolkits como producto, sin enlace a su código.
 const METODO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "metodo.json"), "utf8"));
-const COMO_TRABAJO = { en: path.join("how-i-work", "index.html"), es: path.join("es", "como-trabajo", "index.html") };
+const COMO_TRABAJO = { en: path.join("en", "how-i-work", "index.html"), es: path.join("como-trabajo", "index.html") };
 // Los únicos repos públicos que el sitio puede enlazar; cualquier otro, como los de sistema/, es privado.
 const REPOS_PUBLICOS = new Set([PROYECTO_P1, "jurgenmaldonado.com"]);
 
@@ -597,8 +609,8 @@ test("cada página trae en el pie el índice de artículos de su idioma", () => 
 
 // Las páginas por capacidad (ADR 0010 y 0013): la vista esperada se arma con la evidencia de los proyectos y la
 // capacidad de cada artículo, leída de su frontmatter.
-const CARPETAS_CAPACIDADES = { en: "capabilities", es: path.join("es", "capacidades") };
-const RUTAS_VOLVER = { en: "/#capacidades", es: "/es/#capacidades" };
+const CARPETAS_CAPACIDADES = { en: path.join("en", "capabilities"), es: "capacidades" };
+const RUTAS_VOLVER = { en: "/en/#capacidades", es: "/#capacidades" };
 
 /**
  * Arma la vista por capacidad que el sitio tiene que publicar en un idioma, con sus artículos.
@@ -752,7 +764,7 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
 }
 
 // Las páginas de dirección inexistente (ADR 0014): una por idioma, en el archivo donde Cloudflare la busca.
-const PAGINAS_DE_ERROR = { en: "404.html", es: "es/404.html" };
+const PAGINAS_DE_ERROR = { en: "en/404.html", es: "404.html" };
 
 for (const [idioma, archivo] of Object.entries(PAGINAS_DE_ERROR)) {
   test(`${archivo} está en su idioma, fuera de los buscadores y con los caminos de vuelta`, () => {
@@ -769,7 +781,45 @@ for (const [idioma, archivo] of Object.entries(PAGINAS_DE_ERROR)) {
 }
 
 test("ninguna 404 de idioma queda como carpeta en dist", () => {
-  assert.ok(!existsSync(path.join(DIST, "es", "404")), "dist/es/404/ existe: la integración de salida no corrió");
+  assert.ok(!existsSync(path.join(DIST, "en", "404")), "dist/en/404/ existe: la integración de salida no corrió");
+});
+
+// Las redirecciones de las URL anteriores (ADR 0016): cada destino se sirve en su idioma y _redirects llega a dist/.
+const { sitemap: URLS_DEL_SITEMAP, fueraDelSitemap: URLS_FUERA_DEL_SITEMAP } = leerUrlsAnteriores();
+
+/**
+ * Devuelve el archivo de dist/ que sirve una ruta: el index.html de su carpeta, o el archivo si tiene extensión.
+ * @param {string} ruta - la ruta del sitio, como /en/about/.
+ * @returns {string} la ruta del archivo, relativa a dist/.
+ */
+function archivoDeRuta(ruta) {
+  const partes = ruta.split("/").filter(Boolean);
+  return path.extname(ruta) ? path.join(...partes) : path.join(...partes, "index.html");
+}
+
+test("cada URL anterior llega a una página de dist/ en su idioma, y ninguna redirigida sigue publicada", () => {
+  for (const url of [...URLS_DEL_SITEMAP, ...URLS_FUERA_DEL_SITEMAP]) {
+    const archivo = archivoDeRuta(url.nueva);
+    assert.ok(existsSync(path.join(DIST, archivo)), `falta ${url.nueva} en dist`);
+    if (archivo.endsWith(".html")) {
+      assert.equal(idiomaDe(leerPagina(archivo)), url.idioma, `${url.nueva} no está en ${url.idioma}`);
+    }
+    if (url.anterior !== url.nueva) {
+      assert.ok(!existsSync(path.join(DIST, archivoDeRuta(url.anterior))), `${url.anterior} sigue en dist`);
+    }
+  }
+});
+
+test("_redirects llega a dist/ igual que en public/", () => {
+  assert.equal(readFileSync(path.join(DIST, "_redirects"), "utf8"), readFileSync(RUTA_REDIRECCIONES, "utf8"));
+});
+
+// El glosario (ADR 0016): el texto en español escribe en inglés los términos técnicos, fuera del código.
+test("ninguna página en español traduce un término técnico del glosario", () => {
+  const hallazgos = traduccionesEnDist().map(
+    ({ archivo, ingles, encontrada }) => `${archivo}: «${encontrada}» se escribe ${ingles}`,
+  );
+  assert.deepEqual(hallazgos, [], `traducciones del glosario en dist (npm run glosario las lista con su contexto)`);
 });
 
 // El sitemap y robots.txt (ADR 0014): el sitemap repite la canónica y los pares de idioma que declara cada página.

@@ -1,7 +1,7 @@
 ---
-// Propósito : publica el inicio en inglés, idioma principal del sitio, en la raíz, con los datos estructurados del
-//             sitio y de la persona (ADR 0014).
-// Entradas  : el contenido en inglés de la colección inicio, los textos de src/i18n/textos.mjs y la persona de
+// Propósito : publica el inicio en español, idioma principal del sitio, en la raíz, con los datos estructurados del sitio y de la persona
+//             (ADR 0014).
+// Entradas  : el contenido en español de la colección inicio, los textos de src/i18n/textos.mjs y la persona de
 //             src/i18n/persona.mjs.
 // Salidas   : dist/index.html.
 
@@ -10,10 +10,10 @@ import Inicio from "../components/Inicio.astro";
 import { datosEstructuradosDelInicio } from "../i18n/persona.mjs";
 import { RUTAS_INICIO } from "../i18n/textos.mjs";
 
-const datos = datosEstructuradosDelInicio({ idioma: "en", sitio: new URL(RUTAS_INICIO.en, Astro.site).href });
+const datos = datosEstructuradosDelInicio({ idioma: "es", sitio: new URL(RUTAS_INICIO.es, Astro.site).href });
 ---
 
-<Base idioma="en" rutas={RUTAS_INICIO}>
+<Base idioma="es" rutas={RUTAS_INICIO}>
   <script type="application/ld+json" slot="cabeza" is:inline set:html={datos} />
-  <Inicio idioma="en" />
+  <Inicio idioma="es" />
 </Base>

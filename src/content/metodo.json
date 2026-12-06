@@ -139,11 +139,11 @@
           "produce": "La capa de estilo de cada gate: OK o FALLA por archivo."
         },
         {
-          "descripcion": "Reportes de Power BI como código (PBIP, PBIR y TMDL): medidas DAX, páginas del reporte y un linter estático del reporte.",
+          "descripcion": "Reportes de Power BI como código (PBIP, PBIR y TMDL): DAX measures, páginas del reporte y un linter estático del reporte.",
           "produce": "El resultado de pbir-lint en el reporte del gate del proyecto 1."
         },
         {
-          "descripcion": "Genera como SVG la cabecera, la fila de filtros y el pie de un tablero desde un tema y un spec, más la grilla para los visuales.",
+          "descripcion": "Genera como SVG la cabecera, la fila de filtros y el pie de un dashboard desde un tema y un spec, más la grilla para los visuales.",
           "produce": "El marco de las páginas del reporte del proyecto 1."
         },
         {

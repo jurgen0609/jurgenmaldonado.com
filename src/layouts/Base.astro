@@ -18,6 +18,7 @@ import { NOMBRE_PERSONA } from "../i18n/persona.mjs";
 import {
   ANCLAS,
   ENLACES,
+  IDIOMA_PREDETERMINADO,
   IDIOMAS,
   LOCALES_OG,
   MEDIDAS_OG,
@@ -105,7 +106,7 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
         {IDIOMAS.map((codigo) => (
           <link rel="alternate" hreflang={codigo} href={urlPorIdioma[codigo]} />
         ))}
-        <link rel="alternate" hreflang="x-default" href={urlPorIdioma.en} />
+        <link rel="alternate" hreflang="x-default" href={urlPorIdioma[IDIOMA_PREDETERMINADO]} />
         <meta property="og:type" content={tipo} />
         <meta property="og:site_name" content={NOMBRE_PERSONA} />
         <meta property="og:title" content={tituloFinal} />
