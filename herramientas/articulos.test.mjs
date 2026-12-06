@@ -280,4 +280,7 @@ test("los datos estructurados son un Article que parsea y no pueden cerrar el sc
   assert.equal(datos["@type"], "Article");
   assert.equal(datos.headline, "Uno </script> dos");
   assert.equal(datos.author.name, "Jurgen Maldonado");
+  // La misma persona que el inicio y Sobre mí, aunque el artículo esté en español.
+  assert.equal(datos.author["@id"], "https://jurgenmaldonado.com/#persona");
+  assert.equal(datos.author.url, "https://jurgenmaldonado.com/es/");
 });

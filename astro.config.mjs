@@ -1,13 +1,15 @@
 // Propósito : configura el build estático del sitio, sus idiomas por ruta (EN en /, ES en /es/), las fuentes
-//             alojadas en el propio sitio y el Markdown de los artículos: marcadores de cifras y resaltado del código.
+//             alojadas en el propio sitio, el Markdown de los artículos (marcadores de cifras y resaltado del código) y
+//             el ajuste de la salida para Cloudflare.
 // Entradas  : los woff2 latinos de @fontsource-variable en node_modules; el plugin de marcadores y el tema de
-//             src/markdown/; la leen astro build, check y dev.
+//             src/markdown/; la integración de src/integraciones/; la leen astro build, check y dev.
 // Salidas   : la configuración que Astro usa para generar dist/.
 
 import { defineConfig, fontProviders } from "astro/config";
 
 import { satteri } from "@astrojs/markdown-satteri";
 
+import { salidaDelSitio } from "./src/integraciones/salida.mjs";
 import { marcadoresDeP1 } from "./src/markdown/marcadores.mjs";
 import { TEMA_CODIGO, TRANSFORMADOR_CLASES } from "./src/markdown/resaltado.mjs";
 
@@ -70,6 +72,8 @@ export default defineConfig({
   site: "https://jurgenmaldonado.com",
   output: "static",
   build: { format: "directory" },
+  // La 404 de cada idioma queda donde Cloudflare la busca (ADR 0014).
+  integrations: [salidaDelSitio()],
   i18n: {
     locales: ["en", "es"],
     defaultLocale: "en",

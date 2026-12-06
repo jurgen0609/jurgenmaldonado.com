@@ -47,6 +47,14 @@ export const RUTAS_CV = { en: "/cv/", es: "/es/cv/" };
 export const NOMBRE_PDF_CV = "jurgen-maldonado-cv.pdf";
 /** @type {Record<string, string>} */
 export const RUTAS_PDF_CV = { en: `${RUTAS_CV.en}${NOMBRE_PDF_CV}`, es: `${RUTAS_CV.es}${NOMBRE_PDF_CV}` };
+// La tarjeta para redes de cada idioma, que dibuja herramientas/og.mjs en public/ (ADR 0014).
+/** @type {Record<string, string>} */
+export const RUTAS_OG = { en: "/og/en.png", es: "/og/es.png" };
+// El tamaño que recomiendan las redes para una imagen grande, en proporción 1,91 a 1.
+export const MEDIDAS_OG = { ancho: 1200, alto: 630 };
+// El idioma y la región de cada página para Open Graph: el español es el de Perú.
+/** @type {Record<string, string>} */
+export const LOCALES_OG = { en: "en_US", es: "es_PE" };
 
 export const ENLACES = {
   perfilGithub: "https://github.com/jurgen0609",
@@ -82,6 +90,10 @@ export const TEXTOS = {
     modoClaro: "Light mode",
     licencia: "Site code under the MIT license. Content and brand: all rights reserved.",
     metodoDelCaso: "The method behind this project: how I work",
+    noEncontradaTitulo: "Page not found",
+    noEncontradaTexto:
+      "This address doesn't lead to a page on this site. It may have moved, or the link may have a typo.",
+    noEncontradaInicio: "Home",
   },
   es: {
     tituloPagina: "Jurgen Maldonado: ingeniero de BI y datos",
@@ -101,6 +113,10 @@ export const TEXTOS = {
     modoClaro: "Modo claro",
     licencia: "Código del sitio con licencia MIT. Contenido y marca: todos los derechos reservados.",
     metodoDelCaso: "El método detrás de este proyecto: cómo trabajo",
+    noEncontradaTitulo: "Página no encontrada",
+    noEncontradaTexto:
+      "Esta dirección no lleva a ninguna página del sitio. Puede que se haya movido o que el enlace tenga un error.",
+    noEncontradaInicio: "Inicio",
   },
 };
 

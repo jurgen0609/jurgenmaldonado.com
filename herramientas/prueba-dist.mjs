@@ -11,10 +11,15 @@
 //             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado; y que
 //             haya una página por capacidad con dos fuentes y ninguna más, con su nombre, sus bloques por proyecto,
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
-//             sus artículos.
-// Entradas  : las páginas y los PDF de dist/, con los scripts que referencian; src/datos/stack.json,
-//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
-//             src/content/metodo.json y las carpetas de src/content/articulos.
+//             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta;
+//             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; que cada
+//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio y Sobre mí
+//             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
+//             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:.
+// Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, sitemap.xml y robots.txt de dist/, con los
+//             scripts que referencian; src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json,
+//             src/content/proyectos/*.json, src/content/cv.json, src/content/metodo.json y las carpetas de
+//             src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -28,14 +33,20 @@ import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.m
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import {
+  ANCLAS,
   ENLACES,
+  LOCALES_OG,
+  MEDIDAS_OG,
   PROYECTO_P1,
   RUTAS_COMO_TRABAJO,
   RUTAS_CV,
+  RUTAS_INICIO,
+  RUTAS_OG,
   RUTAS_PDF_CV,
   RUTAS_SOBRE_MI,
   rutasDeProyecto,
 } from "../src/i18n/textos.mjs";
+import { codigoEnLinea, fuenteDeHash } from "./cabeceras.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -450,6 +461,18 @@ test("cada página trae en el pie el CV en PDF de su idioma, y el PDF está en d
   }
 });
 
+// El CV se imprime en A4 y cabe en dos páginas (Cv.astro): si pasa, la hoja de impresión dejó de pisar las reglas
+// globales y la cabecera, el pie o la letra de pantalla salen en el papel.
+const PAGINAS_MAXIMAS_CV = 2;
+
+test(`el PDF del CV de cada idioma cabe en ${PAGINAS_MAXIMAS_CV} páginas`, () => {
+  for (const ruta of Object.values(RUTAS_PDF_CV)) {
+    const pdf = readFileSync(path.join(DIST, ruta)).toString("latin1");
+    const paginas = pdf.match(/\/Type\s*\/Page(?!s)\b/g)?.length ?? 0;
+    assert.ok(paginas >= 1 && paginas <= PAGINAS_MAXIMAS_CV, `${ruta} tiene ${paginas} páginas`);
+  }
+});
+
 // Los artículos (ADR 0012): uno por carpeta de src/content/articulos, en el orden de su frontmatter.
 const CARPETA_ARTICULOS = path.join(RAIZ, "src", "content", "articulos");
 const SLUGS_ARTICULOS = readdirSync(CARPETA_ARTICULOS, { withFileTypes: true })
@@ -726,3 +749,342 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
     }
   });
 }
+
+// Las páginas de dirección inexistente (ADR 0014): una por idioma, en el archivo donde Cloudflare la busca.
+const PAGINAS_DE_ERROR = { en: "404.html", es: "es/404.html" };
+
+for (const [idioma, archivo] of Object.entries(PAGINAS_DE_ERROR)) {
+  test(`${archivo} está en su idioma, fuera de los buscadores y con los caminos de vuelta`, () => {
+    const html = leerPagina(archivo);
+    assert.ok(html.includes(`<html lang="${idioma}"`), `${archivo} no declara ${idioma}`);
+    assert.ok(html.includes('<meta name="robots" content="noindex">'), `falta noindex en ${archivo}`);
+    // El enlace de idioma del header lleva hreflang en un <a>; lo que no debe estar es el <link> de la cabecera.
+    assert.doesNotMatch(html, /<link[^>]+(rel="canonical"|hreflang=)/, `${archivo} trae canónica o pares de idioma`);
+    const inicio = RUTAS_INICIO[idioma];
+    for (const url of [inicio, `${inicio}#${ANCLAS.proyectos}`, RUTAS_INDICE_ARTICULOS[idioma]]) {
+      assert.ok(html.includes(`href="${url}"`), `falta el enlace a ${url} en ${archivo}`);
+    }
+  });
+}
+
+test("ninguna 404 de idioma queda como carpeta en dist", () => {
+  assert.ok(!existsSync(path.join(DIST, "es", "404")), "dist/es/404/ existe: la integración de salida no corrió");
+});
+
+// El sitemap y robots.txt (ADR 0014): el sitemap repite la canónica y los pares de idioma que declara cada página.
+const PATRON_CANONICA = /<link rel="canonical" href="([^"]+)"/;
+
+/**
+ * Lee las entradas del sitemap construido.
+ * @returns {Map<string, Record<string, string>>} los hreflang de cada URL del sitemap, por URL.
+ */
+function entradasDelSitemap() {
+  const xml = leerPagina("sitemap.xml");
+  const bloques = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((coincidencia) => coincidencia[1]);
+  const entradas = new Map(
+    bloques.map((bloque) => [
+      bloque.match(/<loc>([^<]+)<\/loc>/)[1],
+      Object.fromEntries(
+        [...bloque.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)].map(
+          ([, idioma, url]) => [idioma, url],
+        ),
+      ),
+    ]),
+  );
+  assert.equal(entradas.size, bloques.length, "hay URL repetidas en el sitemap");
+  return entradas;
+}
+
+test("sitemap.xml lleva cada página del sitio una vez, con su canónica y sus mismos hreflang", () => {
+  const entradas = entradasDelSitemap();
+  const paginas = paginasDeDist();
+  assert.equal(entradas.size, paginas.length, "el sitemap no tiene una URL por página");
+  for (const archivo of paginas) {
+    const html = leerPagina(archivo);
+    const canonica = html.match(PATRON_CANONICA)?.[1];
+    assert.ok(entradas.has(canonica), `falta ${canonica} (${archivo}) en el sitemap`);
+    assert.deepEqual(entradas.get(canonica), alternasDe(html), `hreflang distintos para ${archivo}`);
+  }
+});
+
+test("robots.txt permite todo el sitio y anuncia el sitemap del dominio de las canónicas", () => {
+  const canonicaInicio = leerPagina(PAGINAS.en).match(PATRON_CANONICA)[1];
+  const lineas = leerPagina("robots.txt")
+    .split("\n")
+    .map((linea) => linea.trim())
+    .filter((linea) => linea !== "" && !linea.startsWith("#"));
+  assert.deepEqual(lineas, ["User-agent: *", "Allow: /", `Sitemap: ${new URL("/sitemap.xml", canonicaInicio).href}`]);
+});
+
+// La tarjeta para redes (ADR 0014): cada página indexable la declara con los mismos datos que su head, y la imagen
+// mide lo que dicen sus metadatos.
+const ENTIDADES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#34;": '"', "&#39;": "'" };
+
+/**
+ * Decodifica las entidades que Astro escribe en un texto o un atributo, para comparar los dos.
+ * @param {string} texto - el texto tal como sale en el HTML.
+ * @returns {string} el texto con sus entidades resueltas.
+ */
+function decodificar(texto) {
+  return texto.replace(/&(?:amp|lt|gt|quot|#34|#39);/g, (entidad) => ENTIDADES[entidad]);
+}
+
+/**
+ * Lee los metadatos Open Graph y de Twitter de una página.
+ * @param {string} html - el HTML de la página.
+ * @returns {Record<string, string>} el contenido de cada propiedad, decodificado.
+ */
+function metadatosSociales(html) {
+  const metas = [...html.matchAll(/<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"/g)];
+  return Object.fromEntries(metas.map(([, nombre, valor]) => [nombre, decodificar(valor)]));
+}
+
+/**
+ * Lee el ancho y el alto de un PNG de dist/ desde su cabecera IHDR.
+ * @param {string} ruta - la ruta de la imagen en el sitio.
+ * @returns {{ ancho: number, alto: number }} sus medidas en píxeles.
+ */
+function medidasDePng(ruta) {
+  const archivo = path.join(DIST, ruta);
+  assert.ok(existsSync(archivo), `falta ${ruta} en dist`);
+  const bytes = readFileSync(archivo);
+  assert.equal(bytes.subarray(1, 4).toString("latin1"), "PNG", `${ruta} no es un PNG`);
+  return { ancho: bytes.readUInt32BE(16), alto: bytes.readUInt32BE(20) };
+}
+
+const ARCHIVOS_DE_ARTICULO = new Set(
+  SLUGS_ARTICULOS.flatMap((slug) => Object.values(rutasDeArticulo(slug))).map((ruta) =>
+    archivoDeUrl(new URL(ruta, "https://sitio.test").href),
+  ),
+);
+
+test("cada página declara su tarjeta para redes con su título, descripción, canónica, idioma e imagen", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const idioma = idiomaDe(html);
+    const canonica = html.match(PATRON_CANONICA)[1];
+    const meta = metadatosSociales(html);
+    assert.equal(meta["og:title"], decodificar(html.match(/<title>([^<]*)<\/title>/)[1]), `og:title en ${archivo}`);
+    assert.equal(
+      meta["og:description"],
+      decodificar(html.match(/<meta name="description" content="([^"]*)"/)[1]),
+      `og:description en ${archivo}`,
+    );
+    assert.equal(meta["og:url"], canonica, `og:url en ${archivo}`);
+    assert.equal(meta["og:type"], ARCHIVOS_DE_ARTICULO.has(archivo) ? "article" : "website", `og:type en ${archivo}`);
+    assert.equal(meta["og:locale"], LOCALES_OG[idioma], `og:locale en ${archivo}`);
+    assert.equal(meta["og:image"], new URL(RUTAS_OG[idioma], canonica).href, `og:image en ${archivo}`);
+    assert.equal(meta["og:image:width"], String(MEDIDAS_OG.ancho), `og:image:width en ${archivo}`);
+    assert.equal(meta["og:image:height"], String(MEDIDAS_OG.alto), `og:image:height en ${archivo}`);
+    assert.ok(meta["og:image:alt"]?.length > 0, `falta og:image:alt en ${archivo}`);
+    assert.equal(meta["twitter:card"], "summary_large_image", `twitter:card en ${archivo}`);
+  }
+});
+
+test("las tarjetas para redes de dist miden lo que declaran las páginas", () => {
+  for (const ruta of Object.values(RUTAS_OG)) {
+    assert.deepEqual(medidasDePng(ruta), MEDIDAS_OG, `medidas de ${ruta}`);
+  }
+});
+
+test("las 404 no declaran tarjeta para redes", () => {
+  for (const archivo of Object.values(PAGINAS_DE_ERROR)) {
+    assert.deepEqual(metadatosSociales(leerPagina(archivo)), {}, `${archivo} trae metadatos para redes`);
+  }
+});
+
+// La persona (ADR 0014): el inicio y Sobre mí la publican completa, y todo autor de una página la cita por su @id.
+/**
+ * Lee los bloques de datos estructurados de una página.
+ * @param {string} html - el HTML de la página.
+ * @returns {object[]} cada bloque, ya interpretado.
+ */
+function datosEstructuradosDe(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([, json]) =>
+    JSON.parse(json),
+  );
+}
+
+/**
+ * Calcula el @id que la persona debe tener en el dominio de las canónicas.
+ * @param {string} html - el HTML de una página indexable.
+ * @returns {string} el @id.
+ */
+function idPersonaDe(html) {
+  return new URL("/#persona", html.match(PATRON_CANONICA)[1]).href;
+}
+
+for (const archivo of Object.values(PAGINAS)) {
+  test(`${archivo} publica el sitio y la persona completa, con sus perfiles públicos`, () => {
+    const html = leerPagina(archivo);
+    const nodos = datosEstructuradosDe(html).flatMap((datos) => datos["@graph"] ?? []);
+    const persona = nodos.find((nodo) => nodo["@type"] === "Person");
+    const sitio = nodos.find((nodo) => nodo["@type"] === "WebSite");
+    assert.ok(persona && sitio, `faltan el sitio o la persona en ${archivo}`);
+    assert.equal(persona["@id"], idPersonaDe(html));
+    assert.equal(persona.url, html.match(PATRON_CANONICA)[1]);
+    assert.deepEqual(persona.sameAs, [ENLACES.perfilLinkedin, ENLACES.perfilGithub]);
+    assert.deepEqual(sitio.publisher, { "@id": persona["@id"] });
+  });
+}
+
+for (const archivo of Object.values(SOBRE_MI)) {
+  test(`${archivo} es una ProfilePage con la persona como entidad principal`, () => {
+    const html = leerPagina(archivo);
+    const perfil = datosEstructuradosDe(html).find((datos) => datos["@type"] === "ProfilePage");
+    assert.ok(perfil, `falta la ProfilePage en ${archivo}`);
+    assert.equal(perfil.url, html.match(PATRON_CANONICA)[1]);
+    assert.equal(perfil.mainEntity["@id"], idPersonaDe(html));
+  });
+}
+
+test("todo autor de los datos estructurados es la persona, citada por el mismo @id", () => {
+  let autores = 0;
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    for (const datos of datosEstructuradosDe(html).filter((bloque) => bloque.author)) {
+      autores += 1;
+      assert.equal(datos.author["@id"], idPersonaDe(html), `autor de ${archivo}`);
+    }
+  }
+  assert.ok(autores > 0, "ninguna página declara autor");
+});
+
+// La CSP publicada (ADR 0005): se lee de dist/_headers, que es lo que Cloudflare aplica, y se contrasta con lo que
+// cada página trae en línea y con lo que carga.
+const ORIGEN_PRUEBA = "https://sitio.test";
+// Qué directiva gobierna cada carga del HTML; un enlace <a> navega, no carga, y queda fuera.
+const DIRECTIVA_DE_LINK = {
+  stylesheet: "style-src",
+  icon: "img-src",
+  "apple-touch-icon": "img-src",
+  manifest: "manifest-src",
+};
+const DIRECTIVA_DE_ETIQUETA = {
+  script: "script-src",
+  img: "img-src",
+  source: "img-src",
+  iframe: "frame-src",
+  video: "media-src",
+  audio: "media-src",
+  embed: "object-src",
+  object: "object-src",
+};
+
+/**
+ * Lee las directivas de la CSP aplicada que _headers pone en todas las rutas. Una CSP en modo reporte no cuenta:
+ * no bloquea nada (ADR 0005).
+ * @returns {Map<string, string[]>} las fuentes de cada directiva.
+ */
+function directivasCsp() {
+  const lineas = leerPagina("_headers").split("\n");
+  const linea = lineas.slice(lineas.indexOf("/*") + 1).find((una) => /^\s+Content-Security-Policy:/.test(una));
+  assert.ok(linea, "falta la CSP aplicada de /* en dist/_headers");
+  const directivas = linea
+    .slice(linea.indexOf(":") + 1)
+    .split(";")
+    .map((directiva) => directiva.trim().split(/\s+/))
+    .filter(([nombre]) => nombre);
+  return new Map(directivas.map(([nombre, ...fuentes]) => [nombre, fuentes]));
+}
+
+/**
+ * Devuelve las fuentes que permite una directiva, o las de default-src si la política no la declara.
+ * @param {Map<string, string[]>} directivas - la política.
+ * @param {string} nombre - la directiva.
+ * @returns {string[]} sus fuentes.
+ */
+function fuentesDe(directivas, nombre) {
+  return directivas.get(nombre) ?? directivas.get("default-src") ?? [];
+}
+
+/**
+ * Lista lo que una página carga desde su HTML: cada URL con la directiva de la CSP que la gobierna.
+ * @param {string} html - el HTML de la página.
+ * @returns {{ directiva: string, url: string }[]} las cargas.
+ */
+function cargasDe(html) {
+  const cargas = [];
+  for (const [etiqueta, nombre] of html.matchAll(
+    /<(script|link|img|source|iframe|video|audio|embed|object)\b[^>]*>/g,
+  )) {
+    const atributo = (clave) => etiqueta.match(new RegExp(`\\s${clave}="([^"]*)"`))?.[1];
+    const urls = [atributo("src"), atributo("data"), atributo("poster"), ...(atributo("srcset") ?? "").split(",")]
+      .map((valor) => valor?.trim().split(/\s+/)[0])
+      .filter(Boolean);
+    let directiva = DIRECTIVA_DE_ETIQUETA[nombre];
+    if (nombre === "link") {
+      const rel = atributo("rel") ?? "";
+      directiva = rel === "preload" ? `${atributo("as")}-src` : DIRECTIVA_DE_LINK[rel];
+      if (directiva) {
+        urls.push(atributo("href"));
+      }
+    }
+    cargas.push(...urls.map((url) => ({ directiva, url })));
+  }
+  return cargas;
+}
+
+const PAGINAS_HTML = () => [...paginasDeDist(), ...Object.values(PAGINAS_DE_ERROR)];
+
+test("la CSP publicada no deja pasar scripts sin hash, eval ni marcos ajenos", () => {
+  const directivas = directivasCsp();
+  assert.deepEqual(directivas.get("default-src"), ["'none'"]);
+  for (const fuente of ["'unsafe-inline'", "'unsafe-eval'", "*", "data:", "https:"]) {
+    assert.ok(!fuentesDe(directivas, "script-src").includes(fuente), `script-src permite ${fuente}`);
+  }
+  assert.deepEqual(directivas.get("frame-ancestors"), ["'none'"]);
+  assert.deepEqual(directivas.get("base-uri"), ["'none'"]);
+});
+
+test("todo script y estilo en línea de cada página tiene su hash en la CSP publicada", () => {
+  const directivas = directivasCsp();
+  for (const archivo of PAGINAS_HTML()) {
+    const { scripts, estilos } = codigoEnLinea(leerPagina(archivo));
+    for (const [codigos, directiva] of [
+      [scripts, "script-src"],
+      [estilos, "style-src"],
+    ]) {
+      for (const codigo of codigos) {
+        assert.ok(
+          fuentesDe(directivas, directiva).includes(fuenteDeHash(codigo)),
+          `${directiva} no permite un bloque en línea de ${archivo}: corre npm run build y npm run cabeceras`,
+        );
+      }
+    }
+  }
+});
+
+test("ninguna página usa manejadores on* ni URL javascript:", () => {
+  for (const archivo of PAGINAS_HTML()) {
+    const html = leerPagina(archivo);
+    assert.doesNotMatch(html, /<[a-z][^>]*\son[a-z]+=/i, `manejador en línea en ${archivo}`);
+    assert.doesNotMatch(html, /(?:href|src|action|formaction)="\s*javascript:/i, `URL javascript: en ${archivo}`);
+  }
+});
+
+test("cada carga del HTML sale de un origen que su directiva de la CSP permite", () => {
+  const directivas = directivasCsp();
+  let cargas = 0;
+  for (const archivo of PAGINAS_HTML()) {
+    for (const { directiva, url } of cargasDe(leerPagina(archivo))) {
+      cargas += 1;
+      assert.ok(directiva, `carga sin directiva conocida en ${archivo}: ${url}`);
+      const destino = new URL(url, `${ORIGEN_PRUEBA}/`);
+      const fuente = destino.origin === ORIGEN_PRUEBA ? "'self'" : destino.origin;
+      assert.ok(fuentesDe(directivas, directiva).includes(fuente), `${directiva} no permite ${url} (${archivo})`);
+    }
+  }
+  assert.ok(cargas > 0, "no se encontró ninguna carga en el HTML");
+});
+
+test("el CSS de dist no carga URL externas ni data:", () => {
+  const hojas = readdirSync(path.join(DIST, "_astro")).filter((archivo) => archivo.endsWith(".css"));
+  const textos = [
+    ...hojas.map((hoja) => [hoja, leerPagina(path.join("_astro", hoja))]),
+    ...PAGINAS_HTML().map((archivo) => [archivo, codigoEnLinea(leerPagina(archivo)).estilos.join("\n")]),
+  ];
+  for (const [archivo, css] of textos) {
+    assert.doesNotMatch(css, /url\(\s*["']?(?:data:|https?:|\/\/)/, `url() externa o data: en ${archivo}`);
+  }
+});
