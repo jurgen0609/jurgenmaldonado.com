@@ -16,11 +16,12 @@
 //             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio y Sobre mí
 //             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
-//             _headers saque del índice solo los hosts de workers.dev.
-// Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, sitemap.xml y robots.txt de dist/, con los
-//             scripts que referencian; src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json,
-//             src/content/proyectos/*.json, src/content/cv.json, src/content/metodo.json y las carpetas de
-//             src/content/articulos.
+//             _headers saque del índice solo los hosts de workers.dev; y que cada URL anterior al ADR 0016 llegue
+//             a una página de dist/ en su idioma, con _redirects publicado.
+// Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, _redirects, sitemap.xml y robots.txt de dist/,
+//             con los scripts que referencian; herramientas/urls-anteriores.json; src/datos/stack.json,
+//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
+//             src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -48,6 +49,7 @@ import {
   rutasDeProyecto,
 } from "../src/i18n/textos.mjs";
 import { codigoEnLinea, fuenteDeHash } from "./cabeceras.mjs";
+import { leerUrlsAnteriores, RUTA_REDIRECCIONES } from "./redirecciones.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -778,6 +780,36 @@ for (const [idioma, archivo] of Object.entries(PAGINAS_DE_ERROR)) {
 
 test("ninguna 404 de idioma queda como carpeta en dist", () => {
   assert.ok(!existsSync(path.join(DIST, "en", "404")), "dist/en/404/ existe: la integración de salida no corrió");
+});
+
+// Las redirecciones de las URL anteriores (ADR 0016): cada destino se sirve en su idioma y _redirects llega a dist/.
+const { sitemap: URLS_DEL_SITEMAP, fueraDelSitemap: URLS_FUERA_DEL_SITEMAP } = leerUrlsAnteriores();
+
+/**
+ * Devuelve el archivo de dist/ que sirve una ruta: el index.html de su carpeta, o el archivo si tiene extensión.
+ * @param {string} ruta - la ruta del sitio, como /en/about/.
+ * @returns {string} la ruta del archivo, relativa a dist/.
+ */
+function archivoDeRuta(ruta) {
+  const partes = ruta.split("/").filter(Boolean);
+  return path.extname(ruta) ? path.join(...partes) : path.join(...partes, "index.html");
+}
+
+test("cada URL anterior llega a una página de dist/ en su idioma, y ninguna redirigida sigue publicada", () => {
+  for (const url of [...URLS_DEL_SITEMAP, ...URLS_FUERA_DEL_SITEMAP]) {
+    const archivo = archivoDeRuta(url.nueva);
+    assert.ok(existsSync(path.join(DIST, archivo)), `falta ${url.nueva} en dist`);
+    if (archivo.endsWith(".html")) {
+      assert.equal(idiomaDe(leerPagina(archivo)), url.idioma, `${url.nueva} no está en ${url.idioma}`);
+    }
+    if (url.anterior !== url.nueva) {
+      assert.ok(!existsSync(path.join(DIST, archivoDeRuta(url.anterior))), `${url.anterior} sigue en dist`);
+    }
+  }
+});
+
+test("_redirects llega a dist/ igual que en public/", () => {
+  assert.equal(readFileSync(path.join(DIST, "_redirects"), "utf8"), readFileSync(RUTA_REDIRECCIONES, "utf8"));
 });
 
 // El sitemap y robots.txt (ADR 0014): el sitemap repite la canónica y los pares de idioma que declara cada página.
