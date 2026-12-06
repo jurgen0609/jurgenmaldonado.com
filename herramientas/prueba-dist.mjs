@@ -15,7 +15,8 @@
 //             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; que cada
 //             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio y Sobre mí
 //             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
-//             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:.
+//             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
+//             _headers saque del índice solo los hosts de workers.dev.
 // Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, sitemap.xml y robots.txt de dist/, con los
 //             scripts que referencian; src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json,
 //             src/content/proyectos/*.json, src/content/cv.json, src/content/metodo.json y las carpetas de
@@ -814,6 +815,25 @@ test("robots.txt permite todo el sitio y anuncia el sitemap del dominio de las c
     .map((linea) => linea.trim())
     .filter((linea) => linea !== "" && !linea.startsWith("#"));
   assert.deepEqual(lineas, ["User-agent: *", "Allow: /", `Sitemap: ${new URL("/sitemap.xml", canonicaInicio).href}`]);
+});
+
+test("_headers saca del índice solo los hosts de workers.dev, nunca el dominio de las canónicas", () => {
+  const hostCanonico = new URL(leerPagina(PAGINAS.en).match(PATRON_CANONICA)[1]).host;
+  const reglasConNoindex = [];
+  let regla = "";
+  for (const linea of leerPagina("_headers").split("\n")) {
+    if (linea !== "" && !/^\s/.test(linea) && !linea.startsWith("#")) {
+      regla = linea;
+    } else if (/^\s+X-Robots-Tag:/.test(linea)) {
+      reglasConNoindex.push(regla);
+    }
+  }
+  // workers.dev sigue activo para las vistas previas, pero el índice es solo del dominio (ADR 0015).
+  assert.ok(reglasConNoindex.length > 0, "falta el noindex de los hosts de workers.dev");
+  for (const conNoindex of reglasConNoindex) {
+    assert.match(conNoindex, /^https:\/\/[^/]+\.workers\.dev\//, `noindex fuera de workers.dev: ${conNoindex}`);
+  }
+  assert.ok(!hostCanonico.endsWith(".workers.dev"), `las canónicas apuntan a workers.dev: ${hostCanonico}`);
 });
 
 // La tarjeta para redes (ADR 0014): cada página indexable la declara con los mismos datos que su head, y la imagen

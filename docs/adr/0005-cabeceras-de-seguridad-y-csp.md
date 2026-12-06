@@ -29,7 +29,7 @@ reglas y 2.000 caracteres por línea.
   archivo pasa los topes de Cloudflare: todo código en línea nuevo pasa por revisión en el PR.
 - **La política:** `default-src 'none'`; `script-src` y `style-src` con `'self'` y sus hashes, sin `unsafe-inline` ni
   `eval`; `style-src-attr 'unsafe-inline'` para los atributos de propiedades propias; `img-src`, `font-src` y
-  `connect-src` en `'self'`; `frame-src https://app.powerbi.com`; `base-uri`, `form-action` y `frame-ancestors` en
+  `connect-src` en `'self'` (más los dos orígenes de Web Analytics, ADR 0015); `frame-src https://app.powerbi.com`; `base-uri`, `form-action` y `frame-ancestors` en
   `'none'`.
 - **Las cabeceras fijas:** `Strict-Transport-Security` de 1 año con `includeSubDomains` y sin `preload`;
   `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy` con
