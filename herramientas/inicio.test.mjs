@@ -34,7 +34,7 @@ const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  */
 function valorDeEvidencia(evidencia, valor) {
   if ("muestra" in evidencia) {
-    return numeroDeMuestra(evidencia.muestra);
+    return numeroDeMuestra(evidencia.muestra, evidencia.formato);
   }
   if ("conteo" in evidencia) {
     return evidencia.conteo;
@@ -58,6 +58,15 @@ for (const [id, { valor, evidencia }] of CIFRAS) {
     assert.equal(valorDeEvidencia(evidencia, valor), valor);
   });
 }
+
+test("el % en SLA del inicio y el de la cifra de control son K1 sobre dos poblaciones de resueltos", () => {
+  const { pctSla, enSlaPeriodo, resueltosPeriodo, pctSlaControl, enSlaResueltosLog, incidentesResueltosLog } =
+    DATOS_P1.cifras;
+  // pctSla: los resueltos de marzo a mayo de 2016; pctSlaControl: los resueltos de todo el log. Un decimal.
+  const redondear = (parte, total) => Math.round((parte.valor / total.valor) * 1000) / 10;
+  assert.equal(redondear(enSlaPeriodo, resueltosPeriodo), pctSla.valor);
+  assert.equal(redondear(enSlaResueltosLog, incidentesResueltosLog), pctSlaControl.valor);
+});
 
 test("las reglas de la serie cuadran con las cifras de calidad", () => {
   const { reglas } = DATOS_P1.series;
