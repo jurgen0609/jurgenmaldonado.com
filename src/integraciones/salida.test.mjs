@@ -1,0 +1,105 @@
+// Propósito : prueba el ajuste de la salida del build: el movimiento de la 404 de cada idioma y el sitemap.
+// Entradas  : las funciones de src/integraciones/salida.mjs y carpetas temporales armadas por cada prueba.
+// Salidas   : el resultado de node --test.
+// Ejecución : npm test; crea y borra sus propias carpetas temporales.
+
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+
+import { armarSitemap, entradaDeSitemap, escribirSitemap, moverPaginasDeError } from "./salida.mjs";
+
+const ORIGEN = "https://ejemplo.test";
+
+/**
+ * Arma el HTML mínimo de una página con su canónica y sus pares de idioma.
+ * @param {string} ruta - la ruta de la página, que es también su canónica.
+ * @param {string} rutaPar - la ruta de su par en español.
+ * @returns {string} el HTML.
+ */
+function paginaIndexable(ruta, rutaPar) {
+  return [
+    `<html><head><link rel="canonical" href="${ORIGEN}${ruta}">`,
+    `<link rel="alternate" hreflang="en" href="${ORIGEN}${ruta}">`,
+    `<link rel="alternate" hreflang="es" href="${ORIGEN}${rutaPar}">`,
+    `<link rel="alternate" hreflang="x-default" href="${ORIGEN}${ruta}">`,
+    "</head><body></body></html>",
+  ].join("");
+}
+
+const PAGINA_DE_ERROR = '<html><head><meta name="robots" content="noindex"></head><body></body></html>';
+
+/**
+ * Crea una carpeta temporal con archivos, y la borra al terminar la prueba.
+ * @param {import("node:test").TestContext} contexto - el contexto de la prueba.
+ * @param {Record<string, string>} archivos - el contenido de cada archivo, por ruta relativa.
+ * @returns {string} la ruta de la carpeta.
+ */
+function carpetaCon(contexto, archivos) {
+  const carpeta = mkdtempSync(path.join(os.tmpdir(), "salida-"));
+  contexto.after(() => rmSync(carpeta, { recursive: true, force: true }));
+  for (const [ruta, contenido] of Object.entries(archivos)) {
+    mkdirSync(path.dirname(path.join(carpeta, ruta)), { recursive: true });
+    writeFileSync(path.join(carpeta, ruta), contenido);
+  }
+  return carpeta;
+}
+
+test("la 404 de español pasa de es/404/index.html a es/404.html, sin dejar la carpeta", (contexto) => {
+  const carpeta = carpetaCon(contexto, { "es/404/index.html": PAGINA_DE_ERROR });
+  assert.deepEqual(moverPaginasDeError(carpeta), ["es/404.html"]);
+  assert.equal(readFileSync(path.join(carpeta, "es", "404.html"), "utf8"), PAGINA_DE_ERROR);
+  assert.ok(!existsSync(path.join(carpeta, "es", "404")));
+});
+
+test("sin la 404 de español el ajuste falla con el idioma", (contexto) => {
+  const carpeta = carpetaCon(contexto, { "index.html": paginaIndexable("/", "/es/") });
+  assert.throws(() => moverPaginasDeError(carpeta), /404 de es/);
+});
+
+test("una página con noindex no entra al sitemap", () => {
+  assert.equal(entradaDeSitemap(PAGINA_DE_ERROR, "404.html"), null);
+});
+
+test("una página indexable sin canónica corta el sitemap con su ruta", () => {
+  assert.throws(() => entradaDeSitemap("<html><head></head></html>", "sin-canonica.html"), /sin-canonica\.html/);
+});
+
+test("la entrada de una página lleva su canónica y sus pares en el orden de la página", () => {
+  assert.deepEqual(entradaDeSitemap(paginaIndexable("/about/", "/es/sobre-mi/"), "about/index.html"), {
+    loc: `${ORIGEN}/about/`,
+    alternas: [
+      ["en", `${ORIGEN}/about/`],
+      ["es", `${ORIGEN}/es/sobre-mi/`],
+      ["x-default", `${ORIGEN}/about/`],
+    ],
+  });
+});
+
+test("el sitemap ordena las URL y declara los hreflang como xhtml:link, sin lastmod", () => {
+  const xml = armarSitemap([
+    { loc: `${ORIGEN}/es/`, alternas: [["es", `${ORIGEN}/es/`]] },
+    { loc: `${ORIGEN}/`, alternas: [["en", `${ORIGEN}/`]] },
+  ]);
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset '));
+  assert.ok(xml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((coincidencia) => coincidencia[1]);
+  assert.deepEqual(locs, [`${ORIGEN}/`, `${ORIGEN}/es/`]);
+  assert.ok(xml.includes(`<xhtml:link rel="alternate" hreflang="es" href="${ORIGEN}/es/"/>`));
+  assert.ok(!xml.includes("lastmod"));
+});
+
+test("el sitemap escrito lleva las páginas indexables de toda la carpeta y deja fuera las 404", (contexto) => {
+  const carpeta = carpetaCon(contexto, {
+    "index.html": paginaIndexable("/", "/es/"),
+    "es/index.html": paginaIndexable("/es/", "/es/"),
+    "404.html": PAGINA_DE_ERROR,
+    "es/404.html": PAGINA_DE_ERROR,
+  });
+  assert.equal(escribirSitemap(carpeta), 2);
+  const xml = readFileSync(path.join(carpeta, "sitemap.xml"), "utf8");
+  assert.equal((xml.match(/<url>/g) ?? []).length, 2);
+  assert.ok(!xml.includes("404"));
+});

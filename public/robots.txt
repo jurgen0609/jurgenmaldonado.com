@@ -1,0 +1,5 @@
+# Todo el sitio es público, también para los rastreadores de IA (ADR 0014).
+User-agent: *
+Allow: /
+
+Sitemap: https://jurgenmaldonado.com/sitemap.xml

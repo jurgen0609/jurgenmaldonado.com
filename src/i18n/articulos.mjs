@@ -2,12 +2,13 @@
 //             idiomas, los pares por slug en el orden declarado, el tiempo de lectura, el anterior y el siguiente, y la
 //             paridad estructural entre el inglés y el español de un mismo artículo.
 // Entradas  : las entradas de la colección articulos, como las entrega Astro (id «<slug>/<idioma>», data y body), o el
-//             texto de dos archivos Markdown en las pruebas.
+//             texto de dos archivos Markdown en las pruebas; la persona de src/i18n/persona.mjs, para author.
 // Salidas   : las constantes RUTAS_INDICE_ARTICULOS y CAMPOS_COMUNES_ARTICULO, y las funciones rutasDeArticulo,
 //             textosDeArticulos, formatearFecha, partirIdArticulo, minutosDeLectura, armarArticulos, vecinosDe,
 //             prosaDe, estructuraDe, problemasDeParidad y datosEstructurados. Los textos de interfaz de los artículos
 //             viven acá.
 
+import { referenciaPersona } from "./persona.mjs";
 import { IDIOMAS } from "./textos.mjs";
 
 // La carpeta se traduce y el slug no: un artículo tiene un solo nombre en los dos idiomas (ADR 0012).
@@ -235,7 +236,6 @@ const TEXTOS_ARTICULOS = {
   },
 };
 const LOCALES_FECHA = { en: "en-US", es: "es-ES" };
-const AUTOR = { "@type": "Person", name: "Jurgen Maldonado" };
 
 /**
  * Arma los datos estructurados de un artículo (schema.org Article), listos para un script application/ld+json.
@@ -252,7 +252,7 @@ export function datosEstructurados({ titulo, entradilla, fecha, idioma, url, sit
     datePublished: fecha,
     inLanguage: idioma,
     mainEntityOfPage: url,
-    author: { ...AUTOR, url: sitio },
+    author: referenciaPersona(sitio),
   };
   return JSON.stringify(datos).replaceAll("<", "\\u003c");
 }

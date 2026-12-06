@@ -84,27 +84,31 @@ npm run gate       # local gate: CI checks plus the private code standard and bl
 ```
 
 `npm run gate` needs a `.env` (see [`.env.example`](.env.example)), [lychee](https://lychee.cli.rs/) and
-[gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`. `npm run cv-pdf` needs a Chromium browser, set
-in `CV_PDF_NAVEGADOR` in the `.env`.
+[gitleaks](https://github.com/gitleaks/gitleaks) on the `PATH`. `npm run cv-pdf` and `npm run og` need a
+Chromium browser, set in `NAVEGADOR_HEADLESS` in the `.env`.
 
-| Script                       | What it does                                                              |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| `npm run check`              | `astro check`                                                             |
-| `npm run lint`               | ESLint and `prettier --check`                                             |
-| `npm run tokens`             | generate `src/styles/tokens.css` from `diseno/tokens.json`                |
-| `npm run tokens:comprobar`   | check that `tokens.css` matches the tokens                                |
-| `npm run contraste`          | WCAG 2.2 contrast of the color pairs, dark and light                      |
-| `npm run datos-p1`           | generate `src/datos/p1.json` from the pinned commit of P1                 |
-| `npm run datos-p1:comprobar` | check that `p1.json` and the article fragments match P1 (needs the clone) |
-| `npm test`                   | unit tests: design system, content, P1 figures, CV, method and articles   |
-| `npm run build`              | static build into `dist/`                                                 |
-| `npm run cv-pdf`             | build, print the CV pages into PDF and write their fingerprint            |
-| `npm run cv-pdf:comprobar`   | check that the CV PDFs match the built pages, without a browser           |
-| `npm run validar-html`       | html-validate over `dist/`                                                |
-| `npm run prueba:dist`        | tests over `dist/`: content without JS, language pairs and the JS budget  |
-| `npm run enlaces`            | lychee over `dist/`                                                       |
-| `npm run huella`             | sha256 fingerprint of `dist/`                                             |
-| `npm run lighthouse`         | Lighthouse CI over `dist/`                                                |
+| Script                        | What it does                                                              |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `npm run check`               | `astro check`                                                             |
+| `npm run lint`                | ESLint and `prettier --check`                                             |
+| `npm run tokens`              | generate `src/styles/tokens.css` from `diseno/tokens.json`                |
+| `npm run tokens:comprobar`    | check that `tokens.css` matches the tokens                                |
+| `npm run contraste`           | WCAG 2.2 contrast of the color pairs, dark and light                      |
+| `npm run datos-p1`            | generate `src/datos/p1.json` from the pinned commit of P1                 |
+| `npm run datos-p1:comprobar`  | check that `p1.json` and the article fragments match P1 (needs the clone) |
+| `npm test`                    | unit tests: design system, content, P1 figures, CV, method and articles   |
+| `npm run build`               | static build into `dist/`                                                 |
+| `npm run cv-pdf`              | build, print the CV pages into PDF and write their fingerprint            |
+| `npm run cv-pdf:comprobar`    | check that the CV PDFs match the built pages, without a browser           |
+| `npm run cabeceras`           | write `public/_headers` with the CSP hashes of the inline code in `dist/` |
+| `npm run cabeceras:comprobar` | check that `_headers` matches `dist/` and Cloudflare's limits             |
+| `npm run og`                  | draw the social card of each language and write their fingerprint         |
+| `npm run og:comprobar`        | check that the social cards match their inputs, without a browser         |
+| `npm run validar-html`        | html-validate over `dist/`                                                |
+| `npm run prueba:dist`         | tests over `dist/`: content without JS, language pairs and the JS budget  |
+| `npm run enlaces`             | lychee over `dist/`                                                       |
+| `npm run huella`              | sha256 fingerprint of `dist/`                                             |
+| `npm run lighthouse`          | Lighthouse CI over `dist/`                                                |
 
 ## License
 

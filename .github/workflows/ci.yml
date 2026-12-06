@@ -1,5 +1,6 @@
 # Propósito : protege el sitio en cada cambio: tipos, lint, tokens del sistema de diseño, contraste, pruebas,
-#             build reproducible, PDF del CV al día, HTML válido, enlaces, Lighthouse y secretos.
+#             build reproducible, PDF del CV, cabeceras y tarjetas para redes al día, HTML válido, enlaces,
+#             Lighthouse y secretos.
 # Entradas  : el repo; Node de .nvmrc; lychee y gitleaks fijados por versión y sha256.
 # Salidas   : un check por job (calidad, lighthouse y secretos), requeridos por el ruleset de main
 #             (docs/github/ruleset-main.json); el informe de Lighthouse como artefacto.
@@ -62,6 +63,12 @@ jobs:
       # El PDF del CV se genera en local; acá solo se comprueba que su huella siga a la página (ADR 0011).
       - name: PDF del CV al día
         run: npm run cv-pdf:comprobar
+      # La CSP de public/_headers lleva el hash de cada script y estilo en línea del build (ADR 0005).
+      - name: Cabeceras al día con el build
+        run: npm run cabeceras:comprobar
+      # Las tarjetas para redes se dibujan en local; acá solo se comprueba su huella (ADR 0014).
+      - name: Tarjetas para redes al día
+        run: npm run og:comprobar
       - name: html-validate
         run: npm run validar-html
       - name: Contenido sin JavaScript y presupuesto de JS

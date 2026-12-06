@@ -1,16 +1,24 @@
 ---
-// Propósito : publica Sobre mí en inglés, idioma principal del sitio, en /about/ (ADR 0011).
-// Entradas  : la colección cv y las rutas de src/i18n/textos.mjs.
+// Propósito : publica Sobre mí en inglés, idioma principal del sitio, en /about/ (ADR 0011), con la persona como
+//             entidad principal de una ProfilePage (ADR 0014).
+// Entradas  : la colección cv, las rutas de src/i18n/textos.mjs y la persona de src/i18n/persona.mjs.
 // Salidas   : dist/about/index.html.
 
 import Base from "../layouts/Base.astro";
 import SobreMi from "../components/SobreMi.astro";
 import { cvDelSitio } from "../i18n/contenido.mjs";
-import { RUTAS_SOBRE_MI } from "../i18n/textos.mjs";
+import { datosEstructuradosDeSobreMi } from "../i18n/persona.mjs";
+import { RUTAS_INICIO, RUTAS_SOBRE_MI } from "../i18n/textos.mjs";
 
 const { sobreMi } = (await cvDelSitio()).en;
+const datos = datosEstructuradosDeSobreMi({
+  idioma: "en",
+  url: new URL(RUTAS_SOBRE_MI.en, Astro.site).href,
+  sitio: new URL(RUTAS_INICIO.en, Astro.site).href,
+});
 ---
 
 <Base idioma="en" rutas={RUTAS_SOBRE_MI} titulo={sobreMi.tituloPagina} descripcion={sobreMi.descripcion}>
+  <script type="application/ld+json" slot="cabeza" is:inline set:html={datos} />
   <SobreMi idioma="en" />
 </Base>

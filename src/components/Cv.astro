@@ -294,19 +294,23 @@ const actualizado = `${etiquetas.actualizado}: ${formatearMes(comun.actualizado,
       color-scheme: light;
     }
 
-    :global(.cabecera),
-    :global(.pie),
-    :global(.saltar),
+    /*
+      Estas reglas pisan las globales de Base.astro con un elemento más de especificidad: así ganan en cualquier
+      orden en que Astro emita las hojas, que cambia con el grafo de módulos.
+    */
+    :global(body .cabecera),
+    :global(body .pie),
+    :global(body .saltar),
     .acciones {
       display: none;
     }
 
-    :global(body) {
+    :global(html body) {
       font-size: 9pt;
       line-height: 1.33;
     }
 
-    :global(main) {
+    :global(body main) {
       max-width: none;
       padding: 0;
     }

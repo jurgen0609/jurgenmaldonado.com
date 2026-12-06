@@ -44,6 +44,6 @@ dentro de la página no se lee.
   el HTML trae la demo como enlace al reporte y ningún `iframe`.
 - El evento `load` llega cuando el visor de Power BI cargó, no cuando los visuales terminaron de dibujarse: desde
   ahí, la espera la muestra el propio reporte.
-- La política de seguridad de contenido de S3 (ADR 0005, reservado) tiene que permitir el reporte en
+- La política de seguridad de contenido de S3 (ADR 0005) tiene que permitir el reporte en
   `frame-src` (`https://app.powerbi.com`).
 - La captura no se regenera sola: si el reporte de P1 cambia, se copia de nuevo desde el commit fijado de P1.
