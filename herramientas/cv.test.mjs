@@ -13,15 +13,12 @@ import { test } from "node:test";
 
 import { aniosDeExperiencia, formatearMes, formatearPeriodo, problemasDelCv } from "../src/i18n/cv.mjs";
 import { problemasDelMetodo } from "../src/i18n/metodo.mjs";
+import { hallazgosPrivados } from "./contenido-privado.mjs";
 
 const leerJson = (archivo) => JSON.parse(readFileSync(new URL(`../src/content/${archivo}`, import.meta.url), "utf8"));
 const CV = leerJson("cv.json");
 const METODO = leerJson("metodo.json");
 const INICIO = leerJson("inicio.json");
-// Lo que el CV público no lleva (ADR 0011): una certificación en curso, un teléfono o un correo personal.
-const PATRON_EN_CURSO = /\b(?:en proceso|en curso|in progress|ongoing)\b/i;
-const PATRON_TELEFONO = /(?:\+?51[\s-]?)?\b9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/;
-const PATRON_CORREO_PERSONAL = /@(?:gmail|hotmail|outlook|yahoo)\./i;
 
 /**
  * Devuelve una copia profunda de un contenido, para alterarla sin tocar el original.
@@ -57,16 +54,13 @@ test("problemasDelCv detecta un empleo que termina antes de empezar y uno fuera 
 });
 
 test("el CV no publica una certificación en curso, un teléfono ni un correo personal", () => {
-  const texto = JSON.stringify(CV);
-  assert.doesNotMatch(texto, PATRON_EN_CURSO);
-  assert.doesNotMatch(texto, PATRON_TELEFONO);
-  assert.doesNotMatch(texto, PATRON_CORREO_PERSONAL);
+  assert.deepEqual(hallazgosPrivados(JSON.stringify(CV)), []);
 });
 
 test("los patrones del contenido privado detectan lo que buscan", () => {
-  assert.match("DP-600, en proceso", PATRON_EN_CURSO);
-  assert.match("(51) 912 345 678", PATRON_TELEFONO);
-  assert.match("alguien@gmail.com", PATRON_CORREO_PERSONAL);
+  assert.deepEqual(hallazgosPrivados("DP-600, en proceso"), ["enCurso"]);
+  assert.deepEqual(hallazgosPrivados("(51) 912 345 678"), ["telefono"]);
+  assert.deepEqual(hallazgosPrivados("alguien@gmail.com"), ["correoPersonal"]);
 });
 
 test("los años del resumen del inicio no superan los que da el CV", () => {

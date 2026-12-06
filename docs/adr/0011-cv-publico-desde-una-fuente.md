@@ -31,8 +31,12 @@ apenas cambia una fecha, y no se puede revisar en un diff.
   página suelta la carpeta es el slug, y se traduce como en el ADR 0009. La cabecera suma About y CV; How I work se
   alcanza desde el inicio, Sobre mí y el caso, para que la cabecera no pase de 4 enlaces.
 - **El PDF nace de la página.** `herramientas/cv-pdf.mjs` construye el sitio, imprime `/cv/` y `/es/cv/` con Edge
-  headless y deja los dos PDF en `public/cv/` y `public/es/cv/`, más `herramientas/cv.huella`: el sha256 de las
-  fuentes de la página. La huella queda fuera de `public/` para no publicar un archivo que no es para el lector. Con
+  headless y deja los dos PDF en `public/cv/` y `public/es/cv/`, más `herramientas/cv.huella`: el sha256 del HTML
+  ya construido de las dos páginas y del CSS que enlazan. Medir lo construido y no solo `cv.json` cubre también el
+  formato de las fechas y la hoja de impresión; como el CSS y las fuentes llevan su hash en el nombre, un cambio de
+  estilo cambia la huella. Un cambio en la cabecera del sitio también la cambia aunque la impresión la oculte: pide
+  regenerar de más, nunca de menos. La huella queda fuera de `public/` para no publicar un archivo que no es para el
+  lector. Con la huella igual y los PDF presentes, `cv-pdf` no los reescribe (el navegador fecha cada PDF); con
   `--comprobar` recalcula la huella sin navegador y falla si no coincide, así que corre en el gate y en el CI.
 - **Los años no se escriben a mano.** Una prueba exige que los años del resumen del inicio no superen los que da
   `cv.json`, contados desde el primer empleo que no es práctica.
@@ -54,7 +58,9 @@ apenas cambia una fecha, y no se puede revisar en un diff.
 
 - Un empleo o un logro nuevo es una entrada en `cv.json` y `npm run cv-pdf`; si falta regenerar, el gate y el CI
   fallan por la huella.
-- La lista negra no viaja al CI público: la corre el gate local, que además busca teléfono y correo personal en
-  `cv.json` y `dist/`, y revisa que los metadatos del PDF no traigan rutas locales.
+- La lista negra no viaja al CI público. La capa «CV público» del gate local la corre sobre cada página de `dist/`,
+  busca ahí teléfono y correo personal (y en el CV, una certificación en curso), comprueba la huella y revisa que
+  los metadatos del PDF no traigan rutas locales. Del PDF, la capa de lista negra lee lo que queda fuera de sus
+  streams (metadatos y enlaces); sus páginas quedan cubiertas por la huella, que las ata a la página escaneada.
 - S3 puede armar el JSON-LD `Person` (cargo, credenciales y perfiles) desde la misma fuente.
 - Un caso de estudio real, tras revisar contrato y NDA, se enlaza desde su empleo sin nombrar al cliente.
