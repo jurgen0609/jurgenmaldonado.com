@@ -1,12 +1,16 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
 //             las 9 prácticas y las cifras finales de P1, una tarjeta por capacidad con evidencia, sin medidores
 //             ni estrellas, con enlaces a anclas que existen en el caso, y sin la arquitectura; que cada caso traiga
-//             sus cifras, sus barras, la arquitectura una vez, un bloque por capacidad y la demo como enlace, sin
-//             iframe; que toda página atribuya los datos de P1 y quepa en el presupuesto de
-//             JavaScript, que traiga en su pie el correo y los perfiles y en línea el opt-in de la transición entre
-//             páginas, y que cada página tenga su par en el otro idioma, enlazado con hreflang.
-// Entradas  : las páginas de dist/, con los scripts que referencian; src/datos/stack.json, src/datos/p1.json,
-//             src/content/capacidades.json y src/content/proyectos/*.json.
+//             sus cifras, sus barras, la arquitectura una vez, un bloque por capacidad, la demo como enlace, sin
+//             iframe, y el enlace a How I work desde DataOps; que Sobre mí y el CV traigan los empleos de cv.json en
+//             orden, y How I work sus 5 pasos con sus pruebas y los toolkits sin enlaces; que ninguna página enlace
+//             a un repo que no sea público; que toda página atribuya los datos de P1 y quepa en el presupuesto de
+//             JavaScript, que traiga en la cabecera Sobre mí y el CV, en su pie el correo, los perfiles y el CV en
+//             PDF, y en línea el opt-in de la transición entre páginas, y que cada página tenga su par en el otro
+//             idioma, enlazado con hreflang.
+// Entradas  : las páginas y los PDF de dist/, con los scripts que referencian; src/datos/stack.json,
+//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json y
+//             src/content/metodo.json.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -18,7 +22,15 @@ import { gzipSync } from "node:zlib";
 
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
-import { ENLACES, PROYECTO_P1, RUTAS_COMO_TRABAJO, rutasDeProyecto } from "../src/i18n/textos.mjs";
+import {
+  ENLACES,
+  PROYECTO_P1,
+  RUTAS_COMO_TRABAJO,
+  RUTAS_CV,
+  RUTAS_PDF_CV,
+  RUTAS_SOBRE_MI,
+  rutasDeProyecto,
+} from "../src/i18n/textos.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -383,5 +395,52 @@ test("ninguna página enlaza a un repo que no sea público, como los de sistema/
     const repos = [...leerPagina(archivo).matchAll(/href="https:\/\/github\.com\/jurgen0609\/([\w.-]+)/g)];
     const privados = repos.map(([, repo]) => repo).filter((repo) => !REPOS_PUBLICOS.has(repo));
     assert.deepEqual(privados, [], `${archivo} enlaza a repos fuera de los públicos`);
+  }
+});
+
+// Las rutas de S2d en cada idioma, y lo que cada página trae en la cabecera y el pie (ADR 0011).
+const PAGINAS_S2D = [RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV];
+
+/**
+ * Lee el idioma de una página construida desde su elemento html.
+ * @param {string} html - el HTML de la página.
+ * @returns {string} el código del idioma.
+ */
+function idiomaDe(html) {
+  const idioma = html.match(/<html[^>]* lang="(\w+)"/)?.[1];
+  assert.ok(idioma, "falta el atributo lang en <html>");
+  return idioma;
+}
+
+test("las 3 páginas de S2d existen en inglés y en español", () => {
+  for (const rutas of PAGINAS_S2D) {
+    for (const ruta of Object.values(rutas)) {
+      assert.ok(existsSync(path.join(DIST, ruta, "index.html")), `falta ${ruta} en dist`);
+    }
+  }
+});
+
+test("cada página trae en la cabecera Sobre mí y el CV de su idioma", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const idioma = idiomaDe(html);
+    const cabecera = html.slice(html.indexOf('<header class="cabecera'), html.indexOf("</header>"));
+    for (const ruta of [RUTAS_SOBRE_MI[idioma], RUTAS_CV[idioma]]) {
+      assert.ok(cabecera.includes(`href="${ruta}"`), `falta ${ruta} en la cabecera de ${archivo}`);
+    }
+  }
+});
+
+test("cada página trae en el pie el CV en PDF de su idioma, y el PDF está en dist", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const ruta = RUTAS_PDF_CV[idiomaDe(html)];
+    const pie = html.slice(html.indexOf('<footer class="pie'), html.indexOf("</footer>"));
+    assert.ok(pie.includes(`href="${ruta}"`), `falta ${ruta} en el pie de ${archivo}`);
+  }
+  for (const ruta of Object.values(RUTAS_PDF_CV)) {
+    const pdf = path.join(DIST, ruta);
+    assert.ok(existsSync(pdf), `falta ${ruta} en dist: corre npm run cv-pdf`);
+    assert.equal(readFileSync(pdf).subarray(0, 5).toString("latin1"), "%PDF-");
   }
 });
