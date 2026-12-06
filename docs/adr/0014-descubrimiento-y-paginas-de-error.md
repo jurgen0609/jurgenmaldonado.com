@@ -7,7 +7,9 @@
 ## Contexto
 
 Hasta S2, una ruta inexistente devolvía 404 sin cuerpo: quien llegaba por un enlace roto no tenía cómo volver al
-sitio. Tres hechos del build y de la plataforma pesan en la decisión:
+sitio. Tampoco había `sitemap.xml` ni `robots.txt`, y los pares de idioma tienen rutas traducidas (`/about/` y
+`/es/sobre-mi/`), así que no se deducen cambiando el prefijo. Tres hechos del build y de la plataforma pesan en la
+decisión:
 
 - Astro solo nombra `404.html` a la página `src/pages/404.astro` de la raíz. Con `build.format: "directory"`, la de
   español (`src/pages/es/404.astro`) sale como `es/404/index.html`, una página más.
@@ -32,14 +34,26 @@ sitio. Tres hechos del build y de la plataforma pesan en la decisión:
   de la categoría SEO solo las auditorías que aplican a una página de error (título, descripción, texto de enlaces,
   anclas rastreables, idioma): `is-crawlable` falla por diseño con el `noindex`.
 
+### Sitemap y robots
+
+- **El sitemap lo escribe la misma integración** al terminar el build: una entrada por página HTML indexable, con la
+  canónica y los `hreflang` que declara la propia página (como `xhtml:link`), ordenadas por URL y sin `lastmod`. Las
+  404 quedan fuera por su `noindex`, y una página sin canónica ni `noindex` corta el build con su ruta.
+- **`public/robots.txt` permite todo a todos los rastreadores, también a los de IA**, y anuncia
+  `https://jurgenmaldonado.com/sitemap.xml`. El sitio existe para que lo encuentren y lo citen, y lo que publica ya
+  es público.
+
 ## Alternativas
 
-| Alternativa                                              | Por qué no                                                                                         |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Una sola 404 bilingüe                                    | Mezcla dos idiomas bajo un solo `lang`, y quien llega desde `/es/` lee primero en inglés           |
-| Elegir el idioma por `Accept-Language` en un Worker      | Pide código de Worker (ADR 0001), y la ruta pedida ya dice el idioma                               |
-| `"not_found_handling": "single-page-application"`        | Respondería el inicio con estado 200 en toda ruta inexistente: un 404 blando para los buscadores   |
-| `build.format: "file"` para que Astro escriba `404.html` | Cambia las URL de las 28 páginas del sitio por una sola, y rompe canónicas y enlaces ya publicados |
+| Alternativa                                              | Por qué no                                                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Una sola 404 bilingüe                                    | Mezcla dos idiomas bajo un solo `lang`, y quien llega desde `/es/` lee primero en inglés                          |
+| Elegir el idioma por `Accept-Language` en un Worker      | Pide código de Worker (ADR 0001), y la ruta pedida ya dice el idioma                                              |
+| `"not_found_handling": "single-page-application"`        | Respondería el inicio con estado 200 en toda ruta inexistente: un 404 blando para los buscadores                  |
+| `build.format: "file"` para que Astro escriba `404.html` | Cambia las URL de las 28 páginas del sitio por una sola, y rompe canónicas y enlaces ya publicados                |
+| `@astrojs/sitemap`                                       | Una dependencia más para 28 URL, y arma los pares por el prefijo de idioma: con rutas traducidas no los encuentra |
+| `lastmod` con la fecha del build                         | Cambia en cada corrida y rompe la huella del build reproducible que comprueba el CI                               |
+| Bloquear los rastreadores de entrenamiento de IA         | El sitio quiere que lo citen también desde un asistente, y lo que publica ya es público                           |
 
 ## Consecuencias
 
@@ -48,3 +62,5 @@ sitio. Tres hechos del build y de la plataforma pesan en la decisión:
 - `herramientas/prueba-dist.mjs` prueba que cada 404 está en su idioma, con `noindex`, sin canónica ni pares, con los
   tres enlaces de vuelta, y que no queda la carpeta `es/404/`.
 - El `noindex` y la falta de canónica dejan la página fuera del índice aunque alguien enlace su ruta directa.
+- Una página nueva entra sola al sitemap si declara su canónica; `herramientas/prueba-dist.mjs` prueba que el sitemap
+  y las páginas digan lo mismo, y que `robots.txt` anuncie el sitemap del dominio de las canónicas.

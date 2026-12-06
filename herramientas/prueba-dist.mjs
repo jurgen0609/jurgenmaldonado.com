@@ -11,10 +11,11 @@
 //             sus cifras resueltas, sus datos estructurados y cada fragmento enlazado a P1 en el commit fijado; y que
 //             haya una página por capacidad con dos fuentes y ninguna más, con su nombre, sus bloques por proyecto,
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
-//             sus artículos; y que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta.
-// Entradas  : las páginas y los PDF de dist/, con los scripts que referencian; src/datos/stack.json,
-//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
-//             src/content/metodo.json y las carpetas de src/content/articulos.
+//             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta; y
+//             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie.
+// Entradas  : las páginas, los PDF, sitemap.xml y robots.txt de dist/, con los scripts que referencian;
+//             src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json,
+//             src/content/cv.json, src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -748,4 +749,49 @@ for (const [idioma, archivo] of Object.entries(PAGINAS_DE_ERROR)) {
 
 test("ninguna 404 de idioma queda como carpeta en dist", () => {
   assert.ok(!existsSync(path.join(DIST, "es", "404")), "dist/es/404/ existe: la integración de salida no corrió");
+});
+
+// El sitemap y robots.txt (ADR 0014): el sitemap repite la canónica y los pares de idioma que declara cada página.
+const PATRON_CANONICA = /<link rel="canonical" href="([^"]+)"/;
+
+/**
+ * Lee las entradas del sitemap construido.
+ * @returns {Map<string, Record<string, string>>} los hreflang de cada URL del sitemap, por URL.
+ */
+function entradasDelSitemap() {
+  const xml = leerPagina("sitemap.xml");
+  const bloques = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((coincidencia) => coincidencia[1]);
+  const entradas = new Map(
+    bloques.map((bloque) => [
+      bloque.match(/<loc>([^<]+)<\/loc>/)[1],
+      Object.fromEntries(
+        [...bloque.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)].map(
+          ([, idioma, url]) => [idioma, url],
+        ),
+      ),
+    ]),
+  );
+  assert.equal(entradas.size, bloques.length, "hay URL repetidas en el sitemap");
+  return entradas;
+}
+
+test("sitemap.xml lleva cada página del sitio una vez, con su canónica y sus mismos hreflang", () => {
+  const entradas = entradasDelSitemap();
+  const paginas = paginasDeDist();
+  assert.equal(entradas.size, paginas.length, "el sitemap no tiene una URL por página");
+  for (const archivo of paginas) {
+    const html = leerPagina(archivo);
+    const canonica = html.match(PATRON_CANONICA)?.[1];
+    assert.ok(entradas.has(canonica), `falta ${canonica} (${archivo}) en el sitemap`);
+    assert.deepEqual(entradas.get(canonica), alternasDe(html), `hreflang distintos para ${archivo}`);
+  }
+});
+
+test("robots.txt permite todo el sitio y anuncia el sitemap del dominio de las canónicas", () => {
+  const canonicaInicio = leerPagina(PAGINAS.en).match(PATRON_CANONICA)[1];
+  const lineas = leerPagina("robots.txt")
+    .split("\n")
+    .map((linea) => linea.trim())
+    .filter((linea) => linea !== "" && !linea.startsWith("#"));
+  assert.deepEqual(lineas, ["User-agent: *", "Allow: /", `Sitemap: ${new URL("/sitemap.xml", canonicaInicio).href}`]);
 });

@@ -20,7 +20,7 @@
     "datos-p1": "node herramientas/datos-p1.mjs",
     "datos-p1:comprobar": "node herramientas/datos-p1.mjs --comprobar",
     "contraste": "node herramientas/contraste.mjs",
-    "test": "node --test \"herramientas/*.test.mjs\"",
+    "test": "node --test \"herramientas/*.test.mjs\" \"src/integraciones/*.test.mjs\"",
     "validar-html": "html-validate \"dist/**/*.html\"",
     "prueba:dist": "node --test herramientas/prueba-dist.mjs",
     "enlaces": "node herramientas/revisar-enlaces.mjs",
