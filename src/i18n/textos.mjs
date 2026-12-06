@@ -59,6 +59,7 @@ export const TEXTOS = {
     contactar: "Get in touch",
     modoClaro: "Light mode",
     licencia: "Site code under the MIT license. Content and brand: all rights reserved.",
+    metodoDelCaso: "The method behind this project: how I work",
   },
   es: {
     tituloPagina: "Jurgen Maldonado: ingeniero de BI y datos",
@@ -73,6 +74,7 @@ export const TEXTOS = {
     contactar: "Escríbeme",
     modoClaro: "Modo claro",
     licencia: "Código del sitio con licencia MIT. Contenido y marca: todos los derechos reservados.",
+    metodoDelCaso: "El método detrás de este proyecto: cómo trabajo",
   },
 };
 

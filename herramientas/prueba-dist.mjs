@@ -18,7 +18,7 @@ import { gzipSync } from "node:zlib";
 
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
-import { ENLACES, PROYECTO_P1, rutasDeProyecto } from "../src/i18n/textos.mjs";
+import { ENLACES, PROYECTO_P1, RUTAS_COMO_TRABAJO, rutasDeProyecto } from "../src/i18n/textos.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -342,3 +342,46 @@ for (const archivo of Object.values(PAGINAS_CV)) {
     assert.equal(logros, CV.en.experiencia.filter((empleo) => empleo.logros.length > 0).length);
   });
 }
+
+// How I work (ADR 0011): los 5 pasos con su prueba, y los toolkits como producto, sin enlace a su código.
+const METODO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "metodo.json"), "utf8"));
+const COMO_TRABAJO = { en: path.join("how-i-work", "index.html"), es: path.join("es", "como-trabajo", "index.html") };
+// Los únicos repos públicos que el sitio puede enlazar; cualquier otro, como los de sistema/, es privado.
+const REPOS_PUBLICOS = new Set([PROYECTO_P1, "jurgenmaldonado.com"]);
+
+for (const archivo of Object.values(COMO_TRABAJO)) {
+  test(`${archivo} trae los 5 pasos en orden, cada uno con sus pruebas, y los toolkits sin enlaces`, () => {
+    const html = leerPagina(archivo);
+    const ids = [...html.matchAll(/data-paso="([\w-]+)"/g)].map(([, id]) => id);
+    assert.deepEqual(
+      ids,
+      METODO.comun.pasos.map((paso) => paso.id),
+    );
+    for (const url of METODO.comun.pasos.flatMap((paso) => paso.evidencias)) {
+      assert.ok(html.includes(`href="${url}"`), `falta la prueba ${url} en ${archivo}`);
+    }
+    const toolkits = seccionDe(html, "como-trabajo-toolkits");
+    assert.equal(toolkits.match(/data-toolkit=/g)?.length, METODO.comun.toolkits.length);
+    assert.doesNotMatch(toolkits, /<a\s/, `un toolkit trae un enlace en ${archivo}`);
+  });
+}
+
+test("el caso enlaza a How I work desde el bloque de DataOps", () => {
+  for (const [idioma, archivo] of Object.entries(CASOS)) {
+    const html = leerPagina(archivo);
+    const inicio = html.indexOf('<li class="capacidad" id="dataops"');
+    assert.ok(inicio >= 0, `falta el bloque de DataOps en ${archivo}`);
+    // El bloque termina donde empieza la capacidad siguiente o la lista.
+    const siguiente = html.indexOf('<li class="capacidad"', inicio + 1);
+    const bloque = html.slice(inicio, siguiente > 0 ? siguiente : html.indexOf("</ol>", inicio));
+    assert.ok(bloque.includes(`href="${RUTAS_COMO_TRABAJO[idioma]}"`), `falta How I work en DataOps de ${archivo}`);
+  }
+});
+
+test("ninguna página enlaza a un repo que no sea público, como los de sistema/", () => {
+  for (const archivo of paginasDeDist()) {
+    const repos = [...leerPagina(archivo).matchAll(/href="https:\/\/github\.com\/jurgen0609\/([\w.-]+)/g)];
+    const privados = repos.map(([, repo]) => repo).filter((repo) => !REPOS_PUBLICOS.has(repo));
+    assert.deepEqual(privados, [], `${archivo} enlaza a repos fuera de los públicos`);
+  }
+});
