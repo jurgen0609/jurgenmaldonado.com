@@ -1,19 +1,21 @@
 ---
 // Propósito : presenta, capacidad por capacidad, lo que un proyecto demuestra (ADR 0010): el detalle de lo
 //             construido, la decisión con la alternativa que se descartó y la prueba, con enlaces a sus registros de
-//             decisión (ADR) y a su código en el repo del proyecto; el bloque de DataOps enlaza además a How I work.
+//             decisión (ADR) y a su código en el repo del proyecto, y a la página de la capacidad si la tiene (ADR
+//             0013); el bloque de DataOps enlaza además a How I work.
 //             Cada bloque lleva el id de su capacidad: es el ancla a la que enlaza la tarjeta del inicio.
 // Entradas  : las props idioma, id (el proyecto en la colección proyectos) y ancla (el id de la sección); la
-//             taxonomía de la colección capacidades; las cifras de P1 por marcador.
+//             taxonomía de la colección capacidades; la vista de todo el sitio, que dice qué capacidad tiene página;
+//             las cifras de P1 por marcador.
 // Salidas   : la sección con un bloque por capacidad con evidencia, en el orden de la taxonomía, y la captura de la
 //             evidencia que la trae, con su pie. El bloque del ancla no se mueve: suben sus partes, para que el
 //             scroll al ancla lo deje donde dice scroll-padding-top y no 16 px más abajo.
 
 import { Picture } from "astro:assets";
 
-import { agruparPorCapacidad, enlacesDeEvidencia } from "../i18n/capacidades.mjs";
+import { agruparPorCapacidad, enlacesDeEvidencia, textosDeCapacidad } from "../i18n/capacidades.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
-import { capacidadesDelSitio, proyectoDe } from "../i18n/contenido.mjs";
+import { capacidadesDelSitio, proyectoDe, vistaDeCapacidades } from "../i18n/contenido.mjs";
 import { RUTAS_COMO_TRABAJO, textosDe } from "../i18n/textos.mjs";
 
 // Anchos que se publican de una captura y el ancho que ocupa en cada pantalla.
@@ -27,9 +29,20 @@ const { idioma, id, ancla } = Astro.props;
 const proyecto = await proyectoDe(id);
 const { titulo, introduccion, etiquetas } = idioma === "es" ? proyecto.es.capacidades : proyecto.en.capacidades;
 const { metodoDelCaso } = textosDe(idioma);
+const { todaLaEvidenciaDe } = textosDeCapacidad(idioma);
+// La página de una capacidad depende de todas las fuentes del sitio, no solo de este proyecto.
+const paginas = new Map(
+  (await vistaDeCapacidades(idioma)).map((capacidad) => [capacidad.id, capacidad.pagina?.[idioma] ?? null]),
+);
 const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...proyecto }], idioma).map((capacidad) => {
   const [evidencia] = capacidad.evidencias;
-  return { ...capacidad, evidencia, ...enlacesDeEvidencia(evidencia, proyecto.comun.repo) };
+  return {
+    ...capacidad,
+    evidencia,
+    ...enlacesDeEvidencia(evidencia, proyecto.comun.repo),
+    rutaPagina: paginas.get(capacidad.id) ?? null,
+    textoPagina: todaLaEvidenciaDe.replace("{capacidad}", capacidad.nombre),
+  };
 });
 ---
 
@@ -37,75 +50,86 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
   <h2 id="titulo-capacidades-caso">{titulo}</h2>
   <p class="introduccion">{introduccion}</p>
   <ol class="lista">
-    {capacidades.map(({ id: idCapacidad, nombre, descripcion, evidencia, registros, archivos }) => (
-      <li class="capacidad" id={idCapacidad} data-revelar>
-        <div class="cabeza sube">
-          <h3>{nombre}</h3>
-          <p class="descripcion">{descripcion}</p>
-        </div>
-        <div class="cuerpo sube" style="--orden: 1">
-          <p class="detalle">{rellenar(evidencia.textos.detalle, idioma)}</p>
-          <dl class="razon">
-            <div>
-              <dt>{etiquetas.decision}</dt>
-              <dd>{rellenar(evidencia.textos.decision, idioma)}</dd>
-            </div>
-            <div>
-              <dt>{etiquetas.alternativa}</dt>
-              <dd>{rellenar(evidencia.textos.alternativa, idioma)}</dd>
-            </div>
-            <div>
-              <dt>{etiquetas.prueba}</dt>
-              <dd>
-                <b>{rellenar(evidencia.textos.pruebaCifra, idioma)}</b> {rellenar(evidencia.textos.pruebaTexto, idioma)}
-              </dd>
-            </div>
-          </dl>
-          {registros.length > 0 && (
-            <p class="registros">
-              {etiquetas.adrs}
-              {registros.map((registro) => (
-                <a class="subraya" href={registro.url}>
-                  {registro.nombre}
+    {capacidades.map(
+      ({ id: idCapacidad, nombre, descripcion, evidencia, registros, archivos, rutaPagina, textoPagina }) => (
+        <li class="capacidad" id={idCapacidad} data-revelar>
+          <div class="cabeza sube">
+            <h3>{nombre}</h3>
+            <p class="descripcion">{descripcion}</p>
+          </div>
+          <div class="cuerpo sube" style="--orden: 1">
+            <p class="detalle">{rellenar(evidencia.textos.detalle, idioma)}</p>
+            <dl class="razon">
+              <div>
+                <dt>{etiquetas.decision}</dt>
+                <dd>{rellenar(evidencia.textos.decision, idioma)}</dd>
+              </div>
+              <div>
+                <dt>{etiquetas.alternativa}</dt>
+                <dd>{rellenar(evidencia.textos.alternativa, idioma)}</dd>
+              </div>
+              <div>
+                <dt>{etiquetas.prueba}</dt>
+                <dd>
+                  <b>{rellenar(evidencia.textos.pruebaCifra, idioma)}</b>{" "}
+                  {rellenar(evidencia.textos.pruebaTexto, idioma)}
+                </dd>
+              </div>
+            </dl>
+            {registros.length > 0 && (
+              <p class="registros">
+                {etiquetas.adrs}
+                {registros.map((registro) => (
+                  <a class="subraya" href={registro.url}>
+                    {registro.nombre}
+                  </a>
+                ))}
+              </p>
+            )}
+            {archivos.length > 0 && (
+              <p class="registros">
+                {etiquetas.codigo}
+                {archivos.map((archivo) => (
+                  <a class="subraya" href={archivo.url}>
+                    {archivo.nombre}
+                  </a>
+                ))}
+              </p>
+            )}
+            {rutaPagina && (
+              <p class="registros pagina">
+                <a class="subraya" href={rutaPagina} data-pagina-capacidad>
+                  {textoPagina}
+                  <span aria-hidden="true">→</span>
                 </a>
-              ))}
-            </p>
-          )}
-          {archivos.length > 0 && (
-            <p class="registros">
-              {etiquetas.codigo}
-              {archivos.map((archivo) => (
-                <a class="subraya" href={archivo.url}>
-                  {archivo.nombre}
+              </p>
+            )}
+            {idCapacidad === CAPACIDAD_DEL_METODO && (
+              <p class="registros metodo">
+                <a class="subraya" href={RUTAS_COMO_TRABAJO[idioma]}>
+                  {metodoDelCaso}
                 </a>
-              ))}
-            </p>
+              </p>
+            )}
+          </div>
+          {evidencia.captura && evidencia.textos.captura && (
+            <figure class="captura sube" style="--orden: 2">
+              <div class="marco">
+                <Picture
+                  src={evidencia.captura}
+                  alt={evidencia.textos.captura.alt}
+                  widths={ANCHOS_CAPTURA}
+                  sizes={TAMANOS_CAPTURA}
+                  formats={["webp"]}
+                  fallbackFormat="png"
+                />
+              </div>
+              <figcaption>{evidencia.textos.captura.pie}</figcaption>
+            </figure>
           )}
-          {idCapacidad === CAPACIDAD_DEL_METODO && (
-            <p class="registros metodo">
-              <a class="subraya" href={RUTAS_COMO_TRABAJO[idioma]}>
-                {metodoDelCaso}
-              </a>
-            </p>
-          )}
-        </div>
-        {evidencia.captura && evidencia.textos.captura && (
-          <figure class="captura sube" style="--orden: 2">
-            <div class="marco">
-              <Picture
-                src={evidencia.captura}
-                alt={evidencia.textos.captura.alt}
-                widths={ANCHOS_CAPTURA}
-                sizes={TAMANOS_CAPTURA}
-                formats={["webp"]}
-                fallbackFormat="png"
-              />
-            </div>
-            <figcaption>{evidencia.textos.captura.pie}</figcaption>
-          </figure>
-        )}
-      </li>
-    ))}
+        </li>
+      ),
+    )}
   </ol>
 </section>
 
@@ -212,13 +236,17 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
     font-family: var(--fuente-tecnica);
   }
 
-  /* El enlace al método es una frase, no un archivo: va en la fuente del texto. */
+  /* El enlace a la página y el enlace al método son frases, no archivos: van en la fuente del texto. */
+  .registros.pagina,
   .registros.metodo {
     margin-top: var(--espacio-4);
     font-size: var(--texto-sm);
   }
 
+  .registros.pagina a,
   .registros.metodo a {
+    display: inline-flex;
+    gap: var(--espacio-1);
     font-family: inherit;
   }
 
