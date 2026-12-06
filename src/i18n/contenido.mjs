@@ -2,13 +2,14 @@
 //             método y los artículos, tipados por el esquema de su colección.
 // Entradas  : las colecciones inicio, capacidades, proyectos, cv, metodo y articulos de src/content.config.mjs.
 // Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio,
-//             proyectosDelSitio, articulosDelSitio, resumenesDeArticulos y vistaDeCapacidades.
+//             proyectosDelSitio, articulosDelSitio, resumenesDeArticulos, vistaDeCapacidades y paginaDeCapacidad.
 
 import { getCollection, getEntry } from "astro:content";
 
 import { armarArticulos, textosDeArticulos } from "./articulos.mjs";
-import { agruparPorCapacidad } from "./capacidades.mjs";
+import { agruparPorCapacidad, enlacesDeEvidencia, resumirFuentes, textosDeCapacidad } from "./capacidades.mjs";
 import { rellenar } from "./cifras.mjs";
+import { rutasDeProyecto } from "./textos.mjs";
 
 /**
  * Lee el contenido del inicio en un idioma.
@@ -138,4 +139,49 @@ export async function vistaDeCapacidades(idioma) {
     idioma,
     await resumenesDeArticulos(idioma),
   );
+}
+
+/**
+ * Arma lo que muestra la página de una capacidad en un idioma (ADR 0013): la capacidad con su evidencia y sus
+ * artículos, cada proyecto con su nombre, sus enlaces al repo y el ancla de la capacidad en su caso, las otras
+ * capacidades con página, el título y la descripción de la página, y sus fuentes en orden para los datos
+ * estructurados.
+ * @param {string} id - el id de la capacidad en la taxonomía.
+ * @param {"en" | "es"} idioma - el idioma de la página.
+ * @returns la página de la capacidad, con las rutas relativas a la raíz del sitio.
+ * @throws {Error} si la capacidad no tiene página: le faltan fuentes o no está en la taxonomía.
+ */
+export async function paginaDeCapacidad(id, idioma) {
+  const vista = await vistaDeCapacidades(idioma);
+  const capacidad = vista.find((candidata) => candidata.id === id && candidata.pagina);
+  if (!capacidad) {
+    throw new Error(`Capacidad inválida en paginaDeCapacidad: ${id} no tiene página`);
+  }
+  const textos = textosDeCapacidad(idioma);
+  const proyectos = await Promise.all(
+    capacidad.evidencias.map(async (evidencia) => {
+      const proyecto = await proyectoDe(evidencia.proyecto);
+      return {
+        evidencia,
+        nombre: proyecto[idioma].nombre,
+        rutaCaso: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${id}`,
+        ...enlacesDeEvidencia(evidencia, proyecto.comun.repo),
+      };
+    }),
+  );
+  const fuentes = resumirFuentes(capacidad, idioma);
+  return {
+    capacidad,
+    proyectos,
+    fuentes,
+    otras: vista
+      .filter((otra) => otra.pagina && otra.id !== id)
+      .map((otra) => ({ id: otra.id, nombre: otra.nombre, descripcion: otra.descripcion, url: otra.pagina?.[idioma] })),
+    titulo: textos.tituloPagina.replace("{capacidad}", capacidad.nombre),
+    descripcion: textos.descripcion.replace("{descripcion}", capacidad.descripcion).replace("{fuentes}", fuentes),
+    partes: [
+      ...proyectos.map((proyecto) => ({ nombre: proyecto.nombre, url: proyecto.rutaCaso })),
+      ...capacidad.articulos.map((articulo) => ({ nombre: articulo.titulo, url: articulo.url })),
+    ],
+  };
 }

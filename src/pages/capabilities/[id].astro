@@ -1,0 +1,34 @@
+---
+// Propósito : publica en inglés, idioma principal del sitio, la página de cada capacidad con dos fuentes o más.
+// Entradas  : la vista por capacidad de src/i18n/contenido.mjs (ADR 0010 y 0013); los datos estructurados de
+//             src/i18n/capacidades.mjs.
+// Salidas   : dist/capabilities/<id>/index.html, una página por capacidad con página.
+
+import Capacidad from "../../components/Capacidad.astro";
+import Base from "../../layouts/Base.astro";
+import { datosEstructuradosDeCapacidad } from "../../i18n/capacidades.mjs";
+import { paginaDeCapacidad, vistaDeCapacidades } from "../../i18n/contenido.mjs";
+
+export async function getStaticPaths() {
+  const vista = await vistaDeCapacidades("en");
+  return vista
+    .filter((capacidad) => capacidad.pagina)
+    .map((capacidad) => ({ params: { id: capacidad.id }, props: { id: capacidad.id } }));
+}
+
+const { id } = Astro.props;
+const pagina = await paginaDeCapacidad(id, "en");
+const datos = datosEstructuradosDeCapacidad({
+  nombre: pagina.capacidad.nombre,
+  descripcion: pagina.descripcion,
+  idioma: "en",
+  url: new URL(pagina.capacidad.pagina?.en ?? "/", Astro.site).href,
+  sitio: new URL("/", Astro.site).href,
+  partes: pagina.partes.map((parte) => ({ nombre: parte.nombre, url: new URL(parte.url, Astro.site).href })),
+});
+---
+
+<Base idioma="en" rutas={pagina.capacidad.pagina ?? {}} titulo={pagina.titulo} descripcion={pagina.descripcion}>
+  <script type="application/ld+json" slot="cabeza" is:inline set:html={datos} />
+  <Capacidad idioma="en" id={id} />
+</Base>
