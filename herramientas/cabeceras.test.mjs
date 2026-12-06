@@ -65,14 +65,15 @@ test("la política bloquea por defecto y abre solo lo del sitio, sus hashes y el
   assert.doesNotMatch(politica, /script-src[^;]*unsafe/);
 });
 
-test("el archivo lleva una regla para todo el sitio con la CSP y las cabeceras fijas", () => {
+test("el archivo lleva una regla para todo el sitio con la CSP aplicada y las cabeceras fijas", () => {
   const texto = generarCabeceras({ scripts: [], estilos: [] });
   const lineas = texto.split("\n");
   assert.match(lineas[0], /^# /);
   assert.equal(lineas[1], "/*");
+  // El nombre completo con sus dos puntos: Content-Security-Policy-Report-Only no bloquea nada.
   for (const nombre of ["Content-Security-Policy", "Strict-Transport-Security", "X-Content-Type-Options"]) {
     assert.ok(
-      lineas.some((linea) => linea.startsWith(`  ${nombre}`)),
+      lineas.some((linea) => linea.startsWith(`  ${nombre}: `)),
       `falta ${nombre}`,
     );
   }

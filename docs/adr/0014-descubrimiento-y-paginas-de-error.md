@@ -89,6 +89,15 @@ decisión:
   404, la integración corta el build con el idioma que falló.
 - `herramientas/prueba-dist.mjs` prueba que cada 404 está en su idioma, con `noindex`, sin canónica ni pares, con los
   tres enlaces de vuelta, y que no queda la carpeta `es/404/`.
+- **Las vistas previas de los PR no sirven las 404 propias.** Worker Previews (`npx wrangler preview`, en beta
+  abierta, ADR 0004) responde una ruta inexistente con su propio 404: el texto «Not found» (9 bytes), con
+  `X-Robots-Tag: noindex` y sin ninguna cabecera de `_headers`. wrangler 4.165 sí envía `not_found_handling` en ese
+  despliegue, y la documentación de Previews no lo menciona como limitación. Con `wrangler deploy`, el camino de
+  producción, las mismas rutas dan 404 con la página de su idioma y todas las cabeceras (medido el 2026-12-06 en un
+  despliegue de prueba en una cuenta temporal). Las 404 se verifican en producción o con un `wrangler deploy` de
+  prueba, nunca en la vista previa; las páginas `/404` y `/es/404` sí se pueden revisar ahí, servidas con estado 200.
+  Alternativa descartada: volver a las Version URLs (`wrangler versions upload`) en las ramas, que pide reescribir
+  ADR 0004 y cambiar el comando en el panel por un defecto de una función en beta.
 - El `noindex` y la falta de canónica dejan la página fuera del índice aunque alguien enlace su ruta directa.
 - Una página nueva entra sola al sitemap si declara su canónica; `herramientas/prueba-dist.mjs` prueba que el sitemap
   y las páginas digan lo mismo, y que `robots.txt` anuncie el sitemap del dominio de las canónicas.

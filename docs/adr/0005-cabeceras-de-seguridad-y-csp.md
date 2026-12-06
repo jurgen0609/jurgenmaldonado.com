@@ -39,6 +39,10 @@ reglas y 2.000 caracteres por línea.
   después de un recorrido por CDP con 0 violaciones: cada página, las 404, el modo, las pestañas, la demo de Power BI
   abierta, una navegación con transición y los PDF del CV, en local con `wrangler dev` (que aplica `_headers`) y en
   la vista previa del PR.
+- **Aplicada desde S3a.** El recorrido dio 0 violaciones el 2026-12-06 en la vista previa del PR #11, y en un
+  despliegue de prueba con `wrangler deploy` para las 404, que la vista previa no sirve (ADR 0014). Desde entonces
+  `herramientas/cabeceras.mjs` escribe `Content-Security-Policy`, y las pruebas del generador y de `dist/` fallan si
+  vuelve a modo reporte.
 
 ## Alternativas
 

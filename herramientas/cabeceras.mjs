@@ -19,8 +19,8 @@ const COMENTARIO = "# Generado por herramientas/cabeceras.mjs desde dist/: no se
 // Topes de Cloudflare para _headers en Workers static assets.
 export const MAXIMO_REGLAS = 100;
 export const MAXIMO_CARACTERES_LINEA = 2000;
-// En modo reporte, el navegador anota las violaciones en la consola sin bloquear nada.
-const NOMBRE_CSP = "Content-Security-Policy-Report-Only";
+// Aplicada: el navegador bloquea lo que la política no permite (ADR 0005).
+const NOMBRE_CSP = "Content-Security-Policy";
 // El reporte de P1 con Publish to Web, que la demo crea al clic (ADR 0008).
 const ORIGEN_REPORTE = "https://app.powerbi.com";
 // Solo estos tipos ejecutan; un application/ld+json es un bloque de datos y la CSP no lo mira.

@@ -972,15 +972,14 @@ const DIRECTIVA_DE_ETIQUETA = {
 };
 
 /**
- * Lee las directivas de la CSP que _headers aplica a todas las rutas, aplicada o en modo reporte.
+ * Lee las directivas de la CSP aplicada que _headers pone en todas las rutas. Una CSP en modo reporte no cuenta:
+ * no bloquea nada (ADR 0005).
  * @returns {Map<string, string[]>} las fuentes de cada directiva.
  */
 function directivasCsp() {
   const lineas = leerPagina("_headers").split("\n");
-  const linea = lineas
-    .slice(lineas.indexOf("/*") + 1)
-    .find((una) => /^\s+Content-Security-Policy(?:-Report-Only)?:/.test(una));
-  assert.ok(linea, "falta la CSP de /* en dist/_headers");
+  const linea = lineas.slice(lineas.indexOf("/*") + 1).find((una) => /^\s+Content-Security-Policy:/.test(una));
+  assert.ok(linea, "falta la CSP aplicada de /* en dist/_headers");
   const directivas = linea
     .slice(linea.indexOf(":") + 1)
     .split(";")
