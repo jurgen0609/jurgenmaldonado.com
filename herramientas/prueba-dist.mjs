@@ -13,11 +13,13 @@
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
 //             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta;
 //             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; que cada
-//             página declare su tarjeta para redes, con la imagen de las medidas que dice; y que el inicio y Sobre mí
-//             publiquen a la persona, citada por el mismo @id en cada autor.
-// Entradas  : las páginas, los PDF, las tarjetas, sitemap.xml y robots.txt de dist/, con los scripts que referencian;
-//             src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json,
-//             src/content/cv.json, src/content/metodo.json y las carpetas de src/content/articulos.
+//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio y Sobre mí
+//             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
+//             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:.
+// Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, sitemap.xml y robots.txt de dist/, con los
+//             scripts que referencian; src/datos/stack.json, src/datos/p1.json, src/content/capacidades.json,
+//             src/content/proyectos/*.json, src/content/cv.json, src/content/metodo.json y las carpetas de
+//             src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -44,6 +46,7 @@ import {
   RUTAS_SOBRE_MI,
   rutasDeProyecto,
 } from "../src/i18n/textos.mjs";
+import { codigoEnLinea, fuenteDeHash } from "./cabeceras.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
@@ -945,4 +948,144 @@ test("todo autor de los datos estructurados es la persona, citada por el mismo @
     }
   }
   assert.ok(autores > 0, "ninguna página declara autor");
+});
+
+// La CSP publicada (ADR 0005): se lee de dist/_headers, que es lo que Cloudflare aplica, y se contrasta con lo que
+// cada página trae en línea y con lo que carga.
+const ORIGEN_PRUEBA = "https://sitio.test";
+// Qué directiva gobierna cada carga del HTML; un enlace <a> navega, no carga, y queda fuera.
+const DIRECTIVA_DE_LINK = {
+  stylesheet: "style-src",
+  icon: "img-src",
+  "apple-touch-icon": "img-src",
+  manifest: "manifest-src",
+};
+const DIRECTIVA_DE_ETIQUETA = {
+  script: "script-src",
+  img: "img-src",
+  source: "img-src",
+  iframe: "frame-src",
+  video: "media-src",
+  audio: "media-src",
+  embed: "object-src",
+  object: "object-src",
+};
+
+/**
+ * Lee las directivas de la CSP que _headers aplica a todas las rutas, aplicada o en modo reporte.
+ * @returns {Map<string, string[]>} las fuentes de cada directiva.
+ */
+function directivasCsp() {
+  const lineas = leerPagina("_headers").split("\n");
+  const linea = lineas
+    .slice(lineas.indexOf("/*") + 1)
+    .find((una) => /^\s+Content-Security-Policy(?:-Report-Only)?:/.test(una));
+  assert.ok(linea, "falta la CSP de /* en dist/_headers");
+  const directivas = linea
+    .slice(linea.indexOf(":") + 1)
+    .split(";")
+    .map((directiva) => directiva.trim().split(/\s+/))
+    .filter(([nombre]) => nombre);
+  return new Map(directivas.map(([nombre, ...fuentes]) => [nombre, fuentes]));
+}
+
+/**
+ * Devuelve las fuentes que permite una directiva, o las de default-src si la política no la declara.
+ * @param {Map<string, string[]>} directivas - la política.
+ * @param {string} nombre - la directiva.
+ * @returns {string[]} sus fuentes.
+ */
+function fuentesDe(directivas, nombre) {
+  return directivas.get(nombre) ?? directivas.get("default-src") ?? [];
+}
+
+/**
+ * Lista lo que una página carga desde su HTML: cada URL con la directiva de la CSP que la gobierna.
+ * @param {string} html - el HTML de la página.
+ * @returns {{ directiva: string, url: string }[]} las cargas.
+ */
+function cargasDe(html) {
+  const cargas = [];
+  for (const [etiqueta, nombre] of html.matchAll(
+    /<(script|link|img|source|iframe|video|audio|embed|object)\b[^>]*>/g,
+  )) {
+    const atributo = (clave) => etiqueta.match(new RegExp(`\\s${clave}="([^"]*)"`))?.[1];
+    const urls = [atributo("src"), atributo("data"), atributo("poster"), ...(atributo("srcset") ?? "").split(",")]
+      .map((valor) => valor?.trim().split(/\s+/)[0])
+      .filter(Boolean);
+    let directiva = DIRECTIVA_DE_ETIQUETA[nombre];
+    if (nombre === "link") {
+      const rel = atributo("rel") ?? "";
+      directiva = rel === "preload" ? `${atributo("as")}-src` : DIRECTIVA_DE_LINK[rel];
+      if (directiva) {
+        urls.push(atributo("href"));
+      }
+    }
+    cargas.push(...urls.map((url) => ({ directiva, url })));
+  }
+  return cargas;
+}
+
+const PAGINAS_HTML = () => [...paginasDeDist(), ...Object.values(PAGINAS_DE_ERROR)];
+
+test("la CSP publicada no deja pasar scripts sin hash, eval ni marcos ajenos", () => {
+  const directivas = directivasCsp();
+  assert.deepEqual(directivas.get("default-src"), ["'none'"]);
+  for (const fuente of ["'unsafe-inline'", "'unsafe-eval'", "*", "data:", "https:"]) {
+    assert.ok(!fuentesDe(directivas, "script-src").includes(fuente), `script-src permite ${fuente}`);
+  }
+  assert.deepEqual(directivas.get("frame-ancestors"), ["'none'"]);
+  assert.deepEqual(directivas.get("base-uri"), ["'none'"]);
+});
+
+test("todo script y estilo en línea de cada página tiene su hash en la CSP publicada", () => {
+  const directivas = directivasCsp();
+  for (const archivo of PAGINAS_HTML()) {
+    const { scripts, estilos } = codigoEnLinea(leerPagina(archivo));
+    for (const [codigos, directiva] of [
+      [scripts, "script-src"],
+      [estilos, "style-src"],
+    ]) {
+      for (const codigo of codigos) {
+        assert.ok(
+          fuentesDe(directivas, directiva).includes(fuenteDeHash(codigo)),
+          `${directiva} no permite un bloque en línea de ${archivo}: corre npm run build y npm run cabeceras`,
+        );
+      }
+    }
+  }
+});
+
+test("ninguna página usa manejadores on* ni URL javascript:", () => {
+  for (const archivo of PAGINAS_HTML()) {
+    const html = leerPagina(archivo);
+    assert.doesNotMatch(html, /<[a-z][^>]*\son[a-z]+=/i, `manejador en línea en ${archivo}`);
+    assert.doesNotMatch(html, /(?:href|src|action|formaction)="\s*javascript:/i, `URL javascript: en ${archivo}`);
+  }
+});
+
+test("cada carga del HTML sale de un origen que su directiva de la CSP permite", () => {
+  const directivas = directivasCsp();
+  let cargas = 0;
+  for (const archivo of PAGINAS_HTML()) {
+    for (const { directiva, url } of cargasDe(leerPagina(archivo))) {
+      cargas += 1;
+      assert.ok(directiva, `carga sin directiva conocida en ${archivo}: ${url}`);
+      const destino = new URL(url, `${ORIGEN_PRUEBA}/`);
+      const fuente = destino.origin === ORIGEN_PRUEBA ? "'self'" : destino.origin;
+      assert.ok(fuentesDe(directivas, directiva).includes(fuente), `${directiva} no permite ${url} (${archivo})`);
+    }
+  }
+  assert.ok(cargas > 0, "no se encontró ninguna carga en el HTML");
+});
+
+test("el CSS de dist no carga URL externas ni data:", () => {
+  const hojas = readdirSync(path.join(DIST, "_astro")).filter((archivo) => archivo.endsWith(".css"));
+  const textos = [
+    ...hojas.map((hoja) => [hoja, leerPagina(path.join("_astro", hoja))]),
+    ...PAGINAS_HTML().map((archivo) => [archivo, codigoEnLinea(leerPagina(archivo)).estilos.join("\n")]),
+  ];
+  for (const [archivo, css] of textos) {
+    assert.doesNotMatch(css, /url\(\s*["']?(?:data:|https?:|\/\/)/, `url() externa o data: en ${archivo}`);
+  }
 });
