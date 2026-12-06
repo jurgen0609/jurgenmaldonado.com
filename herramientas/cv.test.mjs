@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { aniosDeExperiencia, formatearMes, formatearPeriodo, problemasDelCv } from "../src/i18n/cv.mjs";
+import { aniosDeExperiencia, formatearAnios, formatearMes, formatearPeriodo, problemasDelCv } from "../src/i18n/cv.mjs";
 import { problemasDelMetodo } from "../src/i18n/metodo.mjs";
 import { hallazgosPrivados } from "./contenido-privado.mjs";
 
@@ -88,6 +88,12 @@ test("un periodo se escribe con el mes abreviado de cada idioma", () => {
   assert.equal(formatearMes("2024-09", "es"), "set. 2024");
   assert.equal(formatearPeriodo({ inicio: "2023-11", fin: null }, "en", "Present"), "Nov 2023 – Present");
   assert.throws(() => formatearMes("2024-11", "fr"), /Idioma inválido/);
+});
+
+test("Sobre mí resume un periodo en años, con uno solo si empieza y termina el mismo año", () => {
+  assert.equal(formatearAnios({ inicio: "2024-11", fin: "2026-10" }, "Present"), "2024 – 2026");
+  assert.equal(formatearAnios({ inicio: "2022-06", fin: "2022-12" }, "Present"), "2022");
+  assert.equal(formatearAnios({ inicio: "2023-11", fin: null }, "actualidad"), "2023 – actualidad");
 });
 
 test("el método del repo no tiene problemas de paridad", () => {

@@ -319,3 +319,26 @@ test("cada página tiene su par en el otro idioma y las dos se enlazan con los m
     }
   }
 });
+
+// Las páginas de S2d (ADR 0011): Sobre mí y el CV salen de la misma fuente.
+const CV = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "cv.json"), "utf8"));
+const IDS_DE_EMPLEO = CV.comun.experiencia.map((empleo) => empleo.id);
+const SOBRE_MI = { en: path.join("about", "index.html"), es: path.join("es", "sobre-mi", "index.html") };
+const PAGINAS_CV = { en: path.join("cv", "index.html"), es: path.join("es", "cv", "index.html") };
+
+for (const archivo of Object.values(SOBRE_MI)) {
+  test(`${archivo} trae a los mismos empleadores que el CV, en el mismo orden`, () => {
+    const ids = [...leerPagina(archivo).matchAll(/data-empleo="([\w-]+)"/g)].map(([, id]) => id);
+    assert.deepEqual(ids, IDS_DE_EMPLEO);
+  });
+}
+
+for (const archivo of Object.values(PAGINAS_CV)) {
+  test(`${archivo} trae cada empleo de cv.json, en orden, con sus logros`, () => {
+    const html = leerPagina(archivo);
+    const ids = [...html.matchAll(/<article class="empleo" id="([\w-]+)"/g)].map(([, id]) => id);
+    assert.deepEqual(ids.slice(0, IDS_DE_EMPLEO.length), IDS_DE_EMPLEO);
+    const logros = html.match(/<ul class="logros"/g)?.length ?? 0;
+    assert.equal(logros, CV.en.experiencia.filter((empleo) => empleo.logros.length > 0).length);
+  });
+}

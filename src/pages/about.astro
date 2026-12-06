@@ -1,0 +1,16 @@
+---
+// Propósito : publica Sobre mí en inglés, idioma principal del sitio, en /about/ (ADR 0011).
+// Entradas  : la colección cv y las rutas de src/i18n/textos.mjs.
+// Salidas   : dist/about/index.html.
+
+import Base from "../layouts/Base.astro";
+import SobreMi from "../components/SobreMi.astro";
+import { cvDelSitio } from "../i18n/contenido.mjs";
+import { RUTAS_SOBRE_MI } from "../i18n/textos.mjs";
+
+const { sobreMi } = (await cvDelSitio()).en;
+---
+
+<Base idioma="en" rutas={RUTAS_SOBRE_MI} titulo={sobreMi.tituloPagina} descripcion={sobreMi.descripcion}>
+  <SobreMi idioma="en" />
+</Base>

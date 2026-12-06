@@ -2,7 +2,8 @@
 //             esquema, cómo se escribe un periodo en cada idioma y cuántos años de experiencia da el CV.
 // Entradas  : el contenido de src/content/cv.json, ya leído; la usan el esquema de la colección, las páginas y las
 //             pruebas.
-// Salidas   : las funciones problemasDelCv, formatearMes, formatearPeriodo, textoDeEnlace y aniosDeExperiencia.
+// Salidas   : las funciones problemasDelCv, formatearMes, formatearPeriodo, formatearAnios, textoDeEnlace y
+//             aniosDeExperiencia.
 
 // Español de Perú para los meses: «set.» es la abreviatura de setiembre que usa el CV.
 const LOCALES_DE_FECHA = { en: "en-US", es: "es-PE" };
@@ -117,6 +118,19 @@ export function formatearMes(mes, idioma) {
 export function formatearPeriodo({ inicio, fin }, idioma, vigente) {
   const final = fin === null ? vigente : formatearMes(fin, idioma);
   return `${formatearMes(inicio, idioma)}${SEPARADOR_DE_PERIODO}${final}`;
+}
+
+/**
+ * Escribe un periodo solo con sus años, como lo resume Sobre mí: 2024 – 2026, 2022 si empieza y termina el mismo
+ * año, o 2023 – Present si sigue abierto.
+ * @param {{ inicio: string, fin: string | null }} periodo - el inicio y el fin, null si sigue abierto.
+ * @param {string} vigente - la palabra de un periodo abierto en el idioma de la página.
+ * @returns {string} los años listos para publicar.
+ */
+export function formatearAnios({ inicio, fin }, vigente) {
+  const [anioInicio] = inicio.split("-");
+  const anioFin = fin === null ? vigente : fin.split("-")[0];
+  return anioInicio === anioFin ? anioInicio : `${anioInicio}${SEPARADOR_DE_PERIODO}${anioFin}`;
 }
 
 /**
