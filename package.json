@@ -31,6 +31,7 @@
     "cabeceras:comprobar": "node herramientas/cabeceras.mjs --comprobar",
     "og": "node herramientas/og.mjs",
     "og:comprobar": "node herramientas/og.mjs --comprobar",
+    "glosario": "node herramientas/glosario.mjs",
     "redirecciones": "node herramientas/redirecciones.mjs",
     "lighthouse": "lhci autorun",
     "gate": "node herramientas/gate-local.mjs"

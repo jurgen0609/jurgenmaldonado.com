@@ -1,0 +1,29 @@
+{
+  "descripcion": "Términos técnicos que el texto en español escribe en inglés, con las traducciones que la prueba del glosario rechaza (ADR 0016). La comparación ignora mayúsculas y tildes.",
+  "terminos": [
+    { "ingles": "dashboard", "traducciones": ["tablero", "tableros"] },
+    {
+      "ingles": "data warehouse",
+      "traducciones": ["almacén de datos", "almacenes de datos", "bodega de datos", "bodegas de datos"]
+    },
+    { "ingles": "batch", "traducciones": ["lote", "lotes"] },
+    { "ingles": "watermark", "traducciones": ["marca de agua", "marcas de agua"] },
+    { "ingles": "quarantine", "traducciones": ["cuarentena", "cuarentenas"] },
+    {
+      "ingles": "data quality",
+      "traducciones": ["calidad de datos", "calidad de los datos", "calidad del dato", "calidad de dato"]
+    },
+    {
+      "ingles": "data modeling, dimensional modeling",
+      "traducciones": ["modelado", "modelados", "modelamiento"]
+    },
+    { "ingles": "quality gate", "traducciones": ["compuerta de calidad", "compuertas de calidad"] }
+  ],
+  "seQuedanEnEspanol": ["ingesta", "cifra de control"],
+  "revisionManual": [
+    {
+      "palabra": "indicador",
+      "criterio": "pasa a KPI solo cuando nombra un KPI; depende del sentido, así que no entra a la prueba"
+    }
+  ]
+}
