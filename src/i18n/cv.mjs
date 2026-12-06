@@ -2,7 +2,7 @@
 //             esquema, cómo se escribe un periodo en cada idioma y cuántos años de experiencia da el CV.
 // Entradas  : el contenido de src/content/cv.json, ya leído; la usan el esquema de la colección, las páginas y las
 //             pruebas.
-// Salidas   : las funciones problemasDelCv, formatearMes, formatearPeriodo y aniosDeExperiencia.
+// Salidas   : las funciones problemasDelCv, formatearMes, formatearPeriodo, textoDeEnlace y aniosDeExperiencia.
 
 // Español de Perú para los meses: «set.» es la abreviatura de setiembre que usa el CV.
 const LOCALES_DE_FECHA = { en: "en-US", es: "es-PE" };
@@ -117,6 +117,15 @@ export function formatearMes(mes, idioma) {
 export function formatearPeriodo({ inicio, fin }, idioma, vigente) {
   const final = fin === null ? vigente : formatearMes(fin, idioma);
   return `${formatearMes(inicio, idioma)}${SEPARADOR_DE_PERIODO}${final}`;
+}
+
+/**
+ * Escribe una URL como se lee en un CV impreso: sin protocolo, sin www y sin la barra final.
+ * @param {string} url - la URL completa.
+ * @returns {string} el texto del enlace, como linkedin.com/in/jurgenmaldonado.
+ */
+export function textoDeEnlace(url) {
+  return url.replace(/^https?:\/\/(?:www\.)?/, "").replace(/\/$/, "");
 }
 
 /**

@@ -1,8 +1,8 @@
 // Propósito : reúne los textos de interfaz del sitio por idioma, las rutas de cada página en los dos idiomas
 //             y los enlaces externos.
 // Entradas  : ninguna.
-// Salidas   : las constantes IDIOMAS, RUTAS_INICIO, ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto y
-//             textosDe.
+// Salidas   : las constantes IDIOMAS, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
+//             ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto y textosDe.
 
 export const IDIOMAS = ["en", "es"];
 
@@ -23,6 +23,18 @@ const CARPETAS_PROYECTOS = { en: "/projects/", es: "/es/proyectos/" };
 export function rutasDeProyecto(id) {
   return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_PROYECTOS[codigo]}${id}/`]));
 }
+
+// Las páginas sueltas de S2d (ADR 0011): en español la carpeta es el slug y se traduce.
+/** @type {Record<string, string>} */
+export const RUTAS_SOBRE_MI = { en: "/about/", es: "/es/sobre-mi/" };
+/** @type {Record<string, string>} */
+export const RUTAS_COMO_TRABAJO = { en: "/how-i-work/", es: "/es/como-trabajo/" };
+/** @type {Record<string, string>} */
+export const RUTAS_CV = { en: "/cv/", es: "/es/cv/" };
+// El PDF del CV en cada idioma, que genera herramientas/cv-pdf.mjs en public/.
+export const NOMBRE_PDF_CV = "jurgen-maldonado-cv.pdf";
+/** @type {Record<string, string>} */
+export const RUTAS_PDF_CV = { en: `${RUTAS_CV.en}${NOMBRE_PDF_CV}`, es: `${RUTAS_CV.es}${NOMBRE_PDF_CV}` };
 
 export const ENLACES = {
   perfilGithub: "https://github.com/jurgen0609",

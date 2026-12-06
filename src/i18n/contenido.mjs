@@ -1,7 +1,8 @@
-// Propósito : entrega el contenido del inicio en un idioma, la taxonomía de capacidades y los proyectos, tipados por
-//             el esquema de su colección.
-// Entradas  : las colecciones inicio, capacidades y proyectos de src/content.config.mjs.
-// Salidas   : las funciones contenidoDe, proyectoDe, capacidadesDelSitio y proyectosDelSitio.
+// Propósito : entrega el contenido del inicio en un idioma, la taxonomía de capacidades, los proyectos, el CV y el
+//             método, tipados por el esquema de su colección.
+// Entradas  : las colecciones inicio, capacidades, proyectos, cv y metodo de src/content.config.mjs.
+// Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio y
+//             proyectosDelSitio.
 
 import { getCollection, getEntry } from "astro:content";
 
@@ -31,6 +32,36 @@ export async function proyectoDe(id) {
     throw new Error(`Proyecto inválido en la colección proyectos: ${id}`);
   }
   return entrada.data;
+}
+
+/**
+ * Lee una entrada única de una colección: el CV o el método.
+ * @param {"cv" | "metodo"} coleccion - la colección, que tiene una sola entrada con su mismo nombre.
+ * @returns el contenido validado por el esquema de la colección.
+ * @throws {Error} si la colección no tiene su entrada.
+ */
+async function entradaUnica(coleccion) {
+  const entrada = await getEntry(coleccion, coleccion);
+  if (!entrada) {
+    throw new Error(`Contenido inválido en la colección ${coleccion}: falta src/content/${coleccion}.json`);
+  }
+  return entrada.data;
+}
+
+/**
+ * Lee el CV público (ADR 0011): la parte común y los textos en los dos idiomas.
+ * @returns el CV validado por el esquema de la colección.
+ */
+export async function cvDelSitio() {
+  return /** @type {import("astro:content").CollectionEntry<"cv">["data"]} */ (await entradaUnica("cv"));
+}
+
+/**
+ * Lee el método de How I work (ADR 0011): la parte común y los textos en los dos idiomas.
+ * @returns el método validado por el esquema de la colección.
+ */
+export async function metodoDelSitio() {
+  return /** @type {import("astro:content").CollectionEntry<"metodo">["data"]} */ (await entradaUnica("metodo"));
 }
 
 /**
