@@ -51,6 +51,20 @@ Reglas de la zona para la web:
 `jurgenmaldonado-com.jurgenmaldonado.workers.dev` sigue activo para las vistas previas de los PR, con
 `X-Robots-Tag: noindex` desde `_headers`.
 
+Ajustes de la zona que el sitio necesita, revisados el 2026-12-06. Los que no tenían el valor de esta tabla se
+cambiaron ese día; los demás ya estaban así.
+
+| Ajuste                     | Valor | Por qué                                                                                     |
+| -------------------------- | ----- | ------------------------------------------------------------------------------------------- |
+| Always Use HTTPS           | on    | `http://` responde 301 a `https://` (cambiado; antes off)                                   |
+| Email Address Obfuscation  | off   | si no, reescribe el `contacto@` del pie e inyecta un script en el HTML (cambiado; antes on) |
+| Minimum TLS Version        | 1.2   | TLS 1.0 y 1.1 están obsoletos (cambiado; antes 1.0)                                         |
+| Rocket Loader              | off   | reescribe los `<script>` y rompe las huellas de la CSP                                      |
+| Speed Brain, Fonts, minify | off   | no alteran el HTML ni suman cabeceras                                                       |
+| Bloqueo de bots de IA      | off   | el sitio declara su propio `robots.txt`                                                     |
+| robots.txt administrado    | off   | Cloudflare no reescribe `robots.txt`                                                        |
+| HSTS de la zona            | off   | el HSTS lo declara `_headers` (ADR 0005)                                                    |
+
 ## Cómo comprobarlo
 
 ```powershell
