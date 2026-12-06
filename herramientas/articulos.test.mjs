@@ -37,12 +37,30 @@ const SALTO = "\n";
 const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * Lee un artículo: su frontmatter y su cuerpo. Cada línea del frontmatter es «clave: valor» con un valor JSON (cadena
- * entre comillas, número o lista), un subconjunto de YAML que Astro lee igual y que no admite dos lecturas.
+ * Une en una sola entrada cada clave del frontmatter con sus líneas de continuación: Prettier parte en varias líneas
+ * sangradas una lista que no entra en el ancho, y le deja una coma final que JSON no admite.
+ * @param {string} frontmatter - el frontmatter, sin los separadores.
+ * @returns {string[]} una entrada «clave: valor» por clave.
+ */
+function entradasDeFrontmatter(frontmatter) {
+  const entradas = [];
+  for (const linea of frontmatter.trim().split("\n")) {
+    if (/^\s/.test(linea) && entradas.length > 0) {
+      entradas[entradas.length - 1] += ` ${linea.trim()}`;
+    } else {
+      entradas.push(linea);
+    }
+  }
+  return entradas.map((entrada) => entrada.replace(/,\s*\]$/, "]"));
+}
+
+/**
+ * Lee un artículo: su frontmatter y su cuerpo. Cada clave del frontmatter lleva un valor JSON (cadena entre comillas,
+ * número o lista), un subconjunto de YAML que Astro lee igual y que no admite dos lecturas.
  * @param {string} texto - el contenido del archivo Markdown.
  * @param {string} nombre - el nombre del archivo, para los mensajes.
  * @returns {{ data: Record<string, unknown>, body: string }} el frontmatter y el cuerpo.
- * @throws {Error} si falta el frontmatter o una línea no tiene esa forma.
+ * @throws {Error} si falta el frontmatter o una entrada no tiene esa forma.
  */
 function leerArticulo(texto, nombre) {
   const [vacio, frontmatter, ...resto] = texto.replace(/\r\n/g, "\n").split(`${SEPARADOR_FRONTMATTER}\n`);
@@ -50,16 +68,13 @@ function leerArticulo(texto, nombre) {
     throw new Error(`Frontmatter inválido en ${nombre}: el archivo empieza con ${SEPARADOR_FRONTMATTER}`);
   }
   const data = Object.fromEntries(
-    frontmatter
-      .trim()
-      .split("\n")
-      .map((linea) => {
-        const separador = linea.indexOf(": ");
-        if (separador < 0) {
-          throw new Error(`Frontmatter inválido en ${nombre}: ${linea}`);
-        }
-        return [linea.slice(0, separador), JSON.parse(linea.slice(separador + 2))];
-      }),
+    entradasDeFrontmatter(frontmatter).map((entrada) => {
+      const separador = entrada.indexOf(":");
+      if (separador < 0) {
+        throw new Error(`Frontmatter inválido en ${nombre}: ${entrada}`);
+      }
+      return [entrada.slice(0, separador), JSON.parse(entrada.slice(separador + 1))];
+    }),
   );
   return { data, body: resto.join(`${SEPARADOR_FRONTMATTER}\n`) };
 }
