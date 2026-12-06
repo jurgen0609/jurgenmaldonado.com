@@ -15,5 +15,6 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0010](0010-inicio-por-capacidades.md)                    | El inicio por capacidades, con la evidencia en cada proyecto                             | aceptada |
 | [0011](0011-cv-publico-desde-una-fuente.md)               | El CV público desde una sola fuente, con el PDF atado a ella                             | aceptada |
 | [0012](0012-articulos-con-paridad-cifras-y-fragmentos.md) | Artículos en Markdown con paridad probada, cifras por marcador y fragmentos iguales a P1 | aceptada |
+| [0013](0013-paginas-por-capacidad.md)                     | Una página por capacidad con dos fuentes, desde una vista única                          | aceptada |
 
 El 0005 queda reservado para la política de seguridad de contenido (CSP) de S3.
