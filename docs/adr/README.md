@@ -2,17 +2,18 @@
 
 Una decisión por archivo, con su contexto, la alternativa descartada y sus consecuencias.
 
-| ADR                                              | Decisión                                                     | Estado   |
-| ------------------------------------------------ | ------------------------------------------------------------ | -------- |
-| [0001](0001-hosting-en-workers-static-assets.md) | Hosting en Cloudflare Workers con static assets              | aceptada |
-| [0002](0002-astro-como-generador.md)             | Astro como generador, con salida estática                    | aceptada |
-| [0003](0003-idiomas-por-ruta.md)                 | Idiomas por ruta: inglés en la raíz y español en /es/        | aceptada |
-| [0004](0004-deploy-con-workers-builds.md)        | Deploy con Workers Builds y main protegida                   | aceptada |
-| [0006](0006-identidad-visual-y-movimiento.md)    | Identidad visual y movimiento: sistema B                     | aceptada |
-| [0007](0007-cifras-de-p1-con-evidencia.md)       | Cifras de P1 con evidencia, desde un commit fijado           | aceptada |
-| [0008](0008-demo-del-reporte-al-clic.md)         | Demo del reporte de P1 al clic, en el marco de su captura    | aceptada |
-| [0009](0009-coleccion-de-proyectos-y-rutas.md)   | Colección de proyectos y rutas por idioma                    | aceptada |
-| [0010](0010-inicio-por-capacidades.md)           | El inicio por capacidades, con la evidencia en cada proyecto | aceptada |
-| [0011](0011-cv-publico-desde-una-fuente.md)      | El CV público desde una sola fuente, con el PDF atado a ella | aceptada |
+| ADR                                                       | Decisión                                                                                 | Estado   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------- |
+| [0001](0001-hosting-en-workers-static-assets.md)          | Hosting en Cloudflare Workers con static assets                                          | aceptada |
+| [0002](0002-astro-como-generador.md)                      | Astro como generador, con salida estática                                                | aceptada |
+| [0003](0003-idiomas-por-ruta.md)                          | Idiomas por ruta: inglés en la raíz y español en /es/                                    | aceptada |
+| [0004](0004-deploy-con-workers-builds.md)                 | Deploy con Workers Builds y main protegida                                               | aceptada |
+| [0006](0006-identidad-visual-y-movimiento.md)             | Identidad visual y movimiento: sistema B                                                 | aceptada |
+| [0007](0007-cifras-de-p1-con-evidencia.md)                | Cifras de P1 con evidencia, desde un commit fijado                                       | aceptada |
+| [0008](0008-demo-del-reporte-al-clic.md)                  | Demo del reporte de P1 al clic, en el marco de su captura                                | aceptada |
+| [0009](0009-coleccion-de-proyectos-y-rutas.md)            | Colección de proyectos y rutas por idioma                                                | aceptada |
+| [0010](0010-inicio-por-capacidades.md)                    | El inicio por capacidades, con la evidencia en cada proyecto                             | aceptada |
+| [0011](0011-cv-publico-desde-una-fuente.md)               | El CV público desde una sola fuente, con el PDF atado a ella                             | aceptada |
+| [0012](0012-articulos-con-paridad-cifras-y-fragmentos.md) | Artículos en Markdown con paridad probada, cifras por marcador y fragmentos iguales a P1 | aceptada |
 
 El 0005 queda reservado para la política de seguridad de contenido (CSP) de S3.
