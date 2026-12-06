@@ -50,19 +50,28 @@ function problemasDeParidad(cv) {
 }
 
 /**
- * Revisa que cada periodo termine después de empezar y que la lista vaya del más reciente al más antiguo.
+ * Ordena un periodo por su fin: uno abierto va primero, como en todo CV.
+ * @param {{ fin: string | null }} periodo - el periodo.
+ * @returns {number} el fin como número, o infinito si sigue abierto.
+ */
+function finComoNumero({ fin }) {
+  return fin === null ? Number.POSITIVE_INFINITY : mesComoNumero(fin);
+}
+
+/**
+ * Revisa que cada periodo termine después de empezar y que la lista vaya del fin más reciente al más antiguo.
  * @param {{ id: string, inicio: string, fin: string | null }[]} periodos - los empleos o la docencia.
  * @param {string} lista - el nombre de la lista, para ubicar el mensaje.
  * @returns {string[]} un mensaje por fecha fuera de orden.
  */
 function problemasDeFechas(periodos, lista) {
   const problemas = periodos
-    .filter((periodo) => periodo.fin !== null && mesComoNumero(periodo.fin) < mesComoNumero(periodo.inicio))
+    .filter((periodo) => finComoNumero(periodo) < mesComoNumero(periodo.inicio))
     .map((periodo) => `CV inválido en ${lista} ${periodo.id}: termina (${periodo.fin}) antes de empezar`);
   periodos.slice(1).forEach((periodo, indice) => {
     const anterior = periodos[indice];
-    if (mesComoNumero(periodo.inicio) > mesComoNumero(anterior.inicio)) {
-      problemas.push(`CV inválido en ${lista} ${periodo.id}: empieza después de ${anterior.id} y va debajo`);
+    if (finComoNumero(periodo) > finComoNumero(anterior)) {
+      problemas.push(`CV inválido en ${lista} ${periodo.id}: termina después de ${anterior.id} y va debajo`);
     }
   });
   return problemas;
