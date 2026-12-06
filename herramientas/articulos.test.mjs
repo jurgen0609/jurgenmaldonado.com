@@ -18,6 +18,8 @@ import {
   vecinosDe,
 } from "../src/i18n/articulos.mjs";
 import { formatearCifra } from "../src/i18n/cifras.mjs";
+import { idiomaDeArticulo } from "../src/markdown/marcadores.mjs";
+import { claseDeEstilo } from "../src/markdown/resaltado.mjs";
 import { RUTA_DATOS_P1 } from "./datos-p1.mjs";
 
 const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
@@ -188,4 +190,18 @@ test("las rutas de un artículo traducen la carpeta y conservan el slug", () => 
     en: "/writing/one-go-no-go-verdict/",
     es: "/es/articulos/one-go-no-go-verdict/",
   });
+});
+
+test("el plugin de marcadores reconoce el idioma de un artículo y deja fuera lo demás", () => {
+  assert.equal(idiomaDeArticulo(String.raw`C:\sitio\src\content\articulos\a-b\es.md`), "es");
+  assert.equal(idiomaDeArticulo("src/content/articulos/a-b/en.md"), "en");
+  assert.equal(idiomaDeArticulo("src/content/articulos/a-b/pt.md"), undefined);
+  assert.equal(idiomaDeArticulo("README.md"), undefined);
+});
+
+test("el resaltado cambia el color de un token por su clase y rechaza otro estilo", () => {
+  assert.equal(claseDeEstilo("color:var(--color-codigo-clave)"), "tono-codigo-clave");
+  assert.equal(claseDeEstilo("color: var(--color-tinta-tenue);"), "tono-tinta-tenue");
+  assert.throws(() => claseDeEstilo("color:var(--color-codigo-clave);font-style:italic"), /Estilo inválido/);
+  assert.throws(() => claseDeEstilo("color:#ff0000"), /Estilo inválido/);
 });

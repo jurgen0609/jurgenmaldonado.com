@@ -42,7 +42,7 @@ test("la luminancia y la razón dan los valores de WCAG", () => {
   assert.equal(razonContraste("#000000", "#ffffff"), 21);
 });
 
-test("los 38 pares del sistema pasan su mínimo", () => {
+test("los 50 pares del sistema pasan su mínimo", () => {
   const medidas = medirPares(TOKENS);
   assert.equal(medidas.length, PARES.length * MODOS);
   assert.deepEqual(

@@ -1,9 +1,15 @@
-// Propósito : configura el build estático del sitio, sus idiomas por ruta (EN en /, ES en /es/) y las fuentes
-//             alojadas en el propio sitio.
-// Entradas  : los woff2 latinos de @fontsource-variable en node_modules; la leen astro build, check y dev.
+// Propósito : configura el build estático del sitio, sus idiomas por ruta (EN en /, ES en /es/), las fuentes
+//             alojadas en el propio sitio y el Markdown de los artículos: marcadores de cifras y resaltado del código.
+// Entradas  : los woff2 latinos de @fontsource-variable en node_modules; el plugin de marcadores y el tema de
+//             src/markdown/; la leen astro build, check y dev.
 // Salidas   : la configuración que Astro usa para generar dist/.
 
 import { defineConfig, fontProviders } from "astro/config";
+
+import { satteri } from "@astrojs/markdown-satteri";
+
+import { marcadoresDeP1 } from "./src/markdown/marcadores.mjs";
+import { TEMA_CODIGO, TRANSFORMADOR_CLASES } from "./src/markdown/resaltado.mjs";
 
 // Los paquetes de Fontsource no exportan sus woff2, por eso la ruta va desde la raíz y no como import.
 const CARPETA_FUENTES = "./node_modules/@fontsource-variable";
@@ -69,6 +75,11 @@ export default defineConfig({
     defaultLocale: "en",
     // El inglés, idioma principal, vive en la raíz sin prefijo; el español, en /es/.
     routing: { prefixDefaultLocale: false },
+  },
+  // Los artículos (ADR 0012): las cifras de P1 se resuelven en el build y el código se resalta con los tokens, sin JS.
+  markdown: {
+    processor: satteri({ mdastPlugins: [marcadoresDeP1] }),
+    shikiConfig: { theme: TEMA_CODIGO, transformers: [TRANSFORMADOR_CLASES], wrap: false },
   },
   fonts: [
     familiaAlojada("Hanken Grotesk", "hanken-grotesk", "--fuente-alojada-texto", "100 900", ["sans-serif"]),
