@@ -1,20 +1,28 @@
-// Propósito : genera src/datos/p1.json con las cifras y series de P1 que publican el inicio y el caso, cada cifra con la
-//             evidencia que la prueba en el repo público de P1, en un commit fijo; con --comprobar solo compara.
+// Propósito : genera src/datos/p1.json con las cifras y series de P1 que publican el inicio, el caso y los artículos,
+//             cada cifra con la evidencia que la prueba en el repo público de P1, en un commit fijo; con --comprobar solo
+//             compara. En los dos modos exige que cada fragmento de código de un artículo sea igual a sus líneas en P1.
 // Entradas  : el clon de P1 en GATE_P1_RUTA (en .env) o en ../p01-itsm-analytics-e2e, leído con git show en
-//             COMMIT_P1: el README, la spec, los ADR que citan los artículos, docs/qa/gate.md, el workflow del CI y
-//             reporte/diseno/prototipo/datos.json.
-// Salidas   : src/datos/p1.json, o con --comprobar un mensaje y código 1 si el archivo no coincide con P1.
+//             COMMIT_P1: el README, la spec, los ADR que citan los artículos, docs/qa/gate.md, el workflow del CI,
+//             reporte/diseno/prototipo/datos.json y los archivos que nombra cada fragmento;
+//             src/content/articulos/<slug>/{en,es}.md, con sus bloques fuente="ruta#Lx-Ly".
+// Salidas   : src/datos/p1.json, o con --comprobar un mensaje y código 1 si el archivo no coincide con P1; un mensaje
+//             por fragmento que no coincide, y código 1.
 // Ejecución : npm run datos-p1 (escribe) o npm run datos-p1:comprobar (solo lee); se puede repetir.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { estructuraDe } from "../src/i18n/articulos.mjs";
+import { leerFuente } from "../src/markdown/resaltado.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARCHIVO_ENTORNO = path.join(RAIZ, ".env");
 export const RUTA_DATOS_P1 = path.join(RAIZ, "src", "datos", "p1.json");
 const RUTA_P1_POR_DEFECTO = path.join("..", "p01-itsm-analytics-e2e");
+const CARPETA_ARTICULOS = path.join(RAIZ, "src", "content", "articulos");
+const IDIOMAS_ARTICULO = ["en", "es"];
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_P1 = "https://github.com/jurgen0609/itsm-analytics-e2e";
 export const COMMIT_P1 = "765d7a29ae87784c2966c3b91b7afa54ce25f3bb";
@@ -330,16 +338,91 @@ export function generarDatos(archivos) {
 }
 
 /**
+ * Compara cada bloque de código de los artículos con sus líneas en P1: el mismo texto, con los finales de línea en LF.
+ * @param {{ nombre: string, texto: string }[]} articulos - cada Markdown de artículo, con su ruta para los mensajes.
+ * @param {(archivo: string) => string} leerArchivo - lee un archivo de P1 en el commit fijado.
+ * @returns {string[]} un mensaje por bloque sin fuente, con un rango que el archivo no tiene o distinto de P1.
+ */
+export function problemasDeFragmentos(articulos, leerArchivo) {
+  return articulos.flatMap(({ nombre, texto }) =>
+    estructuraDe(texto).bloques.flatMap(({ meta, codigo }) => {
+      const fuente = leerFuente(meta);
+      if (!fuente) {
+        return [`${nombre}: bloque sin fuente="ruta#Lx-Ly" válida (${meta || "sin atributos"})`];
+      }
+      const etiqueta = `${fuente.ruta}#L${fuente.desde}-L${fuente.hasta}`;
+      let lineas;
+      try {
+        // El salto final no abre una línea más: un archivo de 47 líneas termina en la 47.
+        lineas = leerArchivo(fuente.ruta).replace(/\n$/, "").split("\n");
+      } catch (error) {
+        return [`${nombre}: ${etiqueta} no se pudo leer de P1: ${error.message}`];
+      }
+      if (fuente.hasta > lineas.length) {
+        return [`${nombre}: ${etiqueta} pasa del final del archivo, que tiene ${lineas.length} líneas`];
+      }
+      const esperado = lineas.slice(fuente.desde - 1, fuente.hasta).join("\n");
+      return esperado === codigo ? [] : [`${nombre}: ${etiqueta} no es igual a P1 en ${COMMIT_P1.slice(0, 7)}`];
+    }),
+  );
+}
+
+/**
+ * Lee cada Markdown de artículo del sitio.
+ * @returns {{ nombre: string, texto: string }[]} los artículos, con su ruta relativa a src/content/articulos.
+ */
+function leerArticulos() {
+  if (!existsSync(CARPETA_ARTICULOS)) {
+    return [];
+  }
+  return readdirSync(CARPETA_ARTICULOS, { withFileTypes: true })
+    .filter((entrada) => entrada.isDirectory())
+    .flatMap(({ name: slug }) =>
+      IDIOMAS_ARTICULO.map((idioma) => ({
+        nombre: `${slug}/${idioma}.md`,
+        texto: readFileSync(path.join(CARPETA_ARTICULOS, slug, `${idioma}.md`), "utf8"),
+      })),
+    );
+}
+
+/**
+ * Devuelve la carpeta del clon de P1.
+ * @returns {string} la ruta absoluta.
+ * @throws {Error} si el clon no existe.
+ */
+function rutaDelClonP1() {
+  const rutaP1 = path.resolve(RAIZ, process.env.GATE_P1_RUTA ?? RUTA_P1_POR_DEFECTO);
+  if (!existsSync(rutaP1)) {
+    throw new Error(`no existe el clon de P1 en ${rutaP1}`);
+  }
+  return rutaP1;
+}
+
+/**
+ * Lee los artículos y compara sus fragmentos con P1, con una sola lectura por archivo.
+ * @returns {string[]} los problemas, vacío si todos los fragmentos coinciden.
+ * @throws {Error} si el clon de P1 no existe.
+ */
+export function comprobarFragmentos() {
+  const rutaP1 = rutaDelClonP1();
+  const leidos = new Map();
+  const leerArchivo = (archivo) => {
+    if (!leidos.has(archivo)) {
+      leidos.set(archivo, leerDeP1(rutaP1, archivo));
+    }
+    return leidos.get(archivo);
+  };
+  return problemasDeFragmentos(leerArticulos(), leerArchivo);
+}
+
+/**
  * Lee los archivos de P1 y escribe p1.json, o con la comprobación solo compara.
  * @param {boolean} esComprobacion - true para comparar sin escribir.
  * @returns {boolean} true si p1.json quedó o ya estaba al día.
  * @throws {Error} si el clon de P1 no existe o una cita ya no está.
  */
 export function sincronizarDatosP1(esComprobacion) {
-  const rutaP1 = path.resolve(RAIZ, process.env.GATE_P1_RUTA ?? RUTA_P1_POR_DEFECTO);
-  if (!existsSync(rutaP1)) {
-    throw new Error(`no existe el clon de P1 en ${rutaP1}`);
-  }
+  const rutaP1 = rutaDelClonP1();
   const archivos = Object.fromEntries(ARCHIVOS_P1.map((archivo) => [archivo, leerDeP1(rutaP1, archivo)]));
   const esperado = generarDatos(archivos);
   if (!esComprobacion) {
@@ -361,6 +444,13 @@ function main() {
       return;
     }
     console.log(esComprobacion ? "p1.json coincide con P1" : "Generado src/datos/p1.json");
+    const problemas = comprobarFragmentos();
+    if (problemas.length > 0) {
+      console.error(`Fragmentos que no coinciden con P1:\n${problemas.join("\n")}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log("Los fragmentos de los artículos coinciden con P1");
   } catch (error) {
     console.error(`No se pudo generar p1.json: ${error.message}`);
     process.exitCode = 1;

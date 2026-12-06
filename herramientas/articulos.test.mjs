@@ -11,6 +11,7 @@ import { test } from "node:test";
 
 import {
   armarArticulos,
+  estructuraDe,
   minutosDeLectura,
   problemasDeParidad,
   prosaDe,
@@ -19,8 +20,8 @@ import {
 } from "../src/i18n/articulos.mjs";
 import { formatearCifra } from "../src/i18n/cifras.mjs";
 import { idiomaDeArticulo } from "../src/markdown/marcadores.mjs";
-import { claseDeEstilo } from "../src/markdown/resaltado.mjs";
-import { RUTA_DATOS_P1 } from "./datos-p1.mjs";
+import { claseDeEstilo, leerFuente, permalinkDeFuente } from "../src/markdown/resaltado.mjs";
+import { COMMIT_P1, RUTA_DATOS_P1, problemasDeFragmentos } from "./datos-p1.mjs";
 
 const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
 const CARPETA_ARTICULOS = new URL("../src/content/articulos/", import.meta.url);
@@ -28,6 +29,9 @@ const SEPARADOR_FRONTMATTER = "---";
 const PATRON_MARCADOR = /\{(\w+)\}/g;
 // El destino de un enlace se quita antes de buscar cifras: un hash de commit trae dígitos sueltos.
 const PATRON_DESTINO_ENLACE = /\]\([^)]*\)/g;
+// Un fragmento muestra la idea; lo demás queda en el enlace al commit (ADR 0012).
+const LINEAS_MAXIMAS_FRAGMENTO = 25;
+const SALTO = "\n";
 const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
@@ -120,6 +124,16 @@ for (const { slug, en, es } of ARTICULOS) {
     }
   });
 
+  test(`cada fragmento del artículo ${slug} nombra sus líneas en P1 y no pasa de 25`, () => {
+    for (const { meta, codigo } of estructuraDe(en.body).bloques) {
+      const fuente = leerFuente(meta);
+      assert.ok(fuente, `bloque sin fuente="ruta#Lx-Ly" en ${slug}: ${meta}`);
+      const lineas = codigo.split(SALTO).length;
+      assert.equal(lineas, fuente.hasta - fuente.desde + 1, `el rango no cuadra con el bloque en ${slug}: ${meta}`);
+      assert.ok(lineas <= LINEAS_MAXIMAS_FRAGMENTO, `fragmento de ${lineas} líneas en ${slug}: ${meta}`);
+    }
+  });
+
   test(`el artículo ${slug} no escribe a mano una cifra de P1 de dos o más dígitos`, () => {
     const valores = Object.values(DATOS_P1.cifras)
       .map(({ valor }) => valor)
@@ -204,4 +218,27 @@ test("el resaltado cambia el color de un token por su clase y rechaza otro estil
   assert.equal(claseDeEstilo("color: var(--color-tinta-tenue);"), "tono-tinta-tenue");
   assert.throws(() => claseDeEstilo("color:var(--color-codigo-clave);font-style:italic"), /Estilo inválido/);
   assert.throws(() => claseDeEstilo("color:#ff0000"), /Estilo inválido/);
+});
+
+test("la fuente de un bloque se lee con su rango y da el enlace permanente del commit fijado", () => {
+  assert.deepEqual(leerFuente('fuente="dw/040_raw.sql#L67-L75"'), { ruta: "dw/040_raw.sql", desde: 67, hasta: 75 });
+  assert.equal(leerFuente('fuente="dw/040_raw.sql#L75-L67"'), null);
+  assert.equal(leerFuente("title=x"), null);
+  assert.equal(leerFuente(undefined), null);
+  assert.equal(
+    permalinkDeFuente({ ruta: "dw/040_raw.sql", desde: 67, hasta: 75 }),
+    `https://github.com/jurgen0609/itsm-analytics-e2e/blob/${COMMIT_P1}/dw/040_raw.sql#L67-L75`,
+  );
+});
+
+test("los fragmentos se comparan con P1: iguales pasan; distintos, fuera de rango o sin fuente fallan", () => {
+  const archivo = ["uno", "dos", "tres"].join(SALTO);
+  const leer = () => archivo;
+  const articulo = (meta, codigo) => ({ nombre: "a/en.md", texto: ["```sql " + meta, codigo, "```"].join(SALTO) });
+  const igual = ["dos", "tres"].join(SALTO);
+  const distinto = ["dos", "TRES"].join(SALTO);
+  assert.deepEqual(problemasDeFragmentos([articulo('fuente="x.sql#L2-L3"', igual)], leer), []);
+  assert.match(problemasDeFragmentos([articulo('fuente="x.sql#L2-L3"', distinto)], leer)[0], /no es igual a P1/);
+  assert.match(problemasDeFragmentos([articulo('fuente="x.sql#L2-L4"', "dos")], leer)[0], /pasa del final/);
+  assert.match(problemasDeFragmentos([articulo("", "dos")], leer)[0], /bloque sin fuente/);
 });
