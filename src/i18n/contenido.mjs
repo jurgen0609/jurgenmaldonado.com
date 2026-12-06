@@ -2,11 +2,12 @@
 //             método y los artículos, tipados por el esquema de su colección.
 // Entradas  : las colecciones inicio, capacidades, proyectos, cv, metodo y articulos de src/content.config.mjs.
 // Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio,
-//             proyectosDelSitio y articulosDelSitio.
+//             proyectosDelSitio, articulosDelSitio y resumenesDeArticulos.
 
 import { getCollection, getEntry } from "astro:content";
 
-import { armarArticulos } from "./articulos.mjs";
+import { armarArticulos, textosDeArticulos } from "./articulos.mjs";
+import { rellenar } from "./cifras.mjs";
 
 /**
  * Lee el contenido del inicio en un idioma.
@@ -96,4 +97,28 @@ export async function articulosDelSitio(idioma) {
   return /** @type {{ slug: string, entrada: import("astro:content").CollectionEntry<"articulos">, rutas: Record<string, string>, minutos: number }[]} */ (
     armarArticulos(entradas, idioma)
   );
+}
+
+/**
+ * Resume los artículos de un idioma para listarlos (el índice, el inicio y las tarjetas de capacidad): cada uno con
+ * su capacidad y el nombre de esa capacidad, su título y su entradilla con las cifras resueltas, su ruta y su tiempo
+ * de lectura ya escrito.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns los resúmenes, en el orden declarado.
+ */
+export async function resumenesDeArticulos(idioma) {
+  const textos = textosDeArticulos(idioma);
+  const nombres = new Map((await capacidadesDelSitio()).map((capacidad) => [capacidad.id, capacidad.nombre]));
+  return (await articulosDelSitio(idioma)).map((articulo) => {
+    const { capacidad, titulo, entradilla } = articulo.entrada.data;
+    return {
+      slug: articulo.slug,
+      url: articulo.rutas[idioma],
+      capacidad,
+      nombreCapacidad: nombres.get(capacidad) ?? capacidad,
+      titulo: rellenar(titulo, idioma),
+      entradilla: rellenar(entradilla, idioma),
+      minutos: textos.minutos.replace("{n}", String(articulo.minutos)),
+    };
+  });
 }

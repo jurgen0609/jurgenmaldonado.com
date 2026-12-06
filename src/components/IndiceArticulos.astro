@@ -5,22 +5,12 @@
 // Salidas   : el contenido de /writing/ o /es/articulos/, sin la cabecera ni el pie, que pone Base.astro.
 
 import { textosDeArticulos } from "../i18n/articulos.mjs";
-import { rellenar } from "../i18n/cifras.mjs";
-import { articulosDelSitio, capacidadesDelSitio } from "../i18n/contenido.mjs";
+import { resumenesDeArticulos } from "../i18n/contenido.mjs";
 
 /** @type {{ idioma: "en" | "es" }} */
 const { idioma } = Astro.props;
 const textos = textosDeArticulos(idioma);
-const capacidades = await capacidadesDelSitio();
-const nombres = new Map(capacidades.map((capacidad) => [capacidad.id, capacidad.nombre]));
-const entradas = (await articulosDelSitio(idioma)).map((articulo) => ({
-  slug: articulo.slug,
-  url: articulo.rutas[idioma],
-  capacidad: nombres.get(articulo.entrada.data.capacidad) ?? articulo.entrada.data.capacidad,
-  titulo: rellenar(articulo.entrada.data.titulo, idioma),
-  entradilla: rellenar(articulo.entrada.data.entradilla, idioma),
-  minutos: textos.minutos.replace("{n}", String(articulo.minutos)),
-}));
+const entradas = await resumenesDeArticulos(idioma);
 ---
 
 <section class="indice" aria-labelledby="titulo-indice">
@@ -29,7 +19,7 @@ const entradas = (await articulosDelSitio(idioma)).map((articulo) => ({
   <ol class="lista">
     {entradas.map((entrada) => (
       <li data-articulo={entrada.slug}>
-        <p class="capacidad">{entrada.capacidad}</p>
+        <p class="capacidad">{entrada.nombreCapacidad}</p>
         <h2>
           <a href={entrada.url}>{entrada.titulo}</a>
         </h2>

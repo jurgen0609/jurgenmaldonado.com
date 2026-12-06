@@ -47,6 +47,7 @@
         "construido": "Built",
         "decision": "Decision",
         "alternativa": "Ruled out",
+        "articulo": "Article",
         "prueba": "Proof"
       },
       "verEn": "See it in"
@@ -58,6 +59,11 @@
       "tableroVivo": "Live dashboard",
       "codigo": "Code on GitHub",
       "capacidades": "What it proves:"
+    },
+    "articulos": {
+      "seccion": "Writing",
+      "titulo": "The decisions behind project 1",
+      "introduccion": "One article per decision: the situation, the code that carries it, what I ruled out and how it is proven. Every figure and every fragment comes from the public repository."
     },
     "sobreMi": {
       "seccion": "About",
@@ -121,6 +127,7 @@
         "construido": "Construido",
         "decision": "Decisión",
         "alternativa": "Descartado",
+        "articulo": "Artículo",
         "prueba": "Prueba"
       },
       "verEn": "Verlo en"
@@ -132,6 +139,11 @@
       "tableroVivo": "Tablero en vivo",
       "codigo": "Código en GitHub",
       "capacidades": "Lo que prueba:"
+    },
+    "articulos": {
+      "seccion": "Artículos",
+      "titulo": "Las decisiones detrás del proyecto 1",
+      "introduccion": "Un artículo por decisión: la situación, el código que la sostiene, lo que descarté y cómo se prueba. Cada cifra y cada fragmento salen del repositorio público."
     },
     "sobreMi": {
       "seccion": "Sobre mí",

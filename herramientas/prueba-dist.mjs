@@ -507,3 +507,63 @@ for (const idioma of ["en", "es"]) {
     });
   }
 }
+
+// El inicio y el pie con los artículos (ADR 0012): la capacidad de cada artículo, leída de su frontmatter.
+const CAPACIDAD_DE_ARTICULO = new Map(
+  SLUGS_ARTICULOS.map((slug) => [
+    slug,
+    readFileSync(path.join(CARPETA_ARTICULOS, slug, "en.md"), "utf8").match(/^capacidad: "([\w-]+)"$/m)?.[1],
+  ]),
+);
+
+for (const [idioma, archivo] of Object.entries(PAGINAS)) {
+  test(`${archivo} pone los artículos entre los proyectos y About`, () => {
+    const html = leerPagina(archivo);
+    const posiciones = ['id="proyectos"', 'id="articulos"', 'id="titulo-sobre-mi-inicio"'].map((id) =>
+      html.indexOf(id),
+    );
+    assert.ok(
+      posiciones.every((posicion) => posicion >= 0),
+      `falta una sección: ${posiciones.join(", ")}`,
+    );
+    assert.deepEqual(
+      posiciones,
+      [...posiciones].sort((una, otra) => una - otra),
+    );
+  });
+
+  test(`${archivo} lista cada artículo en el orden declarado y enlaza el índice`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "articulos");
+    const listados = [...seccion.matchAll(/<li [^>]*data-articulo="([\w-]+)"/g)].map((coincidencia) => coincidencia[1]);
+    assert.deepEqual(listados, SLUGS_ARTICULOS);
+    for (const slug of SLUGS_ARTICULOS) {
+      assert.ok(seccion.includes(`href="${rutasDeArticulo(slug)[idioma]}"`), `la sección no enlaza ${slug}`);
+    }
+    assert.ok(seccion.includes(`href="${RUTAS_INDICE_ARTICULOS[idioma]}"`), "la sección no enlaza el índice");
+  });
+
+  test(`${archivo} muestra en cada tarjeta de capacidad su artículo, y ninguno en la que no lo tiene`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "capacidades");
+    const tarjetas = seccion.split(/<li class="tarjeta/).slice(1);
+    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma);
+    assert.equal(tarjetas.length, vista.length);
+    vista.forEach((capacidad, posicion) => {
+      const articulos = [...tarjetas[posicion].matchAll(/<a [^>]*href="([^"]+)"[^>]*data-articulo/g)].map(
+        (coincidencia) => coincidencia[1],
+      );
+      const esperado = SLUGS_ARTICULOS.filter((slug) => CAPACIDAD_DE_ARTICULO.get(slug) === capacidad.id)
+        .slice(0, 1)
+        .map((slug) => rutasDeArticulo(slug)[idioma]);
+      assert.deepEqual(articulos, esperado, `artículo de la tarjeta ${capacidad.id}`);
+    });
+  });
+}
+
+test("cada página trae en el pie el índice de artículos de su idioma", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo);
+    const ruta = RUTAS_INDICE_ARTICULOS[idiomaDe(html)];
+    const pie = html.slice(html.indexOf('<footer class="pie'), html.indexOf("</footer>"));
+    assert.ok(pie.includes(`href="${ruta}"`), `falta ${ruta} en el pie de ${archivo}`);
+  }
+});

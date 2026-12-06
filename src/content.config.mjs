@@ -57,7 +57,7 @@ const inicio = defineCollection({
       seccion: texto,
       titulo: texto,
       introduccion: texto,
-      etiquetas: z.object({ construido: texto, decision: texto, alternativa: texto, prueba: texto }),
+      etiquetas: z.object({ construido: texto, decision: texto, alternativa: texto, articulo: texto, prueba: texto }),
       verEn: texto,
     }),
     proyectos: z.object({
@@ -68,6 +68,8 @@ const inicio = defineCollection({
       codigo: texto,
       capacidades: texto,
     }),
+    // La sección de artículos (ADR 0012): las entradas se arman desde la colección articulos.
+    articulos: z.object({ seccion: texto, titulo: texto, introduccion: texto }),
     // La sección About lleva a Sobre mí, How I work y el CV (ADR 0011); sus rutas viven en textos.mjs.
     sobreMi: z.object({
       seccion: texto,

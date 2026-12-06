@@ -1,9 +1,10 @@
 ---
 // Propósito : compone el inicio en un idioma: la primera vista con el resumen y el stack, las capacidades, los
-//             proyectos, la sección About y el contacto (ADR 0010 y 0011).
+//             proyectos, los artículos, la sección About y el contacto (ADR 0010, 0011 y 0012).
 // Entradas  : la prop idioma (en o es); cada componente lee su sección de la colección inicio.
 // Salidas   : las secciones del inicio, con su hoja y su script de movimiento.
 
+import ArticulosInicio from "./ArticulosInicio.astro";
 import Capacidades from "./Capacidades.astro";
 import Contacto from "./Contacto.astro";
 import Proyectos from "./Proyectos.astro";
@@ -24,6 +25,8 @@ const { idioma } = Astro.props;
 <Capacidades idioma={idioma} />
 
 <Proyectos idioma={idioma} />
+
+<ArticulosInicio idioma={idioma} />
 
 <SobreMiInicio idioma={idioma} />
 

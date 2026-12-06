@@ -1,7 +1,7 @@
-// Propósito : arma la vista por capacidad (ADR 0010): junta bajo cada capacidad la evidencia de cada fuente, en el
-//             orden de la taxonomía, y deja fuera la capacidad que no tiene evidencia.
+// Propósito : arma la vista por capacidad (ADR 0010): junta bajo cada capacidad la evidencia de cada fuente y su
+//             artículo, en el orden de la taxonomía, y deja fuera la capacidad que no tiene evidencia.
 // Entradas  : las capacidades de src/content/capacidades.json y los proyectos de src/content/proyectos/, como los
-//             entrega la colección o como se leen del disco.
+//             entrega la colección o como se leen del disco; los artículos de src/content/articulos/ (ADR 0012).
 // Salidas   : las funciones agruparPorCapacidad y enlacesDeEvidencia.
 
 import { IDIOMAS } from "./textos.mjs";
@@ -71,20 +71,33 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
 }
 
 /**
- * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma. Una capacidad sin evidencia no sale: la
- * taxonomía puede declararla (governance, ai) antes de que haya algo que la pruebe.
+ * @typedef {object} ArticuloDeLaVista un artículo en la forma que la vista necesita, ya en el idioma de la vista.
+ * @property {string} capacidad - el id de la capacidad que explica.
+ * @property {string} titulo - su título, con las cifras resueltas.
+ * @property {string} url - su ruta en el idioma de la vista.
+ */
+
+/**
+ * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma, con el primer artículo que la explica. Una
+ * capacidad sin evidencia no sale: la taxonomía puede declararla (governance, ai) antes de que haya algo que la pruebe.
  * @param {{ id: string, orden: number, nombre: string, en: { descripcion: string }, es: { descripcion: string } }[]} capacidades - la taxonomía.
  * @param {FuenteDeEvidencia[]} proyectos - cada proyecto con su id.
  * @param {"en" | "es"} idioma - el idioma de la vista.
- * @returns {{ id: string, nombre: string, descripcion: string, evidencias: EvidenciaDeLaVista[] }[]} las
- *   capacidades con evidencia, en el orden de la taxonomía.
- * @throws {Error} si el idioma no está en IDIOMAS, o si una evidencia es inválida (ver evidenciasDe).
+ * @param {ArticuloDeLaVista[]} [articulos] - los artículos del idioma, en su orden; sin ellos, ninguna lleva artículo.
+ * @returns {{ id: string, nombre: string, descripcion: string, evidencias: EvidenciaDeLaVista[], articulo: ArticuloDeLaVista | null }[]}
+ *   las capacidades con evidencia, en el orden de la taxonomía.
+ * @throws {Error} si el idioma no está en IDIOMAS, si una evidencia es inválida (ver evidenciasDe) o si un artículo
+ *   nombra una capacidad fuera de la taxonomía.
  */
-export function agruparPorCapacidad(capacidades, proyectos, idioma) {
+export function agruparPorCapacidad(capacidades, proyectos, idioma, articulos = []) {
   if (!IDIOMAS.includes(idioma)) {
     throw new Error(`Idioma inválido en agruparPorCapacidad: ${idioma}`);
   }
   const idsValidos = new Set(capacidades.map((capacidad) => capacidad.id));
+  const ajeno = articulos.find((articulo) => !idsValidos.has(articulo.capacidad));
+  if (ajeno) {
+    throw new Error(`Capacidad inválida en el artículo ${ajeno.url}: ${ajeno.capacidad}`);
+  }
   const evidencias = proyectos.flatMap((proyecto) => evidenciasDe(proyecto, idioma, idsValidos));
   return [...capacidades]
     .sort((una, otra) => una.orden - otra.orden)
@@ -93,6 +106,7 @@ export function agruparPorCapacidad(capacidades, proyectos, idioma) {
       nombre: capacidad.nombre,
       descripcion: capacidad[idioma].descripcion,
       evidencias: evidencias.filter((evidencia) => evidencia.capacidad === capacidad.id),
+      articulo: articulos.find((articulo) => articulo.capacidad === capacidad.id) ?? null,
     }))
     .filter((capacidad) => capacidad.evidencias.length > 0);
 }

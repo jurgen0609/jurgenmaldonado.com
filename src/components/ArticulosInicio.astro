@@ -1,0 +1,183 @@
+---
+// Propósito : presenta en el inicio la sección de artículos (ADR 0012): una tarjeta por artículo con su capacidad,
+//             su título, su entradilla y su tiempo de lectura, en el orden declarado, y el enlace al índice.
+// Entradas  : la prop idioma; la sección articulos de la colección inicio; los resúmenes de la colección articulos;
+//             los textos y las rutas de src/i18n/articulos.mjs.
+// Salidas   : la sección de artículos, entre los proyectos y About, con el ancla articulos.
+
+import { RUTAS_INDICE_ARTICULOS, textosDeArticulos } from "../i18n/articulos.mjs";
+import { contenidoDe, resumenesDeArticulos } from "../i18n/contenido.mjs";
+import { ANCLAS } from "../i18n/textos.mjs";
+
+// Las tarjetas entran escalonadas por columna: con dos columnas, la tercera vuelve a empezar.
+const COLUMNAS = 2;
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { articulos: textos } = await contenidoDe(idioma);
+const { todos } = textosDeArticulos(idioma);
+const articulos = await resumenesDeArticulos(idioma);
+---
+
+<section class="articulos-inicio" id={ANCLAS.articulos} aria-labelledby="titulo-articulos">
+  <p class="seccion">{textos.seccion}</p>
+  <h2 id="titulo-articulos">{textos.titulo}</h2>
+  <p class="introduccion">{textos.introduccion}</p>
+  <ol class="tarjetas">
+    {articulos.map((articulo, posicion) => (
+      <li class="tarjeta sube" style={`--orden: ${posicion % COLUMNAS}`} data-revelar data-articulo={articulo.slug}>
+        <p class="capacidad">{articulo.nombreCapacidad}</p>
+        <h3>
+          <a href={articulo.url}>{articulo.titulo}</a>
+        </h3>
+        <p class="entradilla">{articulo.entradilla}</p>
+        <p class="minutos">{articulo.minutos}</p>
+      </li>
+    ))}
+  </ol>
+  <p class="todos">
+    <a class="subraya" href={RUTAS_INDICE_ARTICULOS[idioma]}>
+      {todos}
+      <span aria-hidden="true">→</span>
+    </a>
+  </p>
+</section>
+
+<style>
+  .articulos-inicio {
+    margin-top: var(--espacio-24);
+    padding-top: 4.5rem;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .seccion {
+    margin: 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+  }
+
+  h2 {
+    margin: 10px 0 0;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .introduccion {
+    margin: var(--espacio-4) 0 0;
+    max-width: 62ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.6;
+  }
+
+  .tarjetas {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-6);
+  }
+
+  /* La tarjeta entera responde al puntero, pero el único enlace es el título: un solo destino por tarjeta. */
+  .tarjeta {
+    position: relative;
+    padding: var(--espacio-6);
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s ease;
+  }
+
+  .tarjeta:hover {
+    border-color: var(--color-tinta-tenue);
+  }
+
+  .capacidad {
+    margin: 0;
+    color: var(--color-pasa);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  h3 {
+    margin: var(--espacio-2) 0 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  .tarjeta:has(h3 a:focus-visible) {
+    outline: 2px solid var(--color-tinta);
+    outline-offset: 2px;
+  }
+
+  .entradilla {
+    margin: var(--espacio-3) 0 0;
+    flex: 1;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.55;
+  }
+
+  .minutos {
+    margin: var(--espacio-4) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+  }
+
+  .todos {
+    margin: var(--espacio-6) 0 0;
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  .todos a {
+    display: inline-flex;
+    gap: var(--espacio-1);
+  }
+
+  @media (max-width: 760px) {
+    .tarjetas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    h2 {
+      font-size: var(--texto-2xl);
+    }
+
+    .tarjeta {
+      padding: var(--espacio-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta {
+      transition: none;
+    }
+  }
+</style>
