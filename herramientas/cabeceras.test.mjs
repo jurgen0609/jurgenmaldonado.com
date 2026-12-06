@@ -65,11 +65,11 @@ test("la política bloquea por defecto y abre solo lo del sitio, sus hashes y el
   assert.doesNotMatch(politica, /script-src[^;]*unsafe/);
 });
 
-test("la política abre a Web Analytics solo el beacon en script-src y el envío de mediciones en connect-src", () => {
+test("la política abre a Web Analytics solo el beacon en script-src; las mediciones van a 'self'", () => {
   const directivas = armarPolitica({ scripts: [], estilos: [] }).split("; ");
   assert.ok(directivas.includes("script-src 'self' https://static.cloudflareinsights.com"));
-  assert.ok(directivas.includes("connect-src 'self' https://cloudflareinsights.com"));
-  const otras = directivas.filter((directiva) => !/^(script|connect)-src /.test(directiva));
+  assert.ok(directivas.includes("connect-src 'self'"));
+  const otras = directivas.filter((directiva) => !/^script-src /.test(directiva));
   assert.ok(otras.every((directiva) => !directiva.includes("cloudflareinsights")));
 });
 

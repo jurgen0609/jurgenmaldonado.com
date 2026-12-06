@@ -23,9 +23,9 @@ export const MAXIMO_CARACTERES_LINEA = 2000;
 const NOMBRE_CSP = "Content-Security-Policy";
 // El reporte de P1 con Publish to Web, que la demo crea al clic (ADR 0008).
 const ORIGEN_REPORTE = "https://app.powerbi.com";
-// Web Analytics de Cloudflare: la zona inyecta el beacon solo en el dominio, y el beacon envía las mediciones (ADR 0015).
+// Web Analytics de Cloudflare: la zona inyecta el beacon solo en el dominio. El beacon envía las mediciones a
+// /cdn-cgi/rum del propio dominio, que cubre 'self' (ADR 0015).
 const ORIGEN_BEACON = "https://static.cloudflareinsights.com";
-const ORIGEN_MEDICIONES = "https://cloudflareinsights.com";
 // Solo estos tipos ejecutan; un application/ld+json es un bloque de datos y la CSP no lo mira.
 const TIPOS_EJECUTABLES = new Set(["", "module", "text/javascript"]);
 const CABECERAS_FIJAS = [
@@ -100,7 +100,7 @@ export function armarPolitica(hashes) {
     "style-src-attr 'unsafe-inline'",
     "img-src 'self'",
     "font-src 'self'",
-    `connect-src 'self' ${ORIGEN_MEDICIONES}`,
+    "connect-src 'self'",
     `frame-src ${ORIGEN_REPORTE}`,
     "base-uri 'none'",
     "form-action 'none'",
