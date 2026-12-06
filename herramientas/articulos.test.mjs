@@ -1,0 +1,191 @@
+// Propósito : prueba los artículos (ADR 0012): que cada artículo tenga su inglés y su español con la misma estructura
+//             (frontmatter común, títulos, bloques de código, marcadores y enlaces), que cada marcador sea una cifra de
+//             P1, que ninguna cifra de P1 se escriba a mano y que la vista arme pares, orden, lectura y vecinos.
+// Entradas  : src/content/articulos/<slug>/{en,es}.md y src/datos/p1.json del repo; artículos de prueba en el código.
+// Salidas   : el resultado de node --test; falla si un par diverge o si un artículo escribe una cifra de P1 a mano.
+// Ejecución : npm test; solo lee, se puede repetir.
+
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import {
+  armarArticulos,
+  minutosDeLectura,
+  problemasDeParidad,
+  prosaDe,
+  rutasDeArticulo,
+  vecinosDe,
+} from "../src/i18n/articulos.mjs";
+import { formatearCifra } from "../src/i18n/cifras.mjs";
+import { RUTA_DATOS_P1 } from "./datos-p1.mjs";
+
+const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
+const CARPETA_ARTICULOS = new URL("../src/content/articulos/", import.meta.url);
+const SEPARADOR_FRONTMATTER = "---";
+const PATRON_MARCADOR = /\{(\w+)\}/g;
+// El destino de un enlace se quita antes de buscar cifras: un hash de commit trae dígitos sueltos.
+const PATRON_DESTINO_ENLACE = /\]\([^)]*\)/g;
+const escaparRegex = (texto) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Lee un artículo: su frontmatter y su cuerpo. Cada línea del frontmatter es «clave: valor» con un valor JSON (cadena
+ * entre comillas, número o lista), un subconjunto de YAML que Astro lee igual y que no admite dos lecturas.
+ * @param {string} texto - el contenido del archivo Markdown.
+ * @param {string} nombre - el nombre del archivo, para los mensajes.
+ * @returns {{ data: Record<string, unknown>, body: string }} el frontmatter y el cuerpo.
+ * @throws {Error} si falta el frontmatter o una línea no tiene esa forma.
+ */
+function leerArticulo(texto, nombre) {
+  const [vacio, frontmatter, ...resto] = texto.replace(/\r\n/g, "\n").split(`${SEPARADOR_FRONTMATTER}\n`);
+  if (vacio !== "" || frontmatter === undefined) {
+    throw new Error(`Frontmatter inválido en ${nombre}: el archivo empieza con ${SEPARADOR_FRONTMATTER}`);
+  }
+  const data = Object.fromEntries(
+    frontmatter
+      .trim()
+      .split("\n")
+      .map((linea) => {
+        const separador = linea.indexOf(": ");
+        if (separador < 0) {
+          throw new Error(`Frontmatter inválido en ${nombre}: ${linea}`);
+        }
+        return [linea.slice(0, separador), JSON.parse(linea.slice(separador + 2))];
+      }),
+  );
+  return { data, body: resto.join(`${SEPARADOR_FRONTMATTER}\n`) };
+}
+
+const ARTICULOS = readdirSync(CARPETA_ARTICULOS, { withFileTypes: true })
+  .filter((entrada) => entrada.isDirectory())
+  .map(({ name: slug }) => {
+    const leer = (idioma) =>
+      leerArticulo(readFileSync(new URL(`${slug}/${idioma}.md`, CARPETA_ARTICULOS), "utf8"), `${slug}/${idioma}.md`);
+    return { slug, en: leer("en"), es: leer("es") };
+  });
+
+/**
+ * Arma un artículo de prueba con la forma mínima de la colección.
+ * @param {string} cuerpo - el Markdown del cuerpo.
+ * @param {Record<string, unknown>} [cambios] - campos del frontmatter que cambian.
+ * @returns {{ data: Record<string, unknown>, body: string }} el artículo.
+ */
+function articuloDePrueba(cuerpo, cambios = {}) {
+  const data = {
+    titulo: "Título",
+    entradilla: "Entradilla.",
+    fecha: "2026-12-06",
+    orden: 1,
+    capacidad: "data-engineering",
+    proyecto: "itsm-analytics-e2e",
+    adrs: ["docs/adr/0002-x.md"],
+    codigo: ["ingesta/x.py"],
+    ...cambios,
+  };
+  return { data, body: cuerpo };
+}
+
+const CUERPO_EN = [
+  "## One",
+  "",
+  "With {eventos} events and [the code](https://github.com/x/y).",
+  "",
+  '```python fuente="ingesta/x.py#L1-L2"',
+  "a = 1",
+  "```",
+  "",
+  "### Two",
+].join("\n");
+const CUERPO_ES = CUERPO_EN.replace("One", "Uno")
+  .replace("With {eventos} events and [the code]", "Con {eventos} eventos y [el código]")
+  .replace("Two", "Dos");
+
+test("la colección tiene artículos y cada uno su inglés y su español", () => {
+  assert.ok(ARTICULOS.length > 0, "src/content/articulos no tiene artículos");
+});
+
+for (const { slug, en, es } of ARTICULOS) {
+  test(`el artículo ${slug} tiene la misma estructura en inglés y en español`, () => {
+    assert.deepEqual(problemasDeParidad(en, es), []);
+  });
+
+  test(`cada marcador del artículo ${slug} es una cifra de P1`, () => {
+    for (const [idioma, { data, body }] of Object.entries({ en, es })) {
+      const textos = [data.titulo, data.entradilla, prosaDe(body)].join("\n");
+      for (const [, id] of textos.matchAll(PATRON_MARCADOR)) {
+        assert.ok(id in DATOS_P1.cifras, `{${id}} no es una cifra de P1, en ${slug}/${idioma}.md`);
+      }
+    }
+  });
+
+  test(`el artículo ${slug} no escribe a mano una cifra de P1 de dos o más dígitos`, () => {
+    const valores = Object.values(DATOS_P1.cifras)
+      .map(({ valor }) => valor)
+      .filter((valor) => String(valor).replace(".", "").length > 1);
+    for (const [idioma, { data, body }] of Object.entries({ en, es })) {
+      const texto = [data.titulo, data.entradilla, prosaDe(body)].join("\n").replace(PATRON_DESTINO_ENLACE, "]");
+      for (const forma of valores.map((valor) => formatearCifra(valor, idioma))) {
+        const patron = new RegExp(`(^|[^\\d.,])${escaparRegex(forma)}(?![\\d.,]\\d|\\d)`);
+        assert.ok(!patron.test(texto), `${forma} a mano en ${slug}/${idioma}.md: va como marcador`);
+      }
+    }
+  });
+}
+
+test("la paridad acepta un par traducido con la misma estructura", () => {
+  assert.deepEqual(problemasDeParidad(articuloDePrueba(CUERPO_EN), articuloDePrueba(CUERPO_ES)), []);
+});
+
+test("la paridad detecta un título que falta, un marcador distinto y un fragmento que cambia", () => {
+  const en = articuloDePrueba(CUERPO_EN);
+  const sinTitulo = articuloDePrueba(CUERPO_ES.replace("### Dos", "Dos"));
+  assert.deepEqual(problemasDeParidad(en, sinTitulo), ["los titulos difieren entre idiomas"]);
+  const otroMarcador = articuloDePrueba(CUERPO_ES.replace("{eventos}", "{incidentes}"));
+  assert.deepEqual(problemasDeParidad(en, otroMarcador), ["los marcadores difieren entre idiomas"]);
+  const otroFragmento = articuloDePrueba(CUERPO_ES.replace("a = 1", "a = 2"));
+  assert.deepEqual(problemasDeParidad(en, otroFragmento), ["los bloques difieren entre idiomas"]);
+  const otroEnlace = articuloDePrueba(CUERPO_ES.replace("https://github.com/x/y", "https://github.com/x/z"));
+  assert.deepEqual(problemasDeParidad(en, otroEnlace), ["los enlaces difieren entre idiomas"]);
+});
+
+test("la paridad detecta un campo común distinto en el frontmatter", () => {
+  const en = articuloDePrueba(CUERPO_EN);
+  const es = articuloDePrueba(CUERPO_ES, { capacidad: "data-quality" });
+  assert.deepEqual(problemasDeParidad(en, es), ["el campo capacidad difiere entre idiomas"]);
+});
+
+test("la vista arma los pares en orden y exige los dos idiomas", () => {
+  const entrada = (id, orden) => ({ id, data: { orden }, body: "uno dos tres" });
+  const entradas = [entrada("b/en", 2), entrada("b/es", 2), entrada("a/en", 1), entrada("a/es", 1)];
+  const articulos = armarArticulos(entradas, "es");
+  assert.deepEqual(
+    articulos.map((articulo) => articulo.slug),
+    ["a", "b"],
+  );
+  assert.equal(articulos[0].entrada.id, "a/es");
+  assert.deepEqual(articulos[0].rutas, { en: "/writing/a/", es: "/es/articulos/a/" });
+  assert.throws(() => armarArticulos([entrada("a/en", 1)], "en"), /le falta es\.md/);
+  assert.throws(() => armarArticulos([...entradas, entrada("c/en", 1), entrada("c/es", 1)], "en"), /comparten orden/);
+  assert.throws(() => armarArticulos([entrada("a/pt", 1)], "en"), /Artículo inválido/);
+});
+
+test("el tiempo de lectura cuenta la prosa sin el código y redondea hacia arriba", () => {
+  const prosa = Array.from({ length: 221 }, () => "palabra").join(" ");
+  assert.equal(minutosDeLectura(prosa), 2);
+  assert.equal(minutosDeLectura(`corta\n\n\`\`\`sql\n${prosa}\n\`\`\``), 1);
+  assert.equal(minutosDeLectura(""), 1);
+});
+
+test("los vecinos de un artículo son el anterior y el siguiente de la lista", () => {
+  const lista = [{ slug: "a" }, { slug: "b" }, { slug: "c" }];
+  assert.deepEqual(vecinosDe(lista, "a"), { anterior: null, siguiente: { slug: "b" } });
+  assert.deepEqual(vecinosDe(lista, "c"), { anterior: { slug: "b" }, siguiente: null });
+  assert.throws(() => vecinosDe(lista, "z"), /Artículo inválido/);
+});
+
+test("las rutas de un artículo traducen la carpeta y conservan el slug", () => {
+  assert.deepEqual(rutasDeArticulo("one-go-no-go-verdict"), {
+    en: "/writing/one-go-no-go-verdict/",
+    es: "/es/articulos/one-go-no-go-verdict/",
+  });
+});
