@@ -2,18 +2,21 @@
 
 :root {
   color-scheme: dark;
-  --color-fondo: light-dark(#fafafa, #0a0a0b);
-  --color-superficie: light-dark(#ffffff, #111113);
-  --color-realce: light-dark(#f2f2f3, #18181b);
-  --color-linea: light-dark(#e8e8ea, #1e1e21);
-  --color-linea-marco: light-dark(#dcdce0, #26262a);
-  --color-linea-control: light-dark(#8a8a91, #64646b);
-  --color-tinta: light-dark(#0a0a0b, #ededed);
-  --color-tinta-suave: light-dark(#55555b, #a1a1a6);
-  --color-tinta-tenue: light-dark(#6b6b72, #8a8a8f);
-  --color-boton: light-dark(#0a0a0b, #ededed);
-  --color-sobre-boton: light-dark(#fafafa, #0a0a0b);
-  --color-contexto: light-dark(#d4d4d8, #3a3a40);
+  --color-fondo: light-dark(#f6f8fb, #0b1220);
+  --color-superficie: light-dark(#ffffff, #111a2b);
+  --color-realce: light-dark(#eef2f8, #172236);
+  --color-linea: light-dark(#e3e8f0, #1e2a40);
+  --color-linea-marco: light-dark(#d5dce6, #26344d);
+  --color-linea-control: light-dark(#848d9a, #5f6f8a);
+  --color-tinta: light-dark(#1c2128, #e8ecf1);
+  --color-tinta-suave: light-dark(#525c6b, #a3adbd);
+  --color-tinta-tenue: light-dark(#5f6977, #8893a6);
+  --color-boton: light-dark(#2952b8, #6fa3ff);
+  --color-sobre-boton: light-dark(#ffffff, #0b1220);
+  --color-contexto: light-dark(#cbd3df, #34405a);
+  --color-acento: light-dark(#2952b8, #6fa3ff);
+  --color-halo-inicio: light-dark(#6fa3ff, #6fa3ff);
+  --color-halo-fin: light-dark(#2952b8, #2952b8);
   --color-pasa: light-dark(#1c7146, #4cc38a);
   --color-avisa: light-dark(#8a5800, #e3b24a);
   --color-frena: light-dark(#b42318, #ff8a7a);

@@ -1,0 +1,47 @@
+---
+// Propósito : dibuja un ícono de trazo del sitio, solo o dentro de su caja con el fondo de realce y el acento.
+// Entradas  : las props nombre (uno de los íconos de src/i18n/iconos.mjs) y enCaja (por defecto, sí).
+// Salidas   : un span con el svg, oculto para los lectores de pantalla: el texto o la etiqueta de al lado dice lo mismo.
+
+import { trazoDeIcono } from "../i18n/iconos.mjs";
+
+/** @type {{ nombre: string, enCaja?: boolean }} */
+const { nombre, enCaja = true } = Astro.props;
+const trazo = trazoDeIcono(nombre);
+---
+
+<span class:list={["icono", { "en-caja": enCaja }]} aria-hidden="true" data-icono={nombre}>
+  <svg
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d={trazo}></path>
+  </svg>
+</span>
+
+<style>
+  .icono {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .en-caja {
+    width: 2.625rem;
+    height: 2.625rem;
+    border-radius: 10px;
+    background: var(--color-realce);
+    color: var(--color-acento);
+  }
+
+  svg {
+    display: block;
+  }
+</style>

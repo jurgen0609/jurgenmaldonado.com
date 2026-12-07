@@ -1,34 +1,40 @@
 # Marca y sistema de diseño
 
-Guía de uso del sistema B, firmado el 2026-12-04. La decisión y sus alternativas están en el
+Guía de uso del sistema C, firmado el 2026-12-07. La paleta y el favicon salen del
+[ADR 0017](adr/0017-sistema-c.md); tipografía, movimiento y logos siguen el
 [ADR 0006](adr/0006-identidad-visual-y-movimiento.md). La fuente única es
 [`diseno/tokens.json`](../diseno/tokens.json); `src/styles/tokens.css` se genera desde ahí.
 
 ## Paleta
 
-Neutra, casi monocroma. El color solo codifica datos o estados: no hay color de acento ni enlaces en azul.
+Base azul marino con un solo acento, el azul principal del reporte de P1, para que el sitio y el reporte embebido se
+lean como una sola marca. Verde, ámbar y rojo siguen solo para datos y estados.
 
-| Token                   | Oscuro    | Claro     | Uso                                             |
-| ----------------------- | --------- | --------- | ----------------------------------------------- |
-| `--color-fondo`         | `#0a0a0b` | `#fafafa` | fondo de la página                              |
-| `--color-superficie`    | `#111113` | `#ffffff` | marcos y paneles                                |
-| `--color-realce`        | `#18181b` | `#f2f2f3` | hover y fila destacada                          |
-| `--color-linea`         | `#1e1e21` | `#e8e8ea` | separadores                                     |
-| `--color-linea-marco`   | `#26262a` | `#dcdce0` | borde de marcos                                 |
-| `--color-linea-control` | `#64646b` | `#8a8a91` | borde de controles y subrayado de enlaces       |
-| `--color-tinta`         | `#ededed` | `#0a0a0b` | texto principal y enlaces                       |
-| `--color-tinta-suave`   | `#a1a1a6` | `#55555b` | texto secundario                                |
-| `--color-tinta-tenue`   | `#8a8a8f` | `#6b6b72` | notas y metadatos                               |
-| `--color-boton`         | `#ededed` | `#0a0a0b` | botón principal                                 |
-| `--color-sobre-boton`   | `#0a0a0b` | `#fafafa` | texto sobre el botón principal                  |
-| `--color-contexto`      | `#3a3a40` | `#d4d4d8` | serie de contexto en gráficos                   |
-| `--color-pasa`          | `#4cc38a` | `#1c7146` | estado correcto, regla que pasa, la serie clave |
-| `--color-avisa`         | `#e3b24a` | `#8a5800` | aviso                                           |
-| `--color-frena`         | `#ff8a7a` | `#b42318` | falla, regla que frena                          |
+| Token                   | Oscuro    | Claro     | Uso                                                       |
+| ----------------------- | --------- | --------- | --------------------------------------------------------- |
+| `--color-fondo`         | `#0b1220` | `#f6f8fb` | fondo de la página                                        |
+| `--color-superficie`    | `#111a2b` | `#ffffff` | marcos, tarjetas y paneles                                |
+| `--color-realce`        | `#172236` | `#eef2f8` | hover, fila destacada y fondo de íconos                   |
+| `--color-linea`         | `#1e2a40` | `#e3e8f0` | separadores                                               |
+| `--color-linea-marco`   | `#26344d` | `#d5dce6` | borde de marcos                                           |
+| `--color-linea-control` | `#5f6f8a` | `#848d9a` | borde de controles y subrayado de enlaces                 |
+| `--color-tinta`         | `#e8ecf1` | `#1c2128` | texto principal y enlaces                                 |
+| `--color-tinta-suave`   | `#a3adbd` | `#525c6b` | texto secundario                                          |
+| `--color-tinta-tenue`   | `#8893a6` | `#5f6977` | notas y metadatos                                         |
+| `--color-acento`        | `#6fa3ff` | `#2952b8` | el nombre en el titular, rótulos de sección, cifras clave |
+| `--color-boton`         | `#6fa3ff` | `#2952b8` | botón principal                                           |
+| `--color-sobre-boton`   | `#0b1220` | `#ffffff` | texto sobre el botón principal                            |
+| `--color-halo-inicio`   | `#6fa3ff` | `#6fa3ff` | degradado del círculo detrás de la foto, arriba           |
+| `--color-halo-fin`      | `#2952b8` | `#2952b8` | degradado del círculo detrás de la foto, abajo            |
+| `--color-contexto`      | `#34405a` | `#cbd3df` | serie de contexto en gráficos                             |
+| `--color-pasa`          | `#4cc38a` | `#1c7146` | estado correcto, regla que pasa, la serie clave           |
+| `--color-avisa`         | `#e3b24a` | `#8a5800` | aviso                                                     |
+| `--color-frena`         | `#ff8a7a` | `#b42318` | falla, regla que frena                                    |
 
-`npm run contraste` mide 19 pares en los dos modos contra WCAG 2.2: las tres tintas sobre fondo, superficie y
-realce, el texto del botón, los tres estados sobre fondo y superficie (4,5), y la línea de control y la serie de
-contexto (3). El CI corre la misma medición.
+`npm run contraste` mide 28 pares en los dos modos contra WCAG 2.2: las tres tintas y el acento sobre fondo,
+superficie y realce, el texto del botón, los tres estados sobre fondo y superficie y los colores de código (4,5), y la
+línea de control y la serie de contexto (3). El CI corre la misma medición. El halo es decoración, sin texto encima, y
+no se mide.
 
 ## Tipografía
 
@@ -44,7 +50,7 @@ Oscuro por defecto. El botón de la cabecera pasa a claro (`data-modo="claro"` e
 
 ## Favicon
 
-`public/favicon.svg`: cinco nodos en línea, el último en `--color-pasa`, sobre la superficie oscura.
+`public/favicon.svg`: cinco nodos en línea, el último en `--color-acento`, sobre la superficie azul marino.
 `public/apple-touch-icon.png` (180 px, opaco y sin esquinas, que iOS redondea) se renderizó con Edge headless
 desde el mismo dibujo:
 
@@ -53,7 +59,7 @@ msedge --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-s
   --screenshot=public/apple-touch-icon.png icono-180.html
 ```
 
-`icono-180.html` es una página con el SVG a 180 px, sin márgenes y con el fondo `#111113`.
+`icono-180.html` es una página con el SVG a 180 px, sin márgenes y con el fondo `#111a2b`.
 
 ## Movimiento
 
@@ -89,7 +95,7 @@ que el HTML sin JavaScript trae las 38 herramientas, las 9 prácticas y las cifr
 
 | #   | Efecto                                                                                         | Cómo está hecho                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | El titular aparece palabra por palabra                                                         | `Resumen.astro` envuelve cada palabra en un `span.palabra` con su `--orden`; la animación `palabra` (opacidad y 0,35 em hacia arriba, 900 ms) entra con 70 ms entre palabras, al cargar                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 1   | El saludo aparece palabra por palabra                                                          | `Resumen.astro` envuelve cada palabra en un `span.palabra` con su `--orden`; la animación `palabra` (opacidad y 0,35 em hacia arriba, 900 ms) entra con 70 ms entre palabras, al cargar                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | 2   | Las cifras del resumen y de los proyectos cuentan una vez hasta su valor                       | `Cifra.astro` deja la cifra final en el HTML, en un `span` con `aria-hidden` y `data-cuenta`, más una copia para el lector de pantalla. Al entrar en pantalla, `movimiento.mjs` fija el ancho final (sin saltos de diseño) y cuenta 1,8 s con salida cúbica y `Intl.NumberFormat` del idioma. Cuentan las del resumen, las de la tarjeta de cada proyecto y las del encabezado del caso                                                                                                                                                                                                                            |
 | 3   | El stack en pestañas, con indicador que se desliza y fichas escalonadas                        | `stack.mjs` muestra las 6 pestañas con el patrón de WAI-ARIA (clic, flechas, Inicio y Fin, `aria-selected`, `tabindex` itinerante y `hidden` en los paneles). El indicador se mueve con `translateX` y `scaleX`. Las fichas entran con `sube-corto` (420 ms, 22 ms entre fichas) al cargar y al mostrarse su panel                                                                                                                                                                                                                                                                                                 |
 | 4   | Una luz tenue sigue al puntero sobre el panel del stack                                        | `stack.mjs` escucha `pointermove` solo con `(pointer: fine)` y sin movimiento reducido, y escribe `--luz-x` y `--luz-y`; `Stack.astro` dibuja un `radial-gradient` de 24 rem con la tinta al 6 %, que aparece por opacidad                                                                                                                                                                                                                                                                                                                                                                                         |

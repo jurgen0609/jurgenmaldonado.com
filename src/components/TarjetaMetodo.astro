@@ -1,0 +1,134 @@
+---
+// Propósito : muestra la tarjeta del hero con el método de punta a punta, válido con cualquier herramienta: cinco
+//             pasos en una línea de hitos y el cierre en producción con su prueba.
+// Entradas  : la prop idioma; la sección metodo de la colección inicio en ese idioma.
+// Salidas   : la tarjeta, que flota sobre el retrato en dos columnas y va bajo el texto en una.
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { metodo } = await contenidoDe(idioma);
+---
+
+<section class="metodo entra" style="--orden: 3" aria-labelledby="titulo-metodo">
+  <h2 id="titulo-metodo">{metodo.titulo}</h2>
+  <ol>
+    {metodo.pasos.map((paso) => (
+      <li>
+        <span class="hito" aria-hidden="true"></span>
+        <span class="paso">
+          <b>{paso.paso}</b>
+          <span class="regla">{paso.regla}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+  <p class="cierre">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+    </svg>
+    {metodo.cierre}
+  </p>
+</section>
+
+<style>
+  .metodo {
+    position: relative;
+    z-index: 1;
+    width: 15.625rem;
+    padding: var(--espacio-4) 1.125rem;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.28);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--texto-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  ol {
+    margin: var(--espacio-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: var(--espacio-3);
+  }
+
+  /* El hito y su línea forman la columna de la izquierda; la línea une cada paso con el siguiente. */
+  .hito {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 10px;
+  }
+
+  .hito::before {
+    content: "";
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    margin-top: 5px;
+    border: 2px solid var(--color-acento);
+    border-radius: 50%;
+    background: var(--color-superficie);
+  }
+
+  .hito::after {
+    content: "";
+    flex-grow: 1;
+    width: 2px;
+    background: var(--color-linea);
+  }
+
+  .paso {
+    padding-bottom: 10px;
+  }
+
+  b {
+    display: block;
+    font-size: 0.84375rem;
+    font-weight: 600;
+  }
+
+  .regla {
+    display: block;
+    color: var(--color-tinta-tenue);
+    font-size: 0.78125rem;
+    line-height: 1.4;
+  }
+
+  .cierre {
+    margin: 2px 0 0;
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+    color: var(--color-pasa);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .cierre svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 1000px) {
+    .metodo {
+      width: auto;
+      max-width: 26rem;
+    }
+  }
+</style>

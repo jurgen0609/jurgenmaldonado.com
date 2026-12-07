@@ -1,4 +1,5 @@
 {
+  "destacadas": ["powerbi", "sqlserver", "python", "fabric", "databricks", "azure", "githubactions"],
   "grupos": [
     {
       "id": "plataformas",

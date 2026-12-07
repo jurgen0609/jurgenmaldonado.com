@@ -178,8 +178,11 @@ test("ninguna cifra de P1 de dos o más dígitos está escrita a mano en el cont
     (valor) => String(valor).replace(".", "").length > 1,
   );
   const formas = cifrasLargas.flatMap((valor) => [formatearCifra(valor, "en"), formatearCifra(valor, "es")]);
+  // El respaldo de un dato de About no se publica: cita el CV, con sus fechas (2023-11), y lo prueba cv.test.mjs.
   const textos = CONTENIDOS.flatMap(({ nombre, en, es }) =>
-    [...listarTextos(en), ...listarTextos(es)].map(([ruta, texto]) => [`${nombre}${ruta}`, texto]),
+    [...listarTextos(en), ...listarTextos(es)]
+      .filter(([ruta]) => !ruta.includes(".respaldo."))
+      .map(([ruta, texto]) => [`${nombre}${ruta}`, texto]),
   );
   for (const [ruta, texto] of textos) {
     for (const forma of formas) {

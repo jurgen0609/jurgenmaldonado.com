@@ -44,9 +44,9 @@
     ]
   },
   "en": {
-    "titulo": "Senior BI and Data Engineer",
+    "titulo": "Senior BI and Data Consultant",
     "ubicacion": "Lima, Peru",
-    "resumen": "Senior BI and data engineer with more than 6 years of experience building pipelines, ETL architectures and BI solutions in mining, international banking, healthcare and education. I work end to end: I gather the requirement with the business team, design the model and leave it running in production. Main stack: SQL Server, Power BI, Azure (ADF, Fabric) and Python, on tables with millions of rows. A background in finance lets me discuss a P&L or a budget control with the business in its own terms.",
+    "resumen": "Senior BI and data consultant with more than 6 years of experience in mining, international banking, healthcare and education, where I have built more than 50 data pipelines and delivered more than 100 reports and dashboards. I work end to end: I gather the requirement with the business team, design the model and leave it running in production. Main stack: SQL Server, Power BI, Azure (ADF, Fabric) and Python, on tables with millions of rows. A background in finance lets me discuss a P&L or a budget control with the business in its own terms.",
     "habilidades": [
       {
         "grupo": "Databases & SQL",
@@ -142,8 +142,8 @@
       "idiomas": ["Spanish (native)", "English (B1, reading and writing)"]
     },
     "pagina": {
-      "tituloPagina": "Jurgen Maldonado CV: senior BI and data engineer",
-      "descripcion": "CV of Jurgen Maldonado, senior BI and data engineer in Lima, Peru: experience, skills, teaching and certifications, as a page and as a PDF."
+      "tituloPagina": "Jurgen Maldonado CV: senior BI and data consultant",
+      "descripcion": "CV of Jurgen Maldonado, senior BI and data consultant in Lima, Peru: experience, skills, teaching and certifications, as a page and as a PDF."
     },
     "etiquetas": {
       "resumen": "Summary",
@@ -159,8 +159,8 @@
       "actualizado": "Updated"
     },
     "sobreMi": {
-      "tituloPagina": "About Jurgen Maldonado, BI and data engineer",
-      "descripcion": "About Jurgen Maldonado, BI and data engineer in Lima, Peru: from finance to data, career, teaching and certifications.",
+      "tituloPagina": "About Jurgen Maldonado, senior BI and data consultant",
+      "descripcion": "About Jurgen Maldonado, senior BI and data consultant in Lima, Peru: from finance to data, career, teaching and certifications.",
       "titulo": "About",
       "historia": [
         "I'm Jurgen Maldonado. I studied Business Administration and Finance at UPC and started as a finance intern at Oncocare. There I learned that a figure that doesn't reconcile with the books is a figure nobody uses, however good the report looks.",
@@ -175,9 +175,9 @@
     }
   },
   "es": {
-    "titulo": "Ingeniero Senior de BI y Datos",
+    "titulo": "Consultor Senior de BI y Datos",
     "ubicacion": "Lima, Perú",
-    "resumen": "Ingeniero senior de BI y datos con más de 6 años de experiencia construyendo pipelines, arquitecturas ETL y soluciones de BI en minería, banca internacional, salud y educación. Trabajo end-to-end: levanto el requerimiento con el área usuaria, diseño el modelo y lo dejo corriendo en producción. Stack principal SQL Server, Power BI, Azure (ADF, Fabric) y Python, sobre tablas de millones de registros. Background en Finanzas, lo que me permite discutir un P&L o un control presupuestal con el negocio en sus términos.",
+    "resumen": "Consultor senior de BI y datos con más de 6 años de experiencia en minería, banca internacional, salud y educación, donde construí más de 50 pipelines de datos y entregué más de 100 reportes y dashboards. Trabajo end-to-end: levanto el requerimiento con el área usuaria, diseño el modelo y lo dejo corriendo en producción. Stack principal SQL Server, Power BI, Azure (ADF, Fabric) y Python, sobre tablas de millones de registros. Background en Finanzas, lo que me permite discutir un P&L o un control presupuestal con el negocio en sus términos.",
     "habilidades": [
       {
         "grupo": "Bases de Datos & SQL",
@@ -273,8 +273,8 @@
       "idiomas": ["Español (nativo)", "Inglés (B1, lectura y escritura)"]
     },
     "pagina": {
-      "tituloPagina": "CV de Jurgen Maldonado: ingeniero senior de BI y datos",
-      "descripcion": "CV de Jurgen Maldonado, ingeniero senior de BI y datos en Lima, Perú: experiencia, habilidades, docencia y certificaciones, en página y en PDF."
+      "tituloPagina": "CV de Jurgen Maldonado: consultor senior de BI y datos",
+      "descripcion": "CV de Jurgen Maldonado, consultor senior de BI y datos en Lima, Perú: experiencia, habilidades, docencia y certificaciones, en página y en PDF."
     },
     "etiquetas": {
       "resumen": "Resumen",
@@ -290,8 +290,8 @@
       "actualizado": "Actualizado"
     },
     "sobreMi": {
-      "tituloPagina": "Sobre mí: Jurgen Maldonado, ingeniero de BI y datos",
-      "descripcion": "Sobre Jurgen Maldonado, ingeniero de BI y datos en Lima, Perú: de Finanzas a los datos, trayectoria, docencia y certificaciones.",
+      "tituloPagina": "Sobre mí: Jurgen Maldonado, consultor senior de BI y datos",
+      "descripcion": "Sobre Jurgen Maldonado, consultor senior de BI y datos en Lima, Perú: de Finanzas a los datos, trayectoria, docencia y certificaciones.",
       "titulo": "Sobre mí",
       "historia": [
         "Soy Jurgen Maldonado. Estudié Administración y Finanzas en la UPC y empecé como practicante de Finanzas en Oncocare. Ahí aprendí que una cifra que no cuadra con la contabilidad no la usa nadie, por bueno que se vea el reporte.",

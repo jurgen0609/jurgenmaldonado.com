@@ -1,0 +1,83 @@
+---
+// Propósito : muestra bajo el hero la franja de trayectoria: cuatro cifras (años, pipelines, reportes y sectores),
+//             cada una con su detalle, que cuentan hasta su valor al entrar en pantalla.
+// Entradas  : la prop idioma; la sección trayectoria de la colección inicio en ese idioma.
+// Salidas   : la franja; los años no superan los que da el CV (herramientas/cv.test.mjs lo comprueba).
+
+import Cifra from "./Cifra.astro";
+import { contenidoDe } from "../i18n/contenido.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { trayectoria } = await contenidoDe(idioma);
+---
+
+<section class="trayectoria" aria-label={trayectoria.etiqueta} data-revelar>
+  <dl>
+    {trayectoria.cifras.map((cifra, orden) => (
+      <div class="sube" style={`--orden: ${orden}`}>
+        <dt>
+          {cifra.prefijo}
+          <Cifra valor={cifra.valor} idioma={idioma} />
+          {cifra.unidad && ` ${cifra.unidad}`}
+        </dt>
+        <dd>{cifra.detalle}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .trayectoria {
+    margin-bottom: var(--espacio-2);
+  }
+
+  /* Un pixel de separación sobre el color de línea dibuja los divisores entre celdas. */
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: 14px;
+    background: var(--color-linea);
+  }
+
+  dl div {
+    padding: 1.625rem 1.75rem;
+    background: var(--color-superficie);
+  }
+
+  dt {
+    color: var(--color-acento);
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  dd {
+    margin: 10px 0 0;
+    color: var(--color-tinta-suave);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 900px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
+    dl div {
+      padding: var(--espacio-4);
+    }
+
+    dt {
+      font-size: var(--texto-2xl);
+    }
+  }
+</style>

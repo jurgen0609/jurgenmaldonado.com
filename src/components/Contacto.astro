@@ -1,49 +1,60 @@
 ---
-// Propósito : cierra el inicio con la invitación a escribir, el correo y los perfiles públicos.
-// Entradas  : la prop idioma; la sección contacto de la colección inicio en ese idioma.
+// Propósito : cierra el inicio en una tarjeta con la pregunta, la invitación a escribir, el correo como botón y los
+//             perfiles públicos como íconos con su nombre para los lectores de pantalla.
+// Entradas  : la prop idioma; la sección contacto de la colección inicio en ese idioma; ENLACES de textos.mjs.
 // Salidas   : la sección de contacto, con el ancla que usa el resto de la página.
 
+import Icono from "./Icono.astro";
 import { contenidoDe } from "../i18n/contenido.mjs";
 import { ANCLAS, ENLACES } from "../i18n/textos.mjs";
 
 /** @type {{ idioma: "en" | "es" }} */
 const { idioma } = Astro.props;
 const { contacto } = await contenidoDe(idioma);
+const perfiles = [
+  { nombre: "GitHub", url: ENLACES.perfilGithub, icono: "github" },
+  { nombre: "LinkedIn", url: ENLACES.perfilLinkedin, icono: "linkedin" },
+];
 ---
 
 <section class="contacto" id={ANCLAS.contacto} aria-labelledby="titulo-contacto">
-  <div>
+  <div class="texto">
     <h2 id="titulo-contacto">{contacto.pregunta}</h2>
-    <p>
-      <a class="subraya" href={`mailto:${ENLACES.correo}`}>
+    <p>{contacto.invitacion}</p>
+  </div>
+  <ul class="acciones">
+    <li>
+      <a class="boton correo" href={`mailto:${ENLACES.correo}`}>
+        <Icono nombre="correo" enCaja={false} />
         {ENLACES.correo}
       </a>
-    </p>
-  </div>
-  <ul>
-    <li>
-      <a class="enlace-nav" href={ENLACES.perfilLinkedin}>
-        LinkedIn
-      </a>
     </li>
-    <li>
-      <a class="enlace-nav" href={ENLACES.perfilGithub}>
-        GitHub
-      </a>
-    </li>
+    {perfiles.map((perfil) => (
+      <li>
+        <a class="perfil" href={perfil.url} aria-label={perfil.nombre}>
+          <Icono nombre={perfil.icono} enCaja={false} />
+        </a>
+      </li>
+    ))}
   </ul>
 </section>
 
 <style>
   .contacto {
-    margin-top: var(--espacio-24);
-    padding: var(--espacio-12) 0 var(--espacio-16);
-    border-top: 1px solid var(--color-linea);
+    margin: var(--espacio-24) 0 var(--espacio-16);
+    padding: var(--espacio-12) 2.5rem;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: 16px;
+    background: var(--color-superficie);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: end;
+    align-items: center;
     gap: var(--espacio-8);
+  }
+
+  .texto {
+    flex: 1 1 26rem;
   }
 
   h2 {
@@ -57,15 +68,51 @@ const { contacto } = await contenidoDe(idioma);
 
   p {
     margin: var(--espacio-3) 0 0;
+    color: var(--color-tinta-suave);
     font-size: var(--texto-base);
   }
 
-  ul {
+  .acciones {
     margin: 0;
     padding: 0;
     display: flex;
-    gap: var(--espacio-6);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-3);
     list-style: none;
-    font-size: var(--texto-sm);
+  }
+
+  .correo {
+    height: 3rem;
+    gap: 10px;
+    padding: 0 1.375rem;
+  }
+
+  .perfil {
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--color-linea-control);
+    border-radius: var(--radio-control);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-tinta);
+    transition: border-color var(--duracion-corta) var(--curva-salida);
+  }
+
+  .perfil:hover {
+    border-color: var(--color-tinta-suave);
+  }
+
+  /* A 390 px el correo entra en una línea solo con el texto chico y menos relleno. */
+  @media (max-width: 560px) {
+    .contacto {
+      padding: var(--espacio-6) var(--espacio-4);
+    }
+
+    .correo {
+      padding: 0 var(--espacio-4);
+      font-size: var(--texto-sm);
+    }
   }
 </style>

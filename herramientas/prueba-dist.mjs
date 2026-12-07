@@ -1,6 +1,7 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
 //             las 9 prácticas y las cifras finales de P1, una tarjeta por capacidad con evidencia, sin medidores
-//             ni estrellas, con enlaces a anclas que existen en el caso, y sin la arquitectura; que cada caso traiga
+//             ni estrellas, con enlaces a anclas que existen en el caso, la portada de P1 como enlace a la demo
+//             del caso, sin iframe ni enlace a Power BI, y sin la arquitectura; que cada caso traiga
 //             sus cifras, sus barras, la arquitectura una vez, un bloque por capacidad, la demo como enlace, sin
 //             iframe, y el enlace a How I work desde DataOps; que Sobre mí y el CV traigan los empleos de cv.json en
 //             orden, y How I work sus 5 pasos con sus pruebas y los toolkits sin enlaces; que ninguna página enlace
@@ -13,16 +14,18 @@
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
 //             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta;
 //             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; que cada
-//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio y Sobre mí
-//             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
+//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio salude con
+//             el nombre de pila en el acento y su tarjeta diga el rol y el titular; que el inicio pida la foto
+//             del hero sin carga diferida y en AVIF y WebP; que el inicio y Sobre mí publiquen a la persona, con su
+//             foto servida desde dist/, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
 //             _headers saque del índice solo los hosts de workers.dev; y que cada URL anterior al ADR 0016 llegue
 //             a una página de dist/ en su idioma, con _redirects publicado; y que ninguna página en español traduzca
 //             un término técnico del glosario.
 // Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, _redirects, sitemap.xml y robots.txt de dist/,
 //             con los scripts que referencian; herramientas/urls-anteriores.json y glosario.json; src/datos/stack.json,
-//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
-//             src/content/metodo.json y las carpetas de src/content/articulos.
+//             src/datos/p1.json, src/content/inicio.json, src/content/capacidades.json, src/content/proyectos/*.json,
+//             src/content/cv.json, src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -35,8 +38,10 @@ import { gzipSync } from "node:zlib";
 import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
+import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
   ANCLAS,
+  ANCLAS_CASO,
   ENLACES,
   LOCALES_OG,
   MEDIDAS_OG,
@@ -56,15 +61,17 @@ import { leerUrlsAnteriores, RUTA_REDIRECCIONES } from "./redirecciones.mjs";
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
 const PAGINAS = { en: path.join("en", "index.html"), es: "index.html" };
+// El nombre base de la foto de la persona, que Astro conserva en cada versión que publica.
+const NOMBRE_FOTO = "jurgen";
 const CASOS = {
   en: path.join("en", "projects", PROYECTO_P1, "index.html"),
   es: path.join("proyectos", PROYECTO_P1, "index.html"),
 };
 // Presupuesto de docs/marca.md: 30 kB de JavaScript comprimido por página.
 const PRESUPUESTO_JS_BYTES = 30 * 1024;
-// Las cifras de P1 que el inicio muestra con su valor final en el HTML: las dos de la tarjeta del proyecto y las de
-// la prueba de Data Engineering y de Data Quality.
-const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "eventos", "lotes", "reglas", "cuarentena"];
+// Las cifras de P1 que el inicio muestra con su valor final en el HTML: las cuatro de la tarjeta del proyecto y las
+// de la prueba de Data Engineering y de Data Quality.
+const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "eventos", "cifrasControl", "lotes", "reglas", "cuarentena"];
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
 const CARPETA_PROYECTOS = path.join(RAIZ, "src", "content", "proyectos");
@@ -76,6 +83,7 @@ const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
   }));
 const PROYECTO = PROYECTOS.find((proyecto) => proyecto.id === PROYECTO_P1);
 const CAPACIDADES = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "capacidades.json"), "utf8"));
+const INICIO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "inicio.json"), "utf8"));
 // Lo que se lee como autocalificación (ADR 0010): un medidor, una barra de progreso o estrellas.
 const PATRON_AUTOCALIFICACION = /<meter[\s>]|<progress[\s>]|role="(?:progressbar|meter|slider)"|[★☆]/;
 // Un enlace a la página de un proyecto con un ancla: /proyectos/<id>/#<ancla> o /en/projects/<id>/#<ancla>.
@@ -264,6 +272,18 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
       const caso = leerPagina(path.join(...ruta.split("/").filter(Boolean), "index.html"));
       assert.ok(caso.includes(`id="${ancla}"`), `falta el ancla ${ancla} en ${ruta}`);
     }
+  });
+
+  test(`${archivo} lleva de la portada de P1 a la demo del caso, sin iframe ni enlace a Power BI`, () => {
+    const html = leerPagina(archivo);
+    assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
+    assert.ok(!html.includes("app.powerbi.com"), `el inicio ${archivo} apunta a Power BI sin pasar por la demo`);
+    const destino = `href="${rutasDeProyecto(PROYECTO_P1)[idioma]}#${ANCLAS_CASO.reporte}"`;
+    const inicioEnlace = html.indexOf(destino);
+    assert.ok(inicioEnlace >= 0, `falta el enlace a la demo en ${archivo}`);
+    const enlace = html.slice(inicioEnlace, html.indexOf("</a>", inicioEnlace));
+    assert.ok(enlace.includes(INICIO[idioma].proyectos.verReporte), "el enlace a la demo no dice que es en vivo");
+    assert.ok(enlace.includes("<img"), "el enlace a la demo no lleva la portada");
   });
 
   test(`${archivo} no repite el caso: sin la arquitectura ni las etapas`, () => {
@@ -556,11 +576,16 @@ const CAPACIDAD_DE_ARTICULO = new Map(
 );
 
 for (const [idioma, archivo] of Object.entries(PAGINAS)) {
-  test(`${archivo} pone los artículos entre los proyectos y About`, () => {
+  test(`${archivo} pone About entre el stack y las capacidades, y los artículos entre los proyectos y el contacto`, () => {
     const html = leerPagina(archivo);
-    const posiciones = ['id="proyectos"', 'id="articulos"', 'id="titulo-sobre-mi-inicio"'].map((id) =>
-      html.indexOf(id),
-    );
+    const posiciones = [
+      'id="titulo-stack"',
+      'id="titulo-sobre-mi-inicio"',
+      'id="capacidades"',
+      'id="proyectos"',
+      'id="articulos"',
+      'id="contacto"',
+    ].map((id) => html.indexOf(id));
     assert.ok(
       posiciones.every((posicion) => posicion >= 0),
       `falta una sección: ${posiciones.join(", ")}`,
@@ -569,6 +594,27 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
       posiciones,
       [...posiciones].sort((una, otra) => una - otra),
     );
+  });
+
+  test(`${archivo} trae en About cada dato con su ícono, y en el contacto la invitación, el correo y los perfiles`, () => {
+    const html = leerPagina(archivo);
+    const { sobreMi, contacto } = INICIO[idioma];
+    const about = html.slice(html.lastIndexOf("<section", html.indexOf('id="titulo-sobre-mi-inicio"')));
+    const datos = about.slice(about.indexOf('<dl class="datos'), about.indexOf("</dl>"));
+    const iconos = [...datos.matchAll(/data-icono="([\w-]+)"/g)].map((coincidencia) => coincidencia[1]);
+    assert.deepEqual(
+      iconos,
+      sobreMi.datos.map((dato) => dato.icono),
+    );
+    const cierre = seccionDe(html, ANCLAS.contacto);
+    assert.ok(decodificar(cierre).includes(contacto.invitacion), "falta la invitación en el contacto");
+    assert.ok(cierre.includes(`href="mailto:${ENLACES.correo}"`), "falta el correo en el contacto");
+    for (const [nombre, url] of [
+      ["GitHub", ENLACES.perfilGithub],
+      ["LinkedIn", ENLACES.perfilLinkedin],
+    ]) {
+      assert.match(cierre, new RegExp(`href="${url}" aria-label="${nombre}"`), `falta ${nombre} en el contacto`);
+    }
   });
 
   test(`${archivo} lista cada artículo en el orden declarado y enlaza el índice`, () => {
@@ -957,6 +1003,28 @@ test("las tarjetas para redes de dist miden lo que declaran las páginas", () =>
   }
 });
 
+test("el inicio saluda con el nombre de pila en el acento y su tarjeta dice el rol y el titular", () => {
+  for (const [idioma, archivo] of Object.entries(PAGINAS)) {
+    const html = leerPagina(archivo);
+    const { saludo, ubicacion, titular } = INICIO[idioma].resumen;
+    const titulo = html.match(/<h1 id="titulo-inicio"[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+    const textoTitulo = decodificar(titulo.replace(/<[^>]+>/g, ""))
+      .replace(/\s+/g, " ")
+      .trim();
+    assert.equal(textoTitulo, `${saludo} ${NOMBRE_DE_PILA}.`, `saludo del inicio en ${idioma}`);
+    assert.match(
+      titulo,
+      new RegExp(`<span class="nombre"[^>]*>${NOMBRE_DE_PILA}</span>`),
+      `nombre sin acento en ${idioma}`,
+    );
+    assert.equal(
+      metadatosSociales(html)["og:image:alt"],
+      `${NOMBRE_PERSONA}. ${ubicacion}. ${titular}`,
+      `texto alternativo de la tarjeta en ${idioma}`,
+    );
+  }
+});
+
 test("las 404 no declaran tarjeta para redes", () => {
   for (const archivo of Object.values(PAGINAS_DE_ERROR)) {
     assert.deepEqual(metadatosSociales(leerPagina(archivo)), {}, `${archivo} trae metadatos para redes`);
@@ -995,6 +1063,31 @@ for (const archivo of Object.values(PAGINAS)) {
     assert.equal(persona.url, html.match(PATRON_CANONICA)[1]);
     assert.deepEqual(persona.sameAs, [ENLACES.perfilLinkedin, ENLACES.perfilGithub]);
     assert.deepEqual(sitio.publisher, { "@id": persona["@id"] });
+  });
+
+  test(`${archivo} pide la foto del hero sin carga diferida, con prioridad alta y en AVIF y WebP`, () => {
+    const imagenes = leerPagina(archivo).match(/<picture[\s>][\s\S]*?<\/picture>/g) ?? [];
+    const foto = imagenes.find((imagen) => imagen.includes(NOMBRE_FOTO));
+    assert.ok(foto, `falta la foto del hero en ${archivo}`);
+    assert.match(foto, /type="image\/avif"/);
+    assert.match(foto, /type="image\/webp"/);
+    const etiqueta = foto.match(/<img[^>]*>/)[0];
+    assert.match(etiqueta, /fetchpriority="high"/);
+    assert.doesNotMatch(etiqueta, /loading="lazy"/);
+  });
+}
+
+for (const archivo of [...Object.values(PAGINAS), ...Object.values(SOBRE_MI)]) {
+  test(`${archivo} publica la persona con su foto, servida desde dist`, () => {
+    const html = leerPagina(archivo);
+    const bloques = datosEstructuradosDe(html);
+    const nodos = [...bloques.flatMap((datos) => datos["@graph"] ?? []), ...bloques.map((datos) => datos.mainEntity)];
+    const persona = nodos.find((nodo) => nodo?.["@type"] === "Person" && nodo.image);
+    assert.ok(persona, `falta la foto de la persona en ${archivo}`);
+    const foto = new URL(persona.image);
+    assert.equal(foto.origin, new URL(html.match(PATRON_CANONICA)[1]).origin);
+    assert.ok(foto.pathname.includes(NOMBRE_FOTO), `${persona.image} no es la foto de la persona`);
+    assert.ok(existsSync(path.join(DIST, decodeURIComponent(foto.pathname))), `${foto.pathname} no está en dist`);
   });
 }
 

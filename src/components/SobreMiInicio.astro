@@ -1,11 +1,17 @@
 ---
-// Propósito : presenta en el inicio la sección About: un párrafo sobre la persona y los enlaces a Sobre mí, How I
-//             work y el CV (ADR 0011). El detalle vive en esas páginas.
+// Propósito : presenta en el inicio la sección About: un párrafo sobre la persona, los enlaces a Sobre mí, How I work y
+//             el CV (ADR 0011), y cuatro datos con su ícono (equipo, alcance, certificación y docencia). El detalle
+//             vive en esas páginas.
 // Entradas  : la prop idioma; la sección sobreMi de la colección inicio en ese idioma; las rutas de textos.mjs.
-// Salidas   : la sección About, entre los artículos y el contacto.
+// Salidas   : la sección About, entre el stack y las capacidades; cada dato cita su respaldo en el CV
+//             (herramientas/cv.test.mjs lo comprueba).
 
+import Icono from "./Icono.astro";
 import { contenidoDe } from "../i18n/contenido.mjs";
 import { RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_SOBRE_MI } from "../i18n/textos.mjs";
+
+// Los datos entran escalonados por columna: con dos columnas, el tercero vuelve a empezar.
+const COLUMNAS = 2;
 
 /** @type {{ idioma: "en" | "es" }} */
 const { idioma } = Astro.props;
@@ -21,8 +27,6 @@ const enlaces = [
   <div>
     <p class="seccion">{sobreMi.seccion}</p>
     <h2 id="titulo-sobre-mi-inicio">{sobreMi.titulo}</h2>
-  </div>
-  <div>
     <p class="parrafo">{sobreMi.parrafo}</p>
     <ul class="enlaces">
       {enlaces.map((enlace) => (
@@ -34,16 +38,27 @@ const enlaces = [
       ))}
     </ul>
   </div>
+  <dl class="datos">
+    {sobreMi.datos.map((dato, posicion) => (
+      <div class="dato sube" style={`--orden: ${posicion % COLUMNAS}`}>
+        <dt>
+          <Icono nombre={dato.icono} />
+          {dato.cifra}
+        </dt>
+        <dd>{dato.detalle}</dd>
+      </div>
+    ))}
+  </dl>
 </section>
 
 <style>
+  /* El mismo ritmo que las capacidades, que la siguen: relleno arriba y abajo, sin margen. */
   .sobre-mi-inicio {
-    margin-top: var(--espacio-24);
-    padding-top: 4.5rem;
+    padding: 4.5rem 0;
     border-top: 1px solid var(--color-linea);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--espacio-8) var(--espacio-16);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: var(--espacio-8) var(--espacio-12);
     align-items: start;
   }
 
@@ -63,7 +78,7 @@ const enlaces = [
   }
 
   .parrafo {
-    margin: 0;
+    margin: var(--espacio-4) 0 0;
     max-width: var(--ancho-lectura);
     font-size: var(--texto-lg);
     color: var(--color-tinta-suave);
@@ -79,8 +94,50 @@ const enlaces = [
     list-style: none;
   }
 
+  .datos {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+
+  /* El ícono va a la izquierda y ocupa la altura de la cifra y su detalle: la caja deja su ancho libre. */
+  .dato {
+    position: relative;
+    padding: var(--espacio-6) var(--espacio-6) var(--espacio-6) 5.125rem;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  dt :global(.icono) {
+    position: absolute;
+    top: var(--espacio-6);
+    left: var(--espacio-6);
+  }
+
+  dt {
+    font-size: var(--texto-xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  dd {
+    margin: var(--espacio-1) 0 0;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.45;
+  }
+
   @media (max-width: 900px) {
     .sobre-mi-inicio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .datos {
       grid-template-columns: minmax(0, 1fr);
     }
   }

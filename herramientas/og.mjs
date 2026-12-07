@@ -63,7 +63,8 @@ export function armarTarjeta({ idioma, ubicacion, titular, nombre, dominio, toke
       "display:flex;flex-direction:column;background:var(--color-fondo);color:var(--color-tinta);" +
       "font-family:var(--fuente-texto)}",
     ".ubicacion{margin:0;font-family:var(--fuente-tecnica);font-size:26px;color:var(--color-tinta-tenue)}",
-    "h1{margin:auto 0;font-size:112px;font-weight:600;letter-spacing:var(--tracking-display);line-height:1.04}",
+    "h1{margin:auto 0;font-size:96px;font-weight:600;letter-spacing:var(--tracking-display);line-height:1.04;" +
+      "text-wrap:balance}",
     ".pie{display:flex;justify-content:space-between;align-items:baseline;padding-top:32px;" +
       "border-top:1px solid var(--color-linea-marco)}",
     ".nombre{font-size:36px;font-weight:600}",

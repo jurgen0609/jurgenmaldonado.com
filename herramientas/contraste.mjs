@@ -20,6 +20,8 @@ const TINTAS_DE_CODIGO = ["codigo-clave", "codigo-cadena", "codigo-constante"];
 export const PARES = [
   ...TINTAS.flatMap((tinta) => FONDOS_DE_TEXTO.map((fondo) => [tinta, fondo, MINIMO_TEXTO])),
   ["sobre-boton", "boton", MINIMO_TEXTO],
+  // El acento marca el nombre, los rótulos de sección y los enlaces de acción: se lee como texto en los tres fondos.
+  ...FONDOS_DE_TEXTO.map((fondo) => ["acento", fondo, MINIMO_TEXTO]),
   ...ESTADOS.flatMap((estado) => ["fondo", "superficie"].map((fondo) => [estado, fondo, MINIMO_TEXTO])),
   ["linea-control", "fondo", MINIMO_NO_TEXTO],
   ["linea-control", "superficie", MINIMO_NO_TEXTO],

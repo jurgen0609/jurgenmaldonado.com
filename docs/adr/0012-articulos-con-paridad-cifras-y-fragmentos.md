@@ -73,3 +73,5 @@ Además, Astro 7 procesa el Markdown con Sätteri, no con remark: `markdown.rema
 - El content layer guarda el render de cada archivo según su contenido: después de cambiar la configuración del
   procesador de Markdown, se borra `node_modules/.astro/data-store.json` para que se vuelva a procesar.
 - S2f puede armar las páginas `/capabilities/<id>/` (ADR 0010) con los artículos de cada capacidad.
+- En el inicio About pasa a ir entre el stack y las capacidades (S6, ADR 0017), y los artículos quedan entre los
+  proyectos y el contacto. `herramientas/prueba-dist.mjs` comprueba el orden de las seis secciones.

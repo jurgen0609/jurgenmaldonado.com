@@ -1,26 +1,66 @@
 {
   "en": {
     "resumen": {
-      "ubicacion": "BI and data engineer, Lima, Peru",
-      "titular": "Analytics that reconcile.",
-      "parrafo": "I'm Jurgen Maldonado. For more than 6 years I've solved data problems for business teams in mining, banking, healthcare and education: Data Engineering, Data Quality, Data Modeling and BI & Visualization, with whatever tool each case calls for. I take the problem from the source system to the dashboard, and every stage leaves a proof you can check.",
-      "datos": [
+      "ubicacion": "Senior BI and data consultant, Lima",
+      "saludo": "Hi, I'm",
+      "titular": "I turn scattered data into decisions you can trust.",
+      "parrafo": "I lead BI, data and applied AI projects: from the requirement with the business to the solution in production.",
+      "accionPrincipal": "See projects",
+      "accionCv": "Download CV",
+      "altFoto": "Jurgen Maldonado",
+      "tituloHerramientas": "Tools, as each case calls for"
+    },
+    "metodo": {
+      "titulo": "My method, with any tool",
+      "pasos": [
         {
-          "valor": 6,
-          "cifra": "+ years",
-          "detalle": "in BI and data engineering"
+          "paso": "Requirement",
+          "regla": "Business questions and control figures agreed before building"
         },
         {
-          "cifra": "PL-300",
-          "detalle": "Microsoft Power BI Data Analyst"
+          "paso": "Ingestion",
+          "regla": "Repeatable: reprocessing never counts anything twice"
         },
         {
-          "cifra": "Since 2023",
-          "detalle": "teaching Power BI and SQL"
+          "paso": "Quality",
+          "regla": "Declared rules that stop a wrong figure"
+        },
+        {
+          "paso": "Model",
+          "regla": "Every KPI with a single definition"
+        },
+        {
+          "paso": "Report",
+          "regla": "Opens with the answer, reads without a manual"
         }
       ],
-      "accionPrincipal": "See project 1",
-      "accionSecundaria": "Get in touch"
+      "cierre": "In production, with its proof"
+    },
+    "trayectoria": {
+      "etiqueta": "Track record",
+      "cifras": [
+        {
+          "prefijo": "+",
+          "valor": 6,
+          "unidad": "years",
+          "detalle": "of experience in BI and data"
+        },
+        {
+          "prefijo": "+",
+          "valor": 50,
+          "detalle": "data pipelines built"
+        },
+        {
+          "prefijo": "+",
+          "valor": 100,
+          "detalle": "reports and dashboards delivered"
+        },
+        {
+          "valor": 4,
+          "unidad": "sectors",
+          "detalle": "mining, banking, healthcare and education"
+        }
+      ]
     },
     "stack": {
       "titulo": "Stack",
@@ -42,7 +82,7 @@
     "capacidades": {
       "seccion": "Capabilities",
       "titulo": "Level shown, not claimed",
-      "introduccion": "For each capability, what I built, the decision it took with the alternative I ruled out, and the proof: a figure, a decision record or the code. No self-rated bars.",
+      "introduccion": "Every capability with its proof in a public repository.",
       "etiquetas": {
         "construido": "Built",
         "decision": "Decision",
@@ -56,19 +96,53 @@
       "seccion": "Projects",
       "titulo": "From the source system to the dashboard",
       "leerCaso": "Read the case",
-      "tableroVivo": "Live dashboard",
+      "verReporte": "View the live report",
       "codigo": "Code on GitHub",
       "capacidades": "What it proves:"
     },
     "articulos": {
       "seccion": "Writing",
       "titulo": "The decisions behind project 1",
-      "introduccion": "One article per decision: the situation, the code that carries it, what I ruled out and how it is proven. Every figure and every fragment comes from the public repository."
+      "introduccion": "One article per decision, with the code that carries it and how it is proven."
     },
     "sobreMi": {
       "seccion": "About",
-      "titulo": "Finance first, then data",
-      "parrafo": "I studied Business Administration and Finance and started in a finance team, where a figure that doesn't reconcile is a figure nobody uses. Since then I've built the reports, the models and the pipelines behind them, and I teach Power BI at Cibertec.",
+      "titulo": "From finance to leading data projects",
+      "parrafo": "I started in finance, where a figure that doesn't reconcile is useless. Today I lead BI and data projects: the requirement with the business, the architecture, the team and the delivery. I also teach Power BI at Cibertec.",
+      "datos": [
+        {
+          "cifra": "4 analysts",
+          "detalle": "led as Tech Lead: standards and code reviews",
+          "icono": "equipo",
+          "respaldo": { "seccion": "experiencia", "id": "ferreyros", "cita": "Led 4 analysts as Tech Lead" }
+        },
+        {
+          "cifra": "LatAm and Europe",
+          "detalle": "teams coordinated on regional projects",
+          "icono": "globo",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "camposol",
+            "cita": "coordinating with the teams in Colombia, Uruguay and Europe"
+          }
+        },
+        {
+          "cifra": "PL-300",
+          "detalle": "Microsoft Power BI Data Analyst",
+          "icono": "medalla",
+          "respaldo": {
+            "seccion": "certificaciones",
+            "id": "pl-300",
+            "cita": "Power BI Data Analyst Associate (PL-300)"
+          }
+        },
+        {
+          "cifra": "Since 2023",
+          "detalle": "teaching Power BI and SQL",
+          "icono": "pizarra",
+          "respaldo": { "seccion": "docencia", "id": "cibertec", "cita": "2023-11" }
+        }
+      ],
       "enlaces": {
         "sobreMi": "My story",
         "comoTrabajo": "How I work",
@@ -76,31 +150,72 @@
       }
     },
     "contacto": {
-      "pregunta": "Have a data problem worth auditing?"
+      "pregunta": "Is your data telling different stories?",
+      "invitacion": "Tell me the problem and we'll work out where to start."
     }
   },
   "es": {
     "resumen": {
-      "ubicacion": "Ingeniero de BI y datos, Lima, Perú",
-      "titular": "Analítica que cuadra.",
-      "parrafo": "Soy Jurgen Maldonado. Hace más de 6 años resuelvo problemas de datos para equipos de negocio en minería, banca, salud y educación: Data Engineering, Data Quality, Data Modeling y BI & Visualization, con la herramienta que pida cada caso. Llevo el problema del sistema de origen al dashboard, y cada etapa deja una prueba que se puede revisar.",
-      "datos": [
+      "ubicacion": "Consultor senior de BI y datos, Lima",
+      "saludo": "Hola, soy",
+      "titular": "Convierto datos dispersos en decisiones confiables.",
+      "parrafo": "Lidero proyectos de BI, datos e IA aplicada: del requerimiento con el negocio a la solución en producción.",
+      "accionPrincipal": "Ver proyectos",
+      "accionCv": "Descargar CV",
+      "altFoto": "Jurgen Maldonado",
+      "tituloHerramientas": "Herramientas, según el caso"
+    },
+    "metodo": {
+      "titulo": "Mi método, con cualquier herramienta",
+      "pasos": [
         {
-          "valor": 6,
-          "cifra": "+ años",
-          "detalle": "en BI y Data Engineering"
+          "paso": "Requerimiento",
+          "regla": "Preguntas de negocio y cifras de control acordadas antes de construir"
         },
         {
-          "cifra": "PL-300",
-          "detalle": "Microsoft Power BI Data Analyst"
+          "paso": "Ingesta",
+          "regla": "Repetible: reprocesar no cuenta nada dos veces"
         },
         {
-          "cifra": "Desde 2023",
-          "detalle": "enseñando Power BI y SQL"
+          "paso": "Calidad",
+          "regla": "Reglas declaradas que frenan una cifra equivocada"
+        },
+        {
+          "paso": "Modelo",
+          "regla": "Cada KPI con una sola definición"
+        },
+        {
+          "paso": "Reporte",
+          "regla": "Abre con la respuesta, se lee sin manual"
         }
       ],
-      "accionPrincipal": "Ver el proyecto 1",
-      "accionSecundaria": "Escríbeme"
+      "cierre": "En producción, con su prueba"
+    },
+    "trayectoria": {
+      "etiqueta": "Trayectoria",
+      "cifras": [
+        {
+          "prefijo": "+",
+          "valor": 6,
+          "unidad": "años",
+          "detalle": "de experiencia en BI y datos"
+        },
+        {
+          "prefijo": "+",
+          "valor": 50,
+          "detalle": "pipelines de datos construidos"
+        },
+        {
+          "prefijo": "+",
+          "valor": 100,
+          "detalle": "reportes y dashboards entregados"
+        },
+        {
+          "valor": 4,
+          "unidad": "sectores",
+          "detalle": "minería, banca, salud y educación"
+        }
+      ]
     },
     "stack": {
       "titulo": "Stack",
@@ -122,7 +237,7 @@
     "capacidades": {
       "seccion": "Capacidades",
       "titulo": "Nivel demostrado, no declarado",
-      "introduccion": "Por cada capacidad, lo que construí, la decisión que tomé con la alternativa que descarté y la prueba: una cifra, un registro de decisión o el código. Sin barras de autocalificación.",
+      "introduccion": "Cada capacidad con su prueba en un repositorio público.",
       "etiquetas": {
         "construido": "Construido",
         "decision": "Decisión",
@@ -136,19 +251,53 @@
       "seccion": "Proyectos",
       "titulo": "Del sistema de origen al dashboard",
       "leerCaso": "Leer el caso",
-      "tableroVivo": "Dashboard en vivo",
+      "verReporte": "Ver reporte en vivo",
       "codigo": "Código en GitHub",
       "capacidades": "Lo que prueba:"
     },
     "articulos": {
       "seccion": "Artículos",
       "titulo": "Las decisiones detrás del proyecto 1",
-      "introduccion": "Un artículo por decisión: la situación, el código que la sostiene, lo que descarté y cómo se prueba. Cada cifra y cada fragmento salen del repositorio público."
+      "introduccion": "Un artículo por decisión, con el código que la sostiene y cómo se prueba."
     },
     "sobreMi": {
       "seccion": "Sobre mí",
-      "titulo": "Primero las finanzas, después los datos",
-      "parrafo": "Estudié Administración y Finanzas y empecé en un equipo de Finanzas, donde una cifra que no cuadra no la usa nadie. Desde entonces construyo los reportes, los modelos y los pipelines que los alimentan, y enseño Power BI en Cibertec.",
+      "titulo": "De Finanzas a liderar proyectos de datos",
+      "parrafo": "Empecé en Finanzas, donde una cifra que no cuadra no sirve. Hoy lidero proyectos de BI y datos: el requerimiento con el negocio, la arquitectura, el equipo y la entrega. También enseño Power BI en Cibertec.",
+      "datos": [
+        {
+          "cifra": "4 analistas",
+          "detalle": "liderados como Tech Lead: estándares y code reviews",
+          "icono": "equipo",
+          "respaldo": { "seccion": "experiencia", "id": "ferreyros", "cita": "Lideré como Tech Lead a 4 analistas" }
+        },
+        {
+          "cifra": "LatAm y Europa",
+          "detalle": "equipos coordinados en proyectos regionales",
+          "icono": "globo",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "camposol",
+            "cita": "coordinando con los equipos de Colombia, Uruguay y Europa"
+          }
+        },
+        {
+          "cifra": "PL-300",
+          "detalle": "Microsoft Power BI Data Analyst",
+          "icono": "medalla",
+          "respaldo": {
+            "seccion": "certificaciones",
+            "id": "pl-300",
+            "cita": "Power BI Data Analyst Associate (PL-300)"
+          }
+        },
+        {
+          "cifra": "Desde 2023",
+          "detalle": "enseñando Power BI y SQL",
+          "icono": "pizarra",
+          "respaldo": { "seccion": "docencia", "id": "cibertec", "cita": "2023-11" }
+        }
+      ],
       "enlaces": {
         "sobreMi": "Mi historia",
         "comoTrabajo": "Cómo trabajo",
@@ -156,7 +305,8 @@
       }
     },
     "contacto": {
-      "pregunta": "¿Tienes un problema de datos que vale la pena auditar?"
+      "pregunta": "¿Tus datos no cuentan la misma historia?",
+      "invitacion": "Cuéntame el problema y vemos por dónde empezar."
     }
   }
 }

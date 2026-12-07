@@ -2,7 +2,7 @@
 //             y los enlaces externos.
 // Entradas  : ninguna.
 // Salidas   : las constantes IDIOMAS, IDIOMA_PREDETERMINADO, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
-//             ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto, rutasDeCapacidad y textosDe.
+//             ENLACES, ANCLAS, ANCLAS_CASO y TEXTOS, y las funciones rutasDeProyecto, rutasDeCapacidad y textosDe.
 
 export const IDIOMAS = ["es", "en"];
 // El idioma de la raíz, sin prefijo, y el de x-default; el inglés vive en /en/ (ADR 0016).
@@ -73,11 +73,15 @@ export const ANCLAS = {
   contacto: "contacto",
 };
 
+// Anclas estables de las secciones del caso: el inicio y los artículos enlazan a ellas. Dentro de capacidades, cada
+// bloque lleva el id de su capacidad (#data-quality), que es el ancla de la tarjeta del inicio.
+export const ANCLAS_CASO = { reporte: "reporte", capacidades: "capacidades" };
+
 export const TEXTOS = {
   en: {
-    tituloPagina: "Jurgen Maldonado: BI and data engineer",
+    tituloPagina: "Jurgen Maldonado: senior BI and data consultant",
     descripcion:
-      "BI and data engineer in Lima, Peru. Data Engineering, Data Quality, Data Modeling and BI & Visualization, with a proof at every stage.",
+      "Senior BI and data consultant in Lima, Peru. I lead BI, data and applied AI projects, from the requirement with the business to the solution in production.",
     saltarAlContenido: "Skip to content",
     nombreOtroIdioma: "Español",
     etiquetaOtroIdioma: "Ver esta página en español",
@@ -98,9 +102,9 @@ export const TEXTOS = {
     noEncontradaInicio: "Home",
   },
   es: {
-    tituloPagina: "Jurgen Maldonado: ingeniero de BI y datos",
+    tituloPagina: "Jurgen Maldonado: consultor senior de BI y datos",
     descripcion:
-      "Ingeniero de BI y datos en Lima, Perú. Data Engineering, Data Quality, Data Modeling y BI & Visualization, con una prueba en cada etapa.",
+      "Consultor senior de BI y datos en Lima, Perú. Lidero proyectos de BI, datos e IA aplicada, del requerimiento con el negocio a la solución en producción.",
     saltarAlContenido: "Saltar al contenido",
     nombreOtroIdioma: "English",
     etiquetaOtroIdioma: "View this page in English",

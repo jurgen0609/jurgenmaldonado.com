@@ -9,7 +9,7 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0003](0003-idiomas-por-ruta.md)                          | Idiomas por ruta: inglés en la raíz y español en /es/                                         | reemplazada por 0016 |
 | [0004](0004-deploy-con-workers-builds.md)                 | Deploy con Workers Builds y main protegida                                                    | aceptada             |
 | [0005](0005-cabeceras-de-seguridad-y-csp.md)              | Cabeceras de seguridad y CSP por hashes, generadas del build                                  | aceptada             |
-| [0006](0006-identidad-visual-y-movimiento.md)             | Identidad visual y movimiento: sistema B                                                      | aceptada             |
+| [0006](0006-identidad-visual-y-movimiento.md)             | Identidad visual y movimiento: sistema B                                                      | paleta en 0017       |
 | [0007](0007-cifras-de-p1-con-evidencia.md)                | Cifras de P1 con evidencia, desde un commit fijado                                            | aceptada             |
 | [0008](0008-demo-del-reporte-al-clic.md)                  | Demo del reporte de P1 al clic, en el marco de su captura                                     | aceptada             |
 | [0009](0009-coleccion-de-proyectos-y-rutas.md)            | Colección de proyectos y rutas por idioma                                                     | aceptada             |
@@ -20,3 +20,4 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0014](0014-descubrimiento-y-paginas-de-error.md)         | Descubrimiento: 404 por idioma, sitemap, robots, tarjetas para redes y la persona             | aceptada             |
 | [0015](0015-dominio-www-y-analitica.md)                   | El apex como Custom Domain, www con 301, workers.dev sin indexar y Web Analytics automático   | aceptada             |
 | [0016](0016-espanol-en-la-raiz.md)                        | Español en la raíz, inglés en /en/ con 301 desde las URL viejas y términos técnicos en inglés | aceptada             |
+| [0017](0017-sistema-c.md)                                 | Sistema C: base azul marino y acento azul, el principal del reporte de P1                     | aceptada             |

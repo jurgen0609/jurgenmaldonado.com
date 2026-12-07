@@ -40,7 +40,7 @@
     ]
   },
   "en": {
-    "tituloPagina": "How I work: Jurgen Maldonado, BI and data engineer",
+    "tituloPagina": "How I work: Jurgen Maldonado, senior BI and data consultant",
     "descripcion": "The five steps Jurgen Maldonado follows in every data project, from the spec to the approved merge, each with its proof in a public repo.",
     "titulo": "How I work",
     "introduccion": "Five steps, the same in every project. Each one leaves a document or a check in a public repo, linked below, so you can see the step instead of reading about it.",
@@ -97,7 +97,7 @@
     }
   },
   "es": {
-    "tituloPagina": "Cómo trabajo: Jurgen Maldonado, ingeniero de BI y datos",
+    "tituloPagina": "Cómo trabajo: Jurgen Maldonado, consultor senior de BI y datos",
     "descripcion": "Los cinco pasos que sigue Jurgen Maldonado en cada proyecto de datos, de la spec al merge aprobado, cada uno con su prueba en un repo público.",
     "titulo": "Cómo trabajo",
     "introduccion": "Cinco pasos, los mismos en cada proyecto. Cada uno deja un documento o una comprobación en un repo público, enlazado abajo, para que veas el paso en vez de leer sobre él.",
