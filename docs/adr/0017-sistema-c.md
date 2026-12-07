@@ -43,5 +43,8 @@ propio: `#6fa3ff` en oscuro y `#2952b8` en claro.
   regenera con `npm run tokens` y el CI compara.
 - Las tarjetas para redes (`public/og/*.png`) toman los tokens nuevos cuando se regeneran con el texto nuevo del
   inicio, en el mismo tramo.
+- La composición del hero cambió en S7 (canvas firmado el 2026-12-07): el halo y el anillo quedan tras el torso,
+  concéntricos y cortados en la base de la foto, porque un halo alto detrás de la cabeza se leía como una aureola. La
+  tarjeta del método nunca tapa la foto: si el hero mide menos de 65.5rem, pasa debajo del retrato.
 - `public/apple-touch-icon.png` se volvió a renderizar con Edge headless desde el favicon nuevo, como dice
   [`docs/marca.md`](../marca.md).

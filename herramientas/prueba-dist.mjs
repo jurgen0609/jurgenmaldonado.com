@@ -1,6 +1,7 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
-//             las 9 prácticas y las cifras finales de P1, una tarjeta por capacidad con evidencia, sin medidores
-//             ni estrellas, con enlaces a anclas que existen en el caso, la portada de P1 como enlace a la demo
+//             las 9 prácticas y las cifras finales de P1, una tarjeta por capacidad con evidencia, con los desarrollos
+//             de cada proyecto, sin medidores ni estrellas, con enlaces a anclas que existen en el caso, la portada
+//             de P1 como enlace a la demo
 //             del caso, sin iframe ni enlace a Power BI, y sin la arquitectura; que cada caso traiga
 //             sus cifras, sus barras, la arquitectura una vez, un bloque por capacidad, la demo como enlace, sin
 //             iframe, y el enlace a How I work desde DataOps; que Sobre mí y el CV traigan los empleos de cv.json en
@@ -37,6 +38,7 @@ import { gzipSync } from "node:zlib";
 
 import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
+import { rellenar } from "../src/i18n/cifras.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
@@ -627,20 +629,30 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
     assert.ok(seccion.includes(`href="${RUTAS_INDICE_ARTICULOS[idioma]}"`), "la sección no enlaza el índice");
   });
 
-  test(`${archivo} muestra en cada tarjeta de capacidad su artículo, y ninguno en la que no lo tiene`, () => {
+  test(`${archivo} lista en cada tarjeta de capacidad los desarrollos de cada proyecto, con sus cifras`, () => {
     const seccion = seccionDe(leerPagina(archivo), "capacidades");
     const tarjetas = seccion.split(/<li class="tarjeta/).slice(1);
     const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma);
     assert.equal(tarjetas.length, vista.length);
     vista.forEach((capacidad, posicion) => {
-      const articulos = [...tarjetas[posicion].matchAll(/<a [^>]*href="([^"]+)"[^>]*data-articulo/g)].map(
-        (coincidencia) => coincidencia[1],
+      const tarjeta = decodificar(tarjetas[posicion]);
+      const desarrollos = [...tarjeta.matchAll(/<li(?: [^>]*)?>([^<]+)<\/li>/g)].map(([, texto]) => texto.trim());
+      assert.deepEqual(
+        desarrollos,
+        capacidad.evidencias.flatMap((evidencia) =>
+          evidencia.textos.desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
+        ),
+        `desarrollos de la tarjeta ${capacidad.id}`,
       );
-      const esperado = SLUGS_ARTICULOS.filter((slug) => CAPACIDAD_DE_ARTICULO.get(slug) === capacidad.id)
-        .slice(0, 1)
-        .map((slug) => rutasDeArticulo(slug)[idioma]);
-      assert.deepEqual(articulos, esperado, `artículo de la tarjeta ${capacidad.id}`);
+      for (const { clave, area } of capacidad.evidencias) {
+        assert.ok(tarjeta.includes(`${clave}, ${area}`), `falta el proyecto ${clave} en ${capacidad.id}`);
+      }
     });
+  });
+
+  test(`${archivo} no pone en las tarjetas de capacidad la decisión ni el artículo, que quedan en su página`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "capacidades");
+    assert.doesNotMatch(seccion, /<dl|data-articulo/);
   });
 }
 

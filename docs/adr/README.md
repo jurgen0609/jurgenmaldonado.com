@@ -13,11 +13,12 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0007](0007-cifras-de-p1-con-evidencia.md)                | Cifras de P1 con evidencia, desde un commit fijado                                            | aceptada             |
 | [0008](0008-demo-del-reporte-al-clic.md)                  | Demo del reporte de P1 al clic, en el marco de su captura                                     | aceptada             |
 | [0009](0009-coleccion-de-proyectos-y-rutas.md)            | Colección de proyectos y rutas por idioma                                                     | aceptada             |
-| [0010](0010-inicio-por-capacidades.md)                    | El inicio por capacidades, con la evidencia en cada proyecto                                  | aceptada             |
+| [0010](0010-inicio-por-capacidades.md)                    | El inicio por capacidades, con la evidencia en cada proyecto                                  | tarjeta en 0018      |
 | [0011](0011-cv-publico-desde-una-fuente.md)               | El CV público desde una sola fuente, con el PDF atado a ella                                  | aceptada             |
-| [0012](0012-articulos-con-paridad-cifras-y-fragmentos.md) | Artículos en Markdown con paridad probada, cifras por marcador y fragmentos iguales a P1      | aceptada             |
+| [0012](0012-articulos-con-paridad-cifras-y-fragmentos.md) | Artículos en Markdown con paridad probada, cifras por marcador y fragmentos iguales a P1      | tarjeta en 0018      |
 | [0013](0013-paginas-por-capacidad.md)                     | Una página por capacidad con dos fuentes, desde una vista única                               | aceptada             |
 | [0014](0014-descubrimiento-y-paginas-de-error.md)         | Descubrimiento: 404 por idioma, sitemap, robots, tarjetas para redes y la persona             | aceptada             |
 | [0015](0015-dominio-www-y-analitica.md)                   | El apex como Custom Domain, www con 301, workers.dev sin indexar y Web Analytics automático   | aceptada             |
 | [0016](0016-espanol-en-la-raiz.md)                        | Español en la raíz, inglés en /en/ con 301 desde las URL viejas y términos técnicos en inglés | aceptada             |
 | [0017](0017-sistema-c.md)                                 | Sistema C: base azul marino y acento azul, el principal del reporte de P1                     | aceptada             |
+| [0018](0018-capacidades-por-proyecto.md)                  | La tarjeta de capacidad lista los desarrollos por proyecto                                    | aceptada             |

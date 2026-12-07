@@ -81,15 +81,8 @@
     },
     "capacidades": {
       "seccion": "Capabilities",
-      "titulo": "Level shown, not claimed",
-      "introduccion": "Every capability with its proof in a public repository.",
-      "etiquetas": {
-        "construido": "Built",
-        "decision": "Decision",
-        "alternativa": "Ruled out",
-        "articulo": "Article",
-        "prueba": "Proof"
-      },
+      "titulo": "What I build, project by project",
+      "introduccion": "Each capability with what I built in each project and the public code behind it.",
       "verEn": "See it in"
     },
     "proyectos": {
@@ -264,15 +257,8 @@
     },
     "capacidades": {
       "seccion": "Capacidades",
-      "titulo": "Nivel demostrado, no declarado",
-      "introduccion": "Cada capacidad con su prueba en un repositorio público.",
-      "etiquetas": {
-        "construido": "Construido",
-        "decision": "Decisión",
-        "alternativa": "Descartado",
-        "articulo": "Artículo",
-        "prueba": "Prueba"
-      },
+      "titulo": "Lo que construyo, proyecto por proyecto",
+      "introduccion": "Cada capacidad con lo que desarrollé en cada proyecto y el código público que lo respalda.",
       "verEn": "Verlo en"
     },
     "proyectos": {

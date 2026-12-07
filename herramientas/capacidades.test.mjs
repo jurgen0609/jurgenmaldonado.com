@@ -1,4 +1,4 @@
-// Propósito : prueba la vista por capacidad (ADR 0010 y 0013): la taxonomía, la evidencia de cada proyecto, cómo
+// Propósito : prueba la vista por capacidad (ADR 0010, 0013 y 0018): la taxonomía, la evidencia de cada proyecto, cómo
 //             agruparPorCapacidad la junta con sus artículos, la ordena, deja fuera la capacidad sin evidencia y da
 //             página a la que tiene dos fuentes, los enlaces de la evidencia al repo del proyecto, y los textos y
 //             los datos estructurados de la página de una capacidad.
@@ -116,6 +116,24 @@ test("cada evidencia de un proyecto tiene sus textos en los dos idiomas", () => 
   for (const { id, comun, en, es } of PROYECTOS) {
     assert.equal(en.evidencias.length, comun.evidencias.length, `textos en inglés de ${id}`);
     assert.equal(es.evidencias.length, comun.evidencias.length, `textos en español de ${id}`);
+  }
+});
+
+test("cada proyecto tiene su área y 3 o 4 desarrollos por evidencia, la misma cantidad en los dos idiomas", () => {
+  for (const { id, en, es } of PROYECTOS) {
+    assert.ok(en.area && es.area, `falta el área de ${id}`);
+    en.evidencias.forEach(({ desarrollos }, posicion) => {
+      const donde = `${id}, evidencia ${posicion + 1}`;
+      assert.ok(desarrollos.length >= 3 && desarrollos.length <= 4, `desarrollos fuera de rango en ${donde}`);
+      assert.equal(es.evidencias[posicion].desarrollos.length, desarrollos.length, `idiomas distintos en ${donde}`);
+    });
+  }
+});
+
+test("la vista lleva el área del proyecto en el idioma pedido", () => {
+  for (const idioma of ["en", "es"]) {
+    const [primera] = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma);
+    assert.equal(primera.evidencias[0].area, PROYECTOS[0][idioma].area);
   }
 });
 
