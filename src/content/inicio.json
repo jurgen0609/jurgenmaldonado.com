@@ -107,18 +107,42 @@
     },
     "sobreMi": {
       "seccion": "About",
-      "titulo": "From finance to leading data projects",
-      "parrafo": "I started in finance, where a figure that doesn't reconcile is useless. Today I lead BI and data projects: the requirement with the business, the architecture, the team and the delivery. I also teach Power BI at Cibertec.",
+      "titulo": "Business first, then data",
+      "parrafo": "I started in finance, and it left me with a habit: understanding what each area decides before I touch any data. Finance decides with a budget; Sales, with a target; Operations, with its output; IT, with an SLA. Today I lead BI and data projects end to end, from the requirement with the business to the delivery, in mining, banking, healthcare and education. I also teach specialized Power BI courses, data bootcamps and other analytics tools.",
       "datos": [
         {
-          "cifra": "4 analysts",
-          "detalle": "led as Tech Lead: standards and code reviews",
+          "cifra": "Tech Lead of 4 analysts",
+          "detalle": "I set the development standards and reviewed the team's code.",
           "icono": "equipo",
-          "respaldo": { "seccion": "experiencia", "id": "ferreyros", "cita": "Led 4 analysts as Tech Lead" }
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "ferreyros",
+            "cita": "Led 4 analysts as Tech Lead"
+          }
+        },
+        {
+          "cifra": "From 30 to 2 min",
+          "detalle": "The refresh of a consumer goods model, after rewriting its DAX measures.",
+          "icono": "reloj",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "prediqt",
+            "cita": "went from 30 minutes to 2"
+          }
+        },
+        {
+          "cifra": "20 executive dashboards",
+          "detalle": "For the Operations management of a heavy machinery company.",
+          "icono": "barras",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "ferreyros",
+            "cita": "Delivered 20 executive dashboards"
+          }
         },
         {
           "cifra": "LatAm and Europe",
-          "detalle": "teams coordinated on regional projects",
+          "detalle": "Teams in Colombia, Uruguay and Europe on one data warehouse.",
           "icono": "globo",
           "respaldo": {
             "seccion": "experiencia",
@@ -138,9 +162,13 @@
         },
         {
           "cifra": "Since 2023",
-          "detalle": "teaching Power BI and SQL",
+          "detalle": "Teaching Power BI courses and data bootcamps.",
           "icono": "pizarra",
-          "respaldo": { "seccion": "docencia", "id": "cibertec", "cita": "2023-11" }
+          "respaldo": {
+            "seccion": "docencia",
+            "id": "cibertec",
+            "cita": "2023-11"
+          }
         }
       ],
       "enlaces": {
@@ -262,18 +290,42 @@
     },
     "sobreMi": {
       "seccion": "Sobre mí",
-      "titulo": "De Finanzas a liderar proyectos de datos",
-      "parrafo": "Empecé en Finanzas, donde una cifra que no cuadra no sirve. Hoy lidero proyectos de BI y datos: el requerimiento con el negocio, la arquitectura, el equipo y la entrega. También enseño Power BI en Cibertec.",
+      "titulo": "Primero el negocio, después el dato",
+      "parrafo": "Empecé en Finanzas, y de ahí me quedó una costumbre: entender qué decide cada área antes de tocar un dato. Finanzas decide con un presupuesto; Comercial, con una meta; Operaciones, con su producción; TI, con un SLA. Hoy lidero proyectos de BI y datos de punta a punta, del requerimiento con el negocio a la entrega, en minería, banca, salud y educación. También dicto cursos especializados de Power BI, bootcamps de datos y otras herramientas de analítica.",
       "datos": [
         {
-          "cifra": "4 analistas",
-          "detalle": "liderados como Tech Lead: estándares y code reviews",
+          "cifra": "Tech Lead de 4 analistas",
+          "detalle": "Fijé los estándares de desarrollo y revisé el código del equipo.",
           "icono": "equipo",
-          "respaldo": { "seccion": "experiencia", "id": "ferreyros", "cita": "Lideré como Tech Lead a 4 analistas" }
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "ferreyros",
+            "cita": "Lideré como Tech Lead a 4 analistas"
+          }
+        },
+        {
+          "cifra": "De 30 a 2 min",
+          "detalle": "El refresh de un modelo de consumo masivo, tras reescribir sus DAX measures.",
+          "icono": "reloj",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "prediqt",
+            "cita": "pasó de 30 minutos a 2"
+          }
+        },
+        {
+          "cifra": "20 dashboards ejecutivos",
+          "detalle": "Para la gerencia de Operaciones de una empresa de maquinaria pesada.",
+          "icono": "barras",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "ferreyros",
+            "cita": "Entregué 20 dashboards ejecutivos"
+          }
         },
         {
           "cifra": "LatAm y Europa",
-          "detalle": "equipos coordinados en proyectos regionales",
+          "detalle": "Equipos de Colombia, Uruguay y Europa en un mismo data warehouse.",
           "icono": "globo",
           "respaldo": {
             "seccion": "experiencia",
@@ -293,9 +345,13 @@
         },
         {
           "cifra": "Desde 2023",
-          "detalle": "enseñando Power BI y SQL",
+          "detalle": "Dicto cursos de Power BI y bootcamps de datos.",
           "icono": "pizarra",
-          "respaldo": { "seccion": "docencia", "id": "cibertec", "cita": "2023-11" }
+          "respaldo": {
+            "seccion": "docencia",
+            "id": "cibertec",
+            "cita": "2023-11"
+          }
         }
       ],
       "enlaces": {

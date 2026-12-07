@@ -23,7 +23,7 @@ import { problemasDelMetodo } from "./i18n/metodo.mjs";
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
 const PASOS_DE_LA_TARJETA = 5;
 const CIFRAS_DE_TRAYECTORIA = 4;
-const DATOS_DE_SOBRE_MI = 4;
+const DATOS_DE_SOBRE_MI = 6;
 // Los mini gráficos que acompañan la prueba de una capacidad en el inicio.
 const GRAFICOS = ["barras", "reglas", "estrella", "captura", "gate"];
 
