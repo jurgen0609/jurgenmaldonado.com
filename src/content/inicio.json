@@ -11,27 +11,27 @@
       "tituloHerramientas": "Tools, as each case calls for"
     },
     "metodo": {
-      "titulo": "My method, with any tool",
+      "titulo": "How I take a project to production",
       "pasos": [
         {
           "paso": "Requirement",
-          "regla": "Business questions and control figures agreed before building"
+          "regla": "The decision it supports and the figures that check it"
         },
         {
           "paso": "Ingestion",
-          "regla": "Repeatable: reprocessing never counts anything twice"
+          "regla": "Automated loads that never duplicate data"
         },
         {
           "paso": "Quality",
-          "regla": "Declared rules that stop a wrong figure"
+          "regla": "Bad data stops before the report"
         },
         {
           "paso": "Model",
-          "regla": "Every KPI with a single definition"
+          "regla": "Every KPI, one definition"
         },
         {
           "paso": "Report",
-          "regla": "Opens with the answer, reads without a manual"
+          "regla": "Opens with the answer, no manual needed"
         }
       ],
       "cierre": "In production, with its proof"
@@ -166,27 +166,27 @@
       "tituloHerramientas": "Herramientas, según el caso"
     },
     "metodo": {
-      "titulo": "Mi método, con cualquier herramienta",
+      "titulo": "Cómo llevo un proyecto a producción",
       "pasos": [
         {
           "paso": "Requerimiento",
-          "regla": "Preguntas de negocio y cifras de control acordadas antes de construir"
+          "regla": "Qué decisión apoya y con qué cifras se valida"
         },
         {
           "paso": "Ingesta",
-          "regla": "Repetible: reprocesar no cuenta nada dos veces"
+          "regla": "Cargas automáticas que no duplican datos"
         },
         {
           "paso": "Calidad",
-          "regla": "Reglas declaradas que frenan una cifra equivocada"
+          "regla": "Un dato malo se detiene antes del reporte"
         },
         {
           "paso": "Modelo",
-          "regla": "Cada KPI con una sola definición"
+          "regla": "Cada KPI, una sola definición"
         },
         {
           "paso": "Reporte",
-          "regla": "Abre con la respuesta, se lee sin manual"
+          "regla": "Abre con la respuesta, sin manual"
         }
       ],
       "cierre": "En producción, con su prueba"
