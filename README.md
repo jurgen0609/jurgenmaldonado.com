@@ -1,6 +1,6 @@
 # jurgenmaldonado.com
 
-Sitio personal de Jurgen Maldonado, BI and Analytics Engineer: un sitio estático y bilingüe (español en `/`,
+Sitio personal de Jurgen Maldonado, consultor senior de BI y datos: un sitio estático y bilingüe (español en `/`,
 inglés en `/en/`), hecho con Astro y servido por Cloudflare Workers. El texto en español escribe en inglés los
 términos técnicos (dashboard, batch, data warehouse), y una prueba del CI lo hace cumplir.
 

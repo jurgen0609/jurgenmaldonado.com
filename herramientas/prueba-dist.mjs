@@ -13,7 +13,8 @@
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
 //             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta;
 //             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; que cada
-//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio pida la foto
+//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio salude con
+//             el nombre de pila en el acento y su tarjeta diga el rol y el titular; que el inicio pida la foto
 //             del hero sin carga diferida y en AVIF y WebP; que el inicio y Sobre mí publiquen a la persona, con su
 //             foto servida desde dist/, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
@@ -22,8 +23,8 @@
 //             un término técnico del glosario.
 // Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, _redirects, sitemap.xml y robots.txt de dist/,
 //             con los scripts que referencian; herramientas/urls-anteriores.json y glosario.json; src/datos/stack.json,
-//             src/datos/p1.json, src/content/capacidades.json, src/content/proyectos/*.json, src/content/cv.json,
-//             src/content/metodo.json y las carpetas de src/content/articulos.
+//             src/datos/p1.json, src/content/inicio.json, src/content/capacidades.json, src/content/proyectos/*.json,
+//             src/content/cv.json, src/content/metodo.json y las carpetas de src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -36,6 +37,7 @@ import { gzipSync } from "node:zlib";
 import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
+import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
   ANCLAS,
   ENLACES,
@@ -79,6 +81,7 @@ const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
   }));
 const PROYECTO = PROYECTOS.find((proyecto) => proyecto.id === PROYECTO_P1);
 const CAPACIDADES = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "capacidades.json"), "utf8"));
+const INICIO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "inicio.json"), "utf8"));
 // Lo que se lee como autocalificación (ADR 0010): un medidor, una barra de progreso o estrellas.
 const PATRON_AUTOCALIFICACION = /<meter[\s>]|<progress[\s>]|role="(?:progressbar|meter|slider)"|[★☆]/;
 // Un enlace a la página de un proyecto con un ancla: /proyectos/<id>/#<ancla> o /en/projects/<id>/#<ancla>.
@@ -957,6 +960,28 @@ test("cada página declara su tarjeta para redes con su título, descripción, c
 test("las tarjetas para redes de dist miden lo que declaran las páginas", () => {
   for (const ruta of Object.values(RUTAS_OG)) {
     assert.deepEqual(medidasDePng(ruta), MEDIDAS_OG, `medidas de ${ruta}`);
+  }
+});
+
+test("el inicio saluda con el nombre de pila en el acento y su tarjeta dice el rol y el titular", () => {
+  for (const [idioma, archivo] of Object.entries(PAGINAS)) {
+    const html = leerPagina(archivo);
+    const { saludo, ubicacion, titular } = INICIO[idioma].resumen;
+    const titulo = html.match(/<h1 id="titulo-inicio"[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+    const textoTitulo = decodificar(titulo.replace(/<[^>]+>/g, ""))
+      .replace(/\s+/g, " ")
+      .trim();
+    assert.equal(textoTitulo, `${saludo} ${NOMBRE_DE_PILA}.`, `saludo del inicio en ${idioma}`);
+    assert.match(
+      titulo,
+      new RegExp(`<span class="nombre"[^>]*>${NOMBRE_DE_PILA}</span>`),
+      `nombre sin acento en ${idioma}`,
+    );
+    assert.equal(
+      metadatosSociales(html)["og:image:alt"],
+      `${NOMBRE_PERSONA}. ${ubicacion}. ${titular}`,
+      `texto alternativo de la tarjeta en ${idioma}`,
+    );
   }
 });
 

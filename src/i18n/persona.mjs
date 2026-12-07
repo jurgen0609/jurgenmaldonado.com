@@ -2,12 +2,14 @@
 //             (schema.org Person), que el inicio, Sobre mí, los artículos y las páginas de capacidad citan con el
 //             mismo @id (ADR 0014).
 // Entradas  : los perfiles públicos de src/i18n/textos.mjs; la URL del sitio y la de la foto que pasa cada página.
-// Salidas   : NOMBRE_PERSONA, referenciaPersona, datosEstructuradosDelInicio y datosEstructuradosDeSobreMi.
+// Salidas   : NOMBRE_DE_PILA, NOMBRE_PERSONA, referenciaPersona, datosEstructuradosDelInicio y
+//             datosEstructuradosDeSobreMi.
 
 import { ENLACES, IDIOMAS } from "./textos.mjs";
 
-export const NOMBRE_PERSONA = "Jurgen Maldonado";
-const CARGOS = { en: "BI and data engineer", es: "Ingeniero de BI y datos" };
+export const NOMBRE_DE_PILA = "Jurgen";
+export const NOMBRE_PERSONA = `${NOMBRE_DE_PILA} Maldonado`;
+const CARGOS = { en: "Senior BI and data consultant", es: "Consultor senior de BI y datos" };
 // Los @id cuelgan de la raíz del dominio, así la persona y el sitio son los mismos desde cualquier idioma.
 const RUTA_ID_PERSONA = "/#persona";
 const RUTA_ID_SITIO = "/#sitio";

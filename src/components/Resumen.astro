@@ -1,18 +1,21 @@
 ---
-// Propósito : muestra el texto del hero: rol y ciudad, titular, párrafo, las acciones (proyectos y CV en PDF) y las
-//             herramientas destacadas como fichas con su logo.
+// Propósito : muestra el texto del hero: rol y ciudad, saludo con el nombre de pila, titular, párrafo, las acciones
+//             (proyectos y CV en PDF) y las herramientas destacadas como fichas con su logo.
 // Entradas  : la prop idioma; la sección resumen de la colección inicio en ese idioma; las destacadas de
-//             src/datos/stack.json, que arma src/i18n/stack.mjs con los logos de src/assets/logos.
-// Salidas   : el bloque de texto del hero; el titular va palabra por palabra, para que lo anime el CSS de movimiento.
+//             src/datos/stack.json, que arma src/i18n/stack.mjs con los logos de src/assets/logos; el nombre de
+//             pila de src/i18n/persona.mjs.
+// Salidas   : el bloque de texto del hero; el saludo va palabra por palabra, para que lo anime el CSS de movimiento, y
+//             el nombre de pila lleva el color de acento.
 
 import { contenidoDe } from "../i18n/contenido.mjs";
+import { NOMBRE_DE_PILA } from "../i18n/persona.mjs";
 import { armarDestacadas } from "../i18n/stack.mjs";
 import { ANCLAS, RUTAS_PDF_CV } from "../i18n/textos.mjs";
 
 /** @type {{ idioma: "en" | "es" }} */
 const { idioma } = Astro.props;
 const { resumen } = await contenidoDe(idioma);
-const palabras = resumen.titular.split(" ");
+const palabras = resumen.saludo.split(" ");
 const destacadas = armarDestacadas(
   idioma,
   import.meta.glob("../assets/logos/*.svg", { eager: true, import: "default" }),
@@ -29,11 +32,17 @@ const destacadas = armarDestacadas(
         </span>{" "}
       </>
     ))}
+    <span class="palabra" style={`--orden: ${palabras.length}`}>
+      <span class="nombre">{NOMBRE_DE_PILA}</span>.
+    </span>
   </h1>
-  <p class="parrafo entra" style="--orden: 1">
+  <p class="titular entra" style="--orden: 1">
+    {resumen.titular}
+  </p>
+  <p class="parrafo entra" style="--orden: 2">
     {resumen.parrafo}
   </p>
-  <p class="acciones entra" style="--orden: 2">
+  <p class="acciones entra" style="--orden: 3">
     <a class="boton boton-grande" href={`#${ANCLAS.proyectos}`}>
       {resumen.accionPrincipal}
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
@@ -47,7 +56,7 @@ const destacadas = armarDestacadas(
       </svg>
     </a>
   </p>
-  <div class="herramientas entra" style="--orden: 3">
+  <div class="herramientas entra" style="--orden: 4">
     <p class="titulo-herramientas" id="titulo-herramientas">
       {resumen.tituloHerramientas}
     </p>
@@ -89,6 +98,20 @@ const destacadas = armarDestacadas(
 
   .palabra {
     display: inline-block;
+  }
+
+  .nombre {
+    color: var(--color-acento);
+  }
+
+  .titular {
+    margin: var(--espacio-4) 0 0;
+    max-width: 35rem;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   .parrafo {

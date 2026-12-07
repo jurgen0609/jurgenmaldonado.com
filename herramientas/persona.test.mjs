@@ -39,7 +39,7 @@ test("el inicio publica el sitio, editado por la persona, y la persona completa 
   assert.deepEqual(sitio.inLanguage, ["es", "en"]);
   assert.deepEqual(sitio.publisher, { "@id": ID_PERSONA });
   assert.equal(persona["@id"], ID_PERSONA);
-  assert.equal(persona.jobTitle, "Ingeniero de BI y datos");
+  assert.equal(persona.jobTitle, "Consultor senior de BI y datos");
   assert.equal(persona.image, IMAGEN);
   assert.equal(persona.address.addressLocality, "Lima");
   assert.deepEqual(persona.sameAs, [ENLACES.perfilLinkedin, ENLACES.perfilGithub]);
@@ -52,7 +52,7 @@ test("Sobre mí es una ProfilePage con la persona completa como entidad principa
   assert.equal(datos.url, url);
   assert.equal(datos.inLanguage, "en");
   assert.equal(datos.mainEntity["@id"], ID_PERSONA);
-  assert.equal(datos.mainEntity.jobTitle, "BI and data engineer");
+  assert.equal(datos.mainEntity.jobTitle, "Senior BI and data consultant");
   assert.equal(datos.mainEntity.image, IMAGEN);
 });
 

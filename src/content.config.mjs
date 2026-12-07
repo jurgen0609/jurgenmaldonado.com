@@ -44,6 +44,8 @@ const inicio = defineCollection({
   schema: z.object({
     resumen: z.object({
       ubicacion: texto,
+      // El saludo va antes del nombre de pila, que el hero pinta con el acento.
+      saludo: texto,
       titular: texto,
       parrafo: texto,
       accionPrincipal: texto,
