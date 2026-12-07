@@ -91,6 +91,7 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
  * @typedef {object} CapacidadDeLaVista una capacidad con evidencia, en el idioma de la vista.
  * @property {string} id - el id de la capacidad en la taxonomía.
  * @property {string} nombre - su nombre, el mismo en los dos idiomas.
+ * @property {string} icono - el nombre de su ícono en src/i18n/iconos.mjs.
  * @property {string} descripcion - su línea en el idioma de la vista.
  * @property {EvidenciaDeLaVista[]} evidencias - la evidencia de cada proyecto que la prueba.
  * @property {ArticuloDeLaVista[]} articulos - los artículos que la explican, en su orden.
@@ -102,7 +103,7 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
  * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma, con los artículos que la explican, y le da
  * página a la que llega a MINIMO_FUENTES. Una capacidad sin evidencia no sale: la taxonomía puede declararla
  * (governance, ai) antes de que haya algo que la pruebe.
- * @param {{ id: string, orden: number, nombre: string, en: { descripcion: string }, es: { descripcion: string } }[]} capacidades - la taxonomía.
+ * @param {{ id: string, orden: number, nombre: string, icono: string, en: { descripcion: string }, es: { descripcion: string } }[]} capacidades - la taxonomía.
  * @param {FuenteDeEvidencia[]} proyectos - cada proyecto con su id.
  * @param {"en" | "es"} idioma - el idioma de la vista.
  * @param {ArticuloDeLaVista[]} [articulos] - los artículos del idioma, en su orden; sin ellos, ninguna lleva artículo.
@@ -129,6 +130,7 @@ export function agruparPorCapacidad(capacidades, proyectos, idioma, articulos = 
       return {
         id: capacidad.id,
         nombre: capacidad.nombre,
+        icono: capacidad.icono,
         descripcion: capacidad[idioma].descripcion,
         evidencias: propias,
         articulos: explicaciones,

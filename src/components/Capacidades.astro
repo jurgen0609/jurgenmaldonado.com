@@ -1,13 +1,14 @@
 ---
-// Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010): lo construido, la decisión,
-//             la alternativa que se descartó, el artículo que la explica (ADR 0012) y la prueba con su mini gráfico,
-//             el enlace a la página de la capacidad si la tiene (ADR 0013) y al bloque de la capacidad en cada
-//             proyecto que la prueba. El nivel se demuestra: no hay barras, estrellas ni porcentajes.
+// Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010): su ícono, lo construido, la
+//             decisión, la alternativa que se descartó, el artículo que la explica (ADR 0012) y la prueba con su mini
+//             gráfico, el enlace a la página de la capacidad si la tiene (ADR 0013) y al bloque de la capacidad en
+//             cada proyecto que la prueba. El nivel se demuestra: no hay barras, estrellas ni porcentajes.
 // Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía, los proyectos y los
 //             artículos, que vistaDeCapacidades junta; las cifras de P1 por marcador.
 // Salidas   : la sección de capacidades, con el ancla de la cabecera; una capacidad sin evidencia no sale.
 
 import GraficoEvidencia from "./GraficoEvidencia.astro";
+import Icono from "./Icono.astro";
 import { textosDeCapacidad } from "../i18n/capacidades.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
 import { contenidoDe, vistaDeCapacidades } from "../i18n/contenido.mjs";
@@ -57,6 +58,7 @@ const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
   <ul class="tarjetas">
     {vista.map((capacidad, posicion) => (
       <li class="tarjeta sube" style={`--orden: ${posicion % COLUMNAS}`} data-revelar>
+        <Icono nombre={capacidad.icono} />
         <h3>{capacidad.nombre}</h3>
         <p class="descripcion">{capacidad.descripcion}</p>
         <dl class="razon">
@@ -165,7 +167,7 @@ const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
   }
 
   h3 {
-    margin: 0;
+    margin: var(--espacio-4) 0 0;
     font-size: var(--texto-lg);
     font-weight: 600;
     letter-spacing: -0.015em;

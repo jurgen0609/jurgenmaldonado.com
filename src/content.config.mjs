@@ -16,13 +16,14 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 import CAPACIDADES from "./content/capacidades.json" with { type: "json" };
-import { problemasDelCv } from "./i18n/cv.mjs";
+import { problemasDelCv, SECCIONES_DE_RESPALDO } from "./i18n/cv.mjs";
+import { NOMBRES_DE_ICONOS } from "./i18n/iconos.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
 
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
 const PASOS_DE_LA_TARJETA = 5;
 const CIFRAS_DE_TRAYECTORIA = 4;
-const DATOS_DE_SOBRE_MI = 2;
+const DATOS_DE_SOBRE_MI = 4;
 // Los mini gráficos que acompañan la prueba de una capacidad en el inicio.
 const GRAFICOS = ["barras", "reglas", "estrella", "captura", "gate"];
 
@@ -30,7 +31,14 @@ const texto = z.string().min(1);
 
 const capa = z.object({ etapa: texto, nombre: texto, tecnologia: texto, descripcion: texto });
 
-const dato = z.object({ valor: z.number().optional(), cifra: texto, detalle: texto });
+const icono = z.enum(NOMBRES_DE_ICONOS);
+// Un dato de About cita la entrada del CV que lo respalda; herramientas/cv.test.mjs comprueba que la cita esté ahí.
+const dato = z.object({
+  cifra: texto,
+  detalle: texto,
+  icono,
+  respaldo: z.object({ seccion: z.enum(SECCIONES_DE_RESPALDO), id: texto, cita: texto }).strict(),
+});
 // Una cifra de la trayectoria se escribe prefijo, valor y unidad («+7 años»); el valor cuenta al entrar en pantalla.
 const cifraDeTrayectoria = z.object({
   prefijo: texto.optional(),
@@ -101,7 +109,7 @@ const inicio = defineCollection({
       datos: z.array(dato).length(DATOS_DE_SOBRE_MI),
       enlaces: z.object({ sobreMi: texto, comoTrabajo: texto, cv: texto }),
     }),
-    contacto: z.object({ pregunta: texto }),
+    contacto: z.object({ pregunta: texto, invitacion: texto }),
   }),
 });
 
@@ -179,6 +187,7 @@ const capacidades = defineCollection({
       id: texto,
       orden: z.number().int().positive(),
       nombre: texto,
+      icono,
       en: z.object({ descripcion: texto }).strict(),
       es: z.object({ descripcion: texto }).strict(),
     })

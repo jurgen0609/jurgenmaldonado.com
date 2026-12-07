@@ -111,12 +111,36 @@
       "parrafo": "I started in finance, where a figure that doesn't reconcile is useless. Today I lead BI and data projects: the requirement with the business, the architecture, the team and the delivery. I also teach Power BI at Cibertec.",
       "datos": [
         {
+          "cifra": "4 analysts",
+          "detalle": "led as Tech Lead: standards and code reviews",
+          "icono": "equipo",
+          "respaldo": { "seccion": "experiencia", "id": "ferreyros", "cita": "Led 4 analysts as Tech Lead" }
+        },
+        {
+          "cifra": "LatAm and Europe",
+          "detalle": "teams coordinated on regional projects",
+          "icono": "globo",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "camposol",
+            "cita": "coordinating with the teams in Colombia, Uruguay and Europe"
+          }
+        },
+        {
           "cifra": "PL-300",
-          "detalle": "Microsoft Power BI Data Analyst"
+          "detalle": "Microsoft Power BI Data Analyst",
+          "icono": "medalla",
+          "respaldo": {
+            "seccion": "certificaciones",
+            "id": "pl-300",
+            "cita": "Power BI Data Analyst Associate (PL-300)"
+          }
         },
         {
           "cifra": "Since 2023",
-          "detalle": "teaching Power BI and SQL"
+          "detalle": "teaching Power BI and SQL",
+          "icono": "pizarra",
+          "respaldo": { "seccion": "docencia", "id": "cibertec", "cita": "2023-11" }
         }
       ],
       "enlaces": {
@@ -126,7 +150,8 @@
       }
     },
     "contacto": {
-      "pregunta": "Is your data telling different stories?"
+      "pregunta": "Is your data telling different stories?",
+      "invitacion": "Tell me the problem and we'll work out where to start."
     }
   },
   "es": {
@@ -241,12 +266,36 @@
       "parrafo": "Empecé en Finanzas, donde una cifra que no cuadra no sirve. Hoy lidero proyectos de BI y datos: el requerimiento con el negocio, la arquitectura, el equipo y la entrega. También enseño Power BI en Cibertec.",
       "datos": [
         {
+          "cifra": "4 analistas",
+          "detalle": "liderados como Tech Lead: estándares y code reviews",
+          "icono": "equipo",
+          "respaldo": { "seccion": "experiencia", "id": "ferreyros", "cita": "Lideré como Tech Lead a 4 analistas" }
+        },
+        {
+          "cifra": "LatAm y Europa",
+          "detalle": "equipos coordinados en proyectos regionales",
+          "icono": "globo",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "camposol",
+            "cita": "coordinando con los equipos de Colombia, Uruguay y Europa"
+          }
+        },
+        {
           "cifra": "PL-300",
-          "detalle": "Microsoft Power BI Data Analyst"
+          "detalle": "Microsoft Power BI Data Analyst",
+          "icono": "medalla",
+          "respaldo": {
+            "seccion": "certificaciones",
+            "id": "pl-300",
+            "cita": "Power BI Data Analyst Associate (PL-300)"
+          }
         },
         {
           "cifra": "Desde 2023",
-          "detalle": "enseñando Power BI y SQL"
+          "detalle": "enseñando Power BI y SQL",
+          "icono": "pizarra",
+          "respaldo": { "seccion": "docencia", "id": "cibertec", "cita": "2023-11" }
         }
       ],
       "enlaces": {
@@ -256,7 +305,8 @@
       }
     },
     "contacto": {
-      "pregunta": "¿Tus datos no cuentan la misma historia?"
+      "pregunta": "¿Tus datos no cuentan la misma historia?",
+      "invitacion": "Cuéntame el problema y vemos por dónde empezar."
     }
   }
 }

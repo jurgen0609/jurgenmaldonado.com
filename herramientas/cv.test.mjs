@@ -1,6 +1,7 @@
 // Propósito : prueba el CV público y el método de How I work (ADR 0011): que los dos idiomas vayan parejos, que las
 //             fechas vayan en orden, que no se publique una certificación en curso ni un contacto privado, que los
-//             años de la trayectoria del inicio no superen los del CV, y cómo se escribe un periodo en cada idioma.
+//             años de la trayectoria del inicio no superen los del CV, que cada dato de About cite su respaldo en el
+//             CV, y cómo se escribe un periodo en cada idioma.
 // Entradas  : src/content/cv.json, src/content/metodo.json y src/content/inicio.json del repo; copias alteradas de
 //             ellos para ver fallar cada regla.
 // Salidas   : el resultado de node --test; falla si el CV o el método rompen una regla, o si una regla no detecta la
@@ -11,7 +12,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { aniosDeExperiencia, formatearAnios, formatearMes, formatearPeriodo, problemasDelCv } from "../src/i18n/cv.mjs";
+import {
+  aniosDeExperiencia,
+  formatearAnios,
+  formatearMes,
+  formatearPeriodo,
+  problemasDelCv,
+  problemasDeRespaldo,
+} from "../src/i18n/cv.mjs";
 import { problemasDelMetodo } from "../src/i18n/metodo.mjs";
 import { hallazgosPrivados } from "./contenido-privado.mjs";
 
@@ -72,6 +80,28 @@ test("los años de la franja de trayectoria del inicio no superan los que da el 
       `${idioma}: la trayectoria dice ${aniosDeTrayectoria.valor} y el CV da ${anios}`,
     );
   }
+});
+
+test("cada dato de About cita su respaldo en el CV, en los dos idiomas", () => {
+  for (const idioma of ["en", "es"]) {
+    assert.deepEqual(problemasDeRespaldo(INICIO[idioma].sobreMi.datos, CV, idioma), []);
+  }
+});
+
+test("problemasDeRespaldo detecta una entrada que no existe, una cita ausente y un número que la cita no tiene", () => {
+  const respaldo = { seccion: "experiencia", id: "ferreyros", cita: "Lideré como Tech Lead a 4 analistas" };
+  const datos = [
+    { cifra: "4 analistas", respaldo: { ...respaldo, id: "inventado" } },
+    { cifra: "4 analistas", respaldo: { ...respaldo, cita: "Lideré a 40 analistas" } },
+    { cifra: "5 analistas", respaldo },
+    { cifra: "Desde 2024", respaldo: { seccion: "docencia", id: "cibertec", cita: "2023-11" } },
+  ];
+  const mensajes = problemasDeRespaldo(datos, CV, "es");
+  assert.equal(mensajes.length, datos.length);
+  assert.match(mensajes[0], /no hay inventado en experiencia/);
+  assert.match(mensajes[1], /la cita no está en experiencia ferreyros/);
+  assert.match(mensajes[2], /5 no está en la cita/);
+  assert.match(mensajes[3], /2024 no está en la cita/);
 });
 
 test("aniosDeExperiencia cuenta desde el primer empleo que no es práctica y cuenta entero el mes de fin", () => {

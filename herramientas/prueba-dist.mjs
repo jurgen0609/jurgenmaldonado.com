@@ -67,9 +67,9 @@ const CASOS = {
 };
 // Presupuesto de docs/marca.md: 30 kB de JavaScript comprimido por página.
 const PRESUPUESTO_JS_BYTES = 30 * 1024;
-// Las cifras de P1 que el inicio muestra con su valor final en el HTML: las dos de la tarjeta del proyecto y las de
-// la prueba de Data Engineering y de Data Quality.
-const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "eventos", "lotes", "reglas", "cuarentena"];
+// Las cifras de P1 que el inicio muestra con su valor final en el HTML: las cuatro de la tarjeta del proyecto y las
+// de la prueba de Data Engineering y de Data Quality.
+const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "eventos", "cifrasControl", "lotes", "reglas", "cuarentena"];
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
 const CARPETA_PROYECTOS = path.join(RAIZ, "src", "content", "proyectos");
@@ -575,6 +575,27 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
       posiciones,
       [...posiciones].sort((una, otra) => una - otra),
     );
+  });
+
+  test(`${archivo} trae en About cada dato con su ícono, y en el contacto la invitación, el correo y los perfiles`, () => {
+    const html = leerPagina(archivo);
+    const { sobreMi, contacto } = INICIO[idioma];
+    const about = html.slice(html.lastIndexOf("<section", html.indexOf('id="titulo-sobre-mi-inicio"')));
+    const datos = about.slice(about.indexOf('<dl class="datos'), about.indexOf("</dl>"));
+    const iconos = [...datos.matchAll(/data-icono="([\w-]+)"/g)].map((coincidencia) => coincidencia[1]);
+    assert.deepEqual(
+      iconos,
+      sobreMi.datos.map((dato) => dato.icono),
+    );
+    const cierre = seccionDe(html, ANCLAS.contacto);
+    assert.ok(decodificar(cierre).includes(contacto.invitacion), "falta la invitación en el contacto");
+    assert.ok(cierre.includes(`href="mailto:${ENLACES.correo}"`), "falta el correo en el contacto");
+    for (const [nombre, url] of [
+      ["GitHub", ENLACES.perfilGithub],
+      ["LinkedIn", ENLACES.perfilLinkedin],
+    ]) {
+      assert.match(cierre, new RegExp(`href="${url}" aria-label="${nombre}"`), `falta ${nombre} en el contacto`);
+    }
   });
 
   test(`${archivo} lista cada artículo en el orden declarado y enlaza el índice`, () => {

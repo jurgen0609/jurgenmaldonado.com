@@ -1,14 +1,17 @@
 // Propósito : reúne las reglas y el formato del CV público (ADR 0011): qué hace inválido a cv.json más allá de su
-//             esquema, cómo se escribe un periodo en cada idioma y cuántos años de experiencia da el CV.
+//             esquema, qué dato del inicio respalda, cómo se escribe un periodo en cada idioma y cuántos años de
+//             experiencia da el CV.
 // Entradas  : el contenido de src/content/cv.json, ya leído; la usan el esquema de la colección, las páginas y las
 //             pruebas.
-// Salidas   : las funciones problemasDelCv, formatearMes, formatearPeriodo, formatearAnios, textoDeEnlace y
-//             aniosDeExperiencia.
+// Salidas   : la lista SECCIONES_DE_RESPALDO y las funciones problemasDelCv, problemasDeRespaldo, formatearMes,
+//             formatearPeriodo, formatearAnios, textoDeEnlace y aniosDeExperiencia.
 
 // Español de Perú para los meses: «set.» es la abreviatura de setiembre que usa el CV.
 const LOCALES_DE_FECHA = { en: "en-US", es: "es-PE" };
 const SEPARADOR_DE_PERIODO = " – ";
 const MESES_POR_ANIO = 12;
+// Las secciones del CV que respaldan un dato de About; las certificaciones no tienen textos por idioma.
+export const SECCIONES_DE_RESPALDO = /** @type {const} */ (["experiencia", "docencia", "certificaciones"]);
 
 /**
  * Convierte un mes AAAA-MM en un número que se puede comparar y restar.
@@ -89,6 +92,48 @@ export function problemasDelCv(cv) {
     ...problemasDeFechas(cv.comun.experiencia, "experiencia"),
     ...problemasDeFechas(cv.comun.docencia, "docencia"),
   ];
+}
+
+/**
+ * Junta los textos de un valor del CV, recorriendo sus listas y objetos.
+ * @param {unknown} valor - una entrada del CV o una de sus partes.
+ * @returns {string[]} cada texto y cada número, como texto.
+ */
+function textosDe(valor) {
+  if (typeof valor === "string" || typeof valor === "number") {
+    return [String(valor)];
+  }
+  if (valor && typeof valor === "object") {
+    return Object.values(valor).flatMap(textosDe);
+  }
+  return [];
+}
+
+/**
+ * Lista los datos de About que el CV no respalda: cada dato cita una entrada del CV, la cita está en esa entrada
+ * (en lo común o en el idioma del dato) y cada número del dato está en la cita.
+ * @param {{ cifra: string, respaldo: { seccion: string, id: string, cita: string } }[]} datos - los datos de About.
+ * @param {object} cv - el contenido de cv.json.
+ * @param {"en" | "es"} idioma - el idioma de los datos.
+ * @returns {string[]} un mensaje por dato sin respaldo; vacío si el CV respalda todos.
+ */
+export function problemasDeRespaldo(datos, cv, idioma) {
+  return datos.flatMap(({ cifra, respaldo: { seccion, id, cita } }) => {
+    const donde = `Dato inválido en ${idioma}, «${cifra}»`;
+    const posicion = (cv.comun[seccion] ?? []).findIndex((entrada) => entrada.id === id);
+    if (posicion < 0) {
+      return [`${donde}: no hay ${id} en ${seccion} del CV`];
+    }
+    const textos = textosDe([cv.comun[seccion][posicion], cv[idioma][seccion]?.[posicion]]);
+    if (!textos.some((texto) => texto.includes(cita))) {
+      return [`${donde}: la cita no está en ${seccion} ${id}`];
+    }
+    // Se comparan números enteros, no fragmentos: el 4 de «4 analistas» no lo respalda el 2024 de una fecha.
+    const numerosDeLaCita = new Set(cita.match(/\d+/g) ?? []);
+    return (cifra.match(/\d+/g) ?? [])
+      .filter((numero) => !numerosDeLaCita.has(numero))
+      .map((numero) => `${donde}: ${numero} no está en la cita`);
+  });
 }
 
 /**

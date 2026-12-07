@@ -97,6 +97,7 @@ for (const idioma of ["en", "es"]) {
     );
     for (const capacidad of vista) {
       assert.ok(capacidad.descripcion, `falta la descripción de ${capacidad.id}`);
+      assert.ok(capacidad.icono, `falta el ícono de ${capacidad.id}`);
       assert.ok(capacidad.evidencias.every((evidencia) => evidencia.textos?.construido));
     }
   });

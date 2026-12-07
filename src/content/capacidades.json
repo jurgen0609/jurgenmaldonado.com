@@ -3,6 +3,7 @@
     "id": "data-engineering",
     "orden": 1,
     "nombre": "Data Engineering",
+    "icono": "ingesta",
     "en": { "descripcion": "Bringing data from where it is born, run after run, without counting anything twice." },
     "es": { "descripcion": "Traer el dato desde donde nace, corrida tras corrida, sin contar nada dos veces." }
   },
@@ -10,6 +11,7 @@
     "id": "data-quality",
     "orden": 2,
     "nombre": "Data Quality",
+    "icono": "escudo",
     "en": { "descripcion": "Stopping a wrong figure before it reaches a report." },
     "es": { "descripcion": "Detener una cifra equivocada antes de que llegue a un reporte." }
   },
@@ -17,6 +19,7 @@
     "id": "data-modeling",
     "orden": 3,
     "nombre": "Data Modeling",
+    "icono": "estrella",
     "en": { "descripcion": "Structuring data so that each KPI has one definition, and it reconciles." },
     "es": { "descripcion": "Estructurar el dato para que cada KPI tenga una sola definición, y que cuadre." }
   },
@@ -24,6 +27,7 @@
     "id": "bi-visualization",
     "orden": 4,
     "nombre": "BI & Visualization",
+    "icono": "barras",
     "en": { "descripcion": "Reports that lead with the answer and read without a manual." },
     "es": { "descripcion": "Reportes que abren con la respuesta y se leen sin manual." }
   },
@@ -31,6 +35,7 @@
     "id": "dataops",
     "orden": 5,
     "nombre": "DataOps",
+    "icono": "rama",
     "en": { "descripcion": "Shipping changes without breaking what works, with a verdict on each one." },
     "es": { "descripcion": "Publicar cambios sin romper lo que funciona, con un veredicto en cada uno." }
   },
@@ -38,6 +43,7 @@
     "id": "governance",
     "orden": 6,
     "nombre": "Governance",
+    "icono": "libro",
     "en": { "descripcion": "Knowing what each piece of data means, who owns it and where it comes from." },
     "es": { "descripcion": "Saber qué significa cada dato, de quién es y de dónde viene." }
   },
@@ -45,6 +51,7 @@
     "id": "ai",
     "orden": 7,
     "nombre": "AI",
+    "icono": "chispa",
     "en": { "descripcion": "Applying models where they improve a decision, with their result measured." },
     "es": { "descripcion": "Aplicar modelos donde mejoran una decisión, con su resultado medido." }
   }
