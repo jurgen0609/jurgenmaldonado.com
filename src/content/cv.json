@@ -46,7 +46,7 @@
   "en": {
     "titulo": "Senior BI and Data Consultant",
     "ubicacion": "Lima, Peru",
-    "resumen": "Senior BI and data consultant with more than 6 years of experience in mining, international banking, healthcare and education, where I have built more than 50 data pipelines and delivered more than 100 reports and dashboards. I work end to end: I gather the requirement with the business team, design the model and leave it running in production. Main stack: SQL Server, Power BI, Azure (ADF, Fabric) and Python, on tables with millions of rows. A background in finance lets me discuss a P&L or a budget control with the business in its own terms.",
+    "resumen": "Senior BI and data consultant with more than 7 years of experience in mining, international banking, healthcare and education, where I have built more than 50 data pipelines and delivered more than 100 reports and dashboards. I work end to end: I gather the requirement with the business team, design the model and leave it running in production. Main stack: SQL Server, Power BI, Azure (ADF, Fabric) and Python, on tables with millions of rows. A background in finance lets me discuss a P&L or a budget control with the business in its own terms.",
     "habilidades": [
       {
         "grupo": "Databases & SQL",
@@ -177,7 +177,7 @@
   "es": {
     "titulo": "Consultor Senior de BI y Datos",
     "ubicacion": "Lima, Perú",
-    "resumen": "Consultor senior de BI y datos con más de 6 años de experiencia en minería, banca internacional, salud y educación, donde construí más de 50 pipelines de datos y entregué más de 100 reportes y dashboards. Trabajo end-to-end: levanto el requerimiento con el área usuaria, diseño el modelo y lo dejo corriendo en producción. Stack principal SQL Server, Power BI, Azure (ADF, Fabric) y Python, sobre tablas de millones de registros. Background en Finanzas, lo que me permite discutir un P&L o un control presupuestal con el negocio en sus términos.",
+    "resumen": "Consultor senior de BI y datos con más de 7 años de experiencia en minería, banca internacional, salud y educación, donde construí más de 50 pipelines de datos y entregué más de 100 reportes y dashboards. Trabajo end-to-end: levanto el requerimiento con el área usuaria, diseño el modelo y lo dejo corriendo en producción. Stack principal SQL Server, Power BI, Azure (ADF, Fabric) y Python, sobre tablas de millones de registros. Background en Finanzas, lo que me permite discutir un P&L o un control presupuestal con el negocio en sus términos.",
     "habilidades": [
       {
         "grupo": "Bases de Datos & SQL",

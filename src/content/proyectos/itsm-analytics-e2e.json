@@ -134,6 +134,7 @@
     "descripcion": "How an IT service desk's incident log becomes a report you can trust: a simulated ITSM API, incremental ingestion, declarative data quality, a star schema and a public Power BI report.",
     "volver": "All projects",
     "nombre": "ITSM analytics, end to end",
+    "area": "IT management: service desk",
     "pregunta": "Is the IT service desk meeting its SLAs, where does work get stuck, and can we trust the number?",
     "resumen": "An end-to-end build over a real, anonymized ServiceNow audit log of {incidentes} incidents: a mock ITSM API, incremental ingestion, a SQL Server warehouse with declarative data quality, and a {paginas}-page Power BI report that opens without an account.",
     "cifras": [
@@ -275,6 +276,12 @@
     },
     "evidencias": [
       {
+        "desarrollos": [
+          "Mock ITSM API with outages, rate limits and schema changes",
+          "Incremental ingestion by watermark, retrying on 5xx and 429 errors",
+          "A raw layer that keeps every version of a row by its hash",
+          "{eventos} events in {lotes} audited daily batches"
+        ],
         "construido": "A mock ITSM API with real failures, incremental ingestion by watermark, and a raw layer that keeps every version of a row by its hash.",
         "decision": "Serve the source as a live API with its own clock and cursor, and load it by watermark with refresh and sweep passes.",
         "alternativa": "Reading the CSV directly leaves no increments, pagination or failures to handle; a full reload rereads everything on every run and doesn't scale.",
@@ -284,6 +291,12 @@
         "etiquetaGrafico": "Incidents opened per month, February 2016 to February 2017: most of them from March to May 2016, then a long tail"
       },
       {
+        "desarrollos": [
+          "{reglas} declarative T-SQL rules, each one stops the batch or warns",
+          "Schema contract, freshness, volume and domains",
+          "Quarantine with its reason: {cuarentena} of {eventos} events",
+          "The result of every rule, visible in the report"
+        ],
         "construido": "{reglas} declarative rules in T-SQL, from schema contract and freshness to volume and domains, that stop the batch or warn, with a quarantine that keeps the reason.",
         "decision": "A batch that breaks a blocking rule is not published, and the report stays on the last good one.",
         "alternativa": "Publishing anyway and flagging the problem in the report would show a figure that the rule says can't be trusted.",
@@ -297,6 +310,12 @@
         }
       },
       {
+        "desarrollos": [
+          "Star schema with {hechos} facts of written grain and {dimensiones} dimensions",
+          "Gold rebuilt inside the publishing transaction",
+          "{cifrasControl} of {cifrasControl} control figures reconciled to two decimals",
+          "DAX measures defined once, in TMDL"
+        ],
         "construido": "A star schema with {hechos} fact tables and {dimensiones} dimensions, and control figures agreed before building.",
         "decision": "Gold is rebuilt inside the publishing transaction, and the control figures are checked before the commit.",
         "alternativa": "Checking the control figures after the commit would leave a gold layer published that doesn't reconcile.",
@@ -306,6 +325,12 @@
         "etiquetaGrafico": "Star schema: {hechos} fact tables joined to {dimensiones} dimensions"
       },
       {
+        "desarrollos": [
+          "A {paginas}-page Power BI report kept as code (PBIP)",
+          "Each page titled with its finding, with a how-to-read layer",
+          "Deneb and HTML visuals fed by measures, in light and dark mode",
+          "Published with a public link: opens without an account"
+        ],
         "construido": "A {paginas}-page Power BI report kept as code, with Deneb and HTML visuals fed by measures and a how-to-read layer on every page.",
         "decision": "Publish an import snapshot with Publish to Web, so the report opens without an account.",
         "alternativa": "A gateway with scheduled refresh would keep a PC on and expose the local SQL Server, for a source that doesn't change.",
@@ -315,6 +340,12 @@
         "etiquetaGrafico": "Detail of the report's summary page"
       },
       {
+        "desarrollos": [
+          "{capasGate}-layer QA gate with a GO or NO-GO verdict",
+          "CI on GitHub Actions on every pull request",
+          "Public and private linters, and automated tests",
+          "Development data warehouse in a Docker container"
+        ],
         "construido": "A QA gate with a GO or NO-GO verdict by layer, CI on every pull request, linters, tests and the warehouse in a container.",
         "decision": "The verdict is defined once, in the gate: CI runs the public linters and the local gate adds the private ones.",
         "alternativa": "Writing the verdict in the workflow YAML would leave two definitions of GO, one for CI and one for the machine, that drift apart.",
@@ -346,6 +377,7 @@
     "descripcion": "Cómo el registro de incidentes de una mesa de servicio de TI se vuelve un reporte confiable: una API ITSM simulada, ingesta incremental, calidad declarativa, un modelo estrella y un reporte público de Power BI.",
     "volver": "Todos los proyectos",
     "nombre": "Analítica ITSM, de punta a punta",
+    "area": "Gerencia TI: mesa de servicio",
     "pregunta": "¿La mesa de servicio de TI cumple sus SLA, dónde se atasca el trabajo y podemos confiar en la cifra?",
     "resumen": "Un desarrollo de punta a punta sobre un registro de auditoría real y anonimizado de ServiceNow, con {incidentes} incidentes: una API ITSM simulada, ingesta incremental, un warehouse en SQL Server con calidad declarativa y un reporte de Power BI de {paginas} páginas que abre sin cuenta.",
     "cifras": [
@@ -487,6 +519,12 @@
     },
     "evidencias": [
       {
+        "desarrollos": [
+          "API ITSM simulada con caídas, límites de tasa y cambios de schema",
+          "Ingesta incremental por watermark, con reintentos ante errores 5xx y 429",
+          "Capa RAW que guarda cada versión de una fila por su hash",
+          "{eventos} eventos en {lotes} batches diarios auditados"
+        ],
         "construido": "Una API ITSM simulada con fallas reales, ingesta incremental por watermark y una capa raw que guarda cada versión de una fila por su hash.",
         "decision": "Servir la fuente como una API viva, con su propio reloj y cursor, y cargarla por watermark con pasadas de refresco y barrido.",
         "alternativa": "Leer el CSV directo no deja incrementos, paginación ni fallas que resolver; una recarga completa relee todo en cada corrida y no escala.",
@@ -496,6 +534,12 @@
         "etiquetaGrafico": "Incidentes abiertos por mes, de febrero de 2016 a febrero de 2017: la mayoría de marzo a mayo de 2016, después una cola larga"
       },
       {
+        "desarrollos": [
+          "{reglas} reglas declarativas en T-SQL, cada una con severidad FRENA o AVISA",
+          "Schema contract, frescura, volumen y dominios",
+          "Quarantine con su motivo: {cuarentena} de {eventos} eventos",
+          "El resultado de cada regla, visible en el reporte"
+        ],
         "construido": "{reglas} reglas declarativas en T-SQL, del schema contract y la frescura al volumen y los dominios, que frenan el batch o avisan, con una quarantine que guarda el motivo.",
         "decision": "Un batch que rompe una regla que frena no se publica, y el reporte queda en el último batch bueno.",
         "alternativa": "Publicar igual y marcar el problema en el reporte mostraría una cifra que la regla dice que no es confiable.",
@@ -509,6 +553,12 @@
         }
       },
       {
+        "desarrollos": [
+          "Star schema con {hechos} hechos de grano escrito y {dimensiones} dimensiones",
+          "Gold reconstruido dentro de la transacción de publicación",
+          "{cifrasControl} de {cifrasControl} cifras de control cuadradas a dos decimales",
+          "DAX measures definidas una sola vez, en TMDL"
+        ],
         "construido": "Un modelo estrella con {hechos} tablas de hechos y {dimensiones} dimensiones, y cifras de control acordadas antes de construir.",
         "decision": "Gold se reconstruye dentro de la transacción de publicación, y las cifras de control se miden antes del commit.",
         "alternativa": "Medir las cifras de control después del commit dejaría publicado un gold que no cuadra.",
@@ -518,6 +568,12 @@
         "etiquetaGrafico": "Modelo estrella: {hechos} tablas de hechos unidas a {dimensiones} dimensiones"
       },
       {
+        "desarrollos": [
+          "Reporte de {paginas} páginas en Power BI, versionado como código (PBIP)",
+          "Cada página titulada con su hallazgo y con su «¿Cómo leer?»",
+          "Visuales Deneb y HTML alimentados por measures, en modo claro y oscuro",
+          "Publicado con enlace público: abre sin cuenta"
+        ],
         "construido": "Un reporte de Power BI de {paginas} páginas guardado como código, con visuales Deneb y HTML alimentados por measures y una capa de cómo leer en cada página.",
         "decision": "Publicar un snapshot en import con Publish to Web, para que el reporte abra sin cuenta.",
         "alternativa": "Un gateway con refresco programado obligaría a tener una PC encendida y expondría el SQL Server local, para una fuente que no cambia.",
@@ -527,6 +583,12 @@
         "etiquetaGrafico": "Detalle de la página de resumen del reporte"
       },
       {
+        "desarrollos": [
+          "Gate QA de {capasGate} capas con un veredicto GO o NO-GO",
+          "CI en GitHub Actions en cada pull request",
+          "Linters públicos y propios, y pruebas automáticas",
+          "Data warehouse de desarrollo en un contenedor Docker"
+        ],
         "construido": "Un gate de QA con veredicto GO o NO-GO por capa, CI en cada pull request, linters, pruebas y el warehouse en un contenedor.",
         "decision": "El veredicto se define una sola vez, en el gate: el CI corre los linters públicos y el gate local suma los propios.",
         "alternativa": "Escribir el veredicto en el YAML del workflow dejaría dos definiciones de GO, una para el CI y otra para la máquina, que divergen.",

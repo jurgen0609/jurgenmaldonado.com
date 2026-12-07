@@ -1,10 +1,10 @@
 ---
-// Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010): su ícono, lo construido, la
-//             decisión, la alternativa que se descartó, el artículo que la explica (ADR 0012) y la prueba con su mini
-//             gráfico, el enlace a la página de la capacidad si la tiene (ADR 0013) y al bloque de la capacidad en
-//             cada proyecto que la prueba. El nivel se demuestra: no hay barras, estrellas ni porcentajes.
-// Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía, los proyectos y los
-//             artículos, que vistaDeCapacidades junta; las cifras de P1 por marcador.
+// Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010 y 0018): su ícono, un bloque
+//             por proyecto con lo que se desarrolló en él, el mini gráfico de prueba, el enlace a la página de la
+//             capacidad si la tiene (ADR 0013) y al bloque de la capacidad en cada proyecto que la prueba. No hay
+//             barras, estrellas ni porcentajes de dominio.
+// Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía y los proyectos, que
+//             vistaDeCapacidades junta; las cifras de P1 por marcador.
 // Salidas   : la sección de capacidades, con el ancla de la cabecera; una capacidad sin evidencia no sale.
 
 import GraficoEvidencia from "./GraficoEvidencia.astro";
@@ -20,15 +20,13 @@ const COLUMNAS = 3;
 /** @type {{ idioma: "en" | "es" }} */
 const { idioma } = Astro.props;
 const { capacidades: textos } = await contenidoDe(idioma);
-const { etiquetas } = textos;
 const { todaLaEvidencia } = textosDeCapacidad(idioma);
 const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
   const [principal] = capacidad.evidencias;
   return {
     ...capacidad,
-    articulo: capacidad.articulos[0] ?? null,
-    textos: principal.textos,
     grafico: principal.grafico,
+    etiquetaGrafico: principal.textos.etiquetaGrafico,
     enlaces: [
       ...(capacidad.pagina
         ? [
@@ -61,60 +59,36 @@ const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
         <Icono nombre={capacidad.icono} />
         <h3>{capacidad.nombre}</h3>
         <p class="descripcion">{capacidad.descripcion}</p>
-        <dl class="razon">
-          <div>
-            <dt>{etiquetas.construido}</dt>
-            <dd>{rellenar(capacidad.textos.construido, idioma)}</dd>
+        {capacidad.evidencias.map((evidencia) => (
+          <div class="proyecto">
+            <p class="nombre-proyecto">{`${evidencia.clave}, ${evidencia.area}`}</p>
+            <ul class="desarrollos">
+              {evidencia.textos.desarrollos.map((desarrollo) => (
+                <li>{rellenar(desarrollo, idioma)}</li>
+              ))}
+            </ul>
           </div>
-          <div>
-            <dt>{etiquetas.decision}</dt>
-            <dd>{rellenar(capacidad.textos.decision, idioma)}</dd>
-          </div>
-          <div>
-            <dt>{etiquetas.alternativa}</dt>
-            <dd>{rellenar(capacidad.textos.alternativa, idioma)}</dd>
-          </div>
-          {capacidad.articulo && (
-            <div class="articulo">
-              <dt>{etiquetas.articulo}</dt>
-              <dd>
-                <a class="subraya" href={capacidad.articulo.url} data-articulo>
-                  {capacidad.articulo.titulo}
-                </a>
-              </dd>
+        ))}
+        <div class="pie-tarjeta">
+          {capacidad.grafico && capacidad.etiquetaGrafico && (
+            <div class="grafico">
+              <GraficoEvidencia grafico={capacidad.grafico} etiqueta={rellenar(capacidad.etiquetaGrafico, idioma)} />
             </div>
           )}
-          <div class="prueba">
-            <dt>{etiquetas.prueba}</dt>
-            <dd>
-              {capacidad.grafico && capacidad.textos.etiquetaGrafico && (
-                <div class="grafico">
-                  <GraficoEvidencia
-                    grafico={capacidad.grafico}
-                    etiqueta={rellenar(capacidad.textos.etiquetaGrafico, idioma)}
-                  />
-                </div>
-              )}
-              <p>
-                <b>{rellenar(capacidad.textos.pruebaCifra, idioma)}</b>{" "}
-                <span>{rellenar(capacidad.textos.pruebaTexto, idioma)}</span>
-              </p>
-            </dd>
-          </div>
-        </dl>
-        <p class="enlaces">
-          {capacidad.enlaces.map((enlace) => (
-            <a
-              class="subraya"
-              href={enlace.url}
-              aria-label={enlace.etiqueta}
-              data-pagina-capacidad={enlace.esPagina ? "" : undefined}
-            >
-              {enlace.texto}
-              <span aria-hidden="true">→</span>
-            </a>
-          ))}
-        </p>
+          <p class="enlaces">
+            {capacidad.enlaces.map((enlace) => (
+              <a
+                class="subraya"
+                href={enlace.url}
+                aria-label={enlace.etiqueta}
+                data-pagina-capacidad={enlace.esPagina ? "" : undefined}
+              >
+                {enlace.texto}
+                <span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </p>
+        </div>
       </li>
     ))}
   </ul>
@@ -181,55 +155,40 @@ const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
     line-height: 1.5;
   }
 
-  .razon {
-    margin: var(--espacio-4) 0 0;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--espacio-3);
-    font-size: 0.8125rem;
-    line-height: 1.55;
-  }
-
-  dt {
-    color: var(--color-tinta-tenue);
-    font-size: var(--texto-xs);
-  }
-
-  dd {
-    margin: 2px 0 0;
-    color: var(--color-tinta-suave);
-  }
-
-  .articulo a {
-    color: var(--color-tinta);
-    font-weight: 500;
-  }
-
-  /*
-    La prueba baja al pie de la tarjeta: en una fila, los gráficos quedan alineados, también junto a una tarjeta sin
-    artículo, porque el artículo va antes de la prueba.
-  */
-  .prueba {
-    margin-top: auto;
+  .proyecto {
+    margin-top: var(--espacio-4);
     padding-top: var(--espacio-3);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .nombre-proyecto {
+    margin: 0;
+    color: var(--color-acento);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .desarrollos {
+    margin: var(--espacio-2) 0 0;
+    padding-left: 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--color-tinta-suave);
+    font-size: 0.84375rem;
+    line-height: 1.5;
+  }
+
+  /* El pie baja al fondo de la tarjeta: en una fila, los gráficos y los enlaces quedan alineados. */
+  .pie-tarjeta {
+    margin-top: auto;
+    padding-top: var(--espacio-4);
   }
 
   .grafico {
-    margin-top: var(--espacio-2);
     min-height: 4.5rem;
     display: flex;
     align-items: flex-end;
-  }
-
-  .prueba p {
-    margin: 10px 0 0;
-  }
-
-  .prueba b {
-    color: var(--color-tinta);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
   }
 
   .enlaces {

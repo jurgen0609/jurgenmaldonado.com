@@ -36,7 +36,7 @@ const { metodo } = await contenidoDe(idioma);
   .metodo {
     position: relative;
     z-index: 1;
-    width: 15.625rem;
+    box-sizing: border-box;
     padding: var(--espacio-4) 1.125rem;
     border: 1px solid var(--color-linea-marco);
     border-radius: var(--radio-marco);
@@ -123,12 +123,5 @@ const { metodo } = await contenidoDe(idioma);
     stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  @media (max-width: 1000px) {
-    .metodo {
-      width: auto;
-      max-width: 26rem;
-    }
   }
 </style>

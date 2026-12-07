@@ -28,6 +28,7 @@ const PATRON_NUMERO_ADR = /(\d{4})-[^/]+\.md$/;
 
 /**
  * @typedef {object} TextosDeEvidencia los textos de una evidencia en un idioma.
+ * @property {string[]} desarrollos - lo que se desarrolló, para la tarjeta del inicio, con marcadores.
  * @property {string} construido - lo construido, en una línea.
  * @property {string} decision - la decisión que se tomó.
  * @property {string} alternativa - la alternativa que se descartó y por qué.
@@ -39,16 +40,17 @@ const PATRON_NUMERO_ADR = /(\d{4})-[^/]+\.md$/;
  */
 
 /**
- * @typedef {Evidencia & { proyecto: string, clave: string, textos: TextosDeEvidencia }} EvidenciaDeLaVista una
- *   evidencia con su proyecto, la clave del proyecto y sus textos en el idioma de la vista.
+ * @typedef {Evidencia & { proyecto: string, clave: string, area: string, textos: TextosDeEvidencia }}
+ *   EvidenciaDeLaVista una evidencia con su proyecto, la clave del proyecto y, en el idioma de la vista, el área del
+ *   proyecto y sus textos.
  */
 
 /**
  * @typedef {object} FuenteDeEvidencia un proyecto, con su id, en la forma que la vista necesita.
  * @property {string} id - el id del proyecto.
  * @property {{ clave: string, evidencias: Evidencia[] }} comun - su clave y su evidencia.
- * @property {{ evidencias: TextosDeEvidencia[] }} en - los textos de su evidencia en inglés.
- * @property {{ evidencias: TextosDeEvidencia[] }} es - los textos de su evidencia en español.
+ * @property {{ area: string, evidencias: TextosDeEvidencia[] }} en - su área y los textos de su evidencia en inglés.
+ * @property {{ area: string, evidencias: TextosDeEvidencia[] }} es - su área y los textos de su evidencia en español.
  */
 
 /**
@@ -73,6 +75,7 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
       ...evidencia,
       proyecto: proyecto.id,
       clave: proyecto.comun.clave,
+      area: proyecto[idioma].area,
       textos: proyecto[idioma].evidencias[posicion],
     };
   });

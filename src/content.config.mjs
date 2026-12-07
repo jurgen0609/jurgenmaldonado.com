@@ -23,7 +23,10 @@ import { problemasDelMetodo } from "./i18n/metodo.mjs";
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
 const PASOS_DE_LA_TARJETA = 5;
 const CIFRAS_DE_TRAYECTORIA = 4;
-const DATOS_DE_SOBRE_MI = 4;
+const DATOS_DE_SOBRE_MI = 6;
+// Los desarrollos que la tarjeta de una capacidad lista por proyecto (ADR 0018).
+const MINIMO_DESARROLLOS = 3;
+const MAXIMO_DESARROLLOS = 4;
 // Los mini gráficos que acompañan la prueba de una capacidad en el inicio.
 const GRAFICOS = ["barras", "reglas", "estrella", "captura", "gate"];
 
@@ -84,13 +87,7 @@ const inicio = defineCollection({
       notaLogos: texto,
     }),
     // Solo los textos de las secciones: las tarjetas se arman desde las colecciones capacidades y proyectos.
-    capacidades: z.object({
-      seccion: texto,
-      titulo: texto,
-      introduccion: texto,
-      etiquetas: z.object({ construido: texto, decision: texto, alternativa: texto, articulo: texto, prueba: texto }),
-      verEn: texto,
-    }),
+    capacidades: z.object({ seccion: texto, titulo: texto, introduccion: texto, verEn: texto }),
     proyectos: z.object({
       seccion: texto,
       titulo: texto,
@@ -220,6 +217,7 @@ function esquemaEvidencia(image) {
 
 const textosDeEvidencia = z
   .object({
+    desarrollos: z.array(texto).min(MINIMO_DESARROLLOS).max(MAXIMO_DESARROLLOS),
     construido: texto,
     decision: texto,
     alternativa: texto,
@@ -244,6 +242,8 @@ function esquemaDeProyecto({ image }) {
     evidencias: z.array(esquemaEvidencia(image)).min(1),
   });
   const textos = textosDelCaso.extend({
+    // El área y el tema del proyecto, que encabezan su bloque en la tarjeta de cada capacidad.
+    area: texto,
     arquitectura: z.object({ titulo: texto, capas: z.array(capa).min(1) }),
     capacidades: z.object({
       titulo: texto,
