@@ -19,7 +19,10 @@ import CAPACIDADES from "./content/capacidades.json" with { type: "json" };
 import { problemasDelCv } from "./i18n/cv.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
 
-const DATOS_DEL_RESUMEN = 3;
+// Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
+const PASOS_DE_LA_TARJETA = 5;
+const CIFRAS_DE_TRAYECTORIA = 4;
+const DATOS_DE_SOBRE_MI = 2;
 // Los mini gráficos que acompañan la prueba de una capacidad en el inicio.
 const GRAFICOS = ["barras", "reglas", "estrella", "captura", "gate"];
 
@@ -28,6 +31,13 @@ const texto = z.string().min(1);
 const capa = z.object({ etapa: texto, nombre: texto, tecnologia: texto, descripcion: texto });
 
 const dato = z.object({ valor: z.number().optional(), cifra: texto, detalle: texto });
+// Una cifra de la trayectoria se escribe prefijo, valor y unidad («+7 años»); el valor cuenta al entrar en pantalla.
+const cifraDeTrayectoria = z.object({
+  prefijo: texto.optional(),
+  valor: z.number().int().positive(),
+  unidad: texto.optional(),
+  detalle: texto,
+});
 
 const inicio = defineCollection({
   loader: file("src/content/inicio.json"),
@@ -36,9 +46,20 @@ const inicio = defineCollection({
       ubicacion: texto,
       titular: texto,
       parrafo: texto,
-      datos: z.array(dato).length(DATOS_DEL_RESUMEN),
       accionPrincipal: texto,
-      accionSecundaria: texto,
+      accionCv: texto,
+      altFoto: texto,
+      tituloHerramientas: texto,
+    }),
+    // La tarjeta del hero: el método de punta a punta, sin el código de una herramienta.
+    metodo: z.object({
+      titulo: texto,
+      pasos: z.array(z.object({ paso: texto, regla: texto })).length(PASOS_DE_LA_TARJETA),
+      cierre: texto,
+    }),
+    trayectoria: z.object({
+      etiqueta: texto,
+      cifras: z.array(cifraDeTrayectoria).length(CIFRAS_DE_TRAYECTORIA),
     }),
     stack: z.object({
       titulo: texto,
@@ -75,6 +96,7 @@ const inicio = defineCollection({
       seccion: texto,
       titulo: texto,
       parrafo: texto,
+      datos: z.array(dato).length(DATOS_DE_SOBRE_MI),
       enlaces: z.object({ sobreMi: texto, comoTrabajo: texto, cv: texto }),
     }),
     contacto: z.object({ pregunta: texto }),

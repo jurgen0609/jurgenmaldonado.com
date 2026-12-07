@@ -13,8 +13,9 @@
 //             sus artículos, las otras capacidades y sus datos estructurados, enlazada desde el inicio, el caso y
 //             sus artículos; que la 404 de cada idioma esté en su archivo, sin indexar y con los caminos de vuelta;
 //             que el sitemap lleve cada página con su canónica y sus pares, y robots.txt lo anuncie; que cada
-//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio y Sobre mí
-//             publiquen a la persona, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
+//             página declare su tarjeta para redes, con la imagen de las medidas que dice; que el inicio pida la foto
+//             del hero sin carga diferida y en AVIF y WebP; que el inicio y Sobre mí publiquen a la persona, con su
+//             foto servida desde dist/, citada por el mismo @id en cada autor; y que la CSP publicada en _headers
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
 //             _headers saque del índice solo los hosts de workers.dev; y que cada URL anterior al ADR 0016 llegue
 //             a una página de dist/ en su idioma, con _redirects publicado; y que ninguna página en español traduzca
@@ -56,6 +57,8 @@ import { leerUrlsAnteriores, RUTA_REDIRECCIONES } from "./redirecciones.mjs";
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const DIST = path.join(RAIZ, "dist");
 const PAGINAS = { en: path.join("en", "index.html"), es: "index.html" };
+// El nombre base de la foto de la persona, que Astro conserva en cada versión que publica.
+const NOMBRE_FOTO = "jurgen";
 const CASOS = {
   en: path.join("en", "projects", PROYECTO_P1, "index.html"),
   es: path.join("proyectos", PROYECTO_P1, "index.html"),
@@ -995,6 +998,31 @@ for (const archivo of Object.values(PAGINAS)) {
     assert.equal(persona.url, html.match(PATRON_CANONICA)[1]);
     assert.deepEqual(persona.sameAs, [ENLACES.perfilLinkedin, ENLACES.perfilGithub]);
     assert.deepEqual(sitio.publisher, { "@id": persona["@id"] });
+  });
+
+  test(`${archivo} pide la foto del hero sin carga diferida, con prioridad alta y en AVIF y WebP`, () => {
+    const imagenes = leerPagina(archivo).match(/<picture[\s>][\s\S]*?<\/picture>/g) ?? [];
+    const foto = imagenes.find((imagen) => imagen.includes(NOMBRE_FOTO));
+    assert.ok(foto, `falta la foto del hero en ${archivo}`);
+    assert.match(foto, /type="image\/avif"/);
+    assert.match(foto, /type="image\/webp"/);
+    const etiqueta = foto.match(/<img[^>]*>/)[0];
+    assert.match(etiqueta, /fetchpriority="high"/);
+    assert.doesNotMatch(etiqueta, /loading="lazy"/);
+  });
+}
+
+for (const archivo of [...Object.values(PAGINAS), ...Object.values(SOBRE_MI)]) {
+  test(`${archivo} publica la persona con su foto, servida desde dist`, () => {
+    const html = leerPagina(archivo);
+    const bloques = datosEstructuradosDe(html);
+    const nodos = [...bloques.flatMap((datos) => datos["@graph"] ?? []), ...bloques.map((datos) => datos.mainEntity)];
+    const persona = nodos.find((nodo) => nodo?.["@type"] === "Person" && nodo.image);
+    assert.ok(persona, `falta la foto de la persona en ${archivo}`);
+    const foto = new URL(persona.image);
+    assert.equal(foto.origin, new URL(html.match(PATRON_CANONICA)[1]).origin);
+    assert.ok(foto.pathname.includes(NOMBRE_FOTO), `${persona.image} no es la foto de la persona`);
+    assert.ok(existsSync(path.join(DIST, decodeURIComponent(foto.pathname))), `${foto.pathname} no está en dist`);
   });
 }
 

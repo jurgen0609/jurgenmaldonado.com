@@ -1,6 +1,7 @@
 ---
-// Propósito : compone el inicio en un idioma: la primera vista con el resumen y el stack, las capacidades, los
-//             proyectos, los artículos, la sección About y el contacto (ADR 0010, 0011 y 0012).
+// Propósito : compone el inicio en un idioma: el hero con el texto, la foto y la tarjeta del método, la franja de
+//             trayectoria, el stack en su sección, las capacidades, los proyectos, los artículos, la sección About
+//             y el contacto (ADR 0010, 0011, 0012 y 0017).
 // Entradas  : la prop idioma (en o es); cada componente lee su sección de la colección inicio.
 // Salidas   : las secciones del inicio, con su hoja y su script de movimiento.
 
@@ -9,8 +10,11 @@ import Capacidades from "./Capacidades.astro";
 import Contacto from "./Contacto.astro";
 import Proyectos from "./Proyectos.astro";
 import Resumen from "./Resumen.astro";
+import Retrato from "./Retrato.astro";
 import SobreMiInicio from "./SobreMiInicio.astro";
 import Stack from "./Stack.astro";
+import TarjetaMetodo from "./TarjetaMetodo.astro";
+import Trayectoria from "./Trayectoria.astro";
 import "../styles/movimiento.css";
 
 /** @type {{ idioma: "en" | "es" }} */
@@ -18,7 +22,20 @@ const { idioma } = Astro.props;
 ---
 
 <section class="primera-vista" aria-labelledby="titulo-inicio">
-  <Resumen idioma={idioma} />
+  <div class="area-texto">
+    <Resumen idioma={idioma} />
+  </div>
+  <div class="area-retrato">
+    <Retrato idioma={idioma} />
+  </div>
+  <div class="area-metodo">
+    <TarjetaMetodo idioma={idioma} />
+  </div>
+</section>
+
+<Trayectoria idioma={idioma} />
+
+<section class="stack-inicio" aria-labelledby="titulo-stack">
   <Stack idioma={idioma} />
 </section>
 
@@ -37,18 +54,53 @@ const { idioma } = Astro.props;
 </script>
 
 <style>
+  /* En dos columnas la tarjeta del método comparte la celda del retrato y flota en su esquina superior derecha. */
   .primera-vista {
-    padding: var(--espacio-16) 0;
+    padding: 4.5rem 0 var(--espacio-16);
     display: grid;
-    grid-template-columns: minmax(0, 29rem) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "texto retrato";
     gap: var(--espacio-12);
-    align-items: start;
+    align-items: center;
   }
 
+  .area-texto {
+    grid-area: texto;
+  }
+
+  .area-retrato {
+    grid-area: retrato;
+    display: flex;
+    justify-content: center;
+  }
+
+  .area-metodo {
+    grid-area: retrato;
+    align-self: start;
+    justify-self: end;
+    margin-top: 2.5rem;
+  }
+
+  .stack-inicio {
+    padding-top: var(--espacio-16);
+  }
+
+  /* En una columna: la foto arriba, como en el artboard móvil; el texto y después la tarjeta del método. */
   @media (max-width: 1000px) {
     .primera-vista {
       grid-template-columns: minmax(0, 1fr);
-      padding-top: var(--espacio-12);
+      grid-template-areas:
+        "retrato"
+        "texto"
+        "metodo";
+      gap: var(--espacio-8);
+      padding-top: var(--espacio-6);
+    }
+
+    .area-metodo {
+      grid-area: metodo;
+      justify-self: stretch;
+      margin-top: 0;
     }
   }
 </style>

@@ -4,23 +4,62 @@
       "ubicacion": "BI and data engineer, Lima, Peru",
       "titular": "Analytics that reconcile.",
       "parrafo": "I'm Jurgen Maldonado. For more than 6 years I've solved data problems for business teams in mining, banking, healthcare and education: Data Engineering, Data Quality, Data Modeling and BI & Visualization, with whatever tool each case calls for. I take the problem from the source system to the dashboard, and every stage leaves a proof you can check.",
-      "datos": [
+      "accionPrincipal": "See project 1",
+      "accionCv": "Download CV",
+      "altFoto": "Jurgen Maldonado",
+      "tituloHerramientas": "Tools, as each case calls for"
+    },
+    "metodo": {
+      "titulo": "My method, with any tool",
+      "pasos": [
         {
-          "valor": 6,
-          "cifra": "+ years",
-          "detalle": "in BI and data engineering"
+          "paso": "Requirement",
+          "regla": "Business questions and control figures agreed before building"
         },
         {
-          "cifra": "PL-300",
-          "detalle": "Microsoft Power BI Data Analyst"
+          "paso": "Ingestion",
+          "regla": "Repeatable: reprocessing never counts anything twice"
         },
         {
-          "cifra": "Since 2023",
-          "detalle": "teaching Power BI and SQL"
+          "paso": "Quality",
+          "regla": "Declared rules that stop a wrong figure"
+        },
+        {
+          "paso": "Model",
+          "regla": "Every KPI with a single definition"
+        },
+        {
+          "paso": "Report",
+          "regla": "Opens with the answer, reads without a manual"
         }
       ],
-      "accionPrincipal": "See project 1",
-      "accionSecundaria": "Get in touch"
+      "cierre": "In production, with its proof"
+    },
+    "trayectoria": {
+      "etiqueta": "Track record",
+      "cifras": [
+        {
+          "prefijo": "+",
+          "valor": 6,
+          "unidad": "years",
+          "detalle": "of experience in BI and data"
+        },
+        {
+          "prefijo": "+",
+          "valor": 50,
+          "detalle": "data pipelines built"
+        },
+        {
+          "prefijo": "+",
+          "valor": 100,
+          "detalle": "reports and dashboards delivered"
+        },
+        {
+          "valor": 4,
+          "unidad": "sectors",
+          "detalle": "mining, banking, healthcare and education"
+        }
+      ]
     },
     "stack": {
       "titulo": "Stack",
@@ -69,6 +108,16 @@
       "seccion": "About",
       "titulo": "Finance first, then data",
       "parrafo": "I studied Business Administration and Finance and started in a finance team, where a figure that doesn't reconcile is a figure nobody uses. Since then I've built the reports, the models and the pipelines behind them, and I teach Power BI at Cibertec.",
+      "datos": [
+        {
+          "cifra": "PL-300",
+          "detalle": "Microsoft Power BI Data Analyst"
+        },
+        {
+          "cifra": "Since 2023",
+          "detalle": "teaching Power BI and SQL"
+        }
+      ],
       "enlaces": {
         "sobreMi": "My story",
         "comoTrabajo": "How I work",
@@ -84,23 +133,62 @@
       "ubicacion": "Ingeniero de BI y datos, Lima, Perú",
       "titular": "Analítica que cuadra.",
       "parrafo": "Soy Jurgen Maldonado. Hace más de 6 años resuelvo problemas de datos para equipos de negocio en minería, banca, salud y educación: Data Engineering, Data Quality, Data Modeling y BI & Visualization, con la herramienta que pida cada caso. Llevo el problema del sistema de origen al dashboard, y cada etapa deja una prueba que se puede revisar.",
-      "datos": [
+      "accionPrincipal": "Ver el proyecto 1",
+      "accionCv": "Descargar CV",
+      "altFoto": "Jurgen Maldonado",
+      "tituloHerramientas": "Herramientas, según el caso"
+    },
+    "metodo": {
+      "titulo": "Mi método, con cualquier herramienta",
+      "pasos": [
         {
-          "valor": 6,
-          "cifra": "+ años",
-          "detalle": "en BI y Data Engineering"
+          "paso": "Requerimiento",
+          "regla": "Preguntas de negocio y cifras de control acordadas antes de construir"
         },
         {
-          "cifra": "PL-300",
-          "detalle": "Microsoft Power BI Data Analyst"
+          "paso": "Ingesta",
+          "regla": "Repetible: reprocesar no cuenta nada dos veces"
         },
         {
-          "cifra": "Desde 2023",
-          "detalle": "enseñando Power BI y SQL"
+          "paso": "Calidad",
+          "regla": "Reglas declaradas que frenan una cifra equivocada"
+        },
+        {
+          "paso": "Modelo",
+          "regla": "Cada KPI con una sola definición"
+        },
+        {
+          "paso": "Reporte",
+          "regla": "Abre con la respuesta, se lee sin manual"
         }
       ],
-      "accionPrincipal": "Ver el proyecto 1",
-      "accionSecundaria": "Escríbeme"
+      "cierre": "En producción, con su prueba"
+    },
+    "trayectoria": {
+      "etiqueta": "Trayectoria",
+      "cifras": [
+        {
+          "prefijo": "+",
+          "valor": 6,
+          "unidad": "años",
+          "detalle": "de experiencia en BI y datos"
+        },
+        {
+          "prefijo": "+",
+          "valor": 50,
+          "detalle": "pipelines de datos construidos"
+        },
+        {
+          "prefijo": "+",
+          "valor": 100,
+          "detalle": "reportes y dashboards entregados"
+        },
+        {
+          "valor": 4,
+          "unidad": "sectores",
+          "detalle": "minería, banca, salud y educación"
+        }
+      ]
     },
     "stack": {
       "titulo": "Stack",
@@ -149,6 +237,16 @@
       "seccion": "Sobre mí",
       "titulo": "Primero las finanzas, después los datos",
       "parrafo": "Estudié Administración y Finanzas y empecé en un equipo de Finanzas, donde una cifra que no cuadra no la usa nadie. Desde entonces construyo los reportes, los modelos y los pipelines que los alimentan, y enseño Power BI en Cibertec.",
+      "datos": [
+        {
+          "cifra": "PL-300",
+          "detalle": "Microsoft Power BI Data Analyst"
+        },
+        {
+          "cifra": "Desde 2023",
+          "detalle": "enseñando Power BI y SQL"
+        }
+      ],
       "enlaces": {
         "sobreMi": "Mi historia",
         "comoTrabajo": "Cómo trabajo",

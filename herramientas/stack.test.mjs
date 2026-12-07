@@ -29,6 +29,8 @@ const FONDOS_DEL_LOGO = ["fondo", "superficie"];
 const MINIMO_LOGO = 3;
 const TOTAL_HERRAMIENTAS = 38;
 const TOTAL_PRACTICAS = 9;
+// Las fichas de herramientas del hero, en el canvas firmado de S6.
+const TOTAL_DESTACADAS = 7;
 
 /**
  * Lista los archivos de un logo: uno para los dos modos, o uno por modo.
@@ -45,6 +47,15 @@ function archivosDelLogo(logo) {
 test("el stack tiene las herramientas y prácticas del canvas firmado", () => {
   assert.equal(HERRAMIENTAS.length, TOTAL_HERRAMIENTAS);
   assert.equal(STACK.practicas.length, TOTAL_PRACTICAS);
+});
+
+test("las destacadas del hero son 7 herramientas distintas del stack, cada una con logo", () => {
+  const logosDelStack = HERRAMIENTAS.map((herramienta) => herramienta.logo).filter(Boolean);
+  assert.equal(STACK.destacadas.length, TOTAL_DESTACADAS);
+  assert.equal(new Set(STACK.destacadas).size, TOTAL_DESTACADAS);
+  for (const logo of STACK.destacadas) {
+    assert.ok(logosDelStack.includes(logo), `${logo} no es el logo de una herramienta del stack`);
+  }
 });
 
 test("cada grupo del stack tiene su nombre en los dos idiomas", () => {

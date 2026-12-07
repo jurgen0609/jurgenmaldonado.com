@@ -1,6 +1,6 @@
 // Propósito : prueba el CV público y el método de How I work (ADR 0011): que los dos idiomas vayan parejos, que las
 //             fechas vayan en orden, que no se publique una certificación en curso ni un contacto privado, que los
-//             años del resumen del inicio no superen los del CV, y cómo se escribe un periodo en cada idioma.
+//             años de la trayectoria del inicio no superen los del CV, y cómo se escribe un periodo en cada idioma.
 // Entradas  : src/content/cv.json, src/content/metodo.json y src/content/inicio.json del repo; copias alteradas de
 //             ellos para ver fallar cada regla.
 // Salidas   : el resultado de node --test; falla si el CV o el método rompen una regla, o si una regla no detecta la
@@ -63,13 +63,13 @@ test("los patrones del contenido privado detectan lo que buscan", () => {
   assert.deepEqual(hallazgosPrivados("alguien@gmail.com"), ["correoPersonal"]);
 });
 
-test("los años del resumen del inicio no superan los que da el CV", () => {
+test("los años de la franja de trayectoria del inicio no superan los que da el CV", () => {
   const anios = aniosDeExperiencia(CV.comun.experiencia, CV.comun.actualizado);
   for (const idioma of ["en", "es"]) {
-    const [aniosDelResumen] = INICIO[idioma].resumen.datos;
+    const [aniosDeTrayectoria] = INICIO[idioma].trayectoria.cifras;
     assert.ok(
-      aniosDelResumen.valor <= anios,
-      `${idioma}: el resumen dice ${aniosDelResumen.valor} y el CV da ${anios}`,
+      aniosDeTrayectoria.valor <= anios,
+      `${idioma}: la trayectoria dice ${aniosDeTrayectoria.valor} y el CV da ${anios}`,
     );
   }
 });

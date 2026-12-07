@@ -17,6 +17,7 @@ import { ENLACES } from "../src/i18n/textos.mjs";
 const SITIO = "https://ejemplo.test/";
 const SITIO_EN = "https://ejemplo.test/en/";
 const ID_PERSONA = "https://ejemplo.test/#persona";
+const IMAGEN = "https://ejemplo.test/_astro/jurgen.png";
 
 test("la referencia a la persona tiene el mismo @id desde el inicio de cualquier idioma", () => {
   assert.deepEqual(referenciaPersona(SITIO), {
@@ -30,7 +31,7 @@ test("la referencia a la persona tiene el mismo @id desde el inicio de cualquier
 });
 
 test("el inicio publica el sitio, editado por la persona, y la persona completa en su idioma", () => {
-  const datos = JSON.parse(datosEstructuradosDelInicio({ idioma: "es", sitio: SITIO }));
+  const datos = JSON.parse(datosEstructuradosDelInicio({ idioma: "es", sitio: SITIO, imagen: IMAGEN }));
   const [sitio, persona] = datos["@graph"];
   assert.equal(sitio["@type"], "WebSite");
   assert.equal(sitio["@id"], "https://ejemplo.test/#sitio");
@@ -39,20 +40,22 @@ test("el inicio publica el sitio, editado por la persona, y la persona completa 
   assert.deepEqual(sitio.publisher, { "@id": ID_PERSONA });
   assert.equal(persona["@id"], ID_PERSONA);
   assert.equal(persona.jobTitle, "Ingeniero de BI y datos");
+  assert.equal(persona.image, IMAGEN);
   assert.equal(persona.address.addressLocality, "Lima");
   assert.deepEqual(persona.sameAs, [ENLACES.perfilLinkedin, ENLACES.perfilGithub]);
 });
 
 test("Sobre mí es una ProfilePage con la persona completa como entidad principal", () => {
   const url = "https://ejemplo.test/about/";
-  const datos = JSON.parse(datosEstructuradosDeSobreMi({ idioma: "en", url, sitio: SITIO }));
+  const datos = JSON.parse(datosEstructuradosDeSobreMi({ idioma: "en", url, sitio: SITIO, imagen: IMAGEN }));
   assert.equal(datos["@type"], "ProfilePage");
   assert.equal(datos.url, url);
   assert.equal(datos.inLanguage, "en");
   assert.equal(datos.mainEntity["@id"], ID_PERSONA);
   assert.equal(datos.mainEntity.jobTitle, "BI and data engineer");
+  assert.equal(datos.mainEntity.image, IMAGEN);
 });
 
 test("un idioma que no existe corta los datos de la persona", () => {
-  assert.throws(() => datosEstructuradosDelInicio({ idioma: "pt", sitio: SITIO }), /Idioma inválido/);
+  assert.throws(() => datosEstructuradosDelInicio({ idioma: "pt", sitio: SITIO, imagen: IMAGEN }), /Idioma inválido/);
 });

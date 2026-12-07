@@ -1,5 +1,5 @@
 ---
-// Propósito : muestra el stack de la primera vista: 38 herramientas en 4 grupos y 9 prácticas, con logo o sigla,
+// Propósito : muestra el stack en su sección bajo el hero: 38 herramientas en 4 grupos y 9 prácticas, con logo o sigla,
 //             la marca de las que usa P1 y, con JavaScript, pestañas por grupo y una luz que sigue al puntero.
 // Entradas  : la prop idioma; los datos que arma src/i18n/stack.mjs con los logos de src/assets/logos; la
 //             sección stack de la colección inicio; el script src/scripts/stack.mjs.
@@ -21,10 +21,10 @@ const { grupos, practicas, pestanas, totalHerramientas } = armarStack(
 const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.length} ${stack.practicas}`;
 ---
 
-<div class="panel entra" style="--orden: 2" id={ANCLAS.stack} data-stack>
+<div class="panel sube" id={ANCLAS.stack} data-stack data-revelar>
   <div class="luz" aria-hidden="true"></div>
   <div class="encabezado">
-    <h2>{stack.titulo}</h2>
+    <h2 id="titulo-stack">{stack.titulo}</h2>
     <p>
       {resumenStack}{" "}
       <span class="marca-p1" title={stack.tituloP1}>

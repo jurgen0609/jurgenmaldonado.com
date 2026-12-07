@@ -1,7 +1,7 @@
 // Propósito : fija en un solo lugar los datos de la persona que firma el sitio y arma sus datos estructurados
 //             (schema.org Person), que el inicio, Sobre mí, los artículos y las páginas de capacidad citan con el
 //             mismo @id (ADR 0014).
-// Entradas  : los perfiles públicos de src/i18n/textos.mjs; la URL del sitio que pasa cada página.
+// Entradas  : los perfiles públicos de src/i18n/textos.mjs; la URL del sitio y la de la foto que pasa cada página.
 // Salidas   : NOMBRE_PERSONA, referenciaPersona, datosEstructuradosDelInicio y datosEstructuradosDeSobreMi.
 
 import { ENLACES, IDIOMAS } from "./textos.mjs";
@@ -32,19 +32,21 @@ export function referenciaPersona(sitio) {
 }
 
 /**
- * Arma la persona completa: la referencia más su cargo en el idioma, su ciudad y sus perfiles públicos.
+ * Arma la persona completa: la referencia más su cargo en el idioma, su foto, su ciudad y sus perfiles públicos.
  * @param {string} idioma - en o es.
  * @param {string} sitio - la URL absoluta del inicio del idioma.
+ * @param {string} imagen - la URL absoluta de la foto, servida por el sitio.
  * @returns {object} el Person de schema.org.
  * @throws {Error} si el idioma no está en IDIOMAS.
  */
-function personaCompleta(idioma, sitio) {
+function personaCompleta(idioma, sitio, imagen) {
   if (!IDIOMAS.includes(idioma)) {
     throw new Error(`Idioma inválido en personaCompleta: ${idioma}`);
   }
   return {
     ...referenciaPersona(sitio),
     jobTitle: CARGOS[/** @type {"en" | "es"} */ (idioma)],
+    image: imagen,
     address: DIRECCION,
     sameAs: [ENLACES.perfilLinkedin, ENLACES.perfilGithub],
   };
@@ -52,12 +54,13 @@ function personaCompleta(idioma, sitio) {
 
 /**
  * Arma los datos estructurados del inicio: el sitio (WebSite), publicado por la persona, y la persona completa.
- * @param {{ idioma: string, sitio: string }} pagina - el idioma y la URL absoluta del inicio de ese idioma.
+ * @param {{ idioma: string, sitio: string, imagen: string }} pagina - el idioma, la URL absoluta del inicio de ese
+ *   idioma y la de la foto.
  * @returns {string} el JSON-LD.
  * @throws {Error} si el idioma no está en IDIOMAS.
  */
-export function datosEstructuradosDelInicio({ idioma, sitio }) {
-  const persona = personaCompleta(idioma, sitio);
+export function datosEstructuradosDelInicio({ idioma, sitio, imagen }) {
+  const persona = personaCompleta(idioma, sitio, imagen);
   return aJsonLd({
     "@context": "https://schema.org",
     "@graph": [
@@ -76,17 +79,17 @@ export function datosEstructuradosDelInicio({ idioma, sitio }) {
 
 /**
  * Arma los datos estructurados de Sobre mí: una ProfilePage cuya entidad principal es la persona completa.
- * @param {{ idioma: string, url: string, sitio: string }} pagina - el idioma, la URL absoluta de la página y la del
- *   inicio de ese idioma.
+ * @param {{ idioma: string, url: string, sitio: string, imagen: string }} pagina - el idioma, la URL absoluta de la
+ *   página, la del inicio de ese idioma y la de la foto.
  * @returns {string} el JSON-LD.
  * @throws {Error} si el idioma no está en IDIOMAS.
  */
-export function datosEstructuradosDeSobreMi({ idioma, url, sitio }) {
+export function datosEstructuradosDeSobreMi({ idioma, url, sitio, imagen }) {
   return aJsonLd({
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     url,
     inLanguage: idioma,
-    mainEntity: personaCompleta(idioma, sitio),
+    mainEntity: personaCompleta(idioma, sitio, imagen),
   });
 }

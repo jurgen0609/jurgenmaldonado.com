@@ -1,7 +1,7 @@
 // Propósito : arma los datos del panel del stack en un idioma: grupos con sus herramientas y logos, prácticas y
-//             pestañas con su total.
+//             pestañas con su total, y las herramientas destacadas que el hero muestra como fichas.
 // Entradas  : src/datos/stack.json; los textos del stack de la colección inicio; los logos que publica Vite.
-// Salidas   : la función armarStack.
+// Salidas   : las funciones armarStack y armarDestacadas.
 
 import STACK from "../datos/stack.json" with { type: "json" };
 
@@ -11,6 +11,7 @@ import STACK from "../datos/stack.json" with { type: "json" };
  * @typedef {{ id: string, nombre: string, herramientas: Herramienta[] }} Grupo
  * @typedef {{ nombre: string, detalle: string, p1: boolean }} Practica
  * @typedef {{ id: string, nombre: string, total: number }} Pestana
+ * @typedef {{ nombre: string, imagenes: Imagen[] }} Destacada
  */
 
 /**
@@ -48,6 +49,16 @@ function imagenesDelLogo(logos, logo) {
 }
 
 /**
+ * Devuelve el nombre de una herramienta en un idioma: el de stack.json, o su versión en español si la tiene.
+ * @param {{ nombre: string, nombreEs?: string }} herramienta - la herramienta de stack.json.
+ * @param {"en" | "es"} idioma - el idioma de la página.
+ * @returns {string} el nombre.
+ */
+function nombreEnIdioma(herramienta, idioma) {
+  return (idioma === "es" && herramienta.nombreEs) || herramienta.nombre;
+}
+
+/**
  * Arma los datos del panel del stack en un idioma.
  * @param {"en" | "es"} idioma - el idioma de la página.
  * @param {{ grupos: Record<string, string>, todo: string, tituloPracticas: string }} textos - los textos del stack.
@@ -60,7 +71,7 @@ export function armarStack(idioma, textos, logos) {
     id: grupo.id,
     nombre: textos.grupos[grupo.id],
     herramientas: grupo.herramientas.map((herramienta) => ({
-      nombre: (idioma === "es" && herramienta.nombreEs) || herramienta.nombre,
+      nombre: nombreEnIdioma(herramienta, idioma),
       detalle: herramienta.detalle[idioma],
       imagenes: herramienta.logo ? imagenesDelLogo(logos, herramienta.logo) : [],
       sigla: herramienta.sigla,
@@ -80,4 +91,22 @@ export function armarStack(idioma, textos, logos) {
     { id: "practicas", nombre: textos.tituloPracticas, total: practicas.length },
   ];
   return { grupos, practicas, pestanas, totalHerramientas };
+}
+
+/**
+ * Arma las herramientas destacadas del hero, en el orden de stack.json, con su nombre y su logo.
+ * @param {"en" | "es"} idioma - el idioma de la página.
+ * @param {Record<string, unknown>} logos - los logos publicados, por ruta.
+ * @returns {Destacada[]} una ficha por herramienta destacada.
+ * @throws {Error} si una destacada no es el logo de una herramienta del stack.
+ */
+export function armarDestacadas(idioma, logos) {
+  const herramientas = STACK.grupos.flatMap((grupo) => grupo.herramientas);
+  return STACK.destacadas.map((logo) => {
+    const herramienta = herramientas.find((candidata) => candidata.logo === logo);
+    if (!herramienta) {
+      throw new Error(`Destacada inválida en stack.json: ${logo} no es el logo de una herramienta`);
+    }
+    return { nombre: nombreEnIdioma(herramienta, idioma), imagenes: imagenesDelLogo(logos, logo) };
+  });
 }

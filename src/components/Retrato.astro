@@ -1,0 +1,118 @@
+---
+// Propósito : muestra la foto del hero sobre un círculo con degradado, un anillo punteado y una retícula de puntos,
+//             todo en CSS. La foto es el LCP del inicio: se pide sin carga diferida y con prioridad alta.
+// Entradas  : la prop idioma; el texto alternativo de la sección resumen de la colección inicio; la foto de
+//             src/i18n/foto.mjs; los tokens --color-halo-inicio y --color-halo-fin.
+// Salidas   : el bloque del retrato, en AVIF y WebP con PNG de respaldo, con los anchos que pide cada pantalla.
+
+import { Picture } from "astro:assets";
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+import { FOTO_PERSONA } from "../i18n/foto.mjs";
+
+// El recorte mide 445 px de ancho: un ancho mayor no suma nitidez.
+const ANCHOS_FOTO = [240, 360, 445];
+// En pantallas angostas la foto ocupa 15rem; en el hero de dos columnas, 23.75rem (380 px del canvas firmado).
+const TAMANOS_FOTO = "(max-width: 1000px) 15rem, 23.75rem";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { resumen } = await contenidoDe(idioma);
+---
+
+<div class="retrato">
+  <div class="puntos" aria-hidden="true"></div>
+  <div class="anillo" aria-hidden="true"></div>
+  <div class="halo" aria-hidden="true"></div>
+  <Picture
+    src={FOTO_PERSONA}
+    alt={resumen.altFoto}
+    widths={ANCHOS_FOTO}
+    sizes={TAMANOS_FOTO}
+    formats={["avif", "webp"]}
+    fallbackFormat="png"
+    loading="eager"
+    fetchpriority="high"
+  />
+</div>
+
+<style>
+  /* Medidas en % de la caja de 560 x 500 px del canvas firmado, para que la composición escale con la columna. */
+  .retrato {
+    position: relative;
+    width: min(100%, 35rem);
+    aspect-ratio: 560 / 500;
+  }
+
+  .puntos,
+  .anillo,
+  .halo,
+  .retrato :global(img) {
+    position: absolute;
+  }
+
+  .puntos {
+    left: 44.6%;
+    top: 0;
+    width: 21.4%;
+    height: 14.4%;
+    background-image: radial-gradient(var(--color-linea-marco) 1.6px, transparent 1.6px);
+    background-size: 18px 18px;
+  }
+
+  .anillo {
+    left: 0;
+    top: 14%;
+    width: 69.6%;
+    aspect-ratio: 1;
+    border: 1px dashed var(--color-linea-marco);
+    border-radius: 50%;
+  }
+
+  .halo {
+    left: 5.4%;
+    top: 20%;
+    width: 58.9%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(160deg, var(--color-halo-inicio) 0%, var(--color-halo-fin) 100%);
+  }
+
+  .retrato :global(img) {
+    left: 0;
+    bottom: 0;
+    display: block;
+    width: 67.9%;
+    height: auto;
+  }
+
+  /* En una columna la composición se centra, como en el artboard móvil (caja de 260 x 256 px). */
+  @media (max-width: 1000px) {
+    .retrato {
+      width: min(100%, 16.25rem);
+      aspect-ratio: 260 / 256;
+      margin-inline: auto;
+    }
+
+    .puntos {
+      display: none;
+    }
+
+    .anillo {
+      left: 3.8%;
+      top: 2.3%;
+      width: 92.3%;
+    }
+
+    .halo {
+      left: 11.5%;
+      top: 10.2%;
+      width: 76.9%;
+    }
+
+    .retrato :global(img) {
+      left: 3.8%;
+      width: 92.3%;
+    }
+  }
+</style>
