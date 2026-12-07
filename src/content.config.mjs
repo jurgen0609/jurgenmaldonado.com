@@ -95,7 +95,7 @@ const inicio = defineCollection({
       seccion: texto,
       titulo: texto,
       leerCaso: texto,
-      tableroVivo: texto,
+      verReporte: texto,
       codigo: texto,
       capacidades: texto,
     }),

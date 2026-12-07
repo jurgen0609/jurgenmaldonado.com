@@ -1,6 +1,7 @@
 // Propósito : prueba el sitio ya construido: que cada inicio traiga en el HTML, sin JavaScript, las 38 herramientas,
 //             las 9 prácticas y las cifras finales de P1, una tarjeta por capacidad con evidencia, sin medidores
-//             ni estrellas, con enlaces a anclas que existen en el caso, y sin la arquitectura; que cada caso traiga
+//             ni estrellas, con enlaces a anclas que existen en el caso, la portada de P1 como enlace a la demo
+//             del caso, sin iframe ni enlace a Power BI, y sin la arquitectura; que cada caso traiga
 //             sus cifras, sus barras, la arquitectura una vez, un bloque por capacidad, la demo como enlace, sin
 //             iframe, y el enlace a How I work desde DataOps; que Sobre mí y el CV traigan los empleos de cv.json en
 //             orden, y How I work sus 5 pasos con sus pruebas y los toolkits sin enlaces; que ninguna página enlace
@@ -40,6 +41,7 @@ import { formatearCifra } from "../src/i18n/formato.mjs";
 import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
   ANCLAS,
+  ANCLAS_CASO,
   ENLACES,
   LOCALES_OG,
   MEDIDAS_OG,
@@ -270,6 +272,18 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
       const caso = leerPagina(path.join(...ruta.split("/").filter(Boolean), "index.html"));
       assert.ok(caso.includes(`id="${ancla}"`), `falta el ancla ${ancla} en ${ruta}`);
     }
+  });
+
+  test(`${archivo} lleva de la portada de P1 a la demo del caso, sin iframe ni enlace a Power BI`, () => {
+    const html = leerPagina(archivo);
+    assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
+    assert.ok(!html.includes("app.powerbi.com"), `el inicio ${archivo} apunta a Power BI sin pasar por la demo`);
+    const destino = `href="${rutasDeProyecto(PROYECTO_P1)[idioma]}#${ANCLAS_CASO.reporte}"`;
+    const inicioEnlace = html.indexOf(destino);
+    assert.ok(inicioEnlace >= 0, `falta el enlace a la demo en ${archivo}`);
+    const enlace = html.slice(inicioEnlace, html.indexOf("</a>", inicioEnlace));
+    assert.ok(enlace.includes(INICIO[idioma].proyectos.verReporte), "el enlace a la demo no dice que es en vivo");
+    assert.ok(enlace.includes("<img"), "el enlace a la demo no lleva la portada");
   });
 
   test(`${archivo} no repite el caso: sin la arquitectura ni las etapas`, () => {

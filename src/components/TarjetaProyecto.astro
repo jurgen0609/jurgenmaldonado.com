@@ -1,8 +1,9 @@
 ---
 // Propósito : presenta un proyecto en el inicio, en una tarjeta con su portada a la izquierda: su clave, su nombre
-//             y su pregunta de negocio, las cuatro cifras de su caso, los enlaces al caso, al reporte y al código, las
-//             capacidades que prueba y la atribución de los datos. La clave y el nombre viajan al caso con la
-//             transición.
+//             y su pregunta de negocio, las cuatro cifras de su caso, los enlaces al caso y al código, las
+//             capacidades que prueba y la atribución de los datos. Si el proyecto tiene reporte en vivo, la portada
+//             lleva a la demo del caso, que lo carga al clic (ADR 0008): el inicio no pide nada a Microsoft. La clave
+//             y el nombre viajan al caso con la transición.
 // Entradas  : las props idioma, id (el proyecto en la colección proyectos) y textos (las etiquetas de la sección de
 //             proyectos del inicio); la taxonomía de capacidades; las cifras de src/datos/p1.json.
 // Salidas   : la tarjeta del proyecto, un article con su encabezado h3.
@@ -14,7 +15,7 @@ import Cifra from "./Cifra.astro";
 import { agruparPorCapacidad } from "../i18n/capacidades.mjs";
 import { cifraP1, sufijoDeUnidad } from "../i18n/cifras.mjs";
 import { capacidadesDelSitio, proyectoDe } from "../i18n/contenido.mjs";
-import { rutasDeProyecto } from "../i18n/textos.mjs";
+import { ANCLAS_CASO, rutasDeProyecto } from "../i18n/textos.mjs";
 
 // Anchos que se publican de la portada y el ancho que ocupa en cada pantalla, para que el navegador elija.
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
@@ -24,7 +25,7 @@ const TAMANOS_CAPTURA = "(max-width: 1000px) calc(100vw - 3rem), 40rem";
  * @type {{
  *   idioma: "en" | "es",
  *   id: string,
- *   textos: { leerCaso: string, tableroVivo: string, codigo: string, capacidades: string },
+ *   textos: { leerCaso: string, verReporte: string, codigo: string, capacidades: string },
  * }}
  */
 const { idioma, id, textos } = Astro.props;
@@ -39,9 +40,11 @@ const cifras = comun.cifras.map((cifra, posicion) => ({
 }));
 const enlaces = [
   { texto: textos.leerCaso, url: rutaCaso },
-  ...(comun.reporte ? [{ texto: textos.tableroVivo, url: comun.reporte }] : []),
   { texto: textos.codigo, url: comun.repo },
 ];
+const rutaDemo = comun.reporte ? `${rutaCaso}#${ANCLAS_CASO.reporte}` : undefined;
+// Con demo, la portada es el enlace; sin ella, solo la imagen.
+const Envoltura = rutaDemo ? "a" : "div";
 const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...proyecto }], idioma).map(
   (capacidad) => ({ nombre: capacidad.nombre, url: `${rutaCaso}#${capacidad.id}` }),
 );
@@ -85,14 +88,24 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
   </div>
   <figure class="captura sube">
     <div class="marco">
-      <Picture
-        src={comun.portada}
-        alt={caso.demo.altCaptura}
-        widths={ANCHOS_CAPTURA}
-        sizes={TAMANOS_CAPTURA}
-        formats={["webp"]}
-        fallbackFormat="png"
-      />
+      <Envoltura class="enlace-demo" href={rutaDemo}>
+        <Picture
+          src={comun.portada}
+          alt={caso.demo.altCaptura}
+          widths={ANCHOS_CAPTURA}
+          sizes={TAMANOS_CAPTURA}
+          formats={["webp"]}
+          fallbackFormat="png"
+        />
+        {rutaDemo && (
+          <span class="boton boton-demo">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 4.5v15l13-7.5z"></path>
+            </svg>
+            {textos.verReporte}
+          </span>
+        )}
+      </Envoltura>
     </div>
     <figcaption>
       <Atribucion idioma={idioma} id={id} />
@@ -220,6 +233,7 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
   }
 
   .marco {
+    position: relative;
     overflow: hidden;
     border: 1px solid var(--color-linea);
     border-radius: var(--radio-control);
@@ -235,6 +249,26 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
 
   .captura:hover :global(img) {
     transform: scale(1.015);
+  }
+
+  .enlace-demo {
+    display: block;
+  }
+
+  /* El botón flota al centro de la portada, como el de la demo del caso al que lleva. */
+  .boton-demo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    gap: var(--espacio-2);
+    border-radius: 999px;
+    translate: -50% -50%;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  }
+
+  .enlace-demo:focus-visible .boton-demo {
+    outline: 2px solid var(--color-sobre-boton);
+    outline-offset: -4px;
   }
 
   figcaption {

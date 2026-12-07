@@ -47,3 +47,7 @@ dentro de la página no se lee.
 - La política de seguridad de contenido de S3 (ADR 0005) tiene que permitir el reporte en
   `frame-src` (`https://app.powerbi.com`).
 - La captura no se regenera sola: si el reporte de P1 cambia, se copia de nuevo desde el commit fijado de P1.
+- El inicio no embebe el reporte (S6, ADR 0017): la portada de la tarjeta del proyecto es un enlace con el botón
+  «Ver reporte en vivo» que lleva a esta sección del caso (`#reporte`), y el reporte carga recién con el clic en
+  la demo. `herramientas/prueba-dist.mjs` comprueba que el inicio trae ese enlace, sin `iframe` y sin enlaces a
+  Power BI.

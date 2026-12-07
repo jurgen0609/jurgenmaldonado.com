@@ -96,7 +96,7 @@
       "seccion": "Projects",
       "titulo": "From the source system to the dashboard",
       "leerCaso": "Read the case",
-      "tableroVivo": "Live dashboard",
+      "verReporte": "View the live report",
       "codigo": "Code on GitHub",
       "capacidades": "What it proves:"
     },
@@ -251,7 +251,7 @@
       "seccion": "Proyectos",
       "titulo": "Del sistema de origen al dashboard",
       "leerCaso": "Leer el caso",
-      "tableroVivo": "Dashboard en vivo",
+      "verReporte": "Ver reporte en vivo",
       "codigo": "Código en GitHub",
       "capacidades": "Lo que prueba:"
     },

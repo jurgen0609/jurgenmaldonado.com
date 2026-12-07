@@ -2,7 +2,7 @@
 //             y los enlaces externos.
 // Entradas  : ninguna.
 // Salidas   : las constantes IDIOMAS, IDIOMA_PREDETERMINADO, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
-//             ENLACES, ANCLAS y TEXTOS, y las funciones rutasDeProyecto, rutasDeCapacidad y textosDe.
+//             ENLACES, ANCLAS, ANCLAS_CASO y TEXTOS, y las funciones rutasDeProyecto, rutasDeCapacidad y textosDe.
 
 export const IDIOMAS = ["es", "en"];
 // El idioma de la raíz, sin prefijo, y el de x-default; el inglés vive en /en/ (ADR 0016).
@@ -72,6 +72,10 @@ export const ANCLAS = {
   articulos: "articulos",
   contacto: "contacto",
 };
+
+// Anclas estables de las secciones del caso: el inicio y los artículos enlazan a ellas. Dentro de capacidades, cada
+// bloque lleva el id de su capacidad (#data-quality), que es el ancla de la tarjeta del inicio.
+export const ANCLAS_CASO = { reporte: "reporte", capacidades: "capacidades" };
 
 export const TEXTOS = {
   en: {

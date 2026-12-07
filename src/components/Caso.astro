@@ -19,15 +19,12 @@ import BarrasCaso from "./graficos/BarrasCaso.astro";
 import capturaFlujo from "../assets/p1/flujo-claro.png";
 import { cifraP1, rellenar, sufijoDeUnidad } from "../i18n/cifras.mjs";
 import { proyectoDe } from "../i18n/contenido.mjs";
-import { ANCLAS, RUTAS_INICIO } from "../i18n/textos.mjs";
+import { ANCLAS, ANCLAS_CASO, RUTAS_INICIO } from "../i18n/textos.mjs";
 import "../styles/movimiento.css";
 
 // Anchos que se publican de una captura del reporte y el ancho que ocupa en cada pantalla.
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
 const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
-// Anclas estables de las secciones del caso: los artículos de S2c enlazan a ellas. Dentro de capacidades, cada
-// bloque lleva el id de su capacidad (#data-quality), que es el ancla de la tarjeta del inicio.
-const SECCIONES = { reporte: "reporte", capacidades: "capacidades" };
 
 /** @type {{ idioma: "en" | "es", id: string }} */
 const { idioma, id } = Astro.props;
@@ -78,7 +75,7 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     </dl>
     <p class="acciones entra" style="--orden: 5">
       {comun.reporte && (
-        <a class="boton" href={`#${SECCIONES.reporte}`}>
+        <a class="boton" href={`#${ANCLAS_CASO.reporte}`}>
           {caso.acciones.reporte}
         </a>
       )}
@@ -151,7 +148,7 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
 
   {comun.reporte && (
     <div class="bloque">
-      <Demo idioma={idioma} ancla={SECCIONES.reporte} id={id} />
+      <Demo idioma={idioma} ancla={ANCLAS_CASO.reporte} id={id} />
     </div>
   )}
 
@@ -160,7 +157,7 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
   </div>
 
   <div class="bloque">
-    <CapacidadesCaso idioma={idioma} id={id} ancla={SECCIONES.capacidades} />
+    <CapacidadesCaso idioma={idioma} id={id} ancla={ANCLAS_CASO.capacidades} />
   </div>
 
   <div class="bloque">
