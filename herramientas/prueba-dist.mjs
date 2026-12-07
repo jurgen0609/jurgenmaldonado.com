@@ -576,11 +576,16 @@ const CAPACIDAD_DE_ARTICULO = new Map(
 );
 
 for (const [idioma, archivo] of Object.entries(PAGINAS)) {
-  test(`${archivo} pone los artículos entre los proyectos y About`, () => {
+  test(`${archivo} pone About entre el stack y las capacidades, y los artículos entre los proyectos y el contacto`, () => {
     const html = leerPagina(archivo);
-    const posiciones = ['id="proyectos"', 'id="articulos"', 'id="titulo-sobre-mi-inicio"'].map((id) =>
-      html.indexOf(id),
-    );
+    const posiciones = [
+      'id="titulo-stack"',
+      'id="titulo-sobre-mi-inicio"',
+      'id="capacidades"',
+      'id="proyectos"',
+      'id="articulos"',
+      'id="contacto"',
+    ].map((id) => html.indexOf(id));
     assert.ok(
       posiciones.every((posicion) => posicion >= 0),
       `falta una sección: ${posiciones.join(", ")}`,

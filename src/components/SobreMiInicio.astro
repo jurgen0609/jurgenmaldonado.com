@@ -3,7 +3,7 @@
 //             el CV (ADR 0011), y cuatro datos con su ícono (equipo, alcance, certificación y docencia). El detalle
 //             vive en esas páginas.
 // Entradas  : la prop idioma; la sección sobreMi de la colección inicio en ese idioma; las rutas de textos.mjs.
-// Salidas   : la sección About, entre los artículos y el contacto; cada dato cita su respaldo en el CV
+// Salidas   : la sección About, entre el stack y las capacidades; cada dato cita su respaldo en el CV
 //             (herramientas/cv.test.mjs lo comprueba).
 
 import Icono from "./Icono.astro";
@@ -52,9 +52,9 @@ const enlaces = [
 </section>
 
 <style>
+  /* El mismo ritmo que las capacidades, que la siguen: relleno arriba y abajo, sin margen. */
   .sobre-mi-inicio {
-    margin-top: var(--espacio-24);
-    padding-top: 4.5rem;
+    padding: 4.5rem 0;
     border-top: 1px solid var(--color-linea);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
