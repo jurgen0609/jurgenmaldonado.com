@@ -22,7 +22,7 @@ test("tokens.css versionado coincide con los tokens", () => {
 });
 
 test("un color con modo claro sale con light-dark, claro primero", () => {
-  assert.match(generarCss(TOKENS), /--color-fondo: light-dark\(#fafafa, #0a0a0b\);/);
+  assert.match(generarCss(TOKENS), /--color-fondo: light-dark\(#f6f8fb, #0b1220\);/);
 });
 
 test("el movimiento reducido lleva las duraciones de entrada a cero", () => {
@@ -42,7 +42,7 @@ test("la luminancia y la razón dan los valores de WCAG", () => {
   assert.equal(razonContraste("#000000", "#ffffff"), 21);
 });
 
-test("los 50 pares del sistema pasan su mínimo", () => {
+test("los 56 pares del sistema pasan su mínimo", () => {
   const medidas = medirPares(TOKENS);
   assert.equal(medidas.length, PARES.length * MODOS);
   assert.deepEqual(

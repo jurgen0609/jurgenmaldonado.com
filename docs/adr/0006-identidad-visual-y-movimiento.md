@@ -1,6 +1,6 @@
 # ADR 0006: identidad visual y movimiento
 
-- Estado: aceptada
+- Estado: aceptada; la paleta y el favicon, reemplazados por el [ADR 0017](0017-sistema-c.md)
 - Fecha: 2026-12-04
 - Tramo: checkpoint de marca, antes de S2
 
