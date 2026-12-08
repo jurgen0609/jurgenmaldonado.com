@@ -25,6 +25,8 @@
     "prueba:dist": "node --test herramientas/prueba-dist.mjs",
     "enlaces": "node herramientas/revisar-enlaces.mjs",
     "huella": "node herramientas/huella-dist.mjs",
+    "copiar-cv": "node herramientas/copiar-cv.mjs",
+    "copiar-cv:comprobar": "node herramientas/copiar-cv.mjs --comprobar",
     "cv-pdf": "astro build && node herramientas/cv-pdf.mjs",
     "cv-pdf:comprobar": "node herramientas/cv-pdf.mjs --comprobar",
     "cabeceras": "node herramientas/cabeceras.mjs",

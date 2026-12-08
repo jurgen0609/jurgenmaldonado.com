@@ -388,5 +388,13 @@ const actualizado = `${etiquetas.actualizado}: ${formatearMes(comun.actualizado,
     .logros {
       max-width: none;
     }
+
+    /* El justificado va solo en el papel: en pantalla, con columnas angostas, abre huecos entre palabras. */
+    section > p,
+    .habilidades li,
+    .logros li,
+    section[aria-labelledby="cv-docencia"] .detalle {
+      text-align: justify;
+    }
   }
 </style>

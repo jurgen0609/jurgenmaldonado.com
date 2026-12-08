@@ -40,21 +40,38 @@
         "emisor": "Microsoft"
       },
       { "id": "az-900", "nombre": "Microsoft Certified: Azure Fundamentals (AZ-900)", "emisor": "Microsoft" },
-      { "id": "ibm-data-science", "nombre": "Data Science Fundamentals with Python and SQL", "emisor": "IBM, Coursera" }
+      {
+        "id": "ibm-data-science",
+        "nombre": "Data Science Fundamentals with Python and SQL",
+        "emisor": "IBM, Coursera"
+      },
+      {
+        "id": "imperial-algebra",
+        "nombre": "Mathematics for Machine Learning: Linear Algebra",
+        "emisor": "Imperial College, Coursera"
+      },
+      { "id": "sap-bi", "nombre": "Business Intelligence & Predictability", "emisor": "SAP, UPC" },
+      { "id": "tableau-platzi", "nombre": "Tableau", "emisor": "Platzi" },
+      {
+        "id": "vba-colorado",
+        "nombre": "VBA for Creative Problem Solving",
+        "emisor": "University of Colorado Boulder"
+      },
+      { "id": "excel-austral", "nombre": "Excel Avanzado", "emisor": "Universidad Austral, Coursera" }
     ]
   },
   "en": {
     "titulo": "Senior BI and Data Consultant",
     "ubicacion": "Lima, Peru",
-    "resumen": "Senior BI and data consultant with more than 7 years of experience in mining, international banking, healthcare and education, where I have built more than 50 data pipelines and delivered more than 100 reports and dashboards. I work end to end: I gather the requirement with the business team, design the model and leave it running in production. Main stack: SQL Server, Power BI, Azure (ADF, Fabric) and Python, on tables with millions of rows. A background in finance lets me discuss a P&L or a budget control with the business in its own terms.",
+    "resumen": "Business Intelligence and data specialist with more than 7 years of experience in mining, international banking, healthcare and education, with more than 50 data pipelines built and more than 100 reports and dashboards delivered. I work end to end, from requirement to production, with SQL Server, Power BI, Azure (ADF, Fabric) and Python on tables with millions of rows. My finance background lets me discuss a P&L or a budget control in business terms.",
     "habilidades": [
       {
         "grupo": "Databases & SQL",
         "detalle": "SQL Server (window functions, recursive CTEs, stored procedures, indexing, partitioning, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular and multidimensional); SSIS; SSRS."
       },
       {
-        "grupo": "ETL & Pipelines",
-        "detalle": "Azure Data Factory, SSIS, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA."
+        "grupo": "ETL, Automation & AI",
+        "detalle": "Azure Data Factory, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA; generative AI (Claude Code, with my own plugins for Power BI and SQL)."
       },
       {
         "grupo": "Visualization & Reporting",
@@ -85,12 +102,13 @@
           "Rewrote the critical DAX measures of a consumer goods company's model and restructured it following modeling best practices: the refresh went from 30 minutes to 2, and the .pbix shrank to less than half.",
           "Extracted the data of a mining company's fleet management systems from their databases and integrated it into the Operations analytical model.",
           "Delivered the fixed-format financial reporting in Report Builder (Paginated Reports), which Power BI Desktop does not cover well: periodic closings for the Finance and Commercial vice presidencies.",
-          "Administered Power BI Service in production: workspaces, apps, dynamic RLS and deployment pipelines."
+          "Built in SQL Server the medical analytics warehouse of a corporate medical services company, with its dashboards for patient care, coverage and NPS."
         ]
       },
       {
         "rol": "Data Enabler",
         "logros": [
+          "Held the Data Steward role on assignment from the Data Governance Lead: managed each domain's CDEs with the Data Owners and the Data Custodian.",
           "Designed the data models of the RAW, Master and Business layers in BigQuery, under the holding's Data Governance guidelines, processing tens of GB periodically.",
           "Developed the student dropout model in Python (scikit-learn, Random Forest), crossing academic and operational variables; it went into production generating early alerts per student.",
           "Ensured the implementation of the holding's modeling and reporting framework in Power BI and Looker, which standardized development across the whole education vertical.",
@@ -109,7 +127,7 @@
       {
         "rol": "Senior BI Analyst",
         "logros": [
-          "Designed and implemented the Azure Data Warehouse that consolidated millions of records from several ERPs of the operations in Latin America, Europe and the US, including sources with SAP data, coordinating with the teams in Colombia, Uruguay and Europe.",
+          "Designed and implemented the Azure Data Warehouse that consolidated millions of records from several ERPs, including sources with SAP data, coordinating with the teams in Colombia, Uruguay and Europe.",
           "Automated the manual load with Power Automate and custom REST connectors, cutting it in half.",
           "Developed Python models to project crop yield and characterize field production."
         ]
@@ -177,15 +195,15 @@
   "es": {
     "titulo": "Consultor Senior de BI y Datos",
     "ubicacion": "Lima, Perú",
-    "resumen": "Consultor senior de BI y datos con más de 7 años de experiencia en minería, banca internacional, salud y educación, donde construí más de 50 pipelines de datos y entregué más de 100 reportes y dashboards. Trabajo end-to-end: levanto el requerimiento con el área usuaria, diseño el modelo y lo dejo corriendo en producción. Stack principal SQL Server, Power BI, Azure (ADF, Fabric) y Python, sobre tablas de millones de registros. Background en Finanzas, lo que me permite discutir un P&L o un control presupuestal con el negocio en sus términos.",
+    "resumen": "Especialista en Business Intelligence y datos con más de 7 años de experiencia en minería, banca internacional, salud y educación, con más de 50 pipelines construidos y más de 100 reportes y dashboards entregados. Trabajo end-to-end, del requerimiento a producción, con SQL Server, Power BI, Azure (ADF, Fabric) y Python sobre tablas de millones de registros. Mi base en Finanzas me permite discutir un P&L o un control presupuestal en los términos del negocio.",
     "habilidades": [
       {
         "grupo": "Bases de Datos & SQL",
         "detalle": "SQL Server (window functions, CTEs recursivas, stored procedures, indexación, particionamiento, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular y multidimensional); SSIS; SSRS."
       },
       {
-        "grupo": "ETL & Pipelines",
-        "detalle": "Azure Data Factory, SSIS, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA."
+        "grupo": "ETL, Automatización & IA",
+        "detalle": "Azure Data Factory, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA; IA generativa (Claude Code, con plugins propios para Power BI y SQL)."
       },
       {
         "grupo": "Visualización & Reporting",
@@ -216,12 +234,13 @@
           "Reescribí las DAX measures críticas del modelo de una empresa de consumo masivo y lo reestructuré según buenas prácticas de data modeling: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad.",
           "Levanté los datos de los sistemas de gestión de flota de una empresa minera vía base de datos y los integré al modelo analítico de Operaciones.",
           "Entregué el reporting financiero de formato fijo en Report Builder (Paginated Reports), que Power BI Desktop no cubre bien: cierres periódicos para las vicepresidencias de Finanzas y Comercial.",
-          "Administré Power BI Service en producción: workspaces, apps, RLS dinámico y deployment pipelines."
+          "Construí en SQL Server el warehouse de analítica médica de una empresa de servicios médicos corporativos y sus dashboards de atención, coberturas y NPS."
         ]
       },
       {
         "rol": "Data Enabler",
         "logros": [
+          "Ejercí la función de Data Steward por encargo del Data Governance Lead: gestioné los CDEs de cada dominio con los Data Owners y el Data Custodian.",
           "Diseñé los modelos de datos de las capas RAW, Master y Business en BigQuery, bajo los lineamientos de Data Governance del holding, procesando decenas de GB periódicamente.",
           "Desarrollé el modelo de deserción estudiantil en Python (scikit-learn, Random Forest) cruzando variables académicas y operativas; quedó en producción generando alertas tempranas por alumno.",
           "Velé por la implementación del framework de data modeling y reporting del holding en Power BI y Looker, que estandarizó el desarrollo en toda la vertical educación.",
@@ -240,7 +259,7 @@
       {
         "rol": "Analista BI Senior",
         "logros": [
-          "Diseñé e implementé el Data Warehouse en Azure que consolidó millones de registros de varios ERPs de las operaciones en Latinoamérica, Europa y EE.UU., incluyendo fuentes con datos de SAP, coordinando con los equipos de Colombia, Uruguay y Europa.",
+          "Diseñé e implementé el Data Warehouse en Azure que consolidó millones de registros de varios ERPs, incluyendo fuentes con datos de SAP, coordinando con los equipos de Colombia, Uruguay y Europa.",
           "Automaticé la carga manual con Power Automate y conectores REST propios, reduciéndola a la mitad.",
           "Desarrollé modelos en Python para proyectar rendimiento de cultivos y caracterización de producción en campo."
         ]
