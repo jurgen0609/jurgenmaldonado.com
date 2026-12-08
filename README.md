@@ -71,7 +71,8 @@ flowchart LR
   movimiento es CSS más tres módulos chicos, dentro de 30 kB de JavaScript comprimido por página.
 - **Sobre mí, Cómo trabajo y CV:** `/sobre-mi/`, `/como-trabajo/` y `/cv/` (`/en/about/`, `/en/how-i-work/` y
   `/en/cv/`), desde dos colecciones ([ADR 0011](docs/adr/0011-cv-publico-desde-una-fuente.md)):
-  [`src/content/cv.json`](src/content/cv.json), la versión pública del CV, y
+  [`src/content/cv.json`](src/content/cv.json), la versión pública del CV, copiada de la fuente oficial
+  ([ADR 0019](docs/adr/0019-cv-copiado-de-la-fuente-oficial.md)), y
   [`src/content/metodo.json`](src/content/metodo.json), los cinco pasos del método, cada uno con su prueba en un repo
   público. El PDF se imprime desde la página del CV con Edge headless (`npm run cv-pdf`) y se versiona en `public/`,
   con una huella de la página construida en `herramientas/cv.huella`; el CI falla si la página cambió y el PDF no se
@@ -112,6 +113,7 @@ navegador Chromium, indicado en `NAVEGADOR_HEADLESS` del `.env`.
 | `npm run datos-p1:comprobar`  | comprueba que `p1.json` y los fragmentos de los artículos coincidan con P1 (pide el clon)            |
 | `npm test`                    | pruebas unitarias: sistema de diseño, contenido, cifras de P1, CV, método, artículos, 301 y glosario |
 | `npm run build`               | build estático en `dist/`                                                                            |
+| `npm run copiar-cv`           | copia el CV oficial a `src/content/cv.json`; con `:comprobar`, solo compara                          |
 | `npm run cv-pdf`              | construye, imprime las páginas del CV en PDF y escribe su huella                                     |
 | `npm run cv-pdf:comprobar`    | comprueba que los PDF del CV coincidan con las páginas construidas, sin navegador                    |
 | `npm run cabeceras`           | escribe `public/_headers` con los hashes de la CSP del código en línea de `dist/`                    |

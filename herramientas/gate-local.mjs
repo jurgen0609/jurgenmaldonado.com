@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { RUTAS_CV, RUTAS_PDF_CV } from "../src/i18n/textos.mjs";
 import { hallazgosPrivados } from "./contenido-privado.mjs";
+import { FUENTE_POR_DEFECTO as FUENTE_CV } from "./copiar-cv.mjs";
 import { calcularHuella } from "./huella-dist.mjs";
 import { esPdf, rutasLocales, textoFueraDeStreams } from "./texto-pdf.mjs";
 import { esPng, textosDePng } from "./texto-png.mjs";
@@ -175,6 +176,11 @@ function problemasDePagina(archivo, terminos) {
 function capaCvPublico() {
   const comprobacion = correrScript("cv-pdf:comprobar");
   const problemas = comprobacion.exito ? [] : [comprobacion.texto.trim()];
+  // La fuente oficial vive en un repo privado: donde no está clonado, no hay con qué comparar (ADR 0019).
+  const copia = existsSync(FUENTE_CV) ? correrScript("copiar-cv:comprobar") : undefined;
+  if (copia && !copia.exito) {
+    problemas.push(copia.texto.trim());
+  }
   try {
     const terminos = leerListaNegra();
     const paginas = readdirSync(DIST, { recursive: true }).filter((archivo) => String(archivo).endsWith(".html"));
@@ -186,7 +192,7 @@ function capaCvPublico() {
     const texto =
       problemas.length > 0
         ? problemas.join("\n")
-        : `PDF al día, ${paginas.length} páginas de dist/ sin lista negra ni contacto privado, metadatos sin rutas locales`;
+        : `PDF al día, ${copia ? "cv.json igual a la fuente" : "sin fuente oficial que comparar"}, ${paginas.length} páginas de dist/ sin lista negra ni contacto privado, metadatos sin rutas locales`;
     return { exito: problemas.length === 0, texto };
   } catch (error) {
     return { exito: false, texto: error instanceof Error ? error.message : String(error) };

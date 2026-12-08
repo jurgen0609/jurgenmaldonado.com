@@ -1,6 +1,6 @@
 # ADR 0011: el CV público desde una sola fuente, con el PDF atado a ella
 
-- Estado: aceptada
+- Estado: aceptada, punto 1 reemplazado por la 0019
 - Fecha: 2026-12-05
 - Tramo: S2d, sobre mí, cómo trabajo y CV
 
