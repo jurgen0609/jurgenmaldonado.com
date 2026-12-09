@@ -4,14 +4,21 @@
 //             src/content.config.mjs.
 // Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio,
 //             proyectosDelSitio, reporteDe, reportesDelSitio, articulosDelSitio, resumenesDeArticulos,
-//             vistaDeCapacidades y paginaDeCapacidad.
+//             vistaDeCapacidades, paginaDeCapacidad y tarjetasDeReportes.
 
 import { getCollection, getEntry } from "astro:content";
 
 import { armarArticulos, textosDeArticulos } from "./articulos.mjs";
-import { agruparPorCapacidad, enlacesDeEvidencia, resumirFuentes, textosDeCapacidad } from "./capacidades.mjs";
+import {
+  agruparPorCapacidad,
+  CAPACIDAD_CON_CARRUSEL,
+  enlacesDeEvidencia,
+  resumirFuentes,
+  textosDeCapacidad,
+} from "./capacidades.mjs";
+import { armarTarjetas } from "./carrusel.mjs";
 import { rellenar } from "./cifras.mjs";
-import { rutasDeProyecto } from "./textos.mjs";
+import { rutasDeProyecto, rutasDeReporte } from "./textos.mjs";
 
 /**
  * Lee el contenido del inicio en un idioma.
@@ -152,7 +159,7 @@ export async function resumenesDeArticulos(idioma) {
 
 /**
  * Arma la vista por capacidad de todo el sitio en un idioma (ADR 0013): la taxonomía con la evidencia de todos los
- * proyectos y todos los artículos. Es la única que decide qué capacidad tiene página; el inicio, el caso, los
+ * proyectos, todos los artículos y los reportes por área. Es la única que decide qué capacidad tiene página; el inicio, el caso, los
  * artículos y las páginas por capacidad la leen.
  * @param {"en" | "es"} idioma - el idioma de la vista.
  * @returns las capacidades con evidencia, en el orden de la taxonomía, cada una con su página o null.
@@ -163,13 +170,14 @@ export async function vistaDeCapacidades(idioma) {
     await proyectosDelSitio(),
     idioma,
     await resumenesDeArticulos(idioma),
+    await reportesDelSitio(),
   );
 }
 
 /**
  * Arma lo que muestra la página de una capacidad en un idioma (ADR 0013): la capacidad con su evidencia y sus
- * artículos, cada proyecto con su nombre, sus enlaces al repo y el ancla de la capacidad en su caso, las otras
- * capacidades con página, el título y la descripción de la página, y sus fuentes en orden para los datos
+ * artículos, cada proyecto con su nombre, sus enlaces al repo y el ancla de la capacidad en su caso, las tarjetas
+ * del carrusel si la página lo muestra, las otras capacidades con página, el título y la descripción de la página, y sus fuentes en orden para los datos
  * estructurados.
  * @param {string} id - el id de la capacidad en la taxonomía.
  * @param {"en" | "es"} idioma - el idioma de la página.
@@ -195,9 +203,13 @@ export async function paginaDeCapacidad(id, idioma) {
     }),
   );
   const fuentes = resumirFuentes(capacidad, idioma);
+  const tarjetas = id === CAPACIDAD_CON_CARRUSEL ? await tarjetasDeReportes(idioma) : [];
+  // Las fichas que la página lista son fuentes suyas; el proyecto del carrusel ya está en su bloque.
+  const fichas = tarjetas.filter((tarjeta) => capacidad.reportes.includes(tarjeta.id));
   return {
     capacidad,
     proyectos,
+    tarjetas,
     fuentes,
     otras: vista
       .filter((otra) => otra.pagina && otra.id !== id)
@@ -206,7 +218,17 @@ export async function paginaDeCapacidad(id, idioma) {
     descripcion: textos.descripcion.replace("{descripcion}", capacidad.descripcion).replace("{fuentes}", fuentes),
     partes: [
       ...proyectos.map((proyecto) => ({ nombre: proyecto.nombre, url: proyecto.rutaCaso })),
+      ...fichas.map((ficha) => ({ nombre: ficha.nombre, url: rutasDeReporte(ficha.id)[idioma] })),
       ...capacidad.articulos.map((articulo) => ({ nombre: articulo.titulo, url: articulo.url })),
     ],
   };
+}
+
+/**
+ * Arma las tarjetas del carrusel de reportes por área en un idioma (ADR 0020).
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns las tarjetas, del nivel estratégico al operativo.
+ */
+export async function tarjetasDeReportes(idioma) {
+  return armarTarjetas(await proyectosDelSitio(), await reportesDelSitio(), idioma);
 }

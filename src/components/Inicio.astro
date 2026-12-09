@@ -1,6 +1,6 @@
 ---
 // Propósito : compone el inicio en un idioma: el hero con el texto, la foto y la tarjeta del método, la franja de
-//             trayectoria, el stack en su sección, la sección About, las capacidades, los proyectos, los artículos
+//             trayectoria, los reportes por área, el stack en su sección, la sección About, las capacidades, los proyectos, los artículos
 //             y el contacto (ADR 0010, 0011, 0012 y 0017).
 // Entradas  : la prop idioma (en o es); cada componente lee su sección de la colección inicio.
 // Salidas   : las secciones del inicio, con su hoja y su script de movimiento.
@@ -9,6 +9,7 @@ import ArticulosInicio from "./ArticulosInicio.astro";
 import Capacidades from "./Capacidades.astro";
 import Contacto from "./Contacto.astro";
 import Proyectos from "./Proyectos.astro";
+import ReportesInicio from "./ReportesInicio.astro";
 import Resumen from "./Resumen.astro";
 import Retrato from "./Retrato.astro";
 import SobreMiInicio from "./SobreMiInicio.astro";
@@ -34,6 +35,8 @@ const { idioma } = Astro.props;
 </section>
 
 <Trayectoria idioma={idioma} />
+
+<ReportesInicio idioma={idioma} />
 
 <section class="stack-inicio" aria-labelledby="titulo-stack">
   <Stack idioma={idioma} />

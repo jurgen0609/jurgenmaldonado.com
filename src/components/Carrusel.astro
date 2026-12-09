@@ -1,0 +1,230 @@
+---
+// Propósito : lista los reportes por área en un carrusel sin librería ni avance automático (ADR 0020): filtro por
+//             nivel, flechas, contador en pantallas angostas y el enlace al repo. Sin JavaScript queda la lista, que se
+//             recorre con scroll.
+// Entradas  : las props idioma (en o es) y tarjetas (las de armarTarjetas); los textos de src/i18n/textos.mjs; el repo
+//             de src/datos/vitrina.json.
+// Salidas   : el carrusel, que src/scripts/carrusel.mjs maneja; los controles salen ocultos hasta que el script corre.
+
+import TarjetaReporte from "./TarjetaReporte.astro";
+import DATOS_VITRINA from "../datos/vitrina.json";
+import { vistaDelCarrusel } from "../i18n/carrusel.mjs";
+
+/** @type {{ idioma: "en" | "es", tarjetas: import("../i18n/carrusel.mjs").TarjetaDeReporte[] }} */
+const { idioma, tarjetas: entradas } = Astro.props;
+const { textos, filtros, tarjetas, contador } = vistaDelCarrusel(idioma, entradas);
+const [antes, entre, despues] = contador;
+const flechas = [
+  { paso: -1, etiqueta: textos.anterior, trazo: "M15 6l-6 6 6 6" },
+  { paso: 1, etiqueta: textos.siguiente, trazo: "M9 6l6 6-6 6" },
+];
+---
+
+<div class="carrusel" data-carrusel>
+  <div class="filtro" role="group" aria-label={textos.grupoFiltro} data-control hidden>
+    {filtros.map(({ nivel, nombre }) => (
+      <button type="button" data-nivel={nivel} aria-pressed={nivel === "" ? "true" : "false"}>
+        {nombre}
+      </button>
+    ))}
+  </div>
+  <div class="flechas" data-control hidden>
+    {flechas.map((flecha) => (
+      <button type="button" aria-label={flecha.etiqueta} data-paso={flecha.paso}>
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d={flecha.trazo} />
+        </svg>
+      </button>
+    ))}
+  </div>
+  <ul class="pista" tabindex="0" aria-label={textos.lista} data-pista>
+    {tarjetas.map((tarjeta) => (
+      <li data-nivel={tarjeta.nivel}>
+        <TarjetaReporte tarjeta={tarjeta} />
+      </li>
+    ))}
+  </ul>
+  <p class="contador" data-control hidden>
+    {antes}
+    <span data-posicion>1</span>
+    {entre}
+    <span data-total>{tarjetas.length}</span>
+    {despues}
+  </p>
+  <p class="repo">
+    <a class="subraya" href={DATOS_VITRINA.origen.repo}>
+      {textos.repo} <span aria-hidden="true">→</span>
+    </a>
+  </p>
+</div>
+
+<script>
+  import "../scripts/carrusel.mjs";
+</script>
+
+<style>
+  .carrusel {
+    margin-top: var(--espacio-8);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "filtro flechas"
+      "pista pista"
+      "repo repo";
+    align-items: center;
+    column-gap: var(--espacio-4);
+  }
+
+  /* El atributo hidden manda sobre el display de cada control. */
+  [hidden] {
+    display: none !important;
+  }
+
+  .filtro {
+    grid-area: filtro;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .filtro button {
+    height: 2.5rem;
+    padding: 0 var(--espacio-4);
+    border: 1px solid var(--color-linea-control);
+    border-radius: var(--radio-control);
+    background: transparent;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  .filtro button[aria-pressed="true"] {
+    border-color: var(--color-boton);
+    background: var(--color-boton);
+    color: var(--color-sobre-boton);
+  }
+
+  .flechas {
+    grid-area: flechas;
+    display: flex;
+    gap: var(--espacio-2);
+  }
+
+  .flechas button {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--color-linea-control);
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-superficie);
+    color: var(--color-tinta);
+  }
+
+  .flechas button[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* El relleno deja sitio al anillo de foco de la lista sin mover las tarjetas de la columna. */
+  .pista {
+    grid-area: pista;
+    min-width: 0;
+    margin: 1rem -4px 0;
+    padding: 4px;
+    list-style: none;
+    display: flex;
+    gap: var(--espacio-6);
+    overflow-x: auto;
+    scroll-padding-inline: 4px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+  }
+
+  /* Con el script, las flechas hacen de barra de desplazamiento. */
+  .carrusel[data-activo] .pista {
+    scrollbar-width: none;
+  }
+
+  .pista li {
+    flex: 0 0 min(28.75rem, 85%);
+    display: flex;
+    scroll-snap-align: start;
+  }
+
+  .contador {
+    grid-area: contador;
+    display: none;
+    margin: var(--espacio-4) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .repo {
+    grid-area: repo;
+    justify-self: start;
+    margin: 1.5rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .repo a {
+    color: var(--color-acento);
+  }
+
+  /* En pantallas angostas las flechas bajan de la lista, con el contador a su izquierda. */
+  @media (max-width: 760px) {
+    .carrusel {
+      grid-template-areas:
+        "filtro filtro"
+        "pista pista"
+        "contador flechas"
+        "repo repo";
+    }
+
+    .filtro button {
+      padding: 0 var(--espacio-3);
+      font-size: 0.8125rem;
+    }
+
+    .pista {
+      gap: var(--espacio-4);
+    }
+
+    .pista li {
+      flex-basis: min(18rem, 85%);
+    }
+
+    .flechas {
+      margin-top: var(--espacio-4);
+    }
+
+    .contador {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pista {
+      scroll-behavior: auto;
+    }
+  }
+</style>

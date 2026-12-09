@@ -2,15 +2,18 @@
 // Propósito : arma la página de una capacidad en un idioma (ADR 0013): cabecera con su nombre, su línea y de qué
 //             fuentes sale su evidencia; un bloque por proyecto con lo construido, el detalle, la decisión con la
 //             alternativa descartada, la prueba con su mini gráfico y los enlaces a sus ADR, a su código y a su bloque
-//             en el caso; los artículos que la explican y las otras capacidades con página. El nivel se demuestra: no
+//             en el caso; en BI & Visualization, el carrusel de reportes por área (ADR 0020); los artículos que la
+//             explican y las otras capacidades con página. El nivel se demuestra: no
 //             hay barras, estrellas ni porcentajes.
 // Entradas  : las props idioma (en o es) e id (la capacidad en la taxonomía); la vista de paginaDeCapacidad; las
 //             cifras de P1 por marcador.
 // Salidas   : el contenido de /capacidades/<id>/ o /en/capabilities/<id>/, sin la cabecera ni el pie, que pone
 //             Base.astro.
 
+import Carrusel from "./Carrusel.astro";
 import GraficoEvidencia from "./GraficoEvidencia.astro";
 import { textosDeCapacidad } from "../i18n/capacidades.mjs";
+import { textosDeCarrusel } from "../i18n/carrusel.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
 import { paginaDeCapacidad } from "../i18n/contenido.mjs";
 import { ANCLAS, RUTAS_INICIO } from "../i18n/textos.mjs";
@@ -19,7 +22,7 @@ import { ANCLAS, RUTAS_INICIO } from "../i18n/textos.mjs";
 const { idioma, id } = Astro.props;
 const textos = textosDeCapacidad(idioma);
 const { etiquetas } = textos;
-const { capacidad, proyectos, fuentes, otras } = await paginaDeCapacidad(id, idioma);
+const { capacidad, proyectos, tarjetas, fuentes, otras } = await paginaDeCapacidad(id, idioma);
 const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.capacidades}`;
 const bloques = proyectos.map((proyecto) => ({
   ...proyecto,
@@ -112,6 +115,13 @@ const bloques = proyectos.map((proyecto) => ({
     </ol>
   </section>
 
+  {tarjetas.length > 0 && (
+    <section class="reportes" aria-labelledby="titulo-reportes-capacidad">
+      <h2 id="titulo-reportes-capacidad">{textosDeCarrusel(idioma).seccion}</h2>
+      <Carrusel idioma={idioma} tarjetas={tarjetas} />
+    </section>
+  )}
+
   {capacidad.articulos.length > 0 && (
     <section class="articulos" aria-labelledby="titulo-articulos">
       <h2 id="titulo-articulos">{textos.articulos}</h2>
@@ -196,6 +206,7 @@ const bloques = proyectos.map((proyecto) => ({
   }
 
   .proyectos,
+  .reportes,
   .articulos,
   .otras {
     padding-top: var(--espacio-12);

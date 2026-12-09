@@ -21,6 +21,7 @@ import { problemasDelCv, SECCIONES_DE_RESPALDO } from "./i18n/cv.mjs";
 import { NOMBRES_DE_ICONOS } from "./i18n/iconos.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
 import { esquemaDeReporte } from "./i18n/reportes.mjs";
+import { NIVELES } from "./i18n/textos.mjs";
 
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
 const PASOS_DE_LA_TARJETA = 5;
@@ -238,6 +239,8 @@ const textosDeEvidencia = z
  */
 function esquemaDeProyecto({ image }) {
   const comun = comunDelCaso.extend({
+    // Con nivel, el proyecto entra al carrusel de reportes por área (ADR 0020).
+    nivel: z.enum(Object.keys(NIVELES.es)).optional(),
     reporte: z.url().optional(),
     portada: image(),
     atribucion: z.object({ datos: z.url(), licencia: z.url() }),

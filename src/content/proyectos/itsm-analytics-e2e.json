@@ -1,6 +1,7 @@
 {
   "comun": {
     "clave": "P1",
+    "nivel": "tactico",
     "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/p1/resumen-claro.png",

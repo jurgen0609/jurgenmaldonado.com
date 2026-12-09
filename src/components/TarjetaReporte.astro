@@ -1,0 +1,146 @@
+---
+// Propósito : presenta un reporte por área en el carrusel (ADR 0020): su captura, su área, su nombre, la pregunta que
+//             responde y su nivel. Toda la tarjeta enlaza a la ficha del reporte o al caso del proyecto, nunca a Power
+//             BI, y no lleva cifras.
+// Entradas  : la prop tarjeta, como la arma armarTarjetas.
+// Salidas   : un article con su encabezado h3 y un solo enlace estirado.
+
+import { Picture } from "astro:assets";
+
+// Anchos que se publican de la captura y el ancho de la tarjeta en cada pantalla.
+const ANCHOS_CAPTURA = [288, 460, 576, 920];
+const TAMANOS_CAPTURA = "(max-width: 760px) 18rem, 28.75rem";
+
+/** @type {{ tarjeta: import("../i18n/carrusel.mjs").TarjetaDeReporte }} */
+const { tarjeta } = Astro.props;
+---
+
+<article class="tarjeta-reporte" data-reporte={tarjeta.id}>
+  <Picture
+    src={tarjeta.portada}
+    alt={tarjeta.alt}
+    widths={ANCHOS_CAPTURA}
+    sizes={TAMANOS_CAPTURA}
+    formats={["webp"]}
+    fallbackFormat="png"
+  />
+  <div class="cuerpo">
+    <p class="area">{tarjeta.area}</p>
+    <h3>
+      <a href={tarjeta.url}>{tarjeta.nombre}</a>
+    </h3>
+    <p class="pregunta">{tarjeta.pregunta}</p>
+    <p class="pie-tarjeta">
+      <span class="nivel">{tarjeta.etiquetaNivel}</span>
+      <span class="accion">
+        {tarjeta.accion} <span aria-hidden="true">→</span>
+      </span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .tarjeta-reporte {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+    display: flex;
+    flex-direction: column;
+    transition: border-color var(--duracion-corta) var(--curva-salida);
+  }
+
+  .tarjeta-reporte:hover {
+    border-color: var(--color-linea-control);
+  }
+
+  .tarjeta-reporte :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top left;
+    border-bottom: 1px solid var(--color-linea);
+  }
+
+  .cuerpo {
+    flex: 1;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .area {
+    margin: 0;
+    color: var(--color-acento);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  h3 {
+    margin: 6px 0 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  h3 a {
+    color: var(--color-tinta);
+    text-decoration: none;
+  }
+
+  /* El enlace cubre la tarjeta; su foco se dibuja por dentro, porque la lista recorta lo que sale de la tarjeta. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radio-marco);
+  }
+
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  h3 a:focus-visible::after {
+    outline: 2px solid var(--color-tinta);
+    outline-offset: -3px;
+  }
+
+  .pregunta {
+    margin: var(--espacio-2) 0 var(--espacio-4);
+    color: var(--color-tinta-suave);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  /* El pie baja al fondo: en una fila, el nivel y la acción de las tarjetas quedan alineados. */
+  .pie-tarjeta {
+    margin: auto 0 0;
+    padding-top: var(--espacio-3);
+    border-top: 1px solid var(--color-linea);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--espacio-3);
+    font-size: var(--texto-sm);
+  }
+
+  .nivel {
+    color: var(--color-tinta-tenue);
+  }
+
+  .accion {
+    color: var(--color-acento);
+    font-weight: 500;
+  }
+
+  @media (max-width: 760px) {
+    .cuerpo {
+      padding: var(--espacio-4);
+    }
+  }
+</style>
