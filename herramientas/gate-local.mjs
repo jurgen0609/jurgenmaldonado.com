@@ -1,8 +1,9 @@
 // Propósito : corre las compuertas de calidad del sitio antes de cada push y da un veredicto GO o NO-GO: las
 //             mismas del CI más el estándar de código, la lista negra y el CV público, que usan lo privado y solo
 //             corren acá.
-// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON, GATE_LISTA_NEGRA_RUTA y, opcional, GATE_P1_RUTA
-//             (ver .env.example); el clon de P1; lychee, gitleaks y Python en el PATH.
+// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON, GATE_LISTA_NEGRA_RUTA y, opcionales, GATE_P1_RUTA y
+//             GATE_VITRINA_RUTA (ver .env.example); los clones de P1 y de bi-report-gallery; lychee, gitleaks y Python
+//             en el PATH.
 // Salidas   : una línea por capa en la consola, con el detalle de las que fallan, y el veredicto; código 0 con
 //             GO y 1 con NO-GO.
 // Ejecución : npm run gate, desde la raíz del repo; reconstruye dist/ y se puede repetir.
@@ -210,6 +211,7 @@ const CAPAS = [
   { nombre: "lint", ejecutar: () => correrScript("lint") },
   { nombre: "tokens", ejecutar: () => correrScript("tokens:comprobar") },
   { nombre: "datos P1", ejecutar: () => correrScript("datos-p1:comprobar") },
+  { nombre: "datos vitrina", ejecutar: () => correrScript("vitrina:comprobar") },
   { nombre: "contraste", ejecutar: () => correrScript("contraste") },
   { nombre: "pruebas", ejecutar: () => correrScript("test") },
   { nombre: "build reproducible", ejecutar: capaBuildReproducible, conDetalle: true },

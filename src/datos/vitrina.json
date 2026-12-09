@@ -1,0 +1,224 @@
+{
+  "origen": {
+    "repo": "https://github.com/jurgen0609/bi-report-gallery",
+    "commit": "2e3705e5cd1a32e0eefa0fb6123ef8aed4a76fde"
+  },
+  "capturas": {
+    "finanzas-banca": {
+      "origen": "docs/img/finanzas-banca-p1.png",
+      "destino": "src/assets/vitrina/finanzas-banca-p1.png",
+      "sha256": "c988075397e5317261d67e3057afb928cf9d46a3528b80b450aa47b74c0fc6d1"
+    },
+    "operaciones-mineria": {
+      "origen": "docs/img/operaciones-mineria-p1.png",
+      "destino": "src/assets/vitrina/operaciones-mineria-p1.png",
+      "sha256": "9f56c963d9f72460519cb732bda6893f5a63c83a76a0e8aac9c87b3e28879320"
+    }
+  },
+  "cifras": {
+    "finUtilidadReal": {
+      "valor": 1237.6,
+      "unidad": "millones",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 30,
+        "cita": "| Utilidad neta, enero a setiembre: real | 1,237.6 M |",
+        "muestra": "1,237.6"
+      }
+    },
+    "finUtilidadPlan": {
+      "valor": 1190,
+      "unidad": "millones",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 31,
+        "cita": "| Utilidad neta, enero a setiembre: plan | 1,190.0 M |",
+        "muestra": "1,190.0"
+      }
+    },
+    "finBrecha": {
+      "valor": 47.6,
+      "unidad": "millones",
+      "conSigno": true,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 32,
+        "cita": "| Brecha contra el plan | +47.6 M (+4.0 %) |",
+        "muestra": "+47.6"
+      }
+    },
+    "finBrechaPct": {
+      "valor": 4,
+      "unidad": "porcentaje",
+      "conSigno": true,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 32,
+        "cita": "| Brecha contra el plan | +47.6 M (+4.0 %) |",
+        "muestra": "+4.0"
+      }
+    },
+    "finForecast": {
+      "valor": 1676.7,
+      "unidad": "millones",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 33,
+        "cita": "| Forecast de cierre del año, contra un plan anual de 1,620.0 M | 1,676.7 M |",
+        "muestra": "1,676.7"
+      }
+    },
+    "finPlanAnual": {
+      "valor": 1620,
+      "unidad": "millones",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 33,
+        "cita": "| Forecast de cierre del año, contra un plan anual de 1,620.0 M | 1,676.7 M |",
+        "muestra": "1,620.0"
+      }
+    },
+    "finCuadreCuadran": {
+      "valor": 278,
+      "unidad": "conteo",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 44,
+        "cita": "[278 de 278 cifras](reportes/finanzas-banca/qa/cuadre-modelo.json); un [gate de calidad](docs/adr/0004-herramientas-y-gate.md) recorre el",
+        "muestra": "278"
+      }
+    },
+    "finCuadreTotal": {
+      "valor": 278,
+      "unidad": "conteo",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 44,
+        "cita": "[278 de 278 cifras](reportes/finanzas-banca/qa/cuadre-modelo.json); un [gate de calidad](docs/adr/0004-herramientas-y-gate.md) recorre el",
+        "muestra": "278"
+      }
+    },
+    "opeToneladasReal": {
+      "valor": 42450,
+      "unidad": "toneladas",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 67,
+        "cita": "| Toneladas reales al corte | 42,450 t |",
+        "muestra": "42,450"
+      }
+    },
+    "opePlanCorte": {
+      "valor": 44800,
+      "unidad": "toneladas",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 68,
+        "cita": "| Plan al corte, contra un plan del turno de 76,800 t | 44,800 t |",
+        "muestra": "44,800"
+      }
+    },
+    "opePlanTurno": {
+      "valor": 76800,
+      "unidad": "toneladas",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 68,
+        "cita": "| Plan al corte, contra un plan del turno de 76,800 t | 44,800 t |",
+        "muestra": "76,800"
+      }
+    },
+    "opeDesvio": {
+      "valor": -2350,
+      "unidad": "toneladas",
+      "conSigno": true,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 69,
+        "cita": "| Desvío contra el plan | −2,350 t (−5.2 %) |",
+        "muestra": "−2,350"
+      }
+    },
+    "opeDesvioPct": {
+      "valor": -5.2,
+      "unidad": "porcentaje",
+      "conSigno": true,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 69,
+        "cita": "| Desvío contra el plan | −2,350 t (−5.2 %) |",
+        "muestra": "−5.2"
+      }
+    },
+    "opeRitmo": {
+      "valor": 6870,
+      "unidad": "toneladasHora",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 70,
+        "cita": "| Ritmo requerido para cerrar en plan, con 5 horas restantes | 6,870 t/h |",
+        "muestra": "6,870"
+      }
+    },
+    "opeHorasRestantes": {
+      "valor": 5,
+      "unidad": "conteo",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 70,
+        "cita": "| Ritmo requerido para cerrar en plan, con 5 horas restantes | 6,870 t/h |",
+        "muestra": "5"
+      }
+    },
+    "opeDisponibilidad": {
+      "valor": 95.8,
+      "unidad": "porcentaje",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 71,
+        "cita": "| Disponibilidad física y uso de la disponibilidad | 95.8 % y 92.9 % |",
+        "muestra": "95.8"
+      }
+    },
+    "opeUso": {
+      "valor": 92.9,
+      "unidad": "porcentaje",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 71,
+        "cita": "| Disponibilidad física y uso de la disponibilidad | 95.8 % y 92.9 % |",
+        "muestra": "92.9"
+      }
+    },
+    "opeAcciones": {
+      "valor": 4,
+      "unidad": "conteo",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 72,
+        "cita": "| Acciones por atender | 4 |",
+        "muestra": "4"
+      }
+    },
+    "opeCuadreCuadran": {
+      "valor": 12804,
+      "unidad": "conteo",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 83,
+        "cita": "[12,804 de 12,804 cifras](reportes/operaciones-mineria/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
+        "muestra": "12,804"
+      }
+    },
+    "opeCuadreTotal": {
+      "valor": 12804,
+      "unidad": "conteo",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 83,
+        "cita": "[12,804 de 12,804 cifras](reportes/operaciones-mineria/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
+        "muestra": "12,804"
+      }
+    }
+  }
+}

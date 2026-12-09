@@ -1,0 +1,215 @@
+{
+  "comun": {
+    "nivel": "operativo",
+    "orden": 1,
+    "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZTBkYWU3MGEtZGIzOS00NjQ3LWFlZmUtODA0MzNlMzgzNjVhIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+    "portada": "../../assets/vitrina/operaciones-mineria-p1.png",
+    "respuesta": {
+      "estado": "frena"
+    },
+    "cifras": [
+      {
+        "id": "opeToneladasReal"
+      },
+      {
+        "id": "opeDesvio",
+        "estado": "frena"
+      },
+      {
+        "id": "opeRitmo"
+      },
+      {
+        "id": "opeDisponibilidad"
+      }
+    ],
+    "cuadre": {
+      "cuadran": "opeCuadreCuadran",
+      "total": "opeCuadreTotal"
+    },
+    "decisiones": [
+      {
+        "adr": "0012",
+        "archivo": "docs/adr/0012-mina-por-ciclos-y-corte-en-dbt.md"
+      },
+      {
+        "adr": "0013",
+        "archivo": "docs/adr/0013-turno-y-corte-desconectados.md"
+      },
+      {
+        "adr": "0014",
+        "archivo": "docs/adr/0014-redondeo-del-cuadre.md"
+      },
+      {
+        "adr": "0015",
+        "archivo": "docs/adr/0015-selector-en-panel-y-navegacion-propia.md"
+      },
+      {
+        "adr": "0011",
+        "archivo": "docs/adr/0011-lo-publicado-sale-de-main.md"
+      }
+    ],
+    "pruebas": {
+      "cuadre": "reportes/operaciones-mineria/qa/cuadre-modelo.json",
+      "gate": "docs/qa/gate.md",
+      "servicio": "reportes/operaciones-mineria/qa/servicio.md",
+      "spec": "reportes/operaciones-mineria/spec.md"
+    },
+    "atribucion": {},
+    "evidencias": [
+      {
+        "capacidad": "bi-visualization",
+        "adrs": ["docs/adr/0015-selector-en-panel-y-navegacion-propia.md"],
+        "codigo": ["reportes/operaciones-mineria/pbip/"],
+        "grafico": "captura"
+      },
+      {
+        "capacidad": "data-modeling",
+        "adrs": ["docs/adr/0012-mina-por-ciclos-y-corte-en-dbt.md", "docs/adr/0013-turno-y-corte-desconectados.md"],
+        "codigo": ["transformacion/modelos/mineria/"],
+        "grafico": "cuadre"
+      }
+    ]
+  },
+  "es": {
+    "tituloPagina": "Carguío y acarreo: Jurgen Maldonado",
+    "descripcion": "Dos páginas de nivel operativo para el supervisor de turno de carguío y acarreo de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero.",
+    "nombre": "Carguío y acarreo",
+    "area": "Operaciones: minería",
+    "bajada": "Dos páginas de nivel operativo para el supervisor de turno de carguío y acarreo de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero.",
+    "pregunta": "¿Vamos al ritmo del plan del turno?",
+    "si": "No.",
+    "respuesta": "Al corte de las 14:00 van {opeToneladasReal}, {opeDesvio} contra el plan ({opeDesvioPct}). Para cerrar en plan hace falta {opeRitmo}.",
+    "corte": "Turno 30/09 A con corte a las 14:00, datos sintéticos.",
+    "meta": {
+      "audiencia": "Supervisor de turno de carguío y acarreo",
+      "area": "Operaciones",
+      "sector": "Minería"
+    },
+    "demo": {
+      "titulo": "El reporte en vivo",
+      "texto": "Publicado con Publish to Web, abre sin cuenta. No se carga nada de Microsoft hasta que lo pides.",
+      "boton": "Cargar el reporte en vivo",
+      "aviso": "El reporte está en español.",
+      "cargando": "Cargando el reporte",
+      "tituloReporte": "Reporte de Carguío y acarreo, en vivo en Power BI",
+      "altCaptura": "Página 1 del reporte, Turno en curso: titular con el desvío contra el plan, tres cifras grandes, avance del turno y lista de acciones por prioridad",
+      "pie": "Página 1, Turno en curso: titular con el desvío contra el plan, tres cifras grandes, avance del turno y lista de acciones por prioridad."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Toneladas reales al corte",
+        "contexto": ""
+      },
+      {
+        "etiqueta": "Desvío contra el plan",
+        "contexto": "{opeDesvioPct}, contra un plan al corte de {opePlanCorte}"
+      },
+      {
+        "etiqueta": "Ritmo requerido para cerrar en plan",
+        "contexto": "con {opeHorasRestantes} horas restantes"
+      },
+      {
+        "etiqueta": "Disponibilidad física",
+        "contexto": "uso de la disponibilidad: {opeUso}"
+      }
+    ],
+    "decisiones": [
+      "La mina se simula ciclo por ciclo y el corte se calcula en dbt.",
+      "El turno y la hora de corte son una tabla desconectada.",
+      "Lo que da el modelo se redondea por el mismo camino que la celda del prototipo.",
+      "El turno y la hora se eligen en un panel propio y la navegación es propia.",
+      "Lo que se publica de cada reporte sale de main."
+    ],
+    "verificacion": {
+      "texto": "El generador, dbt y DAX calculan las cifras de control por separado, y el modelo cuadra en todas. Un gate de calidad recorre el repo en cada cambio, y el reporte publicado se probó en el servicio."
+    },
+    "atribucion": "Datos: sintéticos, de una simulación de flota con semilla fija; Minera Cuprandes es una minera ficticia. Las definiciones de tiempo (disponibilidad, uso y eficiencia) siguen la guía del Global Mining Guidelines Group (GMG), «Marco normalizado de clasificación del tiempo para equipos móviles en la minería a cielo abierto» (2020).",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Dos páginas de nivel operativo, leídas cada hora en la sala de control",
+          "Ritmo requerido y acciones por prioridad, sin hacer un clic",
+          "Turno y hora en un panel propio, con navegación propia"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Mina simulada ciclo por ciclo, con el corte calculado en dbt",
+          "Turno y hora de corte como tabla desconectada",
+          "{opeCuadreCuadran} de {opeCuadreTotal} cifras de control cuadradas entre generador, dbt y DAX"
+        ]
+      }
+    ]
+  },
+  "en": {
+    "tituloPagina": "Loading and hauling: Jurgen Maldonado",
+    "descripcion": "Two operational pages for the loading and hauling shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first.",
+    "nombre": "Loading and hauling",
+    "area": "Operations: mining",
+    "bajada": "Two operational pages for the loading and hauling shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first.",
+    "pregunta": "Are we on pace with the shift plan?",
+    "si": "No.",
+    "respuesta": "At the 14:00 cut-off the shift has {opeToneladasReal}, {opeDesvio} against plan ({opeDesvioPct}). Closing on plan needs {opeRitmo}.",
+    "corte": "Shift 09/30 A with a 14:00 cut-off, synthetic data.",
+    "meta": {
+      "audiencia": "Loading and hauling shift supervisor",
+      "area": "Operations",
+      "sector": "Mining"
+    },
+    "demo": {
+      "titulo": "The live report",
+      "texto": "Published with Publish to Web, it opens without an account. Nothing loads from Microsoft until you ask for it.",
+      "boton": "Load the live report",
+      "aviso": "The report text is in Spanish.",
+      "cargando": "Loading the report",
+      "tituloReporte": "Loading and hauling report, live in Power BI",
+      "altCaptura": "Page 1 of the report, Shift in progress: a headline with the deviation from plan, three large figures, shift progress and a ranked action list",
+      "pie": "Page 1, Shift in progress: a headline with the deviation from plan, three large figures, shift progress and a ranked action list."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Actual tonnes at cut-off",
+        "contexto": ""
+      },
+      {
+        "etiqueta": "Deviation from plan",
+        "contexto": "{opeDesvioPct}, against a cut-off plan of {opePlanCorte}"
+      },
+      {
+        "etiqueta": "Rate needed to close on plan",
+        "contexto": "with {opeHorasRestantes} hours left"
+      },
+      {
+        "etiqueta": "Physical availability",
+        "contexto": "use of availability: {opeUso}"
+      }
+    ],
+    "decisiones": [
+      "The mine is simulated cycle by cycle, and the cut-off is computed in dbt.",
+      "The shift and the cut-off hour are a disconnected table.",
+      "What the model returns is rounded the same way as the prototype cell.",
+      "The shift and hour are picked in a custom panel, with custom navigation.",
+      "What is published for each report comes from main."
+    ],
+    "verificacion": {
+      "texto": "The generator, dbt and DAX compute the control figures separately, and the model ties out on all of them. A quality gate runs over the repo on every change, and the published report was tested in the service."
+    },
+    "atribucion": "Data: synthetic, from a fleet simulation with a fixed seed; Minera Cuprandes is a fictional mine. The time definitions (availability, use and efficiency) follow the Global Mining Guidelines Group (GMG) guideline on time classification for mobile equipment in open-pit mining (2020).",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Two operational pages, read every hour in the control room",
+          "Required rate and ranked actions, without a click",
+          "Shift and hour in a custom panel, with custom navigation"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Mine simulated cycle by cycle, with the cut-off computed in dbt",
+          "Shift and cut-off hour as a disconnected table",
+          "{opeCuadreCuadran} of {opeCuadreTotal} control figures tied out across the generator, dbt and DAX"
+        ]
+      }
+    ]
+  }
+}

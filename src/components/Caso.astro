@@ -10,6 +10,7 @@
 import { Picture } from "astro:assets";
 
 import Arquitectura from "./Arquitectura.astro";
+import Atribucion from "./Atribucion.astro";
 import Cifra from "./Cifra.astro";
 import Contacto from "./Contacto.astro";
 import CapacidadesCaso from "./CapacidadesCaso.astro";
@@ -148,7 +149,9 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
 
   {comun.reporte && (
     <div class="bloque">
-      <Demo idioma={idioma} ancla={ANCLAS_CASO.reporte} id={id} />
+      <Demo ancla={ANCLAS_CASO.reporte} enlace={comun.reporte} portada={comun.portada} textos={caso.demo}>
+        <Atribucion slot="pie" idioma={idioma} id={id} />
+      </Demo>
     </div>
   )}
 

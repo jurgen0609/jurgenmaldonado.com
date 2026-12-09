@@ -22,11 +22,13 @@
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
 //             _headers saque del índice solo los hosts de workers.dev; y que cada URL anterior al ADR 0016 llegue
 //             a una página de dist/ en su idioma, con _redirects publicado; y que ninguna página en español traduzca
-//             un término técnico del glosario.
+//             un término técnico del glosario; y que cada reporte tenga su ficha en los dos idiomas, enlazada con su par
+//             y en el sitemap, con la demo como enlace, las cifras de la vitrina y la atribución de sus datos.
 // Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, _redirects, sitemap.xml y robots.txt de dist/,
 //             con los scripts que referencian; herramientas/urls-anteriores.json y glosario.json; src/datos/stack.json,
 //             src/datos/p1.json, src/content/inicio.json, src/content/capacidades.json, src/content/proyectos/*.json,
-//             src/content/cv.json, src/content/metodo.json y las carpetas de src/content/articulos.
+//             src/content/cv.json, src/content/metodo.json, src/content/reportes/*.json y las carpetas de
+//             src/content/articulos.
 // Salidas   : el resultado de node --test; falla si falta contenido sin JavaScript o si se pasa el presupuesto.
 // Ejecución : npm run build y después npm run prueba:dist; solo lee, se puede repetir.
 
@@ -38,7 +40,7 @@ import { gzipSync } from "node:zlib";
 
 import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
 import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
-import { rellenar } from "../src/i18n/cifras.mjs";
+import { formatearCifraVitrina, rellenar } from "../src/i18n/cifras.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
@@ -55,6 +57,7 @@ import {
   RUTAS_PDF_CV,
   RUTAS_SOBRE_MI,
   rutasDeProyecto,
+  rutasDeReporte,
 } from "../src/i18n/textos.mjs";
 import { codigoEnLinea, fuenteDeHash } from "./cabeceras.mjs";
 import { traduccionesEnDist } from "./glosario.mjs";
@@ -410,7 +413,7 @@ for (const archivo of Object.values(PAGINAS_CV)) {
 const METODO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "metodo.json"), "utf8"));
 const COMO_TRABAJO = { en: path.join("en", "how-i-work", "index.html"), es: path.join("como-trabajo", "index.html") };
 // Los únicos repos públicos que el sitio puede enlazar; cualquier otro, como los de sistema/, es privado.
-const REPOS_PUBLICOS = new Set([PROYECTO_P1, "jurgenmaldonado.com"]);
+const REPOS_PUBLICOS = new Set([PROYECTO_P1, "jurgenmaldonado.com", "bi-report-gallery"]);
 
 for (const archivo of Object.values(COMO_TRABAJO)) {
   test(`${archivo} trae los 5 pasos en orden, cada uno con sus pruebas, y los toolkits sin enlaces`, () => {
@@ -1263,3 +1266,89 @@ test("el CSS de dist no carga URL externas ni data:", () => {
     assert.doesNotMatch(css, /url\(\s*["']?(?:data:|https?:|\/\/)/, `url() externa o data: en ${archivo}`);
   }
 });
+
+// Las fichas de los reportes por área (ADR 0020): una por reporte y por idioma.
+const CARPETA_REPORTES = path.join(RAIZ, "src", "content", "reportes");
+const REPORTES = readdirSync(CARPETA_REPORTES)
+  .filter((archivo) => archivo.endsWith(".json"))
+  .map((archivo) => ({
+    slug: archivo.replace(/\.json$/, ""),
+    ...JSON.parse(readFileSync(path.join(CARPETA_REPORTES, archivo), "utf8")),
+  }));
+
+/**
+ * Deja el texto visible de un fragmento de HTML, con los espacios juntos.
+ * @param {string} html - el fragmento.
+ * @returns {string} el texto, sin etiquetas y con las entidades resueltas.
+ */
+function textoVisible(html) {
+  return decodificar(html.replace(/<[^>]+>/g, ""))
+    .replace(/[ \n\t]+/g, " ")
+    .trim();
+}
+
+test("cada reporte tiene su ficha", () => {
+  assert.ok(REPORTES.length > 0, "la colección reportes no tiene archivos");
+});
+
+for (const { slug, comun, ...textos } of REPORTES) {
+  for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
+    const rutas = rutasDeReporte(slug);
+    const archivo = archivoDeRuta(rutas[idioma]);
+    const propios = textos[idioma];
+
+    test(`${archivo} está en su idioma, enlazada con su par y en el sitemap`, () => {
+      const html = leerPagina(archivo);
+      assert.equal(idiomaDe(html), idioma);
+      const alternas = alternasDe(html);
+      for (const codigo of ["en", "es"]) {
+        assert.equal(new URL(alternas[codigo]).pathname, rutas[codigo]);
+      }
+      assert.ok(entradasDelSitemap().has(html.match(PATRON_CANONICA)[1]), `falta ${rutas[idioma]} en el sitemap`);
+    });
+
+    test(`${archivo} trae a la vista la pregunta y la demo como enlace al reporte, sin iframe`, () => {
+      const html = leerPagina(archivo);
+      assert.ok(textoVisible(html).includes(propios.pregunta), "falta la pregunta de los 5 segundos");
+      assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
+      const inicioDemo = html.indexOf("data-demo");
+      assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
+      assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${comun.reporte}"`));
+    });
+
+    test(`${archivo} publica las cifras de la vitrina y su cuadre, sin marcadores sin resolver`, () => {
+      const html = leerPagina(archivo).replace(/<script[\s\S]*?<\/script>/g, "");
+      const filas = [...html.matchAll(/<li data-cifra="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)];
+      assert.deepEqual(
+        filas.map(([, id]) => id),
+        comun.cifras.map((cifra) => cifra.id),
+      );
+      for (const [, id, fila] of filas) {
+        assert.ok(fila.includes(formatearCifraVitrina(id, idioma)), `falta ${id} en ${archivo}`);
+      }
+      const cuadre = html.match(/<span class="cuadre-cifra"[^>]*>([^<]+)<\/span>/)?.[1] ?? "";
+      for (const id of Object.values(comun.cuadre)) {
+        assert.ok(cuadre.includes(formatearCifraVitrina(id, idioma)), `falta ${id} en el cuadre de ${archivo}`);
+      }
+      assert.doesNotMatch(html.slice(html.indexOf("<main"), html.indexOf("</main>")), PATRON_MARCADOR_SIN_RESOLVER);
+    });
+
+    test(`${archivo} atribuye sus propios datos, con la fuente enlazada si la tiene`, () => {
+      const html = leerPagina(archivo);
+      const parrafo = html.match(/<p class="atribucion"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+      assert.ok(parrafo, `falta la atribución en ${archivo}`);
+      assert.equal(textoVisible(parrafo), propios.atribucion);
+      assert.match(propios.atribucion, /sintéticos|synthetic/);
+      assert.equal(parrafo.includes("<a "), Boolean(comun.atribucion.fuente));
+      if (comun.atribucion.fuente) {
+        assert.ok(parrafo.includes(`href="${comun.atribucion.fuente}"`), "la atribución no enlaza su fuente");
+        assert.ok(propios.atribucion.includes("BCRPData"), "la atribución no cita BCRPData");
+      }
+    });
+
+    test(`${archivo} carga 30 kB de JavaScript comprimido o menos`, () => {
+      const bytes = bytesJsComprimidos(leerPagina(archivo));
+      assert.ok(bytes <= PRESUPUESTO_JS_BYTES, `${bytes} bytes de JavaScript comprimido en ${archivo}`);
+    });
+  }
+}

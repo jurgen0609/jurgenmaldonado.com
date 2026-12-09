@@ -1,0 +1,32 @@
+---
+// Propósito : publica en español la ficha de cada reporte por área (ADR 0020).
+// Entradas  : la colección reportes; los datos estructurados de src/i18n/reportes.mjs.
+// Salidas   : dist/reportes/<slug>/index.html, una ficha por reporte.
+
+import Ficha from "../../components/Ficha.astro";
+import Base from "../../layouts/Base.astro";
+import { reporteDe, reportesDelSitio } from "../../i18n/contenido.mjs";
+import { datosEstructuradosDeReporte } from "../../i18n/reportes.mjs";
+import { RUTAS_INICIO, rutasDeReporte } from "../../i18n/textos.mjs";
+
+export async function getStaticPaths() {
+  const reportes = await reportesDelSitio();
+  return reportes.map(({ slug }) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const { es: textos } = await reporteDe(slug ?? "");
+const rutas = rutasDeReporte(slug ?? "");
+const datos = datosEstructuradosDeReporte({
+  nombre: textos.nombre,
+  descripcion: textos.descripcion,
+  idioma: "es",
+  url: new URL(rutas.es, Astro.site).href,
+  sitio: new URL(RUTAS_INICIO.es, Astro.site).href,
+});
+---
+
+<Base idioma="es" rutas={rutas} titulo={textos.tituloPagina} descripcion={textos.descripcion}>
+  <script type="application/ld+json" slot="cabeza" is:inline set:html={datos} />
+  <Ficha idioma="es" id={slug ?? ""} />
+</Base>

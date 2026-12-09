@@ -87,6 +87,11 @@ flowchart LR
   fuentes o más, un proyecto o un artículo ([ADR 0013](docs/adr/0013-paginas-por-capacidad.md)). Una sola vista del
   sitio decide qué capacidad tiene página; las tarjetas del inicio, los bloques del caso y los artículos la enlazan
   solo si existe. No hay índice: la sección Capacidades del inicio cumple ese papel.
+- **Reportes por área:** `/reportes/<slug>/` y `/en/reports/<slug>/`, una ficha por reporte del repo
+  [bi-report-gallery](https://github.com/jurgen0609/bi-report-gallery), desde la colección
+  [`src/content/reportes/`](src/content/reportes/). Sus cifras y capturas salen de
+  [`src/datos/vitrina.json`](src/datos/vitrina.json), copiado desde un commit fijado
+  ([ADR 0020](docs/adr/0020-reportes-de-la-vitrina-con-evidencia.md)).
 - **DNS y correo:** [`docs/dns.md`](docs/dns.md).
 
 ## Desarrollo
@@ -111,6 +116,8 @@ navegador Chromium, indicado en `NAVEGADOR_HEADLESS` del `.env`.
 | `npm run contraste`           | contraste WCAG 2.2 de los pares de color, en oscuro y claro                                          |
 | `npm run datos-p1`            | genera `src/datos/p1.json` desde el commit fijado de P1                                              |
 | `npm run datos-p1:comprobar`  | comprueba que `p1.json` y los fragmentos de los artículos coincidan con P1 (pide el clon)            |
+| `npm run vitrina`             | copia las cifras y capturas de los reportes por área desde el commit fijado de la vitrina            |
+| `npm run vitrina:comprobar`   | comprueba que la copia y cada cuadre coincidan con la vitrina (pide el clon)                         |
 | `npm test`                    | pruebas unitarias: sistema de diseño, contenido, cifras de P1, CV, método, artículos, 301 y glosario |
 | `npm run build`               | build estático en `dist/`                                                                            |
 | `npm run copiar-cv`           | copia el CV oficial a `src/content/cv.json`; con `:comprobar`, solo compara                          |

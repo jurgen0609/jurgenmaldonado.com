@@ -1,4 +1,4 @@
-// Propósito : carga el reporte de P1 al clic, en el mismo marco de su captura, para que la página no traiga nada de
+// Propósito : carga un reporte al clic, en el mismo marco de su captura, para que la página no traiga nada de
 //             Microsoft hasta que se pide.
 // Entradas  : los marcos con data-demo (y data-titulo y data-cargando) y el enlace al reporte que contienen.
 // Salidas   : un solo iframe por marco y data-estado en el marco: cargando hasta su evento load, listo después.
