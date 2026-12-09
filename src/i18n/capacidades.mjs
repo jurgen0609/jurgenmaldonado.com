@@ -1,11 +1,11 @@
-// Propósito : arma la vista por capacidad (ADR 0010 y 0013): junta bajo cada capacidad la evidencia de cada proyecto
-//             y sus artículos, en el orden de la taxonomía, deja fuera la capacidad que no tiene evidencia y marca con
+// Propósito : arma la vista por capacidad (ADR 0010, 0013 y 0020): junta bajo cada capacidad la evidencia de cada
+//             proyecto, sus artículos y los reportes por área que la prueban, en el orden de la taxonomía, deja fuera la capacidad que no tiene evidencia y marca con
 //             sus rutas la que tiene fuentes para una página propia. Reúne también los textos de esa página y sus
 //             datos estructurados.
 // Entradas  : las capacidades de src/content/capacidades.json y los proyectos de src/content/proyectos/, como los
 //             entrega la colección o como se leen del disco; los artículos de src/content/articulos/ (ADR 0012); la
-//             persona de src/i18n/persona.mjs, para author.
-// Salidas   : la constante MINIMO_FUENTES y las funciones agruparPorCapacidad, enlacesDeEvidencia,
+//             persona de src/i18n/persona.mjs, para author; los reportes de src/content/reportes/ (ADR 0020).
+// Salidas   : las constantes MINIMO_FUENTES y CAPACIDAD_CON_CARRUSEL y las funciones agruparPorCapacidad, enlacesDeEvidencia,
 //             textosDeCapacidad, resumirFuentes y datosEstructuradosDeCapacidad.
 
 import { referenciaPersona } from "./persona.mjs";
@@ -13,6 +13,8 @@ import { IDIOMAS, rutasDeCapacidad } from "./textos.mjs";
 
 // Una capacidad tiene página propia desde dos fuentes: con una sola, la página repetiría el caso (ADR 0010).
 export const MINIMO_FUENTES = 2;
+// La única capacidad cuya página muestra el carrusel de reportes por área (ADR 0020).
+export const CAPACIDAD_CON_CARRUSEL = "bi-visualization";
 
 // Un ADR se nombra por el número con que empieza su archivo, como en el índice del repo.
 const PATRON_NUMERO_ADR = /(\d{4})-[^/]+\.md$/;
@@ -82,6 +84,32 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
 }
 
 /**
+ * @typedef {object} ReporteComoFuente un reporte por área en la forma que la vista necesita.
+ * @property {string} slug - el slug del reporte.
+ * @property {{ evidencias: { capacidad: string }[] }} comun - las capacidades que prueba.
+ */
+
+/**
+ * Lista los reportes por área que prueban cada capacidad.
+ * @param {ReporteComoFuente[]} reportes - los reportes, cada uno con su slug.
+ * @param {Set<string>} idsValidos - los ids de la taxonomía.
+ * @returns {Map<string, string[]>} los slugs de los reportes de cada capacidad.
+ * @throws {Error} si un reporte nombra una capacidad fuera de la taxonomía.
+ */
+function reportesPorCapacidad(reportes, idsValidos) {
+  const porCapacidad = new Map();
+  for (const { slug, comun } of reportes) {
+    for (const { capacidad } of comun.evidencias) {
+      if (!idsValidos.has(capacidad)) {
+        throw new Error(`Capacidad inválida en el reporte ${slug}: ${capacidad}`);
+      }
+      porCapacidad.set(capacidad, [...(porCapacidad.get(capacidad) ?? []), slug]);
+    }
+  }
+  return porCapacidad;
+}
+
+/**
  * @typedef {object} ArticuloDeLaVista un artículo en la forma que la vista necesita, ya en el idioma de la vista.
  * @property {string} capacidad - el id de la capacidad que explica.
  * @property {string} titulo - su título, con las cifras resueltas.
@@ -98,23 +126,27 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
  * @property {string} descripcion - su línea en el idioma de la vista.
  * @property {EvidenciaDeLaVista[]} evidencias - la evidencia de cada proyecto que la prueba.
  * @property {ArticuloDeLaVista[]} articulos - los artículos que la explican, en su orden.
- * @property {number} fuentes - cuántas fuentes la prueban: cada evidencia de un proyecto y cada artículo.
+ * @property {string[]} reportes - los slugs de los reportes por área que la prueban.
+ * @property {number} fuentes - cuántas fuentes la prueban: cada evidencia de un proyecto, cada reporte y cada
+ *   artículo.
  * @property {Record<string, string> | null} pagina - la ruta de su página en cada idioma; null sin fuentes para ella.
  */
 
 /**
- * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma, con los artículos que la explican, y le da
+ * Junta la evidencia de los proyectos bajo cada capacidad, en un idioma, con los artículos que la explican y los
+ * reportes por área que la prueban, y le da
  * página a la que llega a MINIMO_FUENTES. Una capacidad sin evidencia no sale: la taxonomía puede declararla
  * (governance, ai) antes de que haya algo que la pruebe.
  * @param {{ id: string, orden: number, nombre: string, icono: string, en: { descripcion: string }, es: { descripcion: string } }[]} capacidades - la taxonomía.
  * @param {FuenteDeEvidencia[]} proyectos - cada proyecto con su id.
  * @param {"en" | "es"} idioma - el idioma de la vista.
  * @param {ArticuloDeLaVista[]} [articulos] - los artículos del idioma, en su orden; sin ellos, ninguna lleva artículo.
+ * @param {ReporteComoFuente[]} [reportes] - los reportes por área; sin ellos, ninguna lleva reporte.
  * @returns {CapacidadDeLaVista[]} las capacidades con evidencia, en el orden de la taxonomía.
  * @throws {Error} si el idioma no está en IDIOMAS, si una evidencia es inválida (ver evidenciasDe) o si un artículo
- *   nombra una capacidad fuera de la taxonomía.
+ *   o un reporte nombra una capacidad fuera de la taxonomía.
  */
-export function agruparPorCapacidad(capacidades, proyectos, idioma, articulos = []) {
+export function agruparPorCapacidad(capacidades, proyectos, idioma, articulos = [], reportes = []) {
   if (!IDIOMAS.includes(idioma)) {
     throw new Error(`Idioma inválido en agruparPorCapacidad: ${idioma}`);
   }
@@ -124,12 +156,14 @@ export function agruparPorCapacidad(capacidades, proyectos, idioma, articulos = 
     throw new Error(`Capacidad inválida en el artículo ${ajeno.url}: ${ajeno.capacidad}`);
   }
   const evidencias = proyectos.flatMap((proyecto) => evidenciasDe(proyecto, idioma, idsValidos));
+  const deReportes = reportesPorCapacidad(reportes, idsValidos);
   return [...capacidades]
     .sort((una, otra) => una.orden - otra.orden)
     .map((capacidad) => {
       const propias = evidencias.filter((evidencia) => evidencia.capacidad === capacidad.id);
       const explicaciones = articulos.filter((articulo) => articulo.capacidad === capacidad.id);
-      const fuentes = propias.length + explicaciones.length;
+      const porArea = deReportes.get(capacidad.id) ?? [];
+      const fuentes = propias.length + porArea.length + explicaciones.length;
       return {
         id: capacidad.id,
         nombre: capacidad.nombre,
@@ -137,6 +171,7 @@ export function agruparPorCapacidad(capacidades, proyectos, idioma, articulos = 
         descripcion: capacidad[idioma].descripcion,
         evidencias: propias,
         articulos: explicaciones,
+        reportes: porArea,
         fuentes,
         pagina: fuentes >= MINIMO_FUENTES ? rutasDeCapacidad(capacidad.id) : null,
       };
@@ -184,6 +219,7 @@ const TEXTOS_CAPACIDAD = {
     volver: "All capabilities",
     fuentes: "Evidence from {lista}",
     proyecto: ["project", "projects"],
+    reporte: ["report", "reports"],
     articulo: ["article", "articles"],
     conjuncion: "and",
     enProyectos: "In the projects",
@@ -208,6 +244,7 @@ const TEXTOS_CAPACIDAD = {
     volver: "Todas las capacidades",
     fuentes: "Evidencia de {lista}",
     proyecto: ["proyecto", "proyectos"],
+    reporte: ["reporte", "reportes"],
     articulo: ["artículo", "artículos"],
     conjuncion: "y",
     enProyectos: "En los proyectos",
@@ -242,8 +279,8 @@ export function textosDeCapacidad(idioma) {
 
 /**
  * Escribe de qué fuentes sale la evidencia de una capacidad, como «Evidence from 1 project and 1 article».
- * @param {{ evidencias: unknown[], articulos: unknown[] }} capacidad - la capacidad de la vista: una evidencia por
- *   proyecto y sus artículos.
+ * @param {{ evidencias: unknown[], articulos: unknown[], reportes?: unknown[] }} capacidad - la capacidad de la vista:
+ *   una evidencia por proyecto, sus reportes y sus artículos.
  * @param {string} idioma - en o es.
  * @returns {string} la frase, sin punto final; omite la parte que no tiene fuentes.
  * @throws {Error} si el idioma no está en IDIOMAS.
@@ -252,11 +289,13 @@ export function resumirFuentes(capacidad, idioma) {
   const textos = textosDeCapacidad(idioma);
   const partes = [
     [capacidad.evidencias.length, textos.proyecto],
+    [(capacidad.reportes ?? []).length, textos.reporte],
     [capacidad.articulos.length, textos.articulo],
   ]
     .filter(([cantidad]) => cantidad > 0)
     .map(([cantidad, formas]) => `${cantidad} ${cantidad === 1 ? formas[0] : formas[1]}`);
-  return textos.fuentes.replace("{lista}", partes.join(` ${textos.conjuncion} `));
+  const lista = [partes.slice(0, -1).join(", "), ...partes.slice(-1)].filter(Boolean).join(` ${textos.conjuncion} `);
+  return textos.fuentes.replace("{lista}", lista);
 }
 
 /**

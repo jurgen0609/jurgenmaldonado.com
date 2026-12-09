@@ -1,8 +1,8 @@
-// Propósito : prueba la vista por capacidad (ADR 0010, 0013 y 0018): la taxonomía, la evidencia de cada proyecto, cómo
-//             agruparPorCapacidad la junta con sus artículos, la ordena, deja fuera la capacidad sin evidencia y da
+// Propósito : prueba la vista por capacidad (ADR 0010, 0013, 0018 y 0020): la taxonomía, la evidencia de cada proyecto,
+//             cómo agruparPorCapacidad la junta con sus reportes por área y sus artículos, la ordena, deja fuera la capacidad sin evidencia y da
 //             página a la que tiene dos fuentes, los enlaces de la evidencia al repo del proyecto, y los textos y
 //             los datos estructurados de la página de una capacidad.
-// Entradas  : src/content/capacidades.json, src/content/proyectos/*.json y el frontmatter de
+// Entradas  : src/content/capacidades.json, src/content/proyectos/*.json, src/content/reportes/*.json y el frontmatter de
 //             src/content/articulos/*/en.md del repo; enlacesDeEvidencia, con una evidencia de prueba.
 // Salidas   : el resultado de node --test; falla si una evidencia no tiene prueba, si la vista no sale como se espera o
 //             si un enlace al repo no apunta a donde GitHub sirve el archivo.
@@ -29,11 +29,19 @@ const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
     id: archivo.replace(/\.json$/, ""),
     ...JSON.parse(readFileSync(new URL(archivo, CARPETA_PROYECTOS), "utf8")),
   }));
+const CARPETA_REPORTES = new URL("../src/content/reportes/", import.meta.url);
+const REPORTES = readdirSync(CARPETA_REPORTES)
+  .filter((archivo) => archivo.endsWith(".json"))
+  .map((archivo) => ({
+    slug: archivo.replace(/\.json$/, ""),
+    ...JSON.parse(readFileSync(new URL(archivo, CARPETA_REPORTES), "utf8")),
+  }));
 // Las capacidades con evidencia hoy, en el orden de la taxonomía, y las que esperan su primera evidencia.
 const CAPACIDADES_VISIBLES = ["data-engineering", "data-quality", "data-modeling", "bi-visualization", "dataops"];
 const CAPACIDADES_SIN_EVIDENCIA = ["governance", "ai"];
-// Las capacidades con dos fuentes hoy, el bloque de P1 y su artículo: las que tienen página (ADR 0013).
-const CAPACIDADES_CON_PAGINA = ["data-engineering", "data-quality", "data-modeling", "dataops"];
+// Las capacidades con dos fuentes hoy: las que tienen página (ADR 0013). BI & Visualization la gana con los reportes
+// por área (ADR 0020).
+const CAPACIDADES_CON_PAGINA = ["data-engineering", "data-quality", "data-modeling", "bi-visualization", "dataops"];
 const CARPETA_ARTICULOS = new URL("../src/content/articulos/", import.meta.url);
 const PATRON_CAPACIDAD_ARTICULO = /^capacidad:\s*"?([\w-]+)"?\s*$/m;
 // Los artículos del repo en la forma que recibe la vista: basta su capacidad y su ruta.
@@ -102,15 +110,40 @@ for (const idioma of ["en", "es"]) {
     }
   });
 
-  test(`con el contenido del sitio tienen página las 4 capacidades con dos fuentes, en ${idioma}`, () => {
-    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, ARTICULOS);
+  test(`con el contenido del sitio tienen página las 5 capacidades con dos fuentes, en ${idioma}`, () => {
+    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, ARTICULOS, REPORTES);
     assert.deepEqual(
       vista.filter((capacidad) => capacidad.pagina).map((capacidad) => capacidad.id),
       CAPACIDADES_CON_PAGINA,
     );
-    assert.equal(vista.find((capacidad) => capacidad.id === "bi-visualization")?.pagina, null);
   });
 }
+
+test("los reportes por área suman fuentes a BI & Visualization y a Data Modeling, y a ninguna otra", () => {
+  const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, "es", ARTICULOS, REPORTES);
+  const slugs = REPORTES.map((reporte) => reporte.slug);
+  assert.deepEqual(
+    vista.filter((capacidad) => capacidad.reportes.length > 0).map((capacidad) => [capacidad.id, capacidad.reportes]),
+    [
+      ["data-modeling", slugs],
+      ["bi-visualization", slugs],
+    ],
+  );
+  for (const capacidad of vista) {
+    assert.equal(
+      capacidad.fuentes,
+      capacidad.evidencias.length + capacidad.reportes.length + capacidad.articulos.length,
+    );
+  }
+});
+
+test("la vista rechaza un reporte de una capacidad fuera de la taxonomía", () => {
+  const ajeno = [{ slug: "otro", comun: { evidencias: [{ capacidad: "sql-magic" }] } }];
+  assert.throws(
+    () => agruparPorCapacidad(CAPACIDADES, [proyectoDePrueba(["dataops"])], "en", [], ajeno),
+    /Capacidad inválida en el reporte otro: sql-magic/,
+  );
+});
 
 test("cada evidencia de un proyecto tiene sus textos en los dos idiomas", () => {
   for (const { id, comun, en, es } of PROYECTOS) {
@@ -232,6 +265,12 @@ test("las fuentes de una capacidad se escriben con su cantidad, en singular o pl
   assert.equal(
     resumirFuentes({ evidencias: [{}], articulos: [{}, {}] }, "es"),
     "Evidencia de 1 proyecto y 2 artículos",
+  );
+  const conReportes = { evidencias: [{}], reportes: ["a", "b"], articulos: [] };
+  assert.equal(resumirFuentes(conReportes, "es"), "Evidencia de 1 proyecto y 2 reportes");
+  assert.equal(
+    resumirFuentes({ ...conReportes, articulos: [{}] }, "en"),
+    "Evidence from 1 project, 2 reports and 1 article",
   );
   assert.throws(() => resumirFuentes(unaYUna, "pt"), /Idioma inválido/);
 });

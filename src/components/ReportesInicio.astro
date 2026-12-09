@@ -1,0 +1,59 @@
+---
+// Propósito : presenta en el inicio la sección «Reportes por área» (ADR 0020), con el carrusel de los reportes.
+// Entradas  : la prop idioma; los textos del carrusel (src/i18n/carrusel.mjs); las tarjetas de tarjetasDeReportes.
+// Salidas   : la sección, entre la trayectoria y el stack, con el ancla reportes, a la que vuelven las fichas.
+
+import Carrusel from "./Carrusel.astro";
+import { tarjetasDeReportes } from "../i18n/contenido.mjs";
+import { textosDeCarrusel } from "../i18n/carrusel.mjs";
+import { ANCLAS } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const textos = textosDeCarrusel(idioma);
+const tarjetas = await tarjetasDeReportes(idioma);
+---
+
+<section class="reportes-inicio" id={ANCLAS.reportes} aria-labelledby="titulo-reportes">
+  <p class="seccion">{textos.seccion}</p>
+  <h2 id="titulo-reportes">{textos.titulo}</h2>
+  <p class="introduccion">{textos.introduccion}</p>
+  <Carrusel idioma={idioma} tarjetas={tarjetas} />
+</section>
+
+<style>
+  /* Sin relleno abajo: la sección del stack que la sigue trae el suyo. */
+  .reportes-inicio {
+    margin-top: var(--espacio-16);
+    padding-top: 4.5rem;
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .seccion {
+    margin: 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+  }
+
+  h2 {
+    margin: 10px 0 0;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .introduccion {
+    margin: var(--espacio-4) 0 0;
+    max-width: 62ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 480px) {
+    h2 {
+      font-size: var(--texto-2xl);
+    }
+  }
+</style>

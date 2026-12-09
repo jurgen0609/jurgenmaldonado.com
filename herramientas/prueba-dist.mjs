@@ -22,7 +22,8 @@
 //             cubra cada script y estilo en línea y cada carga, sin manejadores on* ni URL javascript:, y que
 //             _headers saque del índice solo los hosts de workers.dev; y que cada URL anterior al ADR 0016 llegue
 //             a una página de dist/ en su idioma, con _redirects publicado; y que ninguna página en español traduzca
-//             un término técnico del glosario; y que cada reporte tenga su ficha en los dos idiomas, enlazada con su par
+//             un término técnico del glosario; que el inicio y la página de BI & Visualization listen los reportes por
+//             área en un carrusel, del nivel estratégico al operativo, sin enlaces a Power BI; y que cada reporte tenga su ficha en los dos idiomas, enlazada con su par
 //             y en el sitemap, con la demo como enlace, las cifras de la vitrina y la atribución de sus datos.
 // Entradas  : las páginas, los PDF, las tarjetas, el CSS, _headers, _redirects, sitemap.xml y robots.txt de dist/,
 //             con los scripts que referencian; herramientas/urls-anteriores.json y glosario.json; src/datos/stack.json,
@@ -39,7 +40,8 @@ import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 
 import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
-import { agruparPorCapacidad } from "../src/i18n/capacidades.mjs";
+import { agruparPorCapacidad, CAPACIDAD_CON_CARRUSEL } from "../src/i18n/capacidades.mjs";
+import { armarTarjetas } from "../src/i18n/carrusel.mjs";
 import { formatearCifraVitrina, rellenar } from "../src/i18n/cifras.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
@@ -88,6 +90,13 @@ const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
   }));
 const PROYECTO = PROYECTOS.find((proyecto) => proyecto.id === PROYECTO_P1);
 const CAPACIDADES = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "capacidades.json"), "utf8"));
+const CARPETA_REPORTES = path.join(RAIZ, "src", "content", "reportes");
+const REPORTES = readdirSync(CARPETA_REPORTES)
+  .filter((archivo) => archivo.endsWith(".json"))
+  .map((archivo) => ({
+    slug: archivo.replace(/\.json$/, ""),
+    ...JSON.parse(readFileSync(path.join(CARPETA_REPORTES, archivo), "utf8")),
+  }));
 const INICIO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "inicio.json"), "utf8"));
 // Lo que se lee como autocalificación (ADR 0010): un medidor, una barra de progreso o estrellas.
 const PATRON_AUTOCALIFICACION = /<meter[\s>]|<progress[\s>]|role="(?:progressbar|meter|slider)"|[★☆]/;
@@ -581,9 +590,11 @@ const CAPACIDAD_DE_ARTICULO = new Map(
 );
 
 for (const [idioma, archivo] of Object.entries(PAGINAS)) {
-  test(`${archivo} pone About entre el stack y las capacidades, y los artículos entre los proyectos y el contacto`, () => {
+  test(`${archivo} pone los reportes entre la trayectoria y el stack, About antes de las capacidades y los artículos entre los proyectos y el contacto`, () => {
     const html = leerPagina(archivo);
     const posiciones = [
+      'class="trayectoria',
+      `id="${ANCLAS.reportes}"`,
       'id="titulo-stack"',
       'id="titulo-sobre-mi-inicio"',
       'id="capacidades"',
@@ -684,7 +695,7 @@ function vistaEsperada(idioma) {
     titulo: slug,
     url: rutasDeArticulo(slug)[idioma],
   }));
-  return agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, articulos);
+  return agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, articulos, REPORTES);
 }
 
 /**
@@ -776,8 +787,10 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
       assert.equal(datos.inLanguage, idioma);
       assert.equal(datos.about.name, capacidad.nombre);
       assert.equal(new URL(datos.url).pathname, capacidad.pagina?.[idioma]);
+      const fichas = capacidad.id === CAPACIDAD_CON_CARRUSEL ? tarjetasEsperadas(idioma) : [];
       const esperadas = [
         ...capacidad.evidencias.map((evidencia) => `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`),
+        ...fichas.filter((ficha) => capacidad.reportes.includes(ficha.id)).map((ficha) => ficha.url),
         ...capacidad.articulos.map((articulo) => articulo.url),
       ];
       assert.deepEqual(
@@ -1268,13 +1281,6 @@ test("el CSS de dist no carga URL externas ni data:", () => {
 });
 
 // Las fichas de los reportes por área (ADR 0020): una por reporte y por idioma.
-const CARPETA_REPORTES = path.join(RAIZ, "src", "content", "reportes");
-const REPORTES = readdirSync(CARPETA_REPORTES)
-  .filter((archivo) => archivo.endsWith(".json"))
-  .map((archivo) => ({
-    slug: archivo.replace(/\.json$/, ""),
-    ...JSON.parse(readFileSync(path.join(CARPETA_REPORTES, archivo), "utf8")),
-  }));
 
 /**
  * Deja el texto visible de un fragmento de HTML, con los espacios juntos.
@@ -1351,4 +1357,58 @@ for (const { slug, comun, ...textos } of REPORTES) {
       assert.ok(bytes <= PRESUPUESTO_JS_BYTES, `${bytes} bytes de JavaScript comprimido en ${archivo}`);
     });
   }
+}
+
+/**
+ * Arma las tarjetas que el carrusel tiene que publicar en un idioma; la portada no se compara.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns las tarjetas de armarTarjetas.
+ */
+function tarjetasEsperadas(idioma) {
+  return armarTarjetas(PROYECTOS, REPORTES, idioma);
+}
+
+// Las páginas con carrusel (ADR 0020): el inicio y la capacidad BI & Visualization.
+for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
+  const capacidad = path.join(CARPETAS_CAPACIDADES[idioma], CAPACIDAD_CON_CARRUSEL, "index.html");
+
+  for (const archivo of [PAGINAS[idioma], capacidad]) {
+    test(`${archivo} lista los reportes por área, del nivel estratégico al operativo, sin enlaces a Power BI`, () => {
+      const html = leerPagina(archivo);
+      const inicio = html.indexOf("data-carrusel");
+      assert.ok(inicio >= 0, `falta el carrusel en ${archivo}`);
+      const carrusel = html.slice(inicio, html.indexOf("</section>", inicio));
+      const tarjetas = carrusel.split(/<li data-nivel=/).slice(1);
+      const esperadas = tarjetasEsperadas(idioma);
+      assert.deepEqual(
+        tarjetas.map((tarjeta) => tarjeta.match(/<a href="([^"]+)"/)?.[1]),
+        esperadas.map((tarjeta) => tarjeta.url),
+      );
+      esperadas.forEach((esperada, posicion) => {
+        const texto = textoVisible(tarjetas[posicion]);
+        for (const parte of [esperada.area, esperada.nombre, esperada.pregunta, esperada.etiquetaNivel]) {
+          assert.ok(texto.includes(parte), `falta «${parte}» en la tarjeta ${esperada.id}`);
+        }
+        assert.ok(tarjetas[posicion].includes("<img"), `falta la captura de ${esperada.id}`);
+      });
+      assert.ok(!html.includes("app.powerbi.com"), `${archivo} apunta a Power BI desde el carrusel`);
+      assert.ok(!html.includes("<iframe"), `hay un iframe en ${archivo}`);
+      assert.doesNotMatch(carrusel, PATRON_AUTOCALIFICACION);
+    });
+
+    test(`${archivo} trae el filtro y las flechas ocultos hasta que corre su script, y 30 kB de JavaScript o menos`, () => {
+      const html = leerPagina(archivo);
+      for (const clase of ["filtro", "flechas", "contador"]) {
+        assert.match(html, new RegExp(`class="${clase}"[^>]*\\shidden`), `${clase} no sale oculto en ${archivo}`);
+      }
+      assert.ok(bytesJsComprimidos(html) <= PRESUPUESTO_JS_BYTES, `${archivo} pasa el presupuesto de JavaScript`);
+    });
+  }
+
+  test(`solo la capacidad ${CAPACIDAD_CON_CARRUSEL} muestra el carrusel, en ${idioma}`, () => {
+    for (const id of readdirSync(path.join(DIST, CARPETAS_CAPACIDADES[idioma]))) {
+      const html = leerPagina(path.join(CARPETAS_CAPACIDADES[idioma], id, "index.html"));
+      assert.equal(html.includes("data-carrusel"), id === CAPACIDAD_CON_CARRUSEL, `carrusel en ${id}`);
+    }
+  });
 }

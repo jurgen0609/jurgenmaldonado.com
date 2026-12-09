@@ -2,7 +2,7 @@
 //             y los enlaces externos.
 // Entradas  : ninguna.
 // Salidas   : las constantes IDIOMAS, IDIOMA_PREDETERMINADO, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
-//             ENLACES, ANCLAS, ANCLAS_CASO, NIVELES, TEXTOS_FICHA y TEXTOS, y las funciones rutasDeProyecto,
+//             ENLACES, ANCLAS, ANCLAS_CASO, NIVELES, TEXTOS_CARRUSEL, TEXTOS_FICHA y TEXTOS, y las funciones rutasDeProyecto,
 //             rutasDeCapacidad, rutasDeReporte y textosDe.
 
 export const IDIOMAS = ["es", "en"];
@@ -95,6 +95,42 @@ export const ANCLAS_CASO = { reporte: "reporte", capacidades: "capacidades" };
 export const NIVELES = {
   en: { estrategico: "Strategic", tactico: "Tactical", operativo: "Operational" },
   es: { estrategico: "Estratégico", tactico: "Táctico", operativo: "Operativo" },
+};
+
+// Los textos del carrusel de reportes por área y de su tarjeta; {n} y {total} los escribe el contador.
+export const TEXTOS_CARRUSEL = {
+  en: {
+    seccion: "Reports by area",
+    titulo: "Each report, designed for whoever reads it",
+    introduccion:
+      "One report per business area, at the level of whoever decides: strategic for the board, tactical for management, operational for the shift. Each one answers its question in 5 seconds, without a click.",
+    grupoFiltro: "Filter the reports by level",
+    todos: "All",
+    lista: "Reports by area",
+    anterior: "Previous report",
+    siguiente: "Next report",
+    contador: "{n} of {total}",
+    repo: "Code and data for the reports by area on GitHub",
+    nivelTarjeta: { estrategico: "Strategic level", tactico: "Tactical level", operativo: "Operational level" },
+    verFicha: "See the details",
+    verCaso: "See the case study",
+  },
+  es: {
+    seccion: "Reportes por área",
+    titulo: "Cada reporte, diseñado para quien lo lee",
+    introduccion:
+      "Un reporte por área de negocio, al nivel de quien decide: estratégico para el directorio, táctico para la gerencia, operativo para el turno. Cada uno responde su pregunta en 5 segundos, sin hacer un clic.",
+    grupoFiltro: "Filtrar los reportes por nivel",
+    todos: "Todos",
+    lista: "Reportes por área",
+    anterior: "Reporte anterior",
+    siguiente: "Reporte siguiente",
+    contador: "{n} de {total}",
+    repo: "Código y datos de los reportes por área en GitHub",
+    nivelTarjeta: { estrategico: "Nivel estratégico", tactico: "Nivel táctico", operativo: "Nivel operativo" },
+    verFicha: "Ver la ficha",
+    verCaso: "Ver el caso",
+  },
 };
 
 // Los textos de la ficha de un reporte que no dependen del reporte; {n}, {cuadran} y {total} se reemplazan al armarla.
