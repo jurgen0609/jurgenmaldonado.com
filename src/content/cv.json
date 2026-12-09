@@ -110,7 +110,6 @@
         "logros": [
           "Held the Data Steward role on assignment from the Data Governance Lead: managed each domain's CDEs with the Data Owners and the Data Custodian.",
           "Designed the data models of the RAW, Master and Business layers in BigQuery, under the holding's Data Governance guidelines, processing tens of GB periodically.",
-          "Developed the student dropout model in Python (scikit-learn, Random Forest), crossing academic and operational variables; it went into production generating early alerts per student.",
           "Ensured the implementation of the holding's modeling and reporting framework in Power BI and Looker, which standardized development across the whole education vertical.",
           "Built in Power Apps the request and approval flow for data access, which cut IT response time by 40%."
         ]
@@ -135,7 +134,8 @@
       {
         "rol": "BI Consultant",
         "logros": [
-          "Built from scratch the analytical warehouse of a small business: dimensional model, ETLs in SQL and VBA, data marts for Operations and Finance, and the Power BI dashboards with the business KPIs."
+          "Built from scratch the analytical warehouse of a small business: dimensional model, ETLs in SQL and VBA, data marts for Operations and Finance, and the Power BI dashboards with the business KPIs.",
+          "Analyzed the satisfaction surveys and the general student survey of an education client and developed the dropout model in Python (scikit-learn, Random Forest) with early alerts per student."
         ]
       },
       {
@@ -242,7 +242,6 @@
         "logros": [
           "Ejercí la función de Data Steward por encargo del Data Governance Lead: gestioné los CDEs de cada dominio con los Data Owners y el Data Custodian.",
           "Diseñé los modelos de datos de las capas RAW, Master y Business en BigQuery, bajo los lineamientos de Data Governance del holding, procesando decenas de GB periódicamente.",
-          "Desarrollé el modelo de deserción estudiantil en Python (scikit-learn, Random Forest) cruzando variables académicas y operativas; quedó en producción generando alertas tempranas por alumno.",
           "Velé por la implementación del framework de data modeling y reporting del holding en Power BI y Looker, que estandarizó el desarrollo en toda la vertical educación.",
           "Construí en Power Apps el flujo de solicitud y aprobación de accesos a datos, que recortó 40% el tiempo de respuesta de TI."
         ]
@@ -267,7 +266,8 @@
       {
         "rol": "Consultor BI",
         "logros": [
-          "Implementé de cero el warehouse analítico de una pyme: modelo dimensional, ETLs en SQL y VBA, datamarts para Operaciones y Finanzas, y los dashboards de Power BI con los KPIs del negocio."
+          "Implementé de cero el warehouse analítico de una pyme: modelo dimensional, ETLs en SQL y VBA, datamarts para Operaciones y Finanzas, y los dashboards de Power BI con los KPIs del negocio.",
+          "Analicé las encuestas de satisfacción y la encuesta general de alumnos de un cliente educativo y desarrollé el modelo de deserción en Python (scikit-learn, Random Forest) con alertas tempranas por alumno."
         ]
       },
       {
