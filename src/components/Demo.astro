@@ -1,34 +1,33 @@
 ---
-// Propósito : presenta el reporte de un proyecto en vivo sin cargar nada de Microsoft hasta que se pide: su portada
-//             dentro de un enlace al reporte, que src/scripts/demo.mjs cambia por el reporte embebido al hacer clic.
-// Entradas  : las props idioma, ancla (el id de la sección) e id (el proyecto en la colección proyectos), de donde
-//             salen el enlace al reporte, la portada y los textos del bloque demo.
+// Propósito : presenta un reporte en vivo sin cargar nada de Microsoft hasta que se pide: su portada dentro de un enlace
+//             al reporte, que src/scripts/demo.mjs cambia por el reporte embebido al hacer clic.
+// Entradas  : las props ancla (el id de la sección), enlace (la URL del reporte), portada (su captura), textos (los del
+//             bloque demo en el idioma de la página) e idTitulo (el id del título, si la página no usa el de siempre);
+//             el slot pie, con lo que va bajo la captura.
 // Salidas   : la sección del reporte, con el ancla que usan el botón del encabezado y los artículos.
 
 import { Picture } from "astro:assets";
-
-import Atribucion from "./Atribucion.astro";
-import { proyectoDe } from "../i18n/contenido.mjs";
 
 // Anchos que se publican de la captura y el ancho que ocupa en cada pantalla.
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
 const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
 
-/** @type {{ idioma: "en" | "es", ancla: string, id: string }} */
-const { idioma, ancla, id } = Astro.props;
-const proyecto = await proyectoDe(id);
-const { reporte, portada } = proyecto.comun;
-const textos = idioma === "es" ? proyecto.es.demo : proyecto.en.demo;
+/**
+ * @type {{ ancla: string, enlace: string, portada: import("astro").ImageMetadata, idTitulo?: string,
+ *   textos: { titulo: string, texto: string, aviso: string, boton: string, cargando: string, tituloReporte: string,
+ *   altCaptura: string } }}
+ */
+const { ancla, enlace, portada, textos, idTitulo = "titulo-demo" } = Astro.props;
 ---
 
-<section class="demo" id={ancla} aria-labelledby="titulo-demo">
-  <h2 id="titulo-demo">{textos.titulo}</h2>
+<section class="demo" id={ancla} aria-labelledby={idTitulo}>
+  <h2 id={idTitulo}>{textos.titulo}</h2>
   <p class="texto">
     {textos.texto} {textos.aviso}
   </p>
   <figure class="captura">
     <div class="marco" data-demo data-titulo={textos.tituloReporte} data-cargando={textos.cargando}>
-      <a class="enlace-demo" href={reporte}>
+      <a class="enlace-demo" href={enlace}>
         <Picture
           src={portada}
           alt={textos.altCaptura}
@@ -42,7 +41,7 @@ const textos = idioma === "es" ? proyecto.es.demo : proyecto.en.demo;
       <p class="estado" role="status"></p>
     </div>
     <figcaption>
-      <Atribucion idioma={idioma} id={id} />
+      <slot name="pie" />
     </figcaption>
   </figure>
 </section>

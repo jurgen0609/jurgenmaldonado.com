@@ -1,0 +1,162 @@
+// Propósito : prueba la colección reportes (ADR 0020): su esquema, que cada marcador sea una cifra de la vitrina igual en
+//             los dos idiomas, que ninguna cifra esté escrita a mano, el formato de las cifras y la ficha que se arma.
+// Entradas  : src/content/reportes/*.json, src/datos/vitrina.json y src/datos/p1.json del repo.
+// Salidas   : el resultado de node --test; falla si el contenido no cumple el contrato.
+// Ejecución : npm test; solo lee, se puede repetir.
+
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { z } from "astro/zod";
+
+import { formatearCifraVitrina, numeroDeVitrina, rellenar } from "../src/i18n/cifras.mjs";
+import { armarFicha, datosEstructuradosDeReporte, esquemaDeReporte } from "../src/i18n/reportes.mjs";
+import { rutasDeReporte } from "../src/i18n/textos.mjs";
+import { REPORTES } from "./vitrina.mjs";
+
+const leerJson = (ruta) => JSON.parse(readFileSync(new URL(ruta, import.meta.url), "utf8"));
+const VITRINA = leerJson("../src/datos/vitrina.json");
+const DATOS_P1 = leerJson("../src/datos/p1.json");
+const CARPETA = new URL("../src/content/reportes/", import.meta.url);
+const CONTENIDOS = readdirSync(CARPETA)
+  .filter((archivo) => archivo.endsWith(".json"))
+  .map((archivo) => ({ slug: archivo.replace(/\.json$/, ""), datos: leerJson(`../src/content/reportes/${archivo}`) }));
+// La portada la resuelve Astro; fuera del build basta con que sea una ruta.
+const ESQUEMA = esquemaDeReporte(() => z.string().min(1));
+
+const marcadoresDe = (texto) => [...texto.matchAll(/\{(\w+)\}/g)].map(([, id]) => id).sort();
+
+/**
+ * Lista los textos de un valor con su ruta, para comparar los dos idiomas campo a campo.
+ * @param {unknown} valor - un nodo del contenido.
+ * @param {string} ruta - la ruta del nodo.
+ * @returns {[string, string][]} pares de ruta y texto.
+ */
+function listarTextos(valor, ruta = "") {
+  if (typeof valor === "string") {
+    return [[ruta, valor]];
+  }
+  if (valor && typeof valor === "object") {
+    return Object.entries(valor).flatMap(([clave, hijo]) => listarTextos(hijo, `${ruta}.${clave}`));
+  }
+  return [];
+}
+
+test("hay un reporte por cada ficha de la vitrina y cada uno cumple el esquema", () => {
+  assert.deepEqual(
+    CONTENIDOS.map(({ slug }) => slug),
+    Object.keys(REPORTES),
+  );
+  for (const { slug, datos } of CONTENIDOS) {
+    const resultado = ESQUEMA.safeParse(datos);
+    assert.ok(resultado.success, `${slug}: ${resultado.error?.message}`);
+  }
+});
+
+test("el esquema falla si falta un idioma, un campo o un elemento de una lista", () => {
+  const [{ datos }] = CONTENIDOS;
+  const sinIdioma = structuredClone(datos);
+  delete sinIdioma.en;
+  const sinCampo = structuredClone(datos);
+  delete sinCampo.es.corte;
+  const listaCorta = structuredClone(datos);
+  listaCorta.en.decisiones.pop();
+  for (const alterado of [sinIdioma, sinCampo, listaCorta]) {
+    assert.equal(ESQUEMA.safeParse(alterado).success, false);
+  }
+});
+
+test("cada marcador es una cifra de la vitrina y es el mismo en los dos idiomas", () => {
+  for (const { slug, datos } of CONTENIDOS) {
+    const textosEs = new Map(listarTextos(datos.es));
+    for (const [ruta, textoEn] of listarTextos(datos.en)) {
+      const donde = `${slug}${ruta}`;
+      assert.deepEqual(marcadoresDe(textosEs.get(ruta)), marcadoresDe(textoEn), `marcadores distintos en ${donde}`);
+      for (const id of marcadoresDe(textoEn)) {
+        assert.ok(id in VITRINA.cifras, `{${id}} no es una cifra de la vitrina, en ${donde}`);
+      }
+    }
+    const ids = [...datos.comun.cifras.map((cifra) => cifra.id), ...Object.values(datos.comun.cuadre)];
+    for (const id of ids) {
+      assert.ok(id in VITRINA.cifras, `${id} no es una cifra de la vitrina, en ${slug}`);
+    }
+  }
+});
+
+test("ningún id de la vitrina coincide con uno de P1", () => {
+  const repetidos = Object.keys(VITRINA.cifras).filter((id) => id in DATOS_P1.cifras);
+  assert.deepEqual(repetidos, []);
+});
+
+test("ninguna cifra de la vitrina de dos o más dígitos está escrita a mano en los textos", () => {
+  const formas = Object.keys(VITRINA.cifras)
+    .map((id) => numeroDeVitrina(id).replace(/^[+−]/, ""))
+    .filter((forma) => forma.replace(/[.,]/g, "").length > 1);
+  for (const { slug, datos } of CONTENIDOS) {
+    for (const [ruta, texto] of [...listarTextos(datos.en), ...listarTextos(datos.es)]) {
+      for (const forma of formas) {
+        const patron = new RegExp(`(^|[^\\d.,])${forma.replace(".", "\\.")}(?!\\d)`);
+        assert.ok(!patron.test(texto), `${forma} a mano en ${slug}${ruta}`);
+      }
+    }
+  }
+});
+
+test("el número de cada cifra es el que está escrito en el README", () => {
+  for (const [id, { evidencia }] of Object.entries(VITRINA.cifras)) {
+    assert.equal(numeroDeVitrina(id), evidencia.muestra, id);
+  }
+});
+
+test("las cifras de la vitrina salen con el estándar en los dos idiomas, con su unidad", () => {
+  assert.equal(formatearCifraVitrina("finUtilidadReal", "es"), "1,237.6 M");
+  assert.equal(formatearCifraVitrina("finUtilidadReal", "en"), "1,237.6 M");
+  assert.equal(formatearCifraVitrina("finBrechaPct", "es"), "+4.0 %");
+  assert.equal(formatearCifraVitrina("finBrechaPct", "en"), "+4.0%");
+  assert.equal(formatearCifraVitrina("opeDesvio", "es"), "−2,350 t");
+  assert.equal(formatearCifraVitrina("opeRitmo", "en"), "6,870 t/h");
+  assert.equal(rellenar("{opeCuadreTotal} y {eventos}", "es"), "12,804 y 141.712");
+  assert.throws(() => formatearCifraVitrina("noExiste", "es"), /inválida/);
+});
+
+test("la ficha enlaza cada cifra, decisión y prueba al repo en el commit fijado", () => {
+  const base = `${VITRINA.origen.repo}/blob/${VITRINA.origen.commit}/`;
+  for (const { datos } of CONTENIDOS) {
+    for (const idioma of ["en", "es"]) {
+      const ficha = armarFicha(datos, idioma);
+      const urls = [...ficha.cifras, ...ficha.decisiones, ...ficha.pruebas].map((enlace) => enlace.url);
+      assert.ok(urls.every((url) => url.startsWith(base)));
+      assert.equal(ficha.cifras.length, datos.comun.cifras.length);
+      assert.equal(ficha.pruebas.length, Object.keys(datos.comun.pruebas).length);
+    }
+  }
+});
+
+test("la ficha de Finanzas enlaza su fuente pública y nombra el ADR de su gate; la de Operaciones, ninguno", () => {
+  const [finanzas, operaciones] = CONTENIDOS.map(({ datos }) => armarFicha(datos, "es"));
+  assert.equal(finanzas.atribucion.mencion, "BCRPData");
+  assert.ok(finanzas.atribucion.url);
+  assert.equal(finanzas.pruebas[1].nombre, "El gate de calidad (ADR 0004)");
+  assert.equal(operaciones.atribucion.url, undefined);
+  assert.equal(operaciones.pruebas[1].nombre, "El gate de calidad");
+  assert.equal(finanzas.cuadre, "278 de 278");
+  assert.throws(() => armarFicha(CONTENIDOS[0].datos, "pt"), /Idioma inválido/);
+});
+
+test("la ficha vive en /reportes/ y en /en/reports/, y sus datos estructurados escapan «<»", () => {
+  assert.deepEqual(rutasDeReporte("finanzas-banca"), {
+    es: "/reportes/finanzas-banca/",
+    en: "/en/reports/finanzas-banca/",
+  });
+  const json = datosEstructuradosDeReporte({
+    nombre: "Reporte",
+    descripcion: "Una <b>descripción</b>.",
+    idioma: "es",
+    url: "https://ejemplo.com/reportes/uno/",
+    sitio: "https://ejemplo.com/",
+  });
+  assert.ok(!json.includes("<"));
+  assert.equal(JSON.parse(json)["@type"], "CreativeWork");
+  assert.equal(JSON.parse(json).author["@id"], "https://ejemplo.com/#persona");
+});

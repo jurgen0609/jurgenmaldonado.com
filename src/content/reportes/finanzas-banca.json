@@ -1,0 +1,220 @@
+{
+  "comun": {
+    "nivel": "estrategico",
+    "orden": 1,
+    "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZDkzNzkxMDItNTc1Yi00YThlLTgwNTgtZjE3NjE3ODI5ZWYyIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+    "portada": "../../assets/vitrina/finanzas-banca-p1.png",
+    "respuesta": {
+      "estado": "pasa"
+    },
+    "cifras": [
+      {
+        "id": "finUtilidadReal"
+      },
+      {
+        "id": "finUtilidadPlan"
+      },
+      {
+        "id": "finBrecha",
+        "estado": "pasa"
+      },
+      {
+        "id": "finForecast"
+      }
+    ],
+    "cuadre": {
+      "cuadran": "finCuadreCuadran",
+      "total": "finCuadreTotal"
+    },
+    "decisiones": [
+      {
+        "adr": "0007",
+        "archivo": "docs/adr/0007-cartera-agregada-y-patrimonio.md"
+      },
+      {
+        "adr": "0008",
+        "archivo": "docs/adr/0008-totales-primero-y-huella-del-gold.md"
+      },
+      {
+        "adr": "0009",
+        "archivo": "docs/adr/0009-mes-de-cierre-y-cuadre-con-el-prototipo.md"
+      },
+      {
+        "adr": "0010",
+        "archivo": "docs/adr/0010-paginas-con-html-content-y-deneb-en-vega.md"
+      },
+      {
+        "adr": "0011",
+        "archivo": "docs/adr/0011-lo-publicado-sale-de-main.md"
+      }
+    ],
+    "pruebas": {
+      "cuadre": "reportes/finanzas-banca/qa/cuadre-modelo.json",
+      "gate": "docs/adr/0004-herramientas-y-gate.md",
+      "servicio": "reportes/finanzas-banca/qa/servicio.md",
+      "spec": "reportes/finanzas-banca/spec.md"
+    },
+    "atribucion": {
+      "fuente": "https://estadisticas.bcrp.gob.pe/estadisticas/series/"
+    },
+    "evidencias": [
+      {
+        "capacidad": "bi-visualization",
+        "adrs": ["docs/adr/0010-paginas-con-html-content-y-deneb-en-vega.md"],
+        "codigo": ["reportes/finanzas-banca/pbip/"],
+        "grafico": "captura"
+      },
+      {
+        "capacidad": "data-modeling",
+        "adrs": [
+          "docs/adr/0007-cartera-agregada-y-patrimonio.md",
+          "docs/adr/0008-totales-primero-y-huella-del-gold.md"
+        ],
+        "codigo": ["transformacion/modelos/banca/"],
+        "grafico": "cuadre"
+      }
+    ]
+  },
+  "es": {
+    "tituloPagina": "Planeamiento financiero: Jurgen Maldonado",
+    "descripcion": "Dos páginas de nivel estratégico para la Gerencia de Finanzas y el directorio de Plenabank, un banco ficticio: real contra plan, año anterior y forecast de cierre, con notación inspirada en IBCS y un solo control, el mes de cierre.",
+    "nombre": "Planeamiento financiero",
+    "area": "Finanzas: banca",
+    "bajada": "Dos páginas de nivel estratégico para la Gerencia de Finanzas y el directorio de Plenabank, un banco ficticio: real contra plan, año anterior y forecast de cierre, con notación inspirada en IBCS y un solo control, el mes de cierre.",
+    "pregunta": "¿Cumplimos la utilidad del plan?",
+    "si": "Sí.",
+    "respuesta": "La utilidad neta de enero a setiembre es {finUtilidadReal}: la brecha contra el plan es {finBrecha} ({finBrechaPct}).",
+    "corte": "Corte al 30/09/2026, datos sintéticos.",
+    "meta": {
+      "audiencia": "Gerencia de Finanzas y directorio",
+      "area": "Finanzas",
+      "sector": "Banca"
+    },
+    "demo": {
+      "titulo": "El reporte en vivo",
+      "texto": "Publicado con Publish to Web, abre sin cuenta. No se carga nada de Microsoft hasta que lo pides.",
+      "boton": "Cargar el reporte en vivo",
+      "aviso": "El reporte está en español.",
+      "cargando": "Cargando el reporte",
+      "tituloReporte": "Reporte de Planeamiento financiero, en vivo en Power BI",
+      "altCaptura": "Página 1 del reporte, Resultados frente al plan: cinco cifras grandes, puente del plan al real y acumulado del año",
+      "pie": "Página 1, Resultados frente al plan: cinco cifras grandes, puente del plan al real y acumulado del año."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Utilidad neta de enero a setiembre, real",
+        "contexto": ""
+      },
+      {
+        "etiqueta": "Utilidad neta del mismo período, plan",
+        "contexto": ""
+      },
+      {
+        "etiqueta": "Brecha contra el plan",
+        "contexto": "{finBrechaPct}"
+      },
+      {
+        "etiqueta": "Forecast de cierre del año",
+        "contexto": "contra un plan anual de {finPlanAnual}"
+      }
+    ],
+    "decisiones": [
+      "La cartera es una foto mensual agregada y el patrimonio, un hecho aparte.",
+      "El generador fija los totales y después reparte, y el gold lleva huella.",
+      "El mes de cierre es una tabla desconectada y el modelo se cuadra contra el prototipo.",
+      "Las páginas se dibujan con HTML Content y Deneb en Vega.",
+      "Lo que se publica sale de main."
+    ],
+    "verificacion": {
+      "texto": "El generador, dbt y DAX calculan las cifras de control por separado, y el modelo cuadra en todas. Un gate de calidad recorre el repo en cada cambio, y el reporte publicado se probó en el servicio."
+    },
+    "atribucion": "Datos: sintéticos, calibrados con series del agregado «Empresas Bancarias» de BCRPData. Fuente: BCRP. Plenabank es un banco ficticio y los datos no describen a ninguna empresa ni persona real.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Dos páginas de nivel estratégico, con notación inspirada en IBCS",
+          "Puente del plan al real y forecast de cierre, con un solo control",
+          "Páginas con HTML Content y Deneb en Vega, sobre el chrome del nivel"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Star schema en DuckDB con dbt, con el gold en Parquet y su huella",
+          "La cartera como foto mensual agregada y el patrimonio como hecho aparte",
+          "{finCuadreCuadran} de {finCuadreTotal} cifras de control cuadradas entre generador, dbt y DAX"
+        ]
+      }
+    ]
+  },
+  "en": {
+    "tituloPagina": "Financial planning: Jurgen Maldonado",
+    "descripcion": "Two strategic pages for the finance management and the board of Plenabank, a fictional bank: actual against plan, prior year and year-end forecast, with IBCS-inspired notation and a single control, the closing month.",
+    "nombre": "Financial planning",
+    "area": "Finance: banking",
+    "bajada": "Two strategic pages for the finance management and the board of Plenabank, a fictional bank: actual against plan, prior year and year-end forecast, with IBCS-inspired notation and a single control, the closing month.",
+    "pregunta": "Is net income on plan?",
+    "si": "Yes.",
+    "respuesta": "Net income from January to September is {finUtilidadReal}: the gap to plan is {finBrecha} ({finBrechaPct}).",
+    "corte": "Data as of September 30, 2026, synthetic.",
+    "meta": {
+      "audiencia": "Finance management and the board",
+      "area": "Finance",
+      "sector": "Banking"
+    },
+    "demo": {
+      "titulo": "The live report",
+      "texto": "Published with Publish to Web, it opens without an account. Nothing loads from Microsoft until you ask for it.",
+      "boton": "Load the live report",
+      "aviso": "The report text is in Spanish.",
+      "cargando": "Loading the report",
+      "tituloReporte": "Financial planning report, live in Power BI",
+      "altCaptura": "Page 1 of the report, Results against plan: five large figures, a bridge from plan to actual and year to date",
+      "pie": "Page 1, Results against plan: five large figures, a bridge from plan to actual and year to date."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Net income, January to September, actual",
+        "contexto": ""
+      },
+      {
+        "etiqueta": "Net income for the same period, plan",
+        "contexto": ""
+      },
+      {
+        "etiqueta": "Gap to plan",
+        "contexto": "{finBrechaPct}"
+      },
+      {
+        "etiqueta": "Year-end forecast",
+        "contexto": "against a full-year plan of {finPlanAnual}"
+      }
+    ],
+    "decisiones": [
+      "The loan book is an aggregated monthly snapshot, and equity is a separate fact.",
+      "The generator fixes the totals first and then allocates them, and the gold layer carries a fingerprint.",
+      "The closing month is a disconnected table, and the model ties out against the prototype.",
+      "The pages are drawn with HTML Content and Deneb in Vega.",
+      "What is published comes from main."
+    ],
+    "verificacion": {
+      "texto": "The generator, dbt and DAX compute the control figures separately, and the model ties out on all of them. A quality gate runs over the repo on every change, and the published report was tested in the service."
+    },
+    "atribucion": "Data: synthetic, calibrated with series from the «Empresas Bancarias» (banking companies) aggregate in BCRPData. Source: BCRP. Plenabank is a fictional bank, and the data describe no real company or person.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Two strategic pages with IBCS-inspired notation",
+          "A bridge from plan to actual and a year-end forecast, with a single control",
+          "Pages built with HTML Content and Deneb in Vega, on the level's chrome"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Star schema in DuckDB with dbt, gold layer in Parquet with its fingerprint",
+          "The loan book as an aggregated monthly snapshot, and equity as a separate fact",
+          "{finCuadreCuadran} of {finCuadreTotal} control figures tied out across the generator, dbt and DAX"
+        ]
+      }
+    ]
+  }
+}

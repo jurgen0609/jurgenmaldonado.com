@@ -1,8 +1,10 @@
 // Propósito : entrega el contenido del inicio en un idioma, la taxonomía de capacidades, los proyectos, el CV, el
-//             método y los artículos, tipados por el esquema de su colección.
-// Entradas  : las colecciones inicio, capacidades, proyectos, cv, metodo y articulos de src/content.config.mjs.
+//             método, los artículos y los reportes, tipados por el esquema de su colección.
+// Entradas  : las colecciones inicio, capacidades, proyectos, cv, metodo, articulos y reportes de
+//             src/content.config.mjs.
 // Salidas   : las funciones contenidoDe, proyectoDe, cvDelSitio, metodoDelSitio, capacidadesDelSitio,
-//             proyectosDelSitio, articulosDelSitio, resumenesDeArticulos, vistaDeCapacidades y paginaDeCapacidad.
+//             proyectosDelSitio, reporteDe, reportesDelSitio, articulosDelSitio, resumenesDeArticulos,
+//             vistaDeCapacidades y paginaDeCapacidad.
 
 import { getCollection, getEntry } from "astro:content";
 
@@ -87,6 +89,29 @@ export async function proyectosDelSitio() {
   return entradas
     .map((entrada) => ({ id: entrada.id, ...entrada.data }))
     .sort((uno, otro) => uno.comun.clave.localeCompare(otro.comun.clave, "en", { numeric: true }));
+}
+
+/**
+ * Lee un reporte: sus datos comunes y sus textos en los dos idiomas.
+ * @param {string} slug - el slug del reporte, el nombre de su archivo en src/content/reportes.
+ * @returns el reporte validado por el esquema de la colección.
+ * @throws {Error} si la colección no tiene ese reporte.
+ */
+export async function reporteDe(slug) {
+  const entrada = await getEntry("reportes", slug);
+  if (!entrada) {
+    throw new Error(`Reporte inválido en la colección reportes: ${slug}`);
+  }
+  return entrada.data;
+}
+
+/**
+ * Lista los reportes con ficha, cada uno con su slug.
+ * @returns los reportes validados por el esquema de la colección.
+ */
+export async function reportesDelSitio() {
+  const entradas = await getCollection("reportes");
+  return entradas.map((entrada) => ({ slug: entrada.id, ...entrada.data }));
 }
 
 /**

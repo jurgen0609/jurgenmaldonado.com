@@ -19,6 +19,8 @@
     "tokens:comprobar": "node herramientas/tokens.mjs --comprobar",
     "datos-p1": "node herramientas/datos-p1.mjs",
     "datos-p1:comprobar": "node herramientas/datos-p1.mjs --comprobar",
+    "vitrina": "node herramientas/vitrina.mjs",
+    "vitrina:comprobar": "node herramientas/vitrina.mjs --comprobar",
     "contraste": "node herramientas/contraste.mjs",
     "test": "node --test \"herramientas/*.test.mjs\" \"src/integraciones/*.test.mjs\"",
     "validar-html": "html-validate \"dist/**/*.html\"",

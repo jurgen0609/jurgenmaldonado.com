@@ -4,10 +4,11 @@
 //             taxonomía de capacidades; src/content/proyectos/*.json, un archivo por proyecto con sus datos comunes,
 //             su evidencia por capacidad y sus textos en los dos idiomas; src/content/cv.json, el CV público, y
 //             src/content/metodo.json, el método de How I work (ADR 0011); src/content/articulos/<slug>/{en,es}.md,
-//             un artículo por carpeta con un Markdown por idioma (ADR 0012).
+//             un artículo por carpeta con un Markdown por idioma (ADR 0012); src/content/reportes/*.json, un archivo
+//             por reporte de la vitrina con ficha (ADR 0020).
 // Salidas   : la colección inicio, una entrada por idioma; la colección capacidades, una entrada por capacidad; la
 //             colección proyectos, una entrada por proyecto; las colecciones cv y metodo, una entrada cada una; la
-//             colección articulos, una entrada por artículo e idioma.
+//             colección articulos, una entrada por artículo e idioma; la colección reportes, una entrada por reporte.
 
 import { readdirSync } from "node:fs";
 
@@ -19,6 +20,7 @@ import CAPACIDADES from "./content/capacidades.json" with { type: "json" };
 import { problemasDelCv, SECCIONES_DE_RESPALDO } from "./i18n/cv.mjs";
 import { NOMBRES_DE_ICONOS } from "./i18n/iconos.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
+import { esquemaDeReporte } from "./i18n/reportes.mjs";
 
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
 const PASOS_DE_LA_TARJETA = 5;
@@ -419,4 +421,10 @@ const articulos = defineCollection({
     .strict(),
 });
 
-export const collections = { inicio, capacidades, proyectos, cv, metodo, articulos };
+// Un archivo por reporte de la vitrina con ficha, con el nombre de su carpeta en bi-report-gallery (ADR 0020).
+const reportes = defineCollection({
+  loader: glob({ pattern: "*.json", base: "src/content/reportes" }),
+  schema: ({ image }) => esquemaDeReporte(image),
+});
+
+export const collections = { inicio, capacidades, proyectos, cv, metodo, articulos, reportes };

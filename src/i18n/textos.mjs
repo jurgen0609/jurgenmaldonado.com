@@ -2,7 +2,8 @@
 //             y los enlaces externos.
 // Entradas  : ninguna.
 // Salidas   : las constantes IDIOMAS, IDIOMA_PREDETERMINADO, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
-//             ENLACES, ANCLAS, ANCLAS_CASO y TEXTOS, y las funciones rutasDeProyecto, rutasDeCapacidad y textosDe.
+//             ENLACES, ANCLAS, ANCLAS_CASO, NIVELES, TEXTOS_FICHA y TEXTOS, y las funciones rutasDeProyecto,
+//             rutasDeCapacidad, rutasDeReporte y textosDe.
 
 export const IDIOMAS = ["es", "en"];
 // El idioma de la raíz, sin prefijo, y el de x-default; el inglés vive en /en/ (ADR 0016).
@@ -38,6 +39,18 @@ export function rutasDeCapacidad(id) {
   return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_CAPACIDADES[codigo]}${id}/`]));
 }
 
+// Carpeta de las fichas de los reportes por área en cada idioma; cada ficha suma su slug (ADR 0020).
+export const CARPETAS_REPORTES = { en: "/en/reports/", es: "/reportes/" };
+
+/**
+ * Devuelve la ruta de la ficha de un reporte en cada idioma.
+ * @param {string} slug - el slug del reporte, la carpeta que tiene en bi-report-gallery.
+ * @returns {Record<string, string>} la ruta por idioma.
+ */
+export function rutasDeReporte(slug) {
+  return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_REPORTES[codigo]}${slug}/`]));
+}
+
 // Las páginas sueltas de S2d (ADR 0011): en español la carpeta es el slug y se traduce.
 /** @type {Record<string, string>} */
 export const RUTAS_SOBRE_MI = { en: "/en/about/", es: "/sobre-mi/" };
@@ -70,12 +83,65 @@ export const ANCLAS = {
   capacidades: "capacidades",
   proyectos: "proyectos",
   articulos: "articulos",
+  reportes: "reportes",
   contacto: "contacto",
 };
 
 // Anclas estables de las secciones del caso: el inicio y los artículos enlazan a ellas. Dentro de capacidades, cada
 // bloque lleva el id de su capacidad (#data-quality), que es el ancla de la tarjeta del inicio.
 export const ANCLAS_CASO = { reporte: "reporte", capacidades: "capacidades" };
+
+// El nivel de un reporte: para quién decide. El orden de las claves es el de lectura, del directorio al turno.
+export const NIVELES = {
+  en: { estrategico: "Strategic", tactico: "Tactical", operativo: "Operational" },
+  es: { estrategico: "Estratégico", tactico: "Táctico", operativo: "Operativo" },
+};
+
+// Los textos de la ficha de un reporte que no dependen del reporte; {n}, {cuadran} y {total} se reemplazan al armarla.
+export const TEXTOS_FICHA = {
+  en: {
+    volver: "Reports by area",
+    etiquetaPregunta: "The 5-second question",
+    notaRespuesta: "Answered on the first page, without a click.",
+    meta: { audiencia: "Audience", nivel: "Level", area: "Area", sector: "Sector" },
+    cifrasTitulo: "The figures, with their source",
+    cifrasNota: "Each figure links to the README line it comes from, at the published commit.",
+    fuente: "README, line {n}",
+    decisionesTitulo: "Decisions",
+    verificacionTitulo: "How it was verified",
+    cuadreCifra: "{cuadran} of {total}",
+    cuadreEtiqueta: "control figures tie out",
+    pruebas: {
+      cuadre: "The model tie-out",
+      gate: "The quality gate",
+      servicio: "The test in the service",
+      spec: "The report spec",
+    },
+    repo: "See the code on GitHub",
+    todos: "All reports by area",
+  },
+  es: {
+    volver: "Reportes por área",
+    etiquetaPregunta: "La pregunta de los 5 segundos",
+    notaRespuesta: "Se responde en la primera página, sin hacer un clic.",
+    meta: { audiencia: "Audiencia", nivel: "Nivel", area: "Área", sector: "Sector" },
+    cifrasTitulo: "Las cifras, con su fuente",
+    cifrasNota: "Cada cifra enlaza a la línea del README de la que sale, en el commit publicado.",
+    fuente: "README, línea {n}",
+    decisionesTitulo: "Decisiones",
+    verificacionTitulo: "Cómo se verificó",
+    cuadreCifra: "{cuadran} de {total}",
+    cuadreEtiqueta: "cifras de control cuadran",
+    pruebas: {
+      cuadre: "El cuadre del modelo",
+      gate: "El gate de calidad",
+      servicio: "La prueba en el servicio",
+      spec: "La spec del reporte",
+    },
+    repo: "Ver el código en GitHub",
+    todos: "Todos los reportes por área",
+  },
+};
 
 export const TEXTOS = {
   en: {

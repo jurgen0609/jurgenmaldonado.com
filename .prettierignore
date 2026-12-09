@@ -7,3 +7,5 @@ package-lock.json
 LICENSE
 # Generado por herramientas/datos-p1.mjs con JSON.stringify; su comprobación compara byte a byte.
 src/datos/p1.json
+# Generado por herramientas/vitrina.mjs, con la misma comparación.
+src/datos/vitrina.json
