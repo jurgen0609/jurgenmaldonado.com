@@ -8,6 +8,7 @@
 //             prosaDe, estructuraDe, problemasDeParidad y datosEstructurados. Los textos de interfaz de los artículos
 //             viven acá.
 
+import { LOCALES_FECHA } from "./formato.mjs";
 import { referenciaPersona } from "./persona.mjs";
 import { IDIOMAS } from "./textos.mjs";
 
@@ -235,7 +236,6 @@ const TEXTOS_ARTICULOS = {
     navegacion: "Más artículos",
   },
 };
-const LOCALES_FECHA = { en: "en-US", es: "es-ES" };
 
 /**
  * Arma los datos estructurados de un artículo (schema.org Article), listos para un script application/ld+json.

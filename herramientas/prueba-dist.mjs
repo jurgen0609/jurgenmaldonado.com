@@ -62,7 +62,7 @@ import {
   rutasDeReporte,
 } from "../src/i18n/textos.mjs";
 import { codigoEnLinea, fuenteDeHash } from "./cabeceras.mjs";
-import { traduccionesEnDist } from "./glosario.mjs";
+import { textoVisible as textoLeido, traduccionesEnDist } from "./glosario.mjs";
 import { leerUrlsAnteriores, RUTA_REDIRECCIONES } from "./redirecciones.mjs";
 
 const RAIZ = path.resolve(import.meta.dirname, "..");
@@ -97,6 +97,13 @@ const REPORTES = readdirSync(CARPETA_REPORTES)
     slug: archivo.replace(/\.json$/, ""),
     ...JSON.parse(readFileSync(path.join(CARPETA_REPORTES, archivo), "utf8")),
   }));
+// Un número con el formato de es-ES, que el sitio no usa (ADR 0021): punto de miles («141.712») o coma decimal («66,2»).
+const PATRON_FORMATO_ES_ES = /(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+,\d{1,2})(?![.,]?\d)/g;
+// Una cifra de P1 de mil o más escrita sin agrupar, como «1901» en lugar de «1,901».
+const CIFRAS_SIN_AGRUPAR = Object.values(DATOS_P1.cifras)
+  .map((cifra) => cifra.valor)
+  .filter((valor) => Number.isInteger(valor) && valor >= 1000);
+const PATRON_SIN_AGRUPAR = new RegExp(`(?<![\\d.,])(?:${CIFRAS_SIN_AGRUPAR.join("|")})(?![.,]?\\d)`, "g");
 const INICIO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "inicio.json"), "utf8"));
 // Lo que se lee como autocalificación (ADR 0010): un medidor, una barra de progreso o estrellas.
 const PATRON_AUTOCALIFICACION = /<meter[\s>]|<progress[\s>]|role="(?:progressbar|meter|slider)"|[★☆]/;
@@ -240,6 +247,20 @@ for (const [idioma, archivo] of Object.entries(CASOS)) {
     assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${PROYECTO.comun.reporte}"`));
   });
 }
+
+test("ninguna página en español escribe un número con otro formato que el estándar (ADR 0021)", () => {
+  const hallazgos = paginasDeDist().flatMap((archivo) => {
+    const html = leerPagina(archivo);
+    if (idiomaDe(html) !== "es") {
+      return [];
+    }
+    // El gráfico en SVG dibuja con coordenadas: sus números no son texto de lectura.
+    const texto = textoLeido(html.replace(/<svg[\s\S]*?<\/svg>/g, " "));
+    const encontrados = [PATRON_FORMATO_ES_ES, PATRON_SIN_AGRUPAR].flatMap((patron) => texto.match(patron) ?? []);
+    return encontrados.length > 0 ? [`${archivo}: ${encontrados.join(" ")}`] : [];
+  });
+  assert.deepEqual(hallazgos, []);
+});
 
 /**
  * Recorta el HTML de una sección: desde el elemento que abre su id hasta su cierre.

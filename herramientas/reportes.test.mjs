@@ -10,7 +10,8 @@ import { test } from "node:test";
 
 import { z } from "astro/zod";
 
-import { formatearCifraVitrina, numeroDeVitrina, rellenar } from "../src/i18n/cifras.mjs";
+import { decimalesDe, formatearCifraVitrina, numeroDeVitrina, rellenar } from "../src/i18n/cifras.mjs";
+import { escribirNumero } from "../src/i18n/formato.mjs";
 import { armarFicha, datosEstructuradosDeReporte, esquemaDeReporte } from "../src/i18n/reportes.mjs";
 import { rutasDeReporte } from "../src/i18n/textos.mjs";
 import { REPORTES } from "./vitrina.mjs";
@@ -116,8 +117,22 @@ test("las cifras de la vitrina salen con el estándar en los dos idiomas, con su
   assert.equal(formatearCifraVitrina("finBrechaPct", "en"), "+4.0%");
   assert.equal(formatearCifraVitrina("opeDesvio", "es"), "−2,350 t");
   assert.equal(formatearCifraVitrina("opeRitmo", "en"), "6,870 t/h");
-  assert.equal(rellenar("{opeCuadreTotal} y {eventos}", "es"), "12,804 y 141.712");
+  assert.equal(rellenar("{opeCuadreTotal} y {eventos}", "es"), "12,804 y 141,712");
   assert.throws(() => formatearCifraVitrina("noExiste", "es"), /inválida/);
+});
+
+test("las cifras de P1 y las de la vitrina salen del mismo formato (ADR 0021)", () => {
+  for (const [id, { valor }] of Object.entries(DATOS_P1.cifras)) {
+    assert.equal(rellenar(`{${id}}`, "es"), rellenar(`{${id}}`, "en"), id);
+    assert.equal(rellenar(`{${id}}`, "es"), escribirNumero(valor, decimalesDe(valor)), id);
+  }
+  for (const [id, { valor, evidencia }] of Object.entries(VITRINA.cifras)) {
+    const decimales = evidencia.muestra.split(".")[1]?.length ?? 0;
+    assert.equal(numeroDeVitrina(id).replace(/^\+/, ""), escribirNumero(valor, decimales), id);
+    for (const idioma of ["en", "es"]) {
+      assert.ok(formatearCifraVitrina(id, idioma).startsWith(numeroDeVitrina(id)), id);
+    }
+  }
 });
 
 test("la ficha enlaza cada cifra, decisión y prueba al repo en el commit fijado", () => {

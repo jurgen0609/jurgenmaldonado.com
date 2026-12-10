@@ -1,5 +1,5 @@
-// Propósito : rellena los marcadores {id} de los textos con las cifras de P1, con el formato de cada idioma, y con las
-//             de los reportes por área, con su unidad (ADR 0020), para que ninguna se escriba a mano en el contenido;
+// Propósito : rellena los marcadores {id} de los textos con las cifras de P1 y con las de los reportes por área, estas
+//             con su unidad (ADR 0020), todas con el formato estándar (ADR 0021), para que ninguna se escriba a mano en el contenido;
 //             da el sufijo de cada unidad.
 // Entradas  : src/datos/p1.json y src/datos/vitrina.json; los textos del contenido con marcadores {id}; el formato de
 //             src/i18n/formato.mjs.
@@ -8,7 +8,7 @@
 
 import DATOS_P1 from "../datos/p1.json" with { type: "json" };
 import DATOS_VITRINA from "../datos/vitrina.json" with { type: "json" };
-import { formatearCifra } from "./formato.mjs";
+import { escribirNumero, formatearCifra } from "./formato.mjs";
 
 export { decimalesDe, formatearCifra } from "./formato.mjs";
 
@@ -49,7 +49,7 @@ export function cifraP1(id) {
   return cifra.valor;
 }
 
-// La vitrina escribe 1,237.6 en los dos idiomas: coma de miles, punto decimal y la unidad después (ADR 0020).
+// La unidad va después del número (ADR 0020), que sale con el formato estándar en los dos idiomas (ADR 0021).
 // El porcentaje usa el sufijo de cada idioma; el resto no cambia con el idioma. El espacio es duro (U+00A0).
 const UNIDADES_VITRINA = {
   millones: { decimales: 1, sufijo: () => "\u00a0M" },
@@ -86,10 +86,8 @@ export function numeroDeVitrina(id) {
   if (!formato) {
     throw new Error(`Unidad inválida en vitrina.json: ${unidad} en ${id}`);
   }
-  const decimales = { minimumFractionDigits: formato.decimales, maximumFractionDigits: formato.decimales };
   const signoPositivo = conSigno && valor > 0 ? "+" : "";
-  const signo = valor < 0 ? "−" : signoPositivo;
-  return `${signo}${Math.abs(valor).toLocaleString("en-US", decimales)}`;
+  return `${signoPositivo}${escribirNumero(valor, formato.decimales)}`;
 }
 
 /**
@@ -105,8 +103,8 @@ export function formatearCifraVitrina(id, idioma) {
 }
 
 /**
- * Reemplaza cada marcador {id} de un texto por su cifra: la de los reportes por área, con su unidad, o la de P1 con el
- * formato del idioma. Los ids de las dos fuentes no se repiten.
+ * Reemplaza cada marcador {id} de un texto por su cifra: la de los reportes por área, con su unidad, o la de P1, sin
+ * unidad. Los ids de las dos fuentes no se repiten.
  * @param {string} texto - el texto con marcadores.
  * @param {string} idioma - en o es.
  * @returns {string} el texto con las cifras.
