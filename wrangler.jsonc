@@ -1,11 +1,16 @@
-// Worker del sitio: solo sirve los assets estáticos de dist/, sin código propio (ADR 0001 y 0004).
+// Worker del sitio: sirve los assets estáticos de dist/ (ADR 0001 y 0004). Solo /p3/* pasa por código propio, que
+// atiende los pedidos por rango del video (ADR 0023).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jurgenmaldonado-com",
   // Fecha del runtime de workerd que fija el lockfile (1.20261118.1).
   "compatibility_date": "2026-11-18",
+  "main": "worker/index.mjs",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // El resto del sitio no invoca el Worker: esas peticiones siguen sin costo (ADR 0023).
+    "run_worker_first": ["/p3/*"],
     // Una ruta inexistente recibe el 404.html más cercano subiendo carpetas: /en/... la inglesa (ADR 0014 y 0016).
     "not_found_handling": "404-page",
   },
@@ -16,6 +21,6 @@
   "workers_dev": true,
   "preview_urls": true,
   // Vista previa por rama (npx wrangler preview, ADR 0004). El comando exige el bloque aunque vaya vacío:
-  // un sitio de solo assets no tiene variables ni bindings que separar de producción.
+  // el único binding, ASSETS, es el mismo en producción y en las vistas previas (ADR 0023).
   "previews": {},
 }

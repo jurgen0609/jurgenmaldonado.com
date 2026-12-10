@@ -1,6 +1,7 @@
 # ADR 0001: hosting en Cloudflare Workers con static assets
 
-- Estado: aceptada
+- Estado: aceptada; modificada por el [ADR 0023](0023-worker-para-video-por-rangos.md), que pone código propio solo en
+  `/p3/*`
 - Fecha: 2026-12-04
 - Tramo: S1, esqueleto del sitio
 

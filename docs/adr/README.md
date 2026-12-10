@@ -4,7 +4,7 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 
 | ADR                                                       | Decisión                                                                                      | Estado               |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------- |
-| [0001](0001-hosting-en-workers-static-assets.md)          | Hosting en Cloudflare Workers con static assets                                               | aceptada             |
+| [0001](0001-hosting-en-workers-static-assets.md)          | Hosting en Cloudflare Workers con static assets                                               | código en 0023       |
 | [0002](0002-astro-como-generador.md)                      | Astro como generador, con salida estática                                                     | aceptada             |
 | [0003](0003-idiomas-por-ruta.md)                          | Idiomas por ruta: inglés en la raíz y español en /es/                                         | reemplazada por 0016 |
 | [0004](0004-deploy-con-workers-builds.md)                 | Deploy con Workers Builds y main protegida                                                    | aceptada             |
@@ -26,3 +26,4 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0020](0020-reportes-de-la-vitrina-con-evidencia.md)      | Reportes de la vitrina con evidencia por copia fijada                                         | aceptada             |
 | [0021](0021-un-solo-formato-de-cifras.md)                 | Un solo formato de cifras en los dos idiomas                                                  | aceptada             |
 | [0022](0022-casos-por-tipo-de-proyecto.md)                | Casos por tipo de proyecto: bloques opcionales y cifras por proyecto                          | aceptada             |
+| [0023](0023-worker-para-video-por-rangos.md)              | Un Worker solo para /p3/*, que atiende los pedidos por rango del video                        | aceptada             |

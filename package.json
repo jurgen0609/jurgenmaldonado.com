@@ -24,7 +24,7 @@
     "vitrina": "node herramientas/vitrina.mjs",
     "vitrina:comprobar": "node herramientas/vitrina.mjs --comprobar",
     "contraste": "node herramientas/contraste.mjs",
-    "test": "node --test \"herramientas/*.test.mjs\" \"src/integraciones/*.test.mjs\"",
+    "test": "node --test \"herramientas/*.test.mjs\" \"src/integraciones/*.test.mjs\" \"worker/*.test.mjs\"",
     "validar-html": "html-validate \"dist/**/*.html\"",
     "prueba:dist": "node --test herramientas/prueba-dist.mjs",
     "enlaces": "node herramientas/revisar-enlaces.mjs",
