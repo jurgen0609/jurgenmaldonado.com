@@ -1,9 +1,9 @@
 // Propósito : corre las compuertas de calidad del sitio antes de cada push y da un veredicto GO o NO-GO: las
 //             mismas del CI más el estándar de código, la lista negra y el CV público, que usan lo privado y solo
 //             corren acá.
-// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON, GATE_LISTA_NEGRA_RUTA y, opcionales, GATE_P1_RUTA y
-//             GATE_VITRINA_RUTA (ver .env.example); los clones de P1 y de bi-report-gallery; lychee, gitleaks y Python
-//             en el PATH.
+// Entradas  : el repo; .env con GATE_VERIFICAR_RUTA, GATE_PYTHON, GATE_LISTA_NEGRA_RUTA y, opcionales, GATE_P1_RUTA,
+//             GATE_P3_RUTA y GATE_VITRINA_RUTA (ver .env.example); los clones de P1, P3 y bi-report-gallery; lychee,
+//             gitleaks y Python en el PATH.
 // Salidas   : una línea por capa en la consola, con el detalle de las que fallan, y el veredicto; código 0 con
 //             GO y 1 con NO-GO.
 // Ejecución : npm run gate, desde la raíz del repo; reconstruye dist/ y se puede repetir.
@@ -17,8 +17,10 @@ import { RUTAS_CV, RUTAS_PDF_CV } from "../src/i18n/textos.mjs";
 import { hallazgosPrivados } from "./contenido-privado.mjs";
 import { FUENTE_POR_DEFECTO as FUENTE_CV } from "./copiar-cv.mjs";
 import { calcularHuella } from "./huella-dist.mjs";
+import { esMp4, textoFueraDeMdat } from "./texto-mp4.mjs";
 import { esPdf, rutasLocales, textoFueraDeStreams } from "./texto-pdf.mjs";
 import { esPng, textosDePng } from "./texto-png.mjs";
+import { huellaDe } from "./vitrina.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(RAIZ, "dist");
@@ -32,6 +34,8 @@ const PYTHON_POR_DEFECTO = "python";
 const LINEAS_DE_DETALLE = 40;
 const PATRON_HASH_INTEGRIDAD = /sha(?:1|256|384|512)-[A-Za-z0-9+/]+=*/g;
 const BYTE_NULO = 0;
+// Las copias de P3 con su huella: un video solo pasa la lista negra si es una de ellas.
+const DATOS_P3 = path.join(RAIZ, "src", "datos", "p3.json");
 
 /**
  * Ejecuta un comando en la raíz del repo y devuelve si terminó bien y su salida.
@@ -98,6 +102,23 @@ function capaEstilo() {
 }
 
 /**
+ * Busca los términos en los metadatos de un video. Su imagen no se puede leer: el video pasa solo si es una copia que
+ * src/datos/p3.json declara por su huella, revisada al publicarla en su repo.
+ * @param {string} ruta - ruta relativa a la raíz.
+ * @param {Buffer} datos - los bytes del video.
+ * @param {string[]} terminos - términos en minúsculas.
+ * @returns {string[]} un problema por hallazgo; el término no se imprime.
+ */
+function buscarEnVideo(ruta, datos, terminos) {
+  const copias = Object.values(JSON.parse(readFileSync(DATOS_P3, "utf8")).copias);
+  if (!copias.some((copia) => copia.sha256 === huellaDe(datos))) {
+    return [`${ruta}: video sin revisar, no es una copia declarada en src/datos/p3.json`];
+  }
+  const texto = textoFueraDeMdat(datos).toLowerCase();
+  return terminos.some((termino) => texto.includes(termino)) ? [`${ruta}:metadatos`] : [];
+}
+
+/**
  * Busca los términos de la lista negra en un archivo, sin distinguir mayúsculas.
  * @param {string} ruta - ruta relativa a la raíz.
  * @param {string[]} terminos - términos en minúsculas.
@@ -116,7 +137,10 @@ function buscarTerminos(ruta, terminos) {
     const texto = textoFueraDeStreams(datos).toLowerCase();
     return terminos.some((termino) => texto.includes(termino)) ? [`${ruta}:metadatos`] : [];
   }
-  // Un binario que no es PNG no se sabe leer: se frena hasta revisarlo a mano o sumar su lector.
+  if (esMp4(datos)) {
+    return buscarEnVideo(ruta, datos, terminos);
+  }
+  // Un binario sin lector no se sabe leer: se frena hasta revisarlo a mano o sumar su lector.
   if (datos.includes(BYTE_NULO)) {
     return [`${ruta}: binario sin lector, revisar a mano`];
   }
@@ -211,6 +235,7 @@ const CAPAS = [
   { nombre: "lint", ejecutar: () => correrScript("lint") },
   { nombre: "tokens", ejecutar: () => correrScript("tokens:comprobar") },
   { nombre: "datos P1", ejecutar: () => correrScript("datos-p1:comprobar") },
+  { nombre: "datos P3", ejecutar: () => correrScript("datos-p3:comprobar") },
   { nombre: "datos vitrina", ejecutar: () => correrScript("vitrina:comprobar") },
   { nombre: "contraste", ejecutar: () => correrScript("contraste") },
   { nombre: "pruebas", ejecutar: () => correrScript("test") },

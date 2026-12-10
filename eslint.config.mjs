@@ -32,4 +32,9 @@ export default [
     files: ["src/**/*.astro", "src/scripts/**/*.mjs"],
     languageOptions: { globals: { ...globals.browser } },
   },
+  // El Worker corre en el runtime de Cloudflare, con las API de un service worker (ADR 0023).
+  {
+    files: ["worker/**/*.mjs"],
+    languageOptions: { globals: { ...globals.serviceworker } },
+  },
 ];

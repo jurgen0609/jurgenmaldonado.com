@@ -1,0 +1,155 @@
+---
+// Propósito : muestra la evidencia de un agente (ADR 0022): la evaluación contra su set dorado, grupo por grupo, y,
+//             si el proyecto la declara, una respuesta tal como la imprime la consola, con quién pone cada línea.
+// Entradas  : las props idioma e id (el proyecto en la colección proyectos); los datos de la corrida y las líneas de la
+//             respuesta, que arma src/i18n/caso.mjs desde src/datos/p3.json; los estilos de tabla de
+//             src/styles/tabla.css, que importa la página del caso.
+// Salidas   : la sección de la evaluación y, debajo, la de la respuesta anotada.
+
+import { armarEvaluacion, armarRespuesta } from "../i18n/caso.mjs";
+import { proyectoDe } from "../i18n/contenido.mjs";
+
+/** @type {{ idioma: "en" | "es", id: string }} */
+const { idioma, id } = Astro.props;
+const proyecto = await proyectoDe(id);
+const textos = idioma === "es" ? proyecto.es : proyecto.en;
+const evaluacion = textos.evaluacion && armarEvaluacion(textos.evaluacion, idioma);
+const lineas = proyecto.comun.respuesta ? armarRespuesta() : [];
+---
+
+{evaluacion && textos.evaluacion && (
+  <section class="bloque" id="evaluacion" aria-labelledby="titulo-evaluacion" data-revelar>
+    <h2 id="titulo-evaluacion">{textos.evaluacion.titulo}</h2>
+    <p class="introduccion">{evaluacion.introduccion}</p>
+    <table class="evaluacion sube" aria-labelledby="titulo-evaluacion">
+      <thead>
+        <tr>
+          <th scope="col">{textos.evaluacion.columnas.grupo}</th>
+          <th scope="col">{textos.evaluacion.columnas.aciertos}</th>
+          <th scope="col">{textos.evaluacion.columnas.umbral}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {evaluacion.filas.map((fila) => (
+          <tr>
+            <th scope="row">{fila.grupo}</th>
+            <td>{fila.aciertos}</td>
+            <td>{fila.umbral}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="introduccion">{evaluacion.corrida}</p>
+    <p class="informe">
+      <a class="subraya" href={`${proyecto.comun.repo}/blob/main/${evaluacion.informe}`}>
+        {textos.evaluacion.informe}
+      </a>
+    </p>
+  </section>
+)}
+
+{textos.respuesta && (
+  <section class="bloque respuesta" id="respuesta" aria-labelledby="titulo-respuesta">
+    <h2 id="titulo-respuesta">{textos.respuesta.titulo}</h2>
+    <p class="introduccion">{textos.respuesta.introduccion}</p>
+    <div class="columnas">
+      <figure aria-label={textos.respuesta.etiqueta}>
+        {/* Un solo hijo: dentro de pre, cada espacio de la plantilla saldría impreso. */}
+        <pre
+          lang="es"
+          translate="no"
+        >{lineas.flatMap((linea) => [linea.antes, linea.url && <a class="subraya" href={linea.url}>{linea.enlace}</a>, linea.despues, "\n"])}</pre>
+        <figcaption>{textos.respuesta.nota}</figcaption>
+      </figure>
+      <table aria-labelledby="titulo-respuesta">
+        <thead>
+          <tr>
+            <th scope="col">{textos.respuesta.columnas.linea}</th>
+            <th scope="col">{textos.respuesta.columnas.quien}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {textos.respuesta.filas.map((fila) => (
+            <tr>
+              <th scope="row">{fila.linea}</th>
+              <td>{fila.quien}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}
+
+<style>
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  .introduccion {
+    margin: var(--espacio-4) 0 0;
+    max-width: 68ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+
+  .evaluacion {
+    max-width: 46rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .evaluacion td {
+    white-space: nowrap;
+  }
+
+  .informe {
+    margin: var(--espacio-4) 0 0;
+    font-weight: 500;
+  }
+
+  .columnas {
+    margin-top: var(--espacio-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espacio-8);
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  pre {
+    margin: 0;
+    padding: var(--espacio-4);
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+    font-family: var(--fuente-tecnica);
+    font-size: var(--texto-xs);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+
+  .respuesta table {
+    margin-top: 0;
+  }
+
+  @media (max-width: 1000px) {
+    .columnas {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

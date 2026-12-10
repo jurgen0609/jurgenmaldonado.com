@@ -21,60 +21,63 @@
         "id": "cifrasControl"
       }
     ],
-    "hallazgos": [
-      {
-        "tipo": "barras",
-        "escala": "porcentaje",
-        "barras": [
-          {
-            "id": "pctSla",
-            "unidad": "porcentaje"
-          },
-          {
-            "id": "pctSlaMinimo",
-            "unidad": "porcentaje"
-          }
-        ]
-      },
-      {
-        "tipo": "barras",
-        "escala": "maximo",
-        "barras": [
-          {
-            "id": "medianaHoras",
-            "unidad": "horas"
-          },
-          {
-            "id": "mediaHoras",
-            "unidad": "horas"
-          }
-        ]
-      },
-      {
-        "tipo": "apilada",
-        "escala": "porcentaje",
-        "barras": [
-          {
-            "id": "pctCola",
-            "unidad": "porcentaje"
-          },
-          {
-            "id": "pctEspera",
-            "unidad": "porcentaje"
-          }
-        ]
-      },
-      {
-        "tipo": "barras",
-        "escala": "porcentaje",
-        "barras": [
-          {
-            "id": "pctTraspasos",
-            "unidad": "porcentaje"
-          }
-        ]
-      }
-    ],
+    "hallazgos": {
+      "captura": "../../assets/p1/flujo-claro.png",
+      "filas": [
+        {
+          "tipo": "barras",
+          "escala": "porcentaje",
+          "barras": [
+            {
+              "id": "pctSla",
+              "unidad": "porcentaje"
+            },
+            {
+              "id": "pctSlaMinimo",
+              "unidad": "porcentaje"
+            }
+          ]
+        },
+        {
+          "tipo": "barras",
+          "escala": "maximo",
+          "barras": [
+            {
+              "id": "medianaHoras",
+              "unidad": "horas"
+            },
+            {
+              "id": "mediaHoras",
+              "unidad": "horas"
+            }
+          ]
+        },
+        {
+          "tipo": "apilada",
+          "escala": "porcentaje",
+          "barras": [
+            {
+              "id": "pctCola",
+              "unidad": "porcentaje"
+            },
+            {
+              "id": "pctEspera",
+              "unidad": "porcentaje"
+            }
+          ]
+        },
+        {
+          "tipo": "barras",
+          "escala": "porcentaje",
+          "barras": [
+            {
+              "id": "pctTraspasos",
+              "unidad": "porcentaje"
+            }
+          ]
+        }
+      ]
+    },
     "documentos": [
       "docs/arquitectura.md",
       "docs/diccionario-datos.md",

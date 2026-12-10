@@ -5,7 +5,7 @@
 //             lleva a la demo del caso, que lo carga al clic (ADR 0008): el inicio no pide nada a Microsoft. La clave
 //             y el nombre viajan al caso con la transición.
 // Entradas  : las props idioma, id (el proyecto en la colección proyectos) y textos (las etiquetas de la sección de
-//             proyectos del inicio); la taxonomía de capacidades; las cifras de src/datos/p1.json.
+//             proyectos del inicio); la taxonomía de capacidades; las cifras de src/i18n/caso.mjs.
 // Salidas   : la tarjeta del proyecto, un article con su encabezado h3.
 
 import { Picture } from "astro:assets";
@@ -13,7 +13,7 @@ import { Picture } from "astro:assets";
 import Atribucion from "./Atribucion.astro";
 import Cifra from "./Cifra.astro";
 import { agruparPorCapacidad } from "../i18n/capacidades.mjs";
-import { cifraP1, sufijoDeUnidad } from "../i18n/cifras.mjs";
+import { altDeLaPortada, cifrasDelCaso } from "../i18n/caso.mjs";
 import { capacidadesDelSitio, proyectoDe } from "../i18n/contenido.mjs";
 import { ANCLAS_CASO, rutasDeProyecto } from "../i18n/textos.mjs";
 
@@ -33,11 +33,7 @@ const proyecto = await proyectoDe(id);
 const { comun } = proyecto;
 const caso = idioma === "es" ? proyecto.es : proyecto.en;
 const rutaCaso = rutasDeProyecto(id)[idioma];
-const cifras = comun.cifras.map((cifra, posicion) => ({
-  valor: cifraP1(cifra.id),
-  sufijo: cifra.unidad ? sufijoDeUnidad(cifra.unidad, idioma) : "",
-  detalle: caso.cifras[posicion],
-}));
+const cifras = cifrasDelCaso(comun.cifras, caso.cifras, idioma);
 const enlaces = [
   { texto: textos.leerCaso, url: rutaCaso },
   { texto: textos.codigo, url: comun.repo },
@@ -63,7 +59,7 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
       {cifras.map((cifra) => (
         <div>
           <dt>
-            <Cifra valor={cifra.valor} idioma={idioma} />
+            <Cifra valor={cifra.valor} idioma={idioma} decimales={cifra.decimales} />
             {cifra.sufijo}
           </dt>
           <dd>{cifra.detalle}</dd>
@@ -91,7 +87,7 @@ const capacidades = agruparPorCapacidad(await capacidadesDelSitio(), [{ id, ...p
       <Envoltura class="enlace-demo" href={rutaDemo}>
         <Picture
           src={comun.portada}
-          alt={caso.demo.altCaptura}
+          alt={altDeLaPortada(caso)}
           widths={ANCHOS_CAPTURA}
           sizes={TAMANOS_CAPTURA}
           formats={["webp"]}

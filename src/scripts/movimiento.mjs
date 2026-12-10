@@ -1,6 +1,7 @@
 // Propósito : da el movimiento que depende de la pantalla: revela una vez cada bloque marcado con data-revelar al
 //             entrar en pantalla y hace contar las cifras marcadas con data-cuenta hasta su valor.
-// Entradas  : los elementos con data-revelar y con data-cuenta (y data-idioma); la preferencia de movimiento.
+// Entradas  : los elementos con data-revelar y con data-cuenta (y data-idioma, y data-decimales si la cifra tiene más
+//             decimales que su número); la preferencia de movimiento.
 // Salidas   : data-movimiento en la raíz y data-visible en cada bloque que entró. Sin este script, o con movimiento
 //             reducido, no se marca nada y la página queda en su estado final.
 
@@ -21,6 +22,16 @@ function suavizar(avance) {
 }
 
 /**
+ * Devuelve los decimales con que se escribe una cifra: los que declara su fuente o los de su número.
+ * @param {HTMLElement} cifra - el elemento con data-cuenta.
+ * @returns {number} la cantidad de decimales.
+ */
+function decimalesDeLaCifra(cifra) {
+  const declarados = cifra.dataset.decimales;
+  return declarados === undefined ? decimalesDe(Number(cifra.dataset.cuenta)) : Number(declarados);
+}
+
+/**
  * Hace contar una cifra desde 0 hasta su valor, con el formato de su idioma y su ancho final fijo.
  * @param {HTMLElement} cifra - el elemento con data-cuenta y data-idioma.
  * @returns {void}
@@ -28,7 +39,7 @@ function suavizar(avance) {
 function contar(cifra) {
   const valor = Number(cifra.dataset.cuenta);
   const idioma = cifra.dataset.idioma ?? "en";
-  const decimales = decimalesDe(valor);
+  const decimales = decimalesDeLaCifra(cifra);
   const inicio = performance.now();
   const avanzar = (ahora = inicio) => {
     const avance = Math.min(1, (ahora - inicio) / DURACION_CUENTA);
@@ -48,7 +59,7 @@ function contar(cifra) {
 function prepararCifra(cifra) {
   cifra.style.display = "inline-block";
   cifra.style.minWidth = `${cifra.getBoundingClientRect().width}px`;
-  cifra.textContent = formatearCifra(0, cifra.dataset.idioma ?? "en", decimalesDe(Number(cifra.dataset.cuenta)));
+  cifra.textContent = formatearCifra(0, cifra.dataset.idioma ?? "en", decimalesDeLaCifra(cifra));
 }
 
 const esMovimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

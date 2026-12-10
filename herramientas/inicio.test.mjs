@@ -1,6 +1,7 @@
 // Propósito : prueba el contenido del inicio y de los proyectos: que cada cifra de P1 coincida con su evidencia, que
-//             las series cuadren con esas cifras y que los textos no escriban una cifra de P1 a mano.
-// Entradas  : src/datos/p1.json, src/content/inicio.json y src/content/proyectos/*.json del repo.
+//             las series cuadren con esas cifras, que cada marcador y cada cifra de un proyecto exista en P1 o en P3 y
+//             que los textos no escriban una de esas cifras a mano. La evidencia de P3 la prueba datos-p3.test.mjs.
+// Entradas  : src/datos/p1.json, src/datos/p3.json, src/content/inicio.json y src/content/proyectos/*.json del repo.
 // Salidas   : el resultado de node --test; falla si una cifra no coincide con su evidencia.
 // Ejecución : npm test; solo lee, se puede repetir. La comparación con el repo de P1 la hace el gate local.
 
@@ -9,11 +10,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { armarBarras } from "../src/i18n/barras.mjs";
-import { formatearCifra, rellenar, sufijoDeUnidad } from "../src/i18n/cifras.mjs";
+import { cifraDeProyecto, formatearCifra, rellenar, sufijoDeUnidad, vistaDeCifra } from "../src/i18n/cifras.mjs";
 import { COMMIT_P1, RUTA_DATOS_P1, numeroDeMuestra } from "./datos-p1.mjs";
+import { RUTA_DATOS_P3 } from "./datos-p3.mjs";
 
 const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
 const CIFRAS = Object.entries(DATOS_P1.cifras);
+const DATOS_P3 = JSON.parse(readFileSync(RUTA_DATOS_P3, "utf8"));
+const IDS_DE_PROYECTO = [...Object.keys(DATOS_P1.cifras), ...Object.keys(DATOS_P3.cifras)];
 const INICIO = JSON.parse(readFileSync(new URL("../src/content/inicio.json", import.meta.url), "utf8"));
 const CARPETA_PROYECTOS = new URL("../src/content/proyectos/", import.meta.url);
 const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
@@ -137,31 +141,36 @@ test("el inicio y cada proyecto tienen la misma forma en inglés y en español",
   }
 });
 
-test("cada texto lleva los mismos marcadores en los dos idiomas, y cada marcador es una cifra de P1", () => {
+test("ningún id de cifra se repite entre P1 y P3", () => {
+  assert.equal(new Set(IDS_DE_PROYECTO).size, IDS_DE_PROYECTO.length);
+});
+
+test("cada texto lleva los mismos marcadores en los dos idiomas, y cada marcador es una cifra de un proyecto", () => {
   for (const { nombre, en, es } of CONTENIDOS) {
     const textosEs = new Map(listarTextos(es));
     for (const [ruta, textoEn] of listarTextos(en)) {
       const donde = `${nombre}${ruta}`;
       assert.deepEqual(marcadoresDe(textosEs.get(ruta)), marcadoresDe(textoEn), `marcadores distintos en ${donde}`);
       for (const id of marcadoresDe(textoEn)) {
-        assert.ok(id in DATOS_P1.cifras, `{${id}} no es una cifra de P1, en ${donde}`);
+        assert.ok(IDS_DE_PROYECTO.includes(id), `{${id}} no es una cifra de un proyecto, en ${donde}`);
       }
     }
   }
 });
 
-test("cada cifra y cada barra de un proyecto es una cifra de P1", () => {
+test("cada cifra, cada total y cada barra de un proyecto es una cifra de un proyecto", () => {
   for (const { nombre, comun } of PROYECTOS) {
-    const ids = [...comun.cifras, ...comun.hallazgos.flatMap((hallazgo) => hallazgo.barras)].map((cifra) => cifra.id);
+    const barras = comun.hallazgos?.filas.flatMap((hallazgo) => hallazgo.barras) ?? [];
+    const ids = [...comun.cifras, ...barras].flatMap((cifra) => [cifra.id, ...(cifra.total ? [cifra.total] : [])]);
     for (const id of ids) {
-      assert.ok(id in DATOS_P1.cifras, `${id} no es una cifra de P1, en ${nombre}`);
+      assert.ok(IDS_DE_PROYECTO.includes(id), `${id} no es una cifra de un proyecto, en ${nombre}`);
     }
   }
 });
 
 test("cada hallazgo de un proyecto tiene una etiqueta por barra en los dos idiomas", () => {
   for (const { nombre, comun, en, es } of PROYECTOS) {
-    comun.hallazgos.forEach((hallazgo, posicion) => {
+    comun.hallazgos?.filas.forEach((hallazgo, posicion) => {
       for (const textos of [en, es]) {
         assert.equal(
           textos.hallazgos.filas[posicion].etiquetas.length,
@@ -195,6 +204,29 @@ test("ninguna cifra de P1 de dos o más dígitos está escrita a mano en el cont
       assert.ok(!patron.test(texto), `${forma} a mano en ${ruta}`);
     }
   }
+});
+
+test("ninguna cifra de P3 de dos o más dígitos está escrita a mano en su caso", () => {
+  const formas = Object.keys(DATOS_P3.cifras)
+    .map(cifraDeProyecto)
+    .filter(({ valor }) => String(valor).replace(".", "").length > 1)
+    .map(({ valor, decimales }) => formatearCifra(valor, "es", decimales));
+  const { en, es } = PROYECTOS.find((proyecto) => proyecto.nombre === "itsm-data-agent.json");
+  for (const [ruta, texto] of [...listarTextos(en), ...listarTextos(es)]) {
+    for (const forma of formas) {
+      const patron = new RegExp(`(^|[^\\d.,{}\\w])${escaparRegex(forma)}(?!\\d|\\s?%)`);
+      assert.ok(!patron.test(texto), `${forma} a mano en itsm-data-agent.json${ruta}`);
+    }
+  }
+});
+
+test("una cifra de P3 conserva los decimales de su fuente al rellenar, igual en los dos idiomas", () => {
+  for (const idioma of ["en", "es"]) {
+    assert.equal(rellenar("{p3CostoPregunta} USD", idioma), "0.00060 USD");
+    assert.equal(rellenar("{p3CostoTotal}", idioma), "0.0357");
+  }
+  assert.equal(vistaDeCifra({ id: "p3Aciertos", total: "p3Preguntas" }, "es").sufijo, " de 60");
+  assert.equal(vistaDeCifra({ id: "p3Aciertos", total: "p3Preguntas" }, "en").sufijo, " of 60");
 });
 
 test("las cifras salen con el estándar en los dos idiomas", () => {

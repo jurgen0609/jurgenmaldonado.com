@@ -50,7 +50,7 @@
   {
     "id": "ai",
     "orden": 7,
-    "nombre": "AI",
+    "nombre": "Applied AI",
     "icono": "chispa",
     "en": { "descripcion": "Applying models where they improve a decision, with their result measured." },
     "es": { "descripcion": "Aplicar modelos donde mejoran una decisión, con su resultado medido." }

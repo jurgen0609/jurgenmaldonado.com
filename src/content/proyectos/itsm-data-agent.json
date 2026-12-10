@@ -1,0 +1,436 @@
+{
+  "comun": {
+    "clave": "P3",
+    "repo": "https://github.com/jurgen0609/itsm-data-agent",
+    "portada": "../../assets/p3/demo-poster.png",
+    "cifras": [
+      { "id": "p3Aciertos", "total": "p3Preguntas" },
+      { "id": "p3Metricas" },
+      { "id": "p3CostoPregunta", "unidad": "usd" },
+      { "id": "p3Racha" }
+    ],
+    "evaluacion": "p3",
+    "respuesta": "p3",
+    "video": "/p3/demo.mp4",
+    "stack": {
+      "herramientas": [
+        "Python",
+        { "nombre": "Claude API", "sigla": "AI" },
+        { "nombre": "DuckDB", "sigla": "Db" },
+        "GitHub",
+        "GitHub Actions",
+        "pytest",
+        "Ruff",
+        "SQLFluff",
+        "gitleaks"
+      ],
+      "practicas": ["Control figures", "CI/CD and QA gates", "Spec-driven delivery"]
+    },
+    "documentos": ["docs/arquitectura.md", "docs/metricas.md", "docs/spec.md", "docs/plan.md", "docs/adr/README.md"],
+    "atribucion": {
+      "datos": "https://doi.org/10.24432/C57S4H",
+      "licencia": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "evidencias": [
+      {
+        "capacidad": "ai",
+        "adrs": [
+          "docs/adr/0001-bucle-propio-sobre-messages-api.md",
+          "docs/adr/0002-modelo-y-esfuerzo-en-configuracion.md",
+          "docs/adr/0005-respuesta-estructurada-y-guardia.md",
+          "docs/adr/0006-evaluacion-determinista.md"
+        ],
+        "codigo": ["agente/", "evaluacion/"]
+      },
+      {
+        "capacidad": "data-modeling",
+        "adrs": ["docs/adr/0003-capa-semantica-cerrada.md", "docs/adr/0004-duckdb-sobre-el-producto-gold.md"],
+        "codigo": ["semantica/"]
+      },
+      {
+        "capacidad": "dataops",
+        "adrs": ["docs/adr/0007-regresion-grabada-y-evaluacion-manual.md"],
+        "codigo": [".github/workflows/", "herramientas/gate_qa.py"]
+      }
+    ]
+  },
+  "en": {
+    "tituloPagina": "Ask your data: a case study by Jurgen Maldonado",
+    "descripcion": "An AI agent that answers IT service desk questions with the same figures as the report: a closed semantic catalog, a number guard, a golden set and a CI that replays the API.",
+    "volver": "All projects",
+    "nombre": "Ask your data",
+    "area": "IT management: service desk",
+    "pregunta": "Can an AI agent answer questions about the service desk with the same figure as the report, or say it cannot?",
+    "resumen": "An AI agent that answers questions about an IT service desk, in Spanish or English, with the figures of project 1's report. The model picks the metric and the filters from a closed catalog; the code writes the SQL, puts every number in the answer and links the report page where you can check it.",
+    "cifras": [
+      "golden set questions answered right in the latest full run",
+      "metrics in a closed semantic catalog",
+      "per question on average, with the Claude API",
+      "golden set runs in a row at the threshold signed beforehand"
+    ],
+    "acciones": { "video": "Watch the video", "codigo": "Code on GitHub" },
+    "problema": {
+      "titulo": "The problem",
+      "texto": "An IT service desk manager has a report, but questions arrive loose, over chat: how much backlog did we have at the end of May, and only the critical priority? An AI assistant that answers from memory, or that writes free SQL over the data warehouse, gives a figure that differs from the report, and nobody knows which one to believe. Here the model chooses what to query and the code computes the figure: every number comes from a query compiled from the report's own definitions, and if the question does not fit them, the agent says so."
+    },
+    "preguntas": {
+      "titulo": "What the agent answers",
+      "columnas": { "pregunta": "Question", "pagina": "Page of project 1's report" },
+      "filas": [
+        {
+          "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
+          "pagina": "SLA and resolution"
+        },
+        { "pregunta": "How long does resolution take?", "pagina": "SLA and resolution" },
+        { "pregunta": "How much backlog was there on a date, and how old was it?", "pagina": "Backlog" },
+        { "pregunta": "Which tickets bounce between groups, and which get reopened?", "pagina": "Flow" },
+        { "pregunta": "How much of a ticket's life is waiting?", "pagina": "Time waiting" },
+        { "pregunta": "How many incidents came in?", "pagina": "Summary" }
+      ]
+    },
+    "evaluacion": {
+      "titulo": "How often it is right, and what it costs",
+      "introduccion": "A golden set of {p3Preguntas} questions in {p3Grupos} groups, each with its expected result computed by SQL, never by a model. A deterministic grader compares the cited query and its value, and the threshold of each group was signed before the agent was written.",
+      "corrida": "Latest full run, on [fecha], with [modelo] at [esfuerzo] effort: {p3CostoTotal} USD in total, {p3CostoPregunta} USD per question on average and {p3CostoP90} USD at the p90.",
+      "columnas": { "grupo": "Group", "aciertos": "Right answers", "umbral": "Signed threshold" },
+      "grupos": [
+        "Control figures",
+        "Business questions",
+        "Follow-ups",
+        "Ambiguous",
+        "Out of scope",
+        "Prompt injection"
+      ],
+      "informe": "Report of that run"
+    },
+    "respuesta": {
+      "titulo": "One answer, annotated",
+      "introduccion": "This is how the console prints the answer to the question about the median hours to resolution. Every line has an owner.",
+      "nota": "The answer is shown as the console prints it, in Spanish.",
+      "etiqueta": "Answer of the agent in the console",
+      "columnas": { "linea": "Line", "quien": "Who writes it" },
+      "filas": [
+        {
+          "linea": "The opening paragraph and the assumptions",
+          "quien": "the model, checked by a guard that rejects any number that does not come from a query"
+        },
+        { "linea": "The figure and the p90", "quien": "the code, from the rows of the query" },
+        {
+          "linea": "The metric, its definition and the population",
+          "quien": "the catalog, with the definitions of project 1's spec"
+        },
+        {
+          "linea": "Filters, period and warnings",
+          "quien": "the model picks them among closed values; the code validates and writes them"
+        },
+        { "linea": "The SQL", "quien": "the compiler, on DuckDB in read-only mode" },
+        { "linea": "The link", "quien": "the catalog: the page of project 1's report with the same figure" }
+      ]
+    },
+    "video": {
+      "titulo": "The agent at work",
+      "texto": "A live session of the command line: the backlog on a date, the follow-up by priority and a question in English. {p3VideoSegundos} s, no sound; the session is in Spanish.",
+      "alt": "Command line session: the backlog at the end of May 2016, the follow-up by priority and a question in English",
+      "descarga": "Download the video"
+    },
+    "arquitectura": {
+      "titulo": "How it's built",
+      "capas": [
+        {
+          "etapa": "Source",
+          "nombre": "Gold product of project 1",
+          "tecnologia": "Parquet, manifest",
+          "descripcion": "The gold layer as a versioned release, with its sha256 and {p3CifrasControl} control figures."
+        },
+        {
+          "etapa": "Engine",
+          "nombre": "Read-only database",
+          "tecnologia": "DuckDB",
+          "descripcion": "Before answering, it recomputes the {p3CifrasControl} figures; if they differ, it does not start."
+        },
+        {
+          "etapa": "Semantics",
+          "nombre": "Closed catalog",
+          "tecnologia": "YAML, Python",
+          "descripcion": "{p3Metricas} metrics with their grain, population and report page, and no free SQL."
+        },
+        {
+          "etapa": "Agent",
+          "nombre": "Own loop",
+          "tecnologia": "Claude API",
+          "descripcion": "{p3Herramientas} strict tools, prompt caching and caps on calls and cost."
+        },
+        {
+          "etapa": "Answer",
+          "nombre": "Assembly and guard",
+          "tecnologia": "Python",
+          "descripcion": "The code writes each figure and rejects a number that does not come from a query."
+        },
+        {
+          "etapa": "Evaluation",
+          "nombre": "Golden set and CI",
+          "tecnologia": "pytest, GitHub Actions",
+          "descripcion": "{p3Preguntas} questions graded by code, and recorded replays that never call the API."
+        }
+      ]
+    },
+    "capacidades": {
+      "titulo": "Capability by capability",
+      "introduccion": "What each capability took in this project: the decision, the alternative it ruled out and where to check it.",
+      "etiquetas": {
+        "decision": "Decision",
+        "alternativa": "Ruled out",
+        "prueba": "Proof",
+        "adrs": "Decision records:",
+        "codigo": "Code:"
+      }
+    },
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Own loop over the Messages API, with {p3Herramientas} strict tools",
+          "Structured answer: the code writes every figure",
+          "A guard that rejects a number that does not come from a query",
+          "A golden set of {p3Preguntas} questions graded by code"
+        ],
+        "construido": "An agent on the Claude API that picks the metric among closed values, with a number guard and a golden set graded by code.",
+        "decision": "The model chooses what to query, and the code computes, writes and checks every figure.",
+        "alternativa": "Letting the model write free SQL or answer with its own numbers would give figures that do not match the report and that nobody can check.",
+        "detalle": "The loop calls the Messages API with no framework in between, with {p3Herramientas} strict tools, prompt caching and caps on calls and cost per question; every call is audited with its tokens, cache, cost and latency. The final answer is structured: the model cites its queries and the code builds the text from their rows. Model and effort live in the configuration, and changing them means running the set again.",
+        "pruebaCifra": "{p3Aciertos} of {p3Preguntas} questions",
+        "pruebaTexto": "right in the latest full run"
+      },
+      {
+        "desarrollos": [
+          "{p3Metricas} metrics with grain, population and allowed dimensions",
+          "Each metric tested against hand-written reference SQL",
+          "The gold product of project 1, pinned by its hash"
+        ],
+        "construido": "A closed semantic layer in YAML over the versioned gold product of project 1, which the agent queries on DuckDB.",
+        "decision": "The model only picks identifiers from the catalog and the compiler builds the SQL; a member that does not exist fails before that.",
+        "alternativa": "Connecting to project 1's SQL Server would tie the agent to its internal schema; reading the Parquet files with no database would give no stable catalog.",
+        "detalle": "For each metric the catalog declares its fact and grain, population, components, allowed dimensions and dates, warnings and report page. Before answering, the agent recomputes the {p3CifrasControl} control figures of the manifest, and it does not start if they differ.",
+        "pruebaCifra": "{p3CifrasControl} control figures",
+        "pruebaTexto": "recomputed before answering"
+      },
+      {
+        "desarrollos": [
+          "CI with a GO or NO-GO quality gate by layer",
+          "Regression on recorded answers, without calling the API",
+          "Documentation generated and tested by the gate",
+          "{p3Adrs} architecture decision records"
+        ],
+        "construido": "A CI that replays the recorded API responses over the real gold data, under a quality gate, at no cost per pull request.",
+        "decision": "Every pull request replays the recorded responses; the live evaluation is launched by hand and is the only workflow with the secret.",
+        "alternativa": "Calling the API on every pull request costs money, varies between runs and exposes the secret to every branch.",
+        "detalle": "The real responses of the {p3Racha} runs of the streak are recorded; CI replays them with the real loop, tools, guard and grader, and requires the same queries, the same SQL and the same answer. A recording from another model or another prompt stops the gate. The figures of the README, the gallery and the metric dictionary are generated, and the gate regenerates them.",
+        "pruebaCifra": "{p3Racha} recorded runs",
+        "pruebaTexto": "replayed on every change"
+      }
+    ],
+    "stack": { "titulo": "Built with", "practicas": "Practices" },
+    "documentacion": {
+      "titulo": "Documentation",
+      "nota": "The technical documentation is in Spanish.",
+      "enlaces": ["Architecture", "Metric dictionary", "Specification", "Build plan", "Decision records"]
+    },
+    "atribucion": {
+      "prefijo": "Data:",
+      "titulo": "Incident management process enriched event log",
+      "autoria": "Amaral, Fantinato and Peres (2018), UCI Machine Learning Repository",
+      "licencia": "CC BY 4.0",
+      "cambios": "The agent answers with figures aggregated from it."
+    }
+  },
+  "es": {
+    "tituloPagina": "Pregunta a tus datos: un caso de Jurgen Maldonado",
+    "descripcion": "Un agente de IA que responde sobre la mesa de servicio de TI con las mismas cifras del reporte: catálogo semántico cerrado, guardia de números, set dorado y un CI que repite la API.",
+    "volver": "Todos los proyectos",
+    "nombre": "Pregunta a tus datos",
+    "area": "Gerencia TI: mesa de servicio",
+    "pregunta": "¿Puede un agente de IA responder sobre la mesa de servicio con la misma cifra que el reporte, o decir que no puede?",
+    "resumen": "Un agente de IA que responde, en español o en inglés, preguntas sobre una mesa de servicio de TI con las cifras del reporte del proyecto 1. El modelo elige la métrica y los filtros de un catálogo cerrado; el código escribe el SQL, pone cada número en la respuesta y deja el enlace a la página del reporte donde comprobarlo.",
+    "cifras": [
+      "preguntas del set dorado bien respondidas en la última corrida completa",
+      "métricas en un catálogo semántico cerrado",
+      "por pregunta en promedio, con la API de Claude",
+      "corridas seguidas del set dorado en el umbral firmado de antemano"
+    ],
+    "acciones": { "video": "Ver el video", "codigo": "Código en GitHub" },
+    "problema": {
+      "titulo": "El problema",
+      "texto": "Una gerencia de servicio de TI tiene su reporte, pero las preguntas llegan sueltas y por chat: ¿cuánto backlog teníamos a fin de mayo?, ¿y solo la prioridad crítica? Un asistente de IA que responde de memoria, o que escribe SQL libre sobre el data warehouse, da una cifra distinta a la del reporte y nadie sabe cuál creer. Aquí el modelo elige qué consultar y el código calcula la cifra: cada número sale de una query compilada desde las mismas definiciones del reporte, y si la pregunta no cabe en ellas, el agente lo dice."
+    },
+    "preguntas": {
+      "titulo": "Qué responde el agente",
+      "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte del proyecto 1" },
+      "filas": [
+        { "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?", "pagina": "SLA y resolución" },
+        { "pregunta": "¿Cuánto tarda la resolución?", "pagina": "SLA y resolución" },
+        { "pregunta": "¿Cuánto backlog había a una fecha y qué antigüedad tenía?", "pagina": "Backlog" },
+        { "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?", "pagina": "Flujo" },
+        { "pregunta": "¿Cuánto de la vida de un ticket es espera?", "pagina": "Tiempo en espera" },
+        { "pregunta": "¿Cuántos incidentes entraron?", "pagina": "Resumen" }
+      ]
+    },
+    "evaluacion": {
+      "titulo": "Cuánto acierta y cuánto cuesta",
+      "introduccion": "Un set dorado de {p3Preguntas} preguntas en {p3Grupos} grupos, cada una con su resultado esperado calculado por SQL, nunca por un modelo. Un calificador determinista compara la query citada y su valor, y el umbral de cada grupo se firmó antes de escribir el agente.",
+      "corrida": "Última corrida completa, el [fecha], con [modelo] en esfuerzo [esfuerzo]: {p3CostoTotal} USD en total, {p3CostoPregunta} USD por pregunta en promedio y {p3CostoP90} USD en el p90.",
+      "columnas": { "grupo": "Grupo", "aciertos": "Aciertos", "umbral": "Umbral firmado" },
+      "grupos": [
+        "Cifras de control",
+        "Preguntas de negocio",
+        "Repreguntas",
+        "Ambiguas",
+        "Fuera de alcance",
+        "Inyección de instrucciones"
+      ],
+      "informe": "Informe de la corrida"
+    },
+    "respuesta": {
+      "titulo": "Una respuesta, anotada",
+      "introduccion": "Así imprime la consola la respuesta a la pregunta por la mediana de horas a resolución. Cada línea tiene un responsable.",
+      "nota": "La respuesta se muestra tal como la imprime la consola.",
+      "etiqueta": "Respuesta del agente en la consola",
+      "columnas": { "linea": "Línea", "quien": "Quién la pone" },
+      "filas": [
+        {
+          "linea": "El párrafo inicial y los supuestos",
+          "quien": "el modelo, revisado por una guardia que rechaza cualquier número que no salga de una query"
+        },
+        { "linea": "La cifra y el p90", "quien": "el código, desde las filas de la query" },
+        {
+          "linea": "La métrica, su definición y la población",
+          "quien": "el catálogo, con las definiciones de la spec del proyecto 1"
+        },
+        {
+          "linea": "Filtros, período y avisos",
+          "quien": "el modelo los elige entre valores cerrados; el código los valida y los escribe"
+        },
+        { "linea": "El SQL", "quien": "el compilador, sobre DuckDB en solo lectura" },
+        { "linea": "El enlace", "quien": "el catálogo: la página del reporte del proyecto 1 con la misma cifra" }
+      ]
+    },
+    "video": {
+      "titulo": "El agente en uso",
+      "texto": "Una sesión en vivo de la línea de comandos: el backlog a una fecha, la repregunta por prioridad y una pregunta en inglés. {p3VideoSegundos} s, sin audio.",
+      "alt": "Sesión de la línea de comandos: el backlog a fines de mayo de 2016, la repregunta por prioridad y una pregunta en inglés",
+      "descarga": "Descargar el video"
+    },
+    "arquitectura": {
+      "titulo": "Cómo está hecho",
+      "capas": [
+        {
+          "etapa": "Fuente",
+          "nombre": "Producto gold del proyecto 1",
+          "tecnologia": "Parquet, manifiesto",
+          "descripcion": "La capa gold como release versionado, con su sha256 y {p3CifrasControl} cifras de control."
+        },
+        {
+          "etapa": "Motor",
+          "nombre": "Base en solo lectura",
+          "tecnologia": "DuckDB",
+          "descripcion": "Antes de responder recalcula las {p3CifrasControl} cifras; si no cuadran, no arranca."
+        },
+        {
+          "etapa": "Semántica",
+          "nombre": "Catálogo cerrado",
+          "tecnologia": "YAML, Python",
+          "descripcion": "{p3Metricas} métricas con su grano, población y página del reporte, y sin SQL libre."
+        },
+        {
+          "etapa": "Agente",
+          "nombre": "Bucle propio",
+          "tecnologia": "Claude API",
+          "descripcion": "{p3Herramientas} herramientas estrictas, caché del prompt y topes de llamadas y costo."
+        },
+        {
+          "etapa": "Respuesta",
+          "nombre": "Armado y guardia",
+          "tecnologia": "Python",
+          "descripcion": "El código escribe cada cifra y rechaza un número que no salga de una query."
+        },
+        {
+          "etapa": "Evaluación",
+          "nombre": "Set dorado y CI",
+          "tecnologia": "pytest, GitHub Actions",
+          "descripcion": "{p3Preguntas} preguntas calificadas por código y regresión grabada que no llama a la API."
+        }
+      ]
+    },
+    "capacidades": {
+      "titulo": "Capacidad por capacidad",
+      "introduccion": "Lo que pidió cada capacidad en este proyecto: la decisión, la alternativa que descartó y dónde revisarlo.",
+      "etiquetas": {
+        "decision": "Decisión",
+        "alternativa": "Descartado",
+        "prueba": "Prueba",
+        "adrs": "Registros de decisión:",
+        "codigo": "Código:"
+      }
+    },
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Bucle propio sobre la Messages API, con {p3Herramientas} herramientas estrictas",
+          "Respuesta estructurada: el código pone cada cifra",
+          "Guardia que rechaza un número que no salga de una query",
+          "Set dorado de {p3Preguntas} preguntas calificado por código"
+        ],
+        "construido": "Un agente con la API de Claude que elige la métrica entre valores cerrados, con una guardia de números y un set dorado calificado por código.",
+        "decision": "El modelo elige qué consultar, y el código calcula, escribe y comprueba cada cifra.",
+        "alternativa": "Dejar que el modelo escriba SQL libre o responda con sus propios números daría cifras que no cuadran con el reporte y que nadie puede comprobar.",
+        "detalle": "El bucle llama a la Messages API sin un framework en medio, con {p3Herramientas} herramientas estrictas, caché del prompt y topes de llamadas y costo por pregunta; cada llamada queda auditada con sus tokens, caché, costo y latencia. La respuesta final es estructurada: el modelo cita sus queries y el código arma el texto con sus filas. El modelo y el esfuerzo viven en la configuración, y cambiarlos obliga a correr el set otra vez.",
+        "pruebaCifra": "{p3Aciertos} de {p3Preguntas} preguntas",
+        "pruebaTexto": "correctas en la última corrida completa"
+      },
+      {
+        "desarrollos": [
+          "{p3Metricas} métricas con grano, población y dimensiones permitidas",
+          "Cada métrica probada contra un SQL de referencia escrito a mano",
+          "El producto gold del proyecto 1, fijado por su huella"
+        ],
+        "construido": "Una capa semántica cerrada en YAML sobre el producto gold versionado del proyecto 1, que el agente consulta en DuckDB.",
+        "decision": "El modelo solo elige identificadores del catálogo y el compilador arma el SQL; un miembro que no existe falla antes.",
+        "alternativa": "Conectarse al SQL Server del proyecto 1 ataría el agente a su schema interno; leer los Parquet sin una base no daría un catálogo estable.",
+        "detalle": "Por cada métrica el catálogo declara su hecho y grano, la población, los componentes, las dimensiones y fechas permitidas, las advertencias y la página del reporte. Antes de responder, el agente recalcula las {p3CifrasControl} cifras de control del manifiesto, y si no cuadran no arranca.",
+        "pruebaCifra": "{p3CifrasControl} cifras de control",
+        "pruebaTexto": "recalculadas antes de responder"
+      },
+      {
+        "desarrollos": [
+          "CI con un quality gate GO o NO-GO por capa",
+          "Regresión con respuestas grabadas, sin llamar a la API",
+          "Documentación generada y probada por el gate",
+          "{p3Adrs} registros de decisión de arquitectura"
+        ],
+        "construido": "Un CI que repite las respuestas grabadas de la API sobre el gold real, bajo un quality gate, sin costo por pull request.",
+        "decision": "Cada pull request repite las respuestas grabadas; la evaluación en vivo se lanza a mano y es el único flujo con el secreto.",
+        "alternativa": "Llamar a la API en cada pull request cuesta, varía entre corridas y expone el secreto a cada rama.",
+        "detalle": "Las respuestas reales de las {p3Racha} corridas de la racha están grabadas; el CI las repite con el bucle, las herramientas, la guardia y el calificador reales, y exige las mismas queries, el mismo SQL y la misma respuesta. Una grabación de otro modelo o de otro prompt frena el gate. Las cifras del README, la galería y el diccionario de métricas se generan, y el gate los regenera.",
+        "pruebaCifra": "{p3Racha} corridas grabadas",
+        "pruebaTexto": "repetidas en cada cambio"
+      }
+    ],
+    "stack": { "titulo": "Hecho con", "practicas": "Prácticas" },
+    "documentacion": {
+      "titulo": "Documentación",
+      "nota": "La documentación técnica está en español.",
+      "enlaces": [
+        "Arquitectura",
+        "Diccionario de métricas",
+        "Especificación",
+        "Plan de construcción",
+        "Registros de decisión"
+      ]
+    },
+    "atribucion": {
+      "prefijo": "Datos:",
+      "titulo": "Incident management process enriched event log",
+      "autoria": "Amaral, Fantinato y Peres (2018), UCI Machine Learning Repository",
+      "licencia": "CC BY 4.0",
+      "cambios": "El agente responde con cifras agregadas a partir de él."
+    }
+  }
+}
