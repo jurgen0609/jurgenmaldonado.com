@@ -1,5 +1,6 @@
-// Propósito : prueba las tarjetas del carrusel de reportes por área (ADR 0020): qué entra, en qué orden y a dónde
-//             lleva cada una, y que sus textos tengan las mismas claves en los dos idiomas.
+// Propósito : prueba las tarjetas del carrusel de reportes por área y las diapositivas de los destacados de cada
+//             capacidad (ADR 0020): qué entra, en qué orden y a dónde lleva cada una, y que sus textos tengan las
+//             mismas claves en los dos idiomas.
 // Entradas  : src/content/proyectos/*.json y src/content/reportes/*.json del repo.
 // Salidas   : el resultado de node --test; falla si el carrusel no sale como se espera.
 // Ejecución : npm test; solo lee, se puede repetir.
@@ -8,7 +9,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { armarTarjetas } from "../src/i18n/carrusel.mjs";
+import { armarDiapositivas, armarTarjetas, vistaDeDiapositiva } from "../src/i18n/carrusel.mjs";
 import { TEXTOS_CARRUSEL } from "../src/i18n/textos.mjs";
 
 /**
@@ -60,7 +61,57 @@ test("dentro de un nivel manda el orden, el proyecto va antes y sin nivel no ent
   assert.throws(() => armarTarjetas([], [], "pt"), /Idioma inválido/);
 });
 
+/**
+ * Arma la capacidad de la vista que reciben las diapositivas: un proyecto que la prueba y los reportes que la suman.
+ * @param {string[]} reportes - los slugs de los reportes de la capacidad.
+ * @returns {object} la capacidad.
+ */
+function capacidadDePrueba(reportes) {
+  const textos = { desarrollos: ["Uno de {eventos} eventos"], etiquetaGrafico: "Barras de {eventos}" };
+  const evidencia = { proyecto: "itsm-analytics-e2e", clave: "P1", area: "Área", grafico: "barras", textos };
+  return { id: "data-modeling", evidencias: [evidencia], reportes };
+}
+
+test("los destacados van con el proyecto primero y después los reportes en orden de lectura, con sus cifras", () => {
+  const diapositivas = armarDiapositivas(capacidadDePrueba(["operaciones-mineria", "finanzas-banca"]), REPORTES, "es");
+  assert.deepEqual(
+    diapositivas.map((diapositiva) => [diapositiva.fuente, diapositiva.url, diapositiva.grafico]),
+    [
+      ["P1, Área", "/proyectos/itsm-analytics-e2e/#data-modeling", "barras"],
+      ["Finanzas: banca", "/reportes/finanzas-banca/", "cuadre"],
+      ["Operaciones: minería", "/reportes/operaciones-mineria/", "cuadre"],
+    ],
+  );
+  assert.deepEqual(diapositivas[0].desarrollos, ["Uno de 141,712 eventos"]);
+  assert.equal(diapositivas[0].etiquetaGrafico, "Barras de 141,712");
+  assert.deepEqual(
+    diapositivas.slice(1).map((diapositiva) => diapositiva.cuadre?.cifra),
+    ["278 de 278", "12,804 de 12,804"],
+  );
+});
+
+test("el enlace de un destacado se nombra por capacidad en un proyecto y por área en un reporte", () => {
+  const rotulos = { capacidad: "Data Modeling", verEn: "Verlo en", verFicha: "Ver la ficha" };
+  assert.deepEqual(
+    armarDiapositivas(capacidadDePrueba(["finanzas-banca"]), REPORTES, "es")
+      .map((diapositiva) => vistaDeDiapositiva(diapositiva, rotulos))
+      .map(({ enlace, nombreEnlace }) => [enlace, nombreEnlace]),
+    [
+      ["Verlo en P1", "Verlo en P1: Data Modeling"],
+      ["Ver la ficha", "Ver la ficha: Finanzas: banca"],
+    ],
+  );
+});
+
+test("los destacados rechazan un reporte que falta, uno sin la capacidad y un idioma inválido", () => {
+  assert.throws(() => armarDiapositivas(capacidadDePrueba(["otro"]), REPORTES, "es"), /falta otro/);
+  const sinEvidencia = { ...capacidadDePrueba(["finanzas-banca"]), id: "dataops" };
+  assert.throws(() => armarDiapositivas(sinEvidencia, REPORTES, "es"), /finanzas-banca no prueba dataops/);
+  assert.throws(() => armarDiapositivas(capacidadDePrueba([]), REPORTES, "pt"), /Idioma inválido/);
+});
+
 test("los textos del carrusel tienen las mismas claves en los dos idiomas", () => {
-  const claves = (textos) => JSON.stringify(Object.keys(textos)) + JSON.stringify(Object.keys(textos.nivelTarjeta));
+  const claves = (textos) =>
+    [textos, textos.nivelTarjeta, textos.destacados].map((grupo) => JSON.stringify(Object.keys(grupo))).join();
   assert.equal(claves(TEXTOS_CARRUSEL.en), claves(TEXTOS_CARRUSEL.es));
 });

@@ -20,6 +20,7 @@ import {
   resumirFuentes,
   textosDeCapacidad,
 } from "../src/i18n/capacidades.mjs";
+import { armarDiapositivas } from "../src/i18n/carrusel.mjs";
 
 const CAPACIDADES = JSON.parse(readFileSync(new URL("../src/content/capacidades.json", import.meta.url), "utf8"));
 const CARPETA_PROYECTOS = new URL("../src/content/proyectos/", import.meta.url);
@@ -115,6 +116,20 @@ for (const idioma of ["en", "es"]) {
     assert.deepEqual(
       vista.filter((capacidad) => capacidad.pagina).map((capacidad) => capacidad.id),
       CAPACIDADES_CON_PAGINA,
+    );
+  });
+}
+
+for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
+  test(`cada tarjeta con evidencia tiene al menos una diapositiva, y solo BI y Data Modeling tienen más, en ${idioma}`, () => {
+    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, [], REPORTES);
+    assert.deepEqual(
+      vista.map((capacidad) => [capacidad.id, armarDiapositivas(capacidad, REPORTES, idioma).map(({ id }) => id)]),
+      CAPACIDADES_VISIBLES.map((id) => {
+        const conReportes = ["data-modeling", "bi-visualization"].includes(id);
+        const reportes = conReportes ? ["finanzas-banca", "operaciones-mineria"] : [];
+        return [id, ["itsm-analytics-e2e", ...reportes]];
+      }),
     );
   });
 }

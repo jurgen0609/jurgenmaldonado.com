@@ -1,0 +1,49 @@
+---
+// Propósito : muestra que las cifras de control de un reporte cuadran: la cuenta escrita sobre una barra llena.
+// Entradas  : las props cifra (cuántas cuadran de cuántas, ya escrita) y etiqueta (qué se cuadra).
+// Salidas   : el texto, que es lo que oye el lector de pantalla, y una barra decorativa. No mide dominio (ADR 0010).
+
+/** @type {{ cifra: string, etiqueta: string }} */
+const { cifra, etiqueta } = Astro.props;
+---
+
+<div class="cuadre">
+  <p>
+    <span class="cifra">{cifra}</span> <span class="etiqueta">{etiqueta}</span>
+  </p>
+  <span class="barra" aria-hidden="true"></span>
+</div>
+
+<style>
+  .cuadre {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+  }
+
+  p {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cifra {
+    color: var(--color-pasa);
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .etiqueta {
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+  }
+
+  .barra {
+    height: 0.625rem;
+    border-radius: 4px;
+    background: var(--color-pasa);
+  }
+</style>

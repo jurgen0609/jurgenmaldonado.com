@@ -1,18 +1,17 @@
 ---
-// Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010 y 0018): su ícono, un bloque
-//             por proyecto con lo que se desarrolló en él, el mini gráfico de prueba, el enlace a la página de la
-//             capacidad si la tiene (ADR 0013) y al bloque de la capacidad en cada proyecto que la prueba. No hay
-//             barras, estrellas ni porcentajes de dominio.
-// Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía y los proyectos, que
-//             vistaDeCapacidades junta; las cifras de P1 por marcador.
+// Propósito : presenta en el inicio una tarjeta por capacidad con evidencia (ADR 0010, 0018 y 0020): su ícono, un
+//             carrusel con una diapositiva por proyecto o reporte que la prueba, y el enlace a la página de la capacidad
+//             si la tiene (ADR 0013). No hay barras, estrellas ni porcentajes de dominio.
+// Entradas  : la prop idioma; los textos de la sección en la colección inicio; la taxonomía, los proyectos y los
+//             reportes, que vistaDeCapacidades junta; las cifras por marcador.
 // Salidas   : la sección de capacidades, con el ancla de la cabecera; una capacidad sin evidencia no sale.
 
-import GraficoEvidencia from "./GraficoEvidencia.astro";
+import Carrusel from "./Carrusel.astro";
 import Icono from "./Icono.astro";
 import { textosDeCapacidad } from "../i18n/capacidades.mjs";
-import { rellenar } from "../i18n/cifras.mjs";
-import { contenidoDe, vistaDeCapacidades } from "../i18n/contenido.mjs";
-import { ANCLAS, rutasDeProyecto } from "../i18n/textos.mjs";
+import { armarDiapositivas } from "../i18n/carrusel.mjs";
+import { contenidoDe, reportesDelSitio, vistaDeCapacidades } from "../i18n/contenido.mjs";
+import { ANCLAS } from "../i18n/textos.mjs";
 
 // Las tarjetas entran escalonadas por columna: con tres columnas, la cuarta vuelve a empezar.
 const COLUMNAS = 3;
@@ -21,32 +20,11 @@ const COLUMNAS = 3;
 const { idioma } = Astro.props;
 const { capacidades: textos } = await contenidoDe(idioma);
 const { todaLaEvidencia } = textosDeCapacidad(idioma);
-const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
-  const [principal] = capacidad.evidencias;
-  return {
-    ...capacidad,
-    grafico: principal.grafico,
-    etiquetaGrafico: principal.textos.etiquetaGrafico,
-    enlaces: [
-      ...(capacidad.pagina
-        ? [
-            {
-              texto: todaLaEvidencia,
-              etiqueta: `${todaLaEvidencia}: ${capacidad.nombre}`,
-              url: capacidad.pagina[idioma],
-              esPagina: true,
-            },
-          ]
-        : []),
-      ...capacidad.evidencias.map((evidencia) => ({
-        texto: `${textos.verEn} ${evidencia.clave}`,
-        etiqueta: `${textos.verEn} ${evidencia.clave}: ${capacidad.nombre}`,
-        url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`,
-        esPagina: false,
-      })),
-    ],
-  };
-});
+const reportes = await reportesDelSitio();
+const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => ({
+  ...capacidad,
+  diapositivas: armarDiapositivas(capacidad, reportes, idioma),
+}));
 ---
 
 <section class="capacidades" id={ANCLAS.capacidades} aria-labelledby="titulo-capacidades">
@@ -59,36 +37,23 @@ const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
         <Icono nombre={capacidad.icono} />
         <h3>{capacidad.nombre}</h3>
         <p class="descripcion">{capacidad.descripcion}</p>
-        {capacidad.evidencias.map((evidencia) => (
-          <div class="proyecto">
-            <p class="nombre-proyecto">{`${evidencia.clave}, ${evidencia.area}`}</p>
-            <ul class="desarrollos">
-              {evidencia.textos.desarrollos.map((desarrollo) => (
-                <li>{rellenar(desarrollo, idioma)}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        <div class="pie-tarjeta">
-          {capacidad.grafico && capacidad.etiquetaGrafico && (
-            <div class="grafico">
-              <GraficoEvidencia grafico={capacidad.grafico} etiqueta={rellenar(capacidad.etiquetaGrafico, idioma)} />
-            </div>
-          )}
+        <Carrusel
+          idioma={idioma}
+          destacados={{ capacidad: capacidad.nombre, verEn: textos.verEn, diapositivas: capacidad.diapositivas }}
+        />
+        {capacidad.pagina && (
           <p class="enlaces">
-            {capacidad.enlaces.map((enlace) => (
-              <a
-                class="subraya"
-                href={enlace.url}
-                aria-label={enlace.etiqueta}
-                data-pagina-capacidad={enlace.esPagina ? "" : undefined}
-              >
-                {enlace.texto}
-                <span aria-hidden="true">→</span>
-              </a>
-            ))}
+            <a
+              class="subraya"
+              href={capacidad.pagina[idioma]}
+              aria-label={`${todaLaEvidencia}: ${capacidad.nombre}`}
+              data-pagina-capacidad
+            >
+              {todaLaEvidencia}
+              <span aria-hidden="true">→</span>
+            </a>
           </p>
-        </div>
+        )}
       </li>
     ))}
   </ul>
@@ -155,42 +120,6 @@ const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
     line-height: 1.5;
   }
 
-  .proyecto {
-    margin-top: var(--espacio-4);
-    padding-top: var(--espacio-3);
-    border-top: 1px solid var(--color-linea);
-  }
-
-  .nombre-proyecto {
-    margin: 0;
-    color: var(--color-acento);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
-
-  .desarrollos {
-    margin: var(--espacio-2) 0 0;
-    padding-left: 1.125rem;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    color: var(--color-tinta-suave);
-    font-size: 0.84375rem;
-    line-height: 1.5;
-  }
-
-  /* El pie baja al fondo de la tarjeta: en una fila, los gráficos y los enlaces quedan alineados. */
-  .pie-tarjeta {
-    margin-top: auto;
-    padding-top: var(--espacio-4);
-  }
-
-  .grafico {
-    min-height: 4.5rem;
-    display: flex;
-    align-items: flex-end;
-  }
-
   .enlaces {
     margin: var(--espacio-4) 0 0;
     padding-top: var(--espacio-3);
@@ -216,10 +145,6 @@ const vista = (await vistaDeCapacidades(idioma)).map((capacidad) => {
   @media (max-width: 760px) {
     .tarjetas {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .grafico {
-      max-width: 17rem;
     }
   }
 

@@ -52,3 +52,17 @@ arquitectura, hallazgos ni artículos, así que no cabe en la colección `proyec
 - El CI no ve la vitrina: una edición a mano de `vitrina.json` junto con su evidencia solo la detecta la capa
   `datos vitrina` del gate local, como pasa con P1.
 - El CSS de la demo, que ahora comparten dos rutas, sale en línea en las páginas que la usan: la CSP lleva su hash.
+
+## Destacados en las tarjetas de capacidad (S8d)
+
+Se cumplió lo que anunció el [ADR 0018](0018-capacidades-por-proyecto.md): con más de una fuente por capacidad, el mini
+gráfico de la tarjeta del inicio pasa a un carrusel. Es el mismo de los reportes por área, en modo compacto.
+
+- Cada diapositiva lleva el bloque de su fuente: nombre, desarrollos, gráfico o captura y enlace. Así la tarjeta no
+  crece al sumar reportes. Primero van los proyectos y después los reportes, del nivel estratégico al operativo.
+- Un reporte se muestra con su captura (BI & Visualization) o con sus cifras de control sobre una barra llena (Data
+  Modeling). La barra es un cuadre, no una medida de dominio ([ADR 0010](0010-inicio-por-capacidades.md)).
+- Con una sola diapositiva no hay contador, flechas ni foco en la lista.
+- El inicio muestra desde ahora cifras de la vitrina junto a las de P1, con un solo formato
+  ([ADR 0021](0021-un-solo-formato-de-cifras.md)).
+- Las páginas de capacidad conservan el gráfico del proyecto.
