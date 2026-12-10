@@ -1,10 +1,13 @@
 // Propósito : arma las tarjetas del carrusel de reportes por área (ADR 0020): los reportes con ficha y los proyectos
-//             con nivel, en el orden de lectura, del directorio al turno.
+//             con nivel, en el orden de lectura, del directorio al turno. Arma también las diapositivas de los
+//             destacados de cada capacidad: primero sus proyectos y después sus reportes, en ese mismo orden.
 // Entradas  : los proyectos, cada uno con su id, y los reportes, cada uno con su slug, como los entrega
-//             src/i18n/contenido.mjs; el idioma; los textos y las rutas de src/i18n/textos.mjs.
-// Salidas   : las funciones armarTarjetas, textosDeCarrusel y vistaDelCarrusel.
+//             src/i18n/contenido.mjs; la capacidad de la vista de agruparPorCapacidad; el idioma; los textos y las rutas de
+//             src/i18n/textos.mjs; las cifras, por marcador.
+// Salidas   : las funciones armarTarjetas, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
 
-import { IDIOMAS, NIVELES, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } from "./textos.mjs";
+import { rellenar } from "./cifras.mjs";
+import { IDIOMAS, NIVELES, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL, TEXTOS_FICHA } from "./textos.mjs";
 
 /**
  * @typedef {object} TarjetaDeReporte lo que muestra la tarjeta de un reporte en un idioma.
@@ -45,6 +48,17 @@ function armarTarjeta({ id, orden, url, accion, idioma, comun, propios }) {
 }
 
 /**
+ * Compara dos tarjetas o dos reportes en el orden de lectura: por nivel, del directorio al turno, y después por orden.
+ * @param {{ nivel: string, orden: number }} uno - el primero.
+ * @param {{ nivel: string, orden: number }} otro - el segundo.
+ * @returns {number} negativo si uno va antes, positivo si va después.
+ */
+function porLectura(uno, otro) {
+  const niveles = Object.keys(NIVELES.es);
+  return niveles.indexOf(uno.nivel) - niveles.indexOf(otro.nivel) || uno.orden - otro.orden;
+}
+
+/**
  * Arma las tarjetas del carrusel en un idioma, ordenadas por nivel y, dentro del nivel, por orden. Un proyecto entra
  * solo si declara su nivel; como no declara orden, va antes que los reportes de ese nivel.
  * @param {{ id: string, comun: object, en: object, es: object }[]} proyectos - los proyectos del sitio.
@@ -58,7 +72,6 @@ export function armarTarjetas(proyectos, reportes, idioma) {
     throw new Error(`Idioma inválido en armarTarjetas: ${idioma}`);
   }
   const { verCaso, verFicha } = TEXTOS_CARRUSEL[idioma];
-  const niveles = Object.keys(NIVELES[idioma]);
   const casos = proyectos
     .filter((proyecto) => proyecto.comun.nivel)
     .map((proyecto) =>
@@ -83,9 +96,98 @@ export function armarTarjetas(proyectos, reportes, idioma) {
       propios: reporte[idioma],
     }),
   );
-  return [...casos, ...fichas].sort(
-    (una, otra) => niveles.indexOf(una.nivel) - niveles.indexOf(otra.nivel) || una.orden - otra.orden,
-  );
+  return [...casos, ...fichas].sort(porLectura);
+}
+
+/**
+ * @typedef {object} Diapositiva lo que muestra un destacado de una capacidad: un proyecto o un reporte que la prueba.
+ * @property {string} id - el id del proyecto o el slug del reporte.
+ * @property {string | null} clave - la clave del proyecto (P1); null en un reporte.
+ * @property {string} fuente - de dónde sale: la clave y el área del proyecto, o el área del reporte.
+ * @property {string[]} desarrollos - lo que se desarrolló, con sus cifras.
+ * @property {string} url - el bloque de la capacidad en el caso, o la ficha del reporte.
+ * @property {string} [grafico] - el mini gráfico que la acompaña; un reporte lleva captura o cuadre.
+ * @property {string} [etiquetaGrafico] - la etiqueta del gráfico de un proyecto o el texto alternativo de la captura.
+ * @property {import("astro").ImageMetadata} [portada] - la captura de un reporte.
+ * @property {{ cifra: string, etiqueta: string }} [cuadre] - las cifras de control que cuadran en un reporte.
+ */
+
+/**
+ * Arma el destacado de un reporte para una capacidad.
+ * @param {{ slug: string, comun: object, en: object, es: object }} reporte - el reporte con su slug.
+ * @param {string} capacidad - el id de la capacidad.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns {Diapositiva} la diapositiva.
+ * @throws {Error} si el reporte no tiene evidencia de la capacidad.
+ */
+function diapositivaDeReporte(reporte, capacidad, idioma) {
+  const posicion = reporte.comun.evidencias.findIndex((evidencia) => evidencia.capacidad === capacidad);
+  if (posicion < 0) {
+    throw new Error(`Reporte inválido en armarDiapositivas: ${reporte.slug} no prueba ${capacidad}`);
+  }
+  const { cuadre, evidencias, portada } = reporte.comun;
+  const propios = reporte[idioma];
+  const { cuadreCifra, cuadreEtiqueta } = TEXTOS_FICHA[idioma];
+  const cifraDelCuadre = cuadreCifra
+    .replace("{cuadran}", `{${cuadre.cuadran}}`)
+    .replace("{total}", `{${cuadre.total}}`);
+  return {
+    id: reporte.slug,
+    clave: null,
+    fuente: propios.area,
+    desarrollos: propios.evidencias[posicion].desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
+    url: rutasDeReporte(reporte.slug)[idioma],
+    grafico: evidencias[posicion].grafico,
+    etiquetaGrafico: propios.demo.altCaptura,
+    portada,
+    cuadre: { cifra: rellenar(cifraDelCuadre, idioma), etiqueta: cuadreEtiqueta },
+  };
+}
+
+/**
+ * Arma los destacados de una capacidad: un proyecto o un reporte por diapositiva, primero los proyectos y después los
+ * reportes en el orden de lectura.
+ * @param {import("./capacidades.mjs").CapacidadDeLaVista} capacidad - la capacidad de la vista.
+ * @param {{ slug: string, comun: object, en: object, es: object }[]} reportes - los reportes con ficha.
+ * @param {"en" | "es"} idioma - el idioma de la vista.
+ * @returns {Diapositiva[]} las diapositivas.
+ * @throws {Error} si el idioma no está en IDIOMAS o si un reporte de la capacidad no está en la lista.
+ */
+export function armarDiapositivas(capacidad, reportes, idioma) {
+  if (!IDIOMAS.includes(idioma)) {
+    throw new Error(`Idioma inválido en armarDiapositivas: ${idioma}`);
+  }
+  const deProyectos = capacidad.evidencias.map((evidencia) => ({
+    id: evidencia.proyecto,
+    clave: evidencia.clave,
+    fuente: `${evidencia.clave}, ${evidencia.area}`,
+    desarrollos: evidencia.textos.desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
+    url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`,
+    grafico: evidencia.grafico,
+    etiquetaGrafico: evidencia.textos.etiquetaGrafico && rellenar(evidencia.textos.etiquetaGrafico, idioma),
+  }));
+  const propios = capacidad.reportes.map((slug) => {
+    const reporte = reportes.find((candidato) => candidato.slug === slug);
+    if (!reporte) {
+      throw new Error(`Reporte inválido en armarDiapositivas: falta ${slug}`);
+    }
+    return reporte;
+  });
+  propios.sort((uno, otro) => porLectura(uno.comun, otro.comun));
+  return [...deProyectos, ...propios.map((reporte) => diapositivaDeReporte(reporte, capacidad.id, idioma))];
+}
+
+/**
+ * Agrega a una diapositiva el texto de su enlace y su nombre accesible, que distingue los enlaces de igual texto: por
+ * capacidad en un proyecto y por área en un reporte.
+ * @param {Diapositiva} diapositiva - la de armarDiapositivas.
+ * @param {{ capacidad: string, verEn: string, verFicha: string }} rotulos - el nombre de la capacidad, el texto del
+ *   enlace a un proyecto, sin su clave, y el del enlace a un reporte.
+ * @returns {Diapositiva & { enlace: string, nombreEnlace: string }} la diapositiva con su enlace.
+ */
+export function vistaDeDiapositiva(diapositiva, { capacidad, verEn, verFicha }) {
+  const enlace = diapositiva.clave ? `${verEn} ${diapositiva.clave}` : verFicha;
+  return { ...diapositiva, enlace, nombreEnlace: `${enlace}: ${diapositiva.clave ? capacidad : diapositiva.fuente}` };
 }
 
 /**
@@ -101,22 +203,47 @@ export function textosDeCarrusel(idioma) {
   return TEXTOS_CARRUSEL[/** @type {"en" | "es"} */ (idioma)];
 }
 
+// El trazo de cada flecha; la anterior retrocede un paso y la siguiente avanza uno.
+const TRAZOS_FLECHA = { anterior: "M15 6l-6 6 6 6", siguiente: "M9 6l6 6-6 6" };
+
 /**
- * Arma lo que muestra el carrusel además de sus tarjetas: sus textos, los botones del filtro y las partes del contador,
- * que el script reescribe.
+ * @typedef {object} Destacados lo que recorre el carrusel compacto de una capacidad.
+ * @property {string} capacidad - el nombre de la capacidad.
+ * @property {string} verEn - el texto del enlace a un proyecto, sin su clave.
+ * @property {Diapositiva[]} diapositivas - las de armarDiapositivas.
+ */
+
+/**
+ * Arma lo que muestra el carrusel: sus textos, los botones del filtro, las flechas y las partes del contador, que el
+ * script reescribe. Con destacados, los rótulos nombran la capacidad y, con una sola diapositiva, no hay controles.
  * @param {string} idioma - en o es.
- * @param {TarjetaDeReporte[]} tarjetas - las tarjetas de armarTarjetas.
+ * @param {TarjetaDeReporte[]} tarjetas - las tarjetas de armarTarjetas; vacía con destacados.
+ * @param {Destacados} [destacados] - los destacados de una capacidad, en modo compacto.
  * @returns {{ textos: typeof TEXTOS_CARRUSEL.es, filtros: { nivel: string, nombre: string }[],
- *   tarjetas: TarjetaDeReporte[], contador: string[] }} la vista; el filtro de nivel vacío muestra todos.
+ *   tarjetas: TarjetaDeReporte[], diapositivas: Diapositiva[], contador: string[], total: number,
+ *   conControles: boolean, nombreLista: string,
+ *   flechas: { paso: number, etiqueta: string, trazo: string }[] }} la vista; el filtro de nivel vacío muestra todos.
  * @throws {Error} si el idioma no está en IDIOMAS.
  */
-export function vistaDelCarrusel(idioma, tarjetas) {
+export function vistaDelCarrusel(idioma, tarjetas, destacados) {
   const textos = textosDeCarrusel(idioma);
   const niveles = Object.entries(NIVELES[/** @type {"en" | "es"} */ (idioma)]);
+  const rotulos = destacados ? textos.destacados : textos;
+  const nombrar = (rotulo) => rotulo.replace("{capacidad}", destacados?.capacidad ?? "");
+  const diapositivas = destacados?.diapositivas ?? [];
+  const total = destacados ? diapositivas.length : tarjetas.length;
   return {
     textos,
     filtros: [{ nivel: "", nombre: textos.todos }, ...niveles.map(([nivel, nombre]) => ({ nivel, nombre }))],
     tarjetas,
+    diapositivas,
     contador: textos.contador.split(/\{(?:n|total)\}/),
+    total,
+    conControles: !destacados || total > 1,
+    nombreLista: nombrar(rotulos.lista),
+    flechas: [
+      { paso: -1, etiqueta: nombrar(rotulos.anterior), trazo: TRAZOS_FLECHA.anterior },
+      { paso: 1, etiqueta: nombrar(rotulos.siguiente), trazo: TRAZOS_FLECHA.siguiente },
+    ],
   };
 }

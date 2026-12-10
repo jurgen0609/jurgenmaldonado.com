@@ -1,71 +1,93 @@
 ---
 // Propósito : lista los reportes por área en un carrusel sin librería ni avance automático (ADR 0020): filtro por
-//             nivel, flechas, contador en pantallas angostas y el enlace al repo. Sin JavaScript queda la lista, que se
-//             recorre con scroll.
-// Entradas  : las props idioma (en o es) y tarjetas (las de armarTarjetas); los textos de src/i18n/textos.mjs; el repo
-//             de src/datos/vitrina.json.
+//             nivel, flechas, contador en pantallas angostas y el enlace al repo. En modo compacto recorre los
+//             destacados de una capacidad, una diapositiva por proyecto o reporte, y con una sola no lleva controles.
+//             Sin JavaScript queda la lista, que se recorre con scroll.
+// Entradas  : la prop idioma (en o es) y una de dos: tarjetas (las de armarTarjetas) o destacados (el nombre de la
+//             capacidad, el texto del enlace a un proyecto y las diapositivas de armarDiapositivas); los textos de
+//             src/i18n/textos.mjs; el repo de src/datos/vitrina.json.
 // Salidas   : el carrusel, que src/scripts/carrusel.mjs maneja; los controles salen ocultos hasta que el script corre.
 
+import DiapositivaCapacidad from "./DiapositivaCapacidad.astro";
 import TarjetaReporte from "./TarjetaReporte.astro";
 import DATOS_VITRINA from "../datos/vitrina.json";
 import { vistaDelCarrusel } from "../i18n/carrusel.mjs";
 
-/** @type {{ idioma: "en" | "es", tarjetas: import("../i18n/carrusel.mjs").TarjetaDeReporte[] }} */
-const { idioma, tarjetas: entradas } = Astro.props;
-const { textos, filtros, tarjetas, contador } = vistaDelCarrusel(idioma, entradas);
+/**
+ * @type {{ idioma: "en" | "es", tarjetas?: import("../i18n/carrusel.mjs").TarjetaDeReporte[],
+ *   destacados?: import("../i18n/carrusel.mjs").Destacados }}
+ */
+const { idioma, tarjetas: entradas = [], destacados } = Astro.props;
+const { textos, filtros, tarjetas, diapositivas, contador, total, conControles, nombreLista, flechas } =
+  vistaDelCarrusel(idioma, entradas, destacados);
 const [antes, entre, despues] = contador;
-const flechas = [
-  { paso: -1, etiqueta: textos.anterior, trazo: "M15 6l-6 6 6 6" },
-  { paso: 1, etiqueta: textos.siguiente, trazo: "M9 6l6 6-6 6" },
-];
 ---
 
-<div class="carrusel" data-carrusel>
-  <div class="filtro" role="group" aria-label={textos.grupoFiltro} data-control hidden>
-    {filtros.map(({ nivel, nombre }) => (
-      <button type="button" data-nivel={nivel} aria-pressed={nivel === "" ? "true" : "false"}>
-        {nombre}
-      </button>
-    ))}
-  </div>
-  <div class="flechas" data-control hidden>
-    {flechas.map((flecha) => (
-      <button type="button" aria-label={flecha.etiqueta} data-paso={flecha.paso}>
-        <svg
-          aria-hidden="true"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d={flecha.trazo} />
-        </svg>
-      </button>
-    ))}
-  </div>
-  <ul class="pista" tabindex="0" aria-label={textos.lista} data-pista>
-    {tarjetas.map((tarjeta) => (
-      <li data-nivel={tarjeta.nivel}>
-        <TarjetaReporte tarjeta={tarjeta} />
+<div class:list={["carrusel", { compacto: destacados }]} data-carrusel={conControles ? "" : undefined}>
+  {!destacados && (
+    <div class="filtro" role="group" aria-label={textos.grupoFiltro} data-control hidden>
+      {filtros.map(({ nivel, nombre }) => (
+        <button type="button" data-nivel={nivel} aria-pressed={nivel === "" ? "true" : "false"}>
+          {nombre}
+        </button>
+      ))}
+    </div>
+  )}
+  {conControles && (
+    <div class="flechas" data-control hidden>
+      {flechas.map((flecha) => (
+        <button type="button" aria-label={flecha.etiqueta} data-paso={flecha.paso}>
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d={flecha.trazo} />
+          </svg>
+        </button>
+      ))}
+    </div>
+  )}
+  <ul class="pista" tabindex={conControles ? "0" : undefined} aria-label={nombreLista} data-pista>
+    {!destacados &&
+      tarjetas.map((tarjeta) => (
+        <li data-nivel={tarjeta.nivel}>
+          <TarjetaReporte tarjeta={tarjeta} />
+        </li>
+      ))}
+    {diapositivas.map((diapositiva) => (
+      <li data-diapositiva={diapositiva.id}>
+        <DiapositivaCapacidad
+          diapositiva={diapositiva}
+          capacidad={destacados?.capacidad}
+          verEn={destacados?.verEn}
+          verFicha={textos.verFicha}
+        />
       </li>
     ))}
   </ul>
-  <p class="contador" data-control hidden>
-    {antes}
-    <span data-posicion>1</span>
-    {entre}
-    <span data-total>{tarjetas.length}</span>
-    {despues}
-  </p>
-  <p class="repo">
-    <a class="subraya" href={DATOS_VITRINA.origen.repo}>
-      {textos.repo} <span aria-hidden="true">→</span>
-    </a>
-  </p>
+  {conControles && (
+    <p class="contador" data-control hidden>
+      {antes}
+      <span data-posicion>1</span>
+      {entre}
+      <span data-total>{total}</span>
+      {despues}
+    </p>
+  )}
+  {!destacados && (
+    <p class="repo">
+      <a class="subraya" href={DATOS_VITRINA.origen.repo}>
+        {textos.repo} <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  )}
 </div>
 
 <script>
@@ -220,6 +242,34 @@ const flechas = [
     .contador {
       display: block;
     }
+  }
+
+  /* Modo compacto, en la tarjeta de una capacidad: una diapositiva a la vez, con el contador y las flechas debajo. */
+  .carrusel.compacto {
+    flex: 1;
+    margin-top: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "pista pista"
+      "contador flechas";
+  }
+
+  .compacto .pista {
+    margin: 0.75rem -4px 0;
+    gap: var(--espacio-6);
+  }
+
+  .compacto .pista > li {
+    flex: 0 0 100%;
+  }
+
+  .compacto .contador {
+    display: block;
+    margin: 0.875rem 0 0;
+  }
+
+  .compacto .flechas {
+    margin-top: 0.875rem;
   }
 
   @media (prefers-reduced-motion: reduce) {

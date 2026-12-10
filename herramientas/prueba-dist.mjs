@@ -41,8 +41,8 @@ import { gzipSync } from "node:zlib";
 
 import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
 import { agruparPorCapacidad, CAPACIDAD_CON_CARRUSEL } from "../src/i18n/capacidades.mjs";
-import { armarTarjetas } from "../src/i18n/carrusel.mjs";
-import { formatearCifraVitrina, rellenar } from "../src/i18n/cifras.mjs";
+import { armarDiapositivas, armarTarjetas } from "../src/i18n/carrusel.mjs";
+import { formatearCifraVitrina } from "../src/i18n/cifras.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
@@ -664,23 +664,39 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
     assert.ok(seccion.includes(`href="${RUTAS_INDICE_ARTICULOS[idioma]}"`), "la sección no enlaza el índice");
   });
 
-  test(`${archivo} lista en cada tarjeta de capacidad los desarrollos de cada proyecto, con sus cifras`, () => {
+  test(`${archivo} lista en cada tarjeta de capacidad una diapositiva por proyecto o reporte, con sus desarrollos`, () => {
     const seccion = seccionDe(leerPagina(archivo), "capacidades");
     const tarjetas = seccion.split(/<li class="tarjeta/).slice(1);
-    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma);
+    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, [], REPORTES);
     assert.equal(tarjetas.length, vista.length);
     vista.forEach((capacidad, posicion) => {
       const tarjeta = decodificar(tarjetas[posicion]);
-      const desarrollos = [...tarjeta.matchAll(/<li(?: [^>]*)?>([^<]+)<\/li>/g)].map(([, texto]) => texto.trim());
-      assert.deepEqual(
-        desarrollos,
-        capacidad.evidencias.flatMap((evidencia) =>
-          evidencia.textos.desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
-        ),
-        `desarrollos de la tarjeta ${capacidad.id}`,
-      );
-      for (const { clave, area } of capacidad.evidencias) {
-        assert.ok(tarjeta.includes(`${clave}, ${area}`), `falta el proyecto ${clave} en ${capacidad.id}`);
+      const esperadas = armarDiapositivas(capacidad, REPORTES, idioma);
+      const diapositivas = tarjeta.split(/<li data-diapositiva=/).slice(1);
+      assert.equal(diapositivas.length, esperadas.length, `diapositivas de la tarjeta ${capacidad.id}`);
+      esperadas.forEach((esperada, orden) => {
+        const donde = `${esperada.id} en la tarjeta ${capacidad.id}`;
+        const desarrollos = [...diapositivas[orden].matchAll(/<li(?: [^>]*)?>([^<]+)<\/li>/g)].map(([, texto]) =>
+          texto.trim(),
+        );
+        assert.deepEqual(desarrollos, esperada.desarrollos, `desarrollos de ${donde}`);
+        assert.ok(textoVisible(diapositivas[orden]).includes(esperada.fuente), `falta la fuente de ${donde}`);
+        assert.ok(diapositivas[orden].includes(`href="${esperada.url}"`), `falta el enlace de ${donde}`);
+      });
+    });
+  });
+
+  test(`${archivo} no lleva botones en la tarjeta de una sola diapositiva, y los trae ocultos en las demás`, () => {
+    const seccion = seccionDe(leerPagina(archivo), "capacidades");
+    const tarjetas = seccion.split(/<li class="tarjeta/).slice(1);
+    const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, [], REPORTES);
+    vista.forEach((capacidad, posicion) => {
+      const varias = armarDiapositivas(capacidad, REPORTES, idioma).length > 1;
+      const tarjeta = tarjetas[posicion];
+      assert.equal(tarjeta.includes("data-carrusel"), varias, `carrusel en ${capacidad.id}`);
+      assert.equal((tarjeta.match(/<button/g) ?? []).length, varias ? 2 : 0, `botones en ${capacidad.id}`);
+      for (const clase of ["flechas", "contador"]) {
+        assert.equal(new RegExp(`class="${clase}"[^>]*\\shidden`).test(tarjeta), varias, `${clase} en ${capacidad.id}`);
       }
     });
   });

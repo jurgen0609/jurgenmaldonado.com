@@ -97,7 +97,8 @@ export const NIVELES = {
   es: { estrategico: "Estratégico", tactico: "Táctico", operativo: "Operativo" },
 };
 
-// Los textos del carrusel de reportes por área y de su tarjeta; {n} y {total} los escribe el contador.
+// Los textos del carrusel de reportes por área, de su tarjeta y de los destacados de cada capacidad; {n} y {total} los
+// escribe el contador.
 export const TEXTOS_CARRUSEL = {
   en: {
     seccion: "Reports by area",
@@ -114,6 +115,11 @@ export const TEXTOS_CARRUSEL = {
     nivelTarjeta: { estrategico: "Strategic level", tactico: "Tactical level", operativo: "Operational level" },
     verFicha: "See the details",
     verCaso: "See the case study",
+    destacados: {
+      lista: "Projects and reports that prove {capacidad}",
+      anterior: "Previous in {capacidad}",
+      siguiente: "Next in {capacidad}",
+    },
   },
   es: {
     seccion: "Reportes por área",
@@ -130,6 +136,11 @@ export const TEXTOS_CARRUSEL = {
     nivelTarjeta: { estrategico: "Nivel estratégico", tactico: "Nivel táctico", operativo: "Nivel operativo" },
     verFicha: "Ver la ficha",
     verCaso: "Ver el caso",
+    destacados: {
+      lista: "Proyectos y reportes que prueban {capacidad}",
+      anterior: "Anterior en {capacidad}",
+      siguiente: "Siguiente en {capacidad}",
+    },
   },
 };
 

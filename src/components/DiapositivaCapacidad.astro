@@ -1,0 +1,125 @@
+---
+// Propósito : presenta un destacado de una capacidad en la tarjeta del inicio (ADR 0020): de qué proyecto o reporte
+//             sale, lo que se desarrolló, su gráfico o su captura y el enlace a su caso o a su ficha.
+// Entradas  : las props diapositiva (la de armarDiapositivas), capacidad (su nombre), verEn (el texto del enlace a un
+//             proyecto) y verFicha (el del enlace a un reporte).
+// Salidas   : el bloque de la diapositiva; el gráfico y el enlace van al pie, para quedar alineados entre diapositivas.
+
+import { Image } from "astro:assets";
+
+import GraficoEvidencia from "./GraficoEvidencia.astro";
+import Cuadre from "./graficos/Cuadre.astro";
+import { vistaDeDiapositiva } from "../i18n/carrusel.mjs";
+
+// Anchos que se publican de la captura y el ancho que ocupa en la tarjeta.
+const ANCHOS_CAPTURA = [320, 640];
+const TAMANOS_CAPTURA = "(max-width: 760px) 24rem, 20rem";
+
+/** @type {{ diapositiva: import("../i18n/carrusel.mjs").Diapositiva, capacidad: string, verEn: string, verFicha: string }} */
+const { diapositiva, capacidad, verEn, verFicha } = Astro.props;
+const vista = vistaDeDiapositiva(diapositiva, { capacidad, verEn, verFicha });
+---
+
+<div class="diapositiva">
+  <p class="fuente">{vista.fuente}</p>
+  <ul class="desarrollos">
+    {vista.desarrollos.map((desarrollo) => (
+      <li>{desarrollo}</li>
+    ))}
+  </ul>
+  <div class="prueba">
+    {vista.grafico && vista.etiquetaGrafico && (
+      <div class="grafico">
+        {!vista.portada && <GraficoEvidencia grafico={vista.grafico} etiqueta={vista.etiquetaGrafico} />}
+        {vista.portada && vista.grafico === "captura" && (
+          <Image
+            class="captura"
+            src={vista.portada}
+            alt={vista.etiquetaGrafico}
+            widths={ANCHOS_CAPTURA}
+            sizes={TAMANOS_CAPTURA}
+            format="webp"
+          />
+        )}
+        {vista.cuadre && vista.grafico === "cuadre" && (
+          <Cuadre cifra={vista.cuadre.cifra} etiqueta={vista.cuadre.etiqueta} />
+        )}
+      </div>
+    )}
+    <p class="enlace">
+      <a class="subraya" href={vista.url} aria-label={vista.nombreEnlace}>
+        {vista.enlace}
+        <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  </div>
+</div>
+
+<style>
+  .diapositiva {
+    width: 100%;
+    padding-top: var(--espacio-3);
+    border-top: 1px solid var(--color-linea);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fuente {
+    margin: 0;
+    color: var(--color-acento);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .desarrollos {
+    margin: var(--espacio-2) 0 0;
+    padding-left: 1.125rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--color-tinta-suave);
+    font-size: 0.84375rem;
+    line-height: 1.5;
+  }
+
+  .prueba {
+    margin-top: auto;
+    padding-top: var(--espacio-4);
+  }
+
+  /* Todos los gráficos y capturas ocupan el mismo alto, apoyados abajo. */
+  .grafico {
+    --alto-recorte: 8.25rem;
+
+    height: 8.25rem;
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .grafico :global(.captura) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: 8px;
+  }
+
+  .enlace {
+    margin: var(--espacio-3) 0 0;
+    font-size: var(--texto-sm);
+    font-weight: 500;
+  }
+
+  .enlace a {
+    display: inline-flex;
+    gap: var(--espacio-1);
+  }
+
+  @media (max-width: 760px) {
+    .grafico {
+      max-width: 24rem;
+    }
+  }
+</style>
