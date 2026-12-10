@@ -36,5 +36,6 @@ mostrar las dos fuentes juntas. `es-ES` además no es la convención del Perú, 
 - `prueba:dist` falla si una página en español muestra un número con punto de miles, con coma decimal o una cifra de P1
   de mil o más sin agrupar.
 - La spec de P1 escribe `63,4` y el sitio, `63.4`: es el mismo número.
-- Un cambio de formato no vuelve a renderizar un `.md` que no cambió: en local hay que borrar
-  `node_modules/.astro/data-store.json`.
+- **`npm run build` usa `astro build --force`.** Astro guarda el render de cada `.md` por su contenido y Workers Builds
+  conserva esa caché entre builds: sin `--force`, un cambio de formato o de una cifra de `p1.json` publica los artículos
+  con el valor anterior. El costo es renderizar todo el Markdown en cada build.
