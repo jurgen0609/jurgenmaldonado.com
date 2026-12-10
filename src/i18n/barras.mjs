@@ -1,5 +1,5 @@
 // Propósito : arma las barras de un hallazgo del caso: el ancho de cada una sobre su escala y su valor en texto, con
-//             el formato y la unidad de cada idioma.
+//             la unidad de cada idioma.
 // Entradas  : un hallazgo de la colección proyectos (tipo, escala y barras con su cifra de P1), sus etiquetas y el
 //             idioma; las cifras de src/i18n/cifras.mjs.
 // Salidas   : la función armarBarras, que usan el gráfico del caso y sus pruebas.

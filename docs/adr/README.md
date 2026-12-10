@@ -24,3 +24,4 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0018](0018-capacidades-por-proyecto.md)                  | La tarjeta de capacidad lista los desarrollos por proyecto                                    | aceptada             |
 | [0019](0019-cv-copiado-de-la-fuente-oficial.md)           | El CV se copia de la fuente oficial, con comprobación local                                   | aceptada             |
 | [0020](0020-reportes-de-la-vitrina-con-evidencia.md)      | Reportes de la vitrina con evidencia por copia fijada                                         | aceptada             |
+| [0021](0021-un-solo-formato-de-cifras.md)                 | Un solo formato de cifras en los dos idiomas                                                  | aceptada             |

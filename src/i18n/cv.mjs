@@ -6,8 +6,8 @@
 // Salidas   : la lista SECCIONES_DE_RESPALDO y las funciones problemasDelCv, problemasDeRespaldo, formatearMes,
 //             formatearPeriodo, formatearAnios, textoDeEnlace y aniosDeExperiencia.
 
-// Español de Perú para los meses: «set.» es la abreviatura de setiembre que usa el CV.
-const LOCALES_DE_FECHA = { en: "en-US", es: "es-PE" };
+import { LOCALES_FECHA } from "./formato.mjs";
+
 const SEPARADOR_DE_PERIODO = " – ";
 const MESES_POR_ANIO = 12;
 // Las secciones del CV que respaldan un dato de About; las certificaciones no tienen textos por idioma.
@@ -144,7 +144,7 @@ export function problemasDeRespaldo(datos, cv, idioma) {
  * @throws {Error} si el idioma no tiene locale.
  */
 export function formatearMes(mes, idioma) {
-  const locale = LOCALES_DE_FECHA[/** @type {keyof typeof LOCALES_DE_FECHA} */ (idioma)];
+  const locale = LOCALES_FECHA[/** @type {keyof typeof LOCALES_FECHA} */ (idioma)];
   if (!locale) {
     throw new Error(`Idioma inválido en formatearMes: ${idioma}`);
   }

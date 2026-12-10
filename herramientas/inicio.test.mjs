@@ -177,7 +177,11 @@ test("ninguna cifra de P1 de dos o más dígitos está escrita a mano en el cont
   const cifrasLargas = CIFRAS.map(([, { valor }]) => valor).filter(
     (valor) => String(valor).replace(".", "").length > 1,
   );
-  const formas = cifrasLargas.flatMap((valor) => [formatearCifra(valor, "en"), formatearCifra(valor, "es")]);
+  // Una cifra a mano puede venir con el formato del sitio o con el de es-ES, que escribe P1.
+  const formas = cifrasLargas.flatMap((valor) => [
+    formatearCifra(valor, "es"),
+    new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(valor),
+  ]);
   // El respaldo de un dato de About no se publica: cita el CV, con sus fechas (2023-11), y lo prueba cv.test.mjs.
   const textos = CONTENIDOS.flatMap(({ nombre, en, es }) =>
     [...listarTextos(en), ...listarTextos(es)]
@@ -193,11 +197,15 @@ test("ninguna cifra de P1 de dos o más dígitos está escrita a mano en el cont
   }
 });
 
-test("las cifras salen con los separadores de cada idioma", () => {
-  assert.equal(formatearCifra(141712, "en"), "141,712");
-  assert.equal(formatearCifra(141712, "es"), "141.712");
-  assert.equal(formatearCifra(66.2, "es"), "66,2");
-  assert.equal(rellenar("{eventos} events", "en"), "141,712 events");
+test("las cifras salen con el estándar en los dos idiomas", () => {
+  for (const idioma of ["en", "es"]) {
+    assert.equal(formatearCifra(141712, idioma), "141,712");
+  }
+  assert.equal(formatearCifra(66.2, "es"), "66.2");
+  assert.equal(formatearCifra(1901, "es"), "1,901");
+  assert.equal(formatearCifra(-2350, "es"), "\u22122,350");
+  assert.equal(rellenar("{eventos} eventos", "es"), "141,712 eventos");
+  assert.throws(() => formatearCifra(1, "pt"), /Idioma inválido/);
 });
 
 test("las barras de un hallazgo se miden sobre su escala", () => {

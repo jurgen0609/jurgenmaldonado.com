@@ -263,6 +263,7 @@ test("los fragmentos se comparan con P1: iguales pasan; distintos, fuera de rang
 test("la fecha de un artículo sale con el formato largo de cada idioma, sin correrse por la zona", () => {
   assert.equal(formatearFecha("2026-12-06", "en"), "December 6, 2026");
   assert.equal(formatearFecha("2026-12-06", "es"), "6 de diciembre de 2026");
+  assert.equal(formatearFecha("2026-09-06", "es"), "6 de setiembre de 2026");
   assert.throws(() => formatearFecha("2026-12-06", "pt"), /Idioma inválido/);
 });
 
