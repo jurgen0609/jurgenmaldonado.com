@@ -1,14 +1,15 @@
-// Propósito : rellena los marcadores {id} de los textos con las cifras de P1 y con las de los reportes por área, estas
-//             con su unidad (ADR 0020), todas con el formato estándar (ADR 0021), para que ninguna se escriba a mano en el contenido;
-//             da el sufijo de cada unidad.
-// Entradas  : src/datos/p1.json y src/datos/vitrina.json; los textos del contenido con marcadores {id}; el formato de
-//             src/i18n/formato.mjs.
-// Salidas   : las funciones decimalesDe, formatearCifra, sufijoDeUnidad, cifraP1, cifraDeVitrina, numeroDeVitrina,
-//             formatearCifraVitrina, rellenar y partirEnMarcador.
+// Propósito : rellena los marcadores {id} de los textos con las cifras de los proyectos y con las de los reportes por
+//             área, estas con su unidad (ADR 0020), todas con el formato estándar (ADR 0021), para que ninguna se escriba
+//             a mano en el contenido; da el sufijo de cada unidad y la vista de las cifras de un caso (ADR 0022).
+// Entradas  : src/datos/p1.json, src/datos/p3.json y src/datos/vitrina.json; los textos del contenido con marcadores
+//             {id}; el formato de src/i18n/formato.mjs.
+// Salidas   : las funciones decimalesDe, formatearCifra, sufijoDeUnidad, cifraP1, cifraDeProyecto, vistaDeCifra,
+//             cifraDeVitrina, numeroDeVitrina, formatearCifraVitrina, rellenar y partirEnMarcador.
 
 import DATOS_P1 from "../datos/p1.json" with { type: "json" };
+import DATOS_P3 from "../datos/p3.json" with { type: "json" };
 import DATOS_VITRINA from "../datos/vitrina.json" with { type: "json" };
-import { escribirNumero, formatearCifra } from "./formato.mjs";
+import { decimalesDe, escribirNumero, formatearCifra } from "./formato.mjs";
 
 export { decimalesDe, formatearCifra } from "./formato.mjs";
 
@@ -18,11 +19,14 @@ const PATRON_MARCADOR = /\{(\w+)\}/g;
 const SUFIJOS_DE_UNIDAD = {
   porcentaje: { en: "%", es: " %" },
   horas: { en: " h", es: " h" },
+  usd: { en: " USD", es: " USD" },
 };
+// La palabra que une una cifra con su total: «60 de 60».
+const DE_UN_TOTAL = { en: "of", es: "de" };
 
 /**
  * Devuelve el sufijo de una unidad en un idioma, con su espacio si lo lleva.
- * @param {string} unidad - porcentaje u horas.
+ * @param {string} unidad - porcentaje, horas o usd.
  * @param {string} idioma - en o es.
  * @returns {string} el sufijo.
  * @throws {Error} si la unidad o el idioma no tienen sufijo.
@@ -47,6 +51,39 @@ export function cifraP1(id) {
     throw new Error(`Cifra de P1 inválida en el contenido: {${id}}`);
   }
   return cifra.valor;
+}
+
+/**
+ * Devuelve una cifra de un proyecto, de P1 o de P3, con los decimales con que la escribe su fuente.
+ * @param {string} id - la clave de la cifra; las de P3 empiezan con p3 y no se repiten en P1.
+ * @returns {{ valor: number, decimales: number }} la cifra.
+ * @throws {Error} si ningún proyecto tiene la cifra.
+ */
+export function cifraDeProyecto(id) {
+  const cifra = DATOS_P3.cifras[id];
+  if (cifra) {
+    return { valor: cifra.valor, decimales: cifra.decimales };
+  }
+  const valor = cifraP1(id);
+  return { valor, decimales: decimalesDe(valor) };
+}
+
+/**
+ * Arma una cifra de un caso para mostrarla aparte: su valor, sus decimales y lo que va después del número, que es su
+ * unidad o el total del que sale («de 60»).
+ * @param {{ id: string, unidad?: string, total?: string }} cifra - la cifra como la declara el proyecto.
+ * @param {string} idioma - en o es.
+ * @returns {{ valor: number, decimales: number, sufijo: string }} la vista de la cifra.
+ * @throws {Error} si la cifra, su total o su unidad no se reconocen.
+ */
+export function vistaDeCifra({ id, unidad, total }, idioma) {
+  const { valor, decimales } = cifraDeProyecto(id);
+  if (total) {
+    const deTotal = cifraDeProyecto(total);
+    const texto = formatearCifra(deTotal.valor, idioma, deTotal.decimales);
+    return { valor, decimales, sufijo: ` ${DE_UN_TOTAL[idioma]} ${texto}` };
+  }
+  return { valor, decimales, sufijo: unidad ? sufijoDeUnidad(unidad, idioma) : "" };
 }
 
 // La unidad va después del número (ADR 0020), que sale con el formato estándar en los dos idiomas (ADR 0021).
@@ -103,16 +140,20 @@ export function formatearCifraVitrina(id, idioma) {
 }
 
 /**
- * Reemplaza cada marcador {id} de un texto por su cifra: la de los reportes por área, con su unidad, o la de P1, sin
- * unidad. Los ids de las dos fuentes no se repiten.
+ * Reemplaza cada marcador {id} de un texto por su cifra: la de los reportes por área, con su unidad, o la de un
+ * proyecto, sin unidad. Los ids de las tres fuentes no se repiten.
  * @param {string} texto - el texto con marcadores.
  * @param {string} idioma - en o es.
  * @returns {string} el texto con las cifras.
  */
 export function rellenar(texto, idioma) {
-  return texto.replace(PATRON_MARCADOR, (_marcador, id) =>
-    id in DATOS_VITRINA.cifras ? formatearCifraVitrina(id, idioma) : formatearCifra(cifraP1(id), idioma),
-  );
+  return texto.replace(PATRON_MARCADOR, (_marcador, id) => {
+    if (id in DATOS_VITRINA.cifras) {
+      return formatearCifraVitrina(id, idioma);
+    }
+    const { valor, decimales } = cifraDeProyecto(id);
+    return formatearCifra(valor, idioma, decimales);
+  });
 }
 
 /**

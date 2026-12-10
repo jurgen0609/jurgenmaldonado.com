@@ -71,7 +71,7 @@
       },
       {
         "grupo": "ETL, Automation & AI",
-        "detalle": "Azure Data Factory, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA; generative AI (Claude Code, with my own plugins for Power BI and SQL)."
+        "detalle": "Azure Data Factory, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA; generative AI (my own plugins for Power BI and SQL; data agent on the Claude API)."
       },
       {
         "grupo": "Visualization & Reporting",
@@ -203,7 +203,7 @@
       },
       {
         "grupo": "ETL, Automatización & IA",
-        "detalle": "Azure Data Factory, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA; IA generativa (Claude Code, con plugins propios para Power BI y SQL)."
+        "detalle": "Azure Data Factory, Databricks, Apache Airflow / Cloud Composer, Power Query (M), Power Automate, Python (pandas), VBA; IA generativa (plugins propios para Power BI y SQL; agente de datos con la API de Claude)."
       },
       {
         "grupo": "Visualización & Reporting",

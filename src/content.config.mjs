@@ -17,6 +17,7 @@ import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 import CAPACIDADES from "./content/capacidades.json" with { type: "json" };
+import { problemasDelCaso } from "./i18n/caso.mjs";
 import { problemasDelCv, SECCIONES_DE_RESPALDO } from "./i18n/cv.mjs";
 import { NOMBRES_DE_ICONOS } from "./i18n/iconos.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
@@ -113,34 +114,43 @@ const inicio = defineCollection({
   }),
 });
 
-// La página de un proyecto: cuatro cifras en el encabezado, seis preguntas del reporte, cuatro hallazgos y cinco
-// documentos enlazados.
+// La página de un proyecto: cuatro cifras en el encabezado, seis preguntas, cinco documentos enlazados y los
+// bloques de su tipo (ADR 0022): los hallazgos de un reporte con su demo, o la evaluación, la respuesta anotada y el
+// video de un agente.
 const CIFRAS_DEL_CASO = 4;
 const PREGUNTAS_DEL_REPORTE = 6;
 const HALLAZGOS = 4;
 const DOCUMENTOS = 5;
-const UNIDADES = ["porcentaje", "horas"];
+const UNIDADES = ["porcentaje", "horas", "usd"];
 // Los gráficos de un hallazgo: barras sueltas sobre una escala, o una barra apilada con el resto de la escala.
 const TIPOS_DE_HALLAZGO = ["barras", "apilada"];
 const ESCALAS = ["porcentaje", "maximo"];
 
-const cifraDelCaso = z.object({ id: texto, unidad: z.enum(UNIDADES).optional() });
+// Con total, la cifra se escribe «60 de 60».
+const cifraDelCaso = z.object({ id: texto, unidad: z.enum(UNIDADES).optional(), total: texto.optional() });
+// El conjunto de datos que alimenta la evaluación y la respuesta anotada: hoy solo P3 las tiene.
+const FUENTE_DEL_BLOQUE = z.literal("p3");
+// Una herramienta del stack del inicio, por su nombre, o una propia del caso con su sigla.
+const herramientaDelCaso = z.union([texto, z.object({ nombre: texto, sigla: texto }).strict()]);
 
-// Lo que no cambia con el idioma: qué cifras, qué gráficos y qué archivos de P1 se enlazan.
+// Lo que no cambia con el idioma: qué cifras, qué bloques y qué archivos del repo se enlazan.
 const comunDelCaso = z.object({
   clave: texto,
   repo: z.url(),
   cifras: z.array(cifraDelCaso).length(CIFRAS_DEL_CASO),
-  hallazgos: z
-    .array(
-      z.object({
-        tipo: z.enum(TIPOS_DE_HALLAZGO),
-        escala: z.enum(ESCALAS),
-        barras: z.array(cifraDelCaso).min(1),
-      }),
-    )
-    .length(HALLAZGOS),
+  evaluacion: FUENTE_DEL_BLOQUE.optional(),
+  respuesta: FUENTE_DEL_BLOQUE.optional(),
+  // La ruta del video dentro del sitio, servido por el mismo origen.
+  video: z.string().startsWith("/").optional(),
+  // Sin stack propio, el caso muestra las herramientas del inicio que marcan P1.
+  stack: z.object({ herramientas: z.array(herramientaDelCaso).min(1), practicas: z.array(texto).min(1) }).optional(),
   documentos: z.array(texto).length(DOCUMENTOS),
+});
+
+const hallazgoDelCaso = z.object({
+  tipo: z.enum(TIPOS_DE_HALLAZGO),
+  escala: z.enum(ESCALAS),
+  barras: z.array(cifraDelCaso).min(1),
 });
 
 const textosDelCaso = z.object({
@@ -151,30 +161,56 @@ const textosDelCaso = z.object({
   pregunta: texto,
   resumen: texto,
   cifras: z.array(texto).length(CIFRAS_DEL_CASO),
-  acciones: z.object({ reporte: texto, codigo: texto }),
+  acciones: z.object({ reporte: texto.optional(), video: texto.optional(), codigo: texto }),
   problema: z.object({ titulo: texto, texto }),
   preguntas: z.object({
     titulo: texto,
     columnas: z.object({ pregunta: texto, pagina: texto }),
     filas: z.array(z.object({ pregunta: texto, pagina: texto })).length(PREGUNTAS_DEL_REPORTE),
   }),
-  hallazgos: z.object({
-    titulo: texto,
-    introduccion: texto,
-    filas: z.array(z.object({ titulo: texto, texto, etiquetas: z.array(texto).min(1) })).length(HALLAZGOS),
-    etiquetaResto: texto,
-    altFlujo: texto,
-    pieFlujo: texto,
-  }),
-  demo: z.object({
-    titulo: texto,
-    texto,
-    boton: texto,
-    aviso: texto,
-    cargando: texto,
-    tituloReporte: texto,
-    altCaptura: texto,
-  }),
+  hallazgos: z
+    .object({
+      titulo: texto,
+      introduccion: texto,
+      filas: z.array(z.object({ titulo: texto, texto, etiquetas: z.array(texto).min(1) })).length(HALLAZGOS),
+      etiquetaResto: texto,
+      altFlujo: texto,
+      pieFlujo: texto,
+    })
+    .optional(),
+  demo: z
+    .object({
+      titulo: texto,
+      texto,
+      boton: texto,
+      aviso: texto,
+      cargando: texto,
+      tituloReporte: texto,
+      altCaptura: texto,
+    })
+    .optional(),
+  evaluacion: z
+    .object({
+      titulo: texto,
+      introduccion: texto,
+      // Con [fecha], [modelo] y [esfuerzo], que salen de la corrida en p3.json.
+      corrida: texto,
+      columnas: z.object({ grupo: texto, aciertos: texto, umbral: texto }),
+      grupos: z.array(texto).min(1),
+      informe: texto,
+    })
+    .optional(),
+  respuesta: z
+    .object({
+      titulo: texto,
+      introduccion: texto,
+      nota: texto,
+      etiqueta: texto,
+      columnas: z.object({ linea: texto, quien: texto }),
+      filas: z.array(z.object({ linea: texto, quien: texto })).min(1),
+    })
+    .optional(),
+  video: z.object({ titulo: texto, texto, alt: texto, descarga: texto }).optional(),
   stack: z.object({ titulo: texto, practicas: texto }),
   documentacion: z.object({ titulo: texto, nota: texto, enlaces: z.array(texto).length(DOCUMENTOS) }),
 });
@@ -243,6 +279,7 @@ function esquemaDeProyecto({ image }) {
     nivel: z.enum(Object.keys(NIVELES.es)).optional(),
     reporte: z.url().optional(),
     portada: image(),
+    hallazgos: z.object({ captura: image(), filas: z.array(hallazgoDelCaso).length(HALLAZGOS) }).optional(),
     atribucion: z.object({ datos: z.url(), licencia: z.url() }),
     evidencias: z.array(esquemaEvidencia(image)).min(1),
   });
@@ -258,7 +295,11 @@ function esquemaDeProyecto({ image }) {
     evidencias: z.array(textosDeEvidencia).min(1),
     atribucion: z.object({ prefijo: texto, titulo: texto, autoria: texto, licencia: texto, cambios: texto }),
   });
-  return z.object({ comun, en: textos, es: textos });
+  return z.object({ comun, en: textos, es: textos }).superRefine((datos, contexto) => {
+    for (const mensaje of problemasDelCaso(datos)) {
+      contexto.addIssue({ code: "custom", message: mensaje });
+    }
+  });
 }
 
 // Un archivo por proyecto, con los textos de los dos idiomas: si falta un idioma o un campo, el build falla.

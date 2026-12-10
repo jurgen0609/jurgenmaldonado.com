@@ -1,0 +1,29 @@
+/*
+  Propósito : las tablas de la página de un caso, que comparten las preguntas, la evaluación y la respuesta
+              anotada.
+  Entradas  : los tokens de color, espacio y texto del sitio.
+  Salidas   : los estilos de las tablas dentro de .caso.
+*/
+
+.caso table {
+  margin-top: var(--espacio-4);
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--texto-sm);
+}
+
+.caso th {
+  padding: 0 var(--espacio-3) var(--espacio-2) 0;
+  border-bottom: 1px solid var(--color-linea-marco);
+  color: var(--color-tinta-tenue);
+  font-weight: 500;
+  text-align: left;
+}
+
+.caso td,
+.caso tbody th {
+  padding: var(--espacio-3) var(--espacio-3) var(--espacio-3) 0;
+  border-bottom: 1px solid var(--color-linea);
+  color: inherit;
+  vertical-align: top;
+}

@@ -60,6 +60,7 @@ test("la política bloquea por defecto y abre solo lo del sitio, sus hashes y el
   assert.match(politica, /^default-src 'none'; /);
   assert.ok(politica.includes(`script-src 'self' https://static.cloudflareinsights.com ${HASH_REFERENCIA};`));
   assert.ok(politica.includes(`style-src 'self' ${HASH_VACIO};`));
+  assert.ok(politica.includes("media-src 'self';"));
   assert.ok(politica.includes("frame-src https://app.powerbi.com;"));
   assert.ok(politica.includes("frame-ancestors 'none'"));
   assert.doesNotMatch(politica, /script-src[^;]*unsafe/);

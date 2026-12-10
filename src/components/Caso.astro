@@ -1,10 +1,10 @@
 ---
 // Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y sus cifras, el
-//             problema, las preguntas que responde el reporte, los hallazgos, el reporte en vivo si el proyecto lo
-//             tiene, la arquitectura, la evidencia capacidad por capacidad (ADR 0010), el stack, la documentación y
-//             el contacto.
-// Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras por marcador
-//             salen de src/datos/p1.json; la captura src/assets/p1/flujo-claro.png.
+//             problema, las preguntas que responde, los bloques de su tipo (ADR 0022: hallazgos y reporte en vivo, o
+//             evaluación, respuesta anotada y video), la arquitectura, la evidencia capacidad por capacidad
+//             (ADR 0010), el stack, la documentación y el contacto.
+// Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras salen de
+//             src/datos/p1.json y src/datos/p3.json.
 // Salidas   : el contenido de la página del caso, sin la cabecera ni el pie, que pone Base.astro.
 
 import { Picture } from "astro:assets";
@@ -15,13 +15,16 @@ import Cifra from "./Cifra.astro";
 import Contacto from "./Contacto.astro";
 import CapacidadesCaso from "./CapacidadesCaso.astro";
 import Demo from "./Demo.astro";
+import EvaluacionCaso from "./EvaluacionCaso.astro";
 import StackCaso from "./StackCaso.astro";
+import VideoCaso from "./VideoCaso.astro";
 import BarrasCaso from "./graficos/BarrasCaso.astro";
-import capturaFlujo from "../assets/p1/flujo-claro.png";
-import { cifraP1, rellenar, sufijoDeUnidad } from "../i18n/cifras.mjs";
+import { cifrasDelCaso } from "../i18n/caso.mjs";
+import { rellenar } from "../i18n/cifras.mjs";
 import { proyectoDe } from "../i18n/contenido.mjs";
 import { ANCLAS, ANCLAS_CASO, RUTAS_INICIO } from "../i18n/textos.mjs";
 import "../styles/movimiento.css";
+import "../styles/tabla.css";
 
 // Anchos que se publican de una captura del reporte y el ancho que ocupa en cada pantalla.
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
@@ -33,16 +36,18 @@ const proyecto = await proyectoDe(id);
 const { comun } = proyecto;
 const caso = idioma === "es" ? proyecto.es : proyecto.en;
 const rutaProyectos = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
-const cifras = comun.cifras.map((cifra, posicion) => ({
-  valor: cifraP1(cifra.id),
-  sufijo: cifra.unidad ? sufijoDeUnidad(cifra.unidad, idioma) : "",
-  detalle: caso.cifras[posicion],
-}));
+const cifras = cifrasDelCaso(comun.cifras, caso.cifras, idioma);
 const documentos = comun.documentos.map((ruta, posicion) => ({
   nombre: caso.documentacion.enlaces[posicion],
   url: `${comun.repo}/blob/main/${ruta}`,
 }));
-const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...caso.hallazgos.filas[posicion] }));
+// El bloque existe si el proyecto declara hallazgos y los textos del idioma los traen; el esquema los exige juntos.
+const bloqueHallazgos = comun.hallazgos &&
+  caso.hallazgos && {
+    ...caso.hallazgos,
+    captura: comun.hallazgos.captura,
+    filas: caso.hallazgos.filas.map((fila, posicion) => ({ ...fila, hallazgo: comun.hallazgos?.filas[posicion] })),
+  };
 ---
 
 <article class="caso" aria-labelledby="titulo-caso">
@@ -67,7 +72,7 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
       {cifras.map((cifra) => (
         <div>
           <dt>
-            <Cifra valor={cifra.valor} idioma={idioma} />
+            <Cifra valor={cifra.valor} idioma={idioma} decimales={cifra.decimales} />
             {cifra.sufijo}
           </dt>
           <dd>{cifra.detalle}</dd>
@@ -78,6 +83,11 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
       {comun.reporte && (
         <a class="boton" href={`#${ANCLAS_CASO.reporte}`}>
           {caso.acciones.reporte}
+        </a>
+      )}
+      {comun.video && (
+        <a class="boton" href={`#${ANCLAS_CASO.video}`}>
+          {caso.acciones.video}
         </a>
       )}
       <a class="subraya" href={comun.repo}>
@@ -115,43 +125,53 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     </div>
   </section>
 
-  <section class="bloque" id="hallazgos" aria-labelledby="titulo-hallazgos">
-    <h2 id="titulo-hallazgos">{caso.hallazgos.titulo}</h2>
-    <p class="introduccion">{rellenar(caso.hallazgos.introduccion, idioma)}</p>
-    <ol class="hallazgos" data-revelar>
-      {hallazgos.map((fila, orden) => (
-        <li class="hallazgo sube" style={`--orden: ${orden}`}>
-          <h3>{rellenar(fila.titulo, idioma)}</h3>
-          <p>{rellenar(fila.texto, idioma)}</p>
-          <BarrasCaso
-            hallazgo={fila.hallazgo}
-            etiquetas={fila.etiquetas}
-            etiquetaResto={caso.hallazgos.etiquetaResto}
-            idioma={idioma}
+  {bloqueHallazgos && (
+    <section class="bloque" id="hallazgos" aria-labelledby="titulo-hallazgos">
+      <h2 id="titulo-hallazgos">{bloqueHallazgos.titulo}</h2>
+      <p class="introduccion">{rellenar(bloqueHallazgos.introduccion, idioma)}</p>
+      <ol class="hallazgos" data-revelar>
+        {bloqueHallazgos.filas.map((fila, orden) => (
+          <li class="hallazgo sube" style={`--orden: ${orden}`}>
+            <h3>{rellenar(fila.titulo, idioma)}</h3>
+            <p>{rellenar(fila.texto, idioma)}</p>
+            <BarrasCaso
+              hallazgo={fila.hallazgo}
+              etiquetas={fila.etiquetas}
+              etiquetaResto={bloqueHallazgos.etiquetaResto}
+              idioma={idioma}
+            />
+          </li>
+        ))}
+      </ol>
+      <figure class="captura">
+        <div class="marco">
+          <Picture
+            src={bloqueHallazgos.captura}
+            alt={bloqueHallazgos.altFlujo}
+            widths={ANCHOS_CAPTURA}
+            sizes={TAMANOS_CAPTURA}
+            formats={["webp"]}
+            fallbackFormat="png"
           />
-        </li>
-      ))}
-    </ol>
-    <figure class="captura">
-      <div class="marco">
-        <Picture
-          src={capturaFlujo}
-          alt={caso.hallazgos.altFlujo}
-          widths={ANCHOS_CAPTURA}
-          sizes={TAMANOS_CAPTURA}
-          formats={["webp"]}
-          fallbackFormat="png"
-        />
-      </div>
-      <figcaption>{caso.hallazgos.pieFlujo}</figcaption>
-    </figure>
-  </section>
+        </div>
+        <figcaption>{bloqueHallazgos.pieFlujo}</figcaption>
+      </figure>
+    </section>
+  )}
+
+  <EvaluacionCaso idioma={idioma} id={id} />
 
   {comun.reporte && (
     <div class="bloque">
       <Demo ancla={ANCLAS_CASO.reporte} enlace={comun.reporte} portada={comun.portada} textos={caso.demo}>
         <Atribucion slot="pie" idioma={idioma} id={id} />
       </Demo>
+    </div>
+  )}
+
+  {comun.video && (
+    <div class="bloque">
+      <VideoCaso idioma={idioma} id={id} ancla={ANCLAS_CASO.video} />
     </div>
   )}
 
@@ -164,7 +184,7 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
   </div>
 
   <div class="bloque">
-    <StackCaso idioma={idioma} textos={caso.stack} />
+    <StackCaso idioma={idioma} textos={caso.stack} propio={comun.stack} />
   </div>
 
   <section class="bloque" aria-labelledby="titulo-documentacion">
@@ -265,7 +285,7 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     font-weight: 500;
   }
 
-  .bloque {
+  .caso :global(.bloque) {
     margin-top: var(--espacio-16);
     padding-top: var(--espacio-12);
     border-top: 1px solid var(--color-linea);
@@ -291,27 +311,6 @@ const hallazgos = comun.hallazgos.map((hallazgo, posicion) => ({ hallazgo, ...ca
     max-width: 62ch;
     color: var(--color-tinta-suave);
     line-height: 1.65;
-  }
-
-  table {
-    margin-top: var(--espacio-4);
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--texto-sm);
-  }
-
-  th {
-    padding: 0 var(--espacio-3) var(--espacio-2) 0;
-    border-bottom: 1px solid var(--color-linea-marco);
-    color: var(--color-tinta-tenue);
-    font-weight: 500;
-    text-align: left;
-  }
-
-  td {
-    padding: var(--espacio-3) var(--espacio-3) var(--espacio-3) 0;
-    border-bottom: 1px solid var(--color-linea);
-    vertical-align: top;
   }
 
   .pagina {

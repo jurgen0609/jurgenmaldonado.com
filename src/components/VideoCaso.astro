@@ -1,0 +1,85 @@
+---
+// Propósito : muestra el video de un proyecto, servido por el propio sitio, que no se descarga hasta que se reproduce
+//             (ADR 0022), con la atribución de los datos.
+// Entradas  : las props idioma, id (el proyecto en la colección proyectos) y ancla (el id de la sección); el video de
+//             public/ y la portada del proyecto como póster.
+// Salidas   : la sección del video, sin JavaScript.
+
+import { getImage } from "astro:assets";
+
+import Atribucion from "./Atribucion.astro";
+import { rellenar } from "../i18n/cifras.mjs";
+import { proyectoDe } from "../i18n/contenido.mjs";
+
+// El tamaño del póster; el video, grabado a mayor resolución, tiene la misma proporción.
+const ANCHO_VIDEO = 1280;
+const ALTO_VIDEO = 720;
+
+/** @type {{ idioma: "en" | "es", id: string, ancla: string }} */
+const { idioma, id, ancla } = Astro.props;
+const proyecto = await proyectoDe(id);
+const { comun } = proyecto;
+const { video: textos } = idioma === "es" ? proyecto.es : proyecto.en;
+const poster = await getImage({ src: comun.portada, width: ANCHO_VIDEO, format: "webp" });
+---
+
+{textos && comun.video && (
+  <section class="video-caso" id={ancla} aria-labelledby="titulo-video">
+    <h2 id="titulo-video">{textos.titulo}</h2>
+    <p class="texto">{rellenar(textos.texto, idioma)}</p>
+    <figure>
+      <video
+        controls
+        preload="none"
+        playsinline
+        width={ANCHO_VIDEO}
+        height={ALTO_VIDEO}
+        poster={poster.src}
+        aria-label={textos.alt}
+      >
+        <source src={comun.video} type="video/mp4" />
+        <a href={comun.video}>{textos.descarga}</a>
+      </video>
+      <figcaption>
+        <Atribucion idioma={idioma} id={id} />
+      </figcaption>
+    </figure>
+  </section>
+)}
+
+<style>
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  .texto {
+    margin: var(--espacio-4) 0 0;
+    max-width: 62ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.65;
+  }
+
+  figure {
+    margin: var(--espacio-8) 0 0;
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+</style>

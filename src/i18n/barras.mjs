@@ -1,10 +1,10 @@
 // Propósito : arma las barras de un hallazgo del caso: el ancho de cada una sobre su escala y su valor en texto, con
 //             la unidad de cada idioma.
-// Entradas  : un hallazgo de la colección proyectos (tipo, escala y barras con su cifra de P1), sus etiquetas y el
+// Entradas  : un hallazgo de la colección proyectos (tipo, escala y barras con su cifra), sus etiquetas y el
 //             idioma; las cifras de src/i18n/cifras.mjs.
 // Salidas   : la función armarBarras, que usan el gráfico del caso y sus pruebas.
 
-import { cifraP1, formatearCifra, sufijoDeUnidad } from "./cifras.mjs";
+import { cifraDeProyecto, formatearCifra, sufijoDeUnidad } from "./cifras.mjs";
 
 // Una escala de porcentaje llega a 100; la de máximo, a la barra más larga.
 const ESCALA_PORCENTAJE = 100;
@@ -14,7 +14,7 @@ const DECIMALES_ANCHO = 2;
  * @typedef {object} Hallazgo
  * @property {string} tipo - barras o apilada.
  * @property {string} escala - porcentaje o maximo.
- * @property {{ id: string, unidad?: string }[]} barras - cada barra con su cifra de P1 y su unidad.
+ * @property {{ id: string, unidad?: string }[]} barras - cada barra con su cifra de un proyecto y su unidad.
  */
 
 /**
@@ -32,7 +32,7 @@ const DECIMALES_ANCHO = 2;
  * @returns {Barra[]} cada barra con su etiqueta, su ancho y su valor en texto.
  */
 export function armarBarras(hallazgo, etiquetas, idioma) {
-  const valores = hallazgo.barras.map((barra) => cifraP1(barra.id));
+  const valores = hallazgo.barras.map((barra) => cifraDeProyecto(barra.id).valor);
   const tope = hallazgo.escala === "porcentaje" ? ESCALA_PORCENTAJE : Math.max(...valores);
   return hallazgo.barras.map((barra, posicion) => ({
     etiqueta: etiquetas[posicion],

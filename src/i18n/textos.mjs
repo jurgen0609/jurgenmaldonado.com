@@ -89,7 +89,7 @@ export const ANCLAS = {
 
 // Anclas estables de las secciones del caso: el inicio y los artículos enlazan a ellas. Dentro de capacidades, cada
 // bloque lleva el id de su capacidad (#data-quality), que es el ancla de la tarjeta del inicio.
-export const ANCLAS_CASO = { reporte: "reporte", capacidades: "capacidades" };
+export const ANCLAS_CASO = { reporte: "reporte", video: "video", capacidades: "capacidades" };
 
 // El nivel de un reporte: para quién decide. El orden de las claves es el de lectura, del directorio al turno.
 export const NIVELES = {

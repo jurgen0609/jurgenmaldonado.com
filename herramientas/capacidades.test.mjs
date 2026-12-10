@@ -38,8 +38,17 @@ const REPORTES = readdirSync(CARPETA_REPORTES)
     ...JSON.parse(readFileSync(new URL(archivo, CARPETA_REPORTES), "utf8")),
   }));
 // Las capacidades con evidencia hoy, en el orden de la taxonomía, y las que esperan su primera evidencia.
-const CAPACIDADES_VISIBLES = ["data-engineering", "data-quality", "data-modeling", "bi-visualization", "dataops"];
-const CAPACIDADES_SIN_EVIDENCIA = ["governance", "ai"];
+const CAPACIDADES_VISIBLES = ["data-engineering", "data-quality", "data-modeling", "bi-visualization", "dataops", "ai"];
+const CAPACIDADES_SIN_EVIDENCIA = ["governance"];
+// Los proyectos que prueban cada capacidad, en el orden de su clave.
+const PROYECTOS_POR_CAPACIDAD = {
+  "data-engineering": ["itsm-analytics-e2e"],
+  "data-quality": ["itsm-analytics-e2e"],
+  "data-modeling": ["itsm-analytics-e2e", "itsm-data-agent"],
+  "bi-visualization": ["itsm-analytics-e2e"],
+  dataops: ["itsm-analytics-e2e", "itsm-data-agent"],
+  ai: ["itsm-data-agent"],
+};
 // Las capacidades con dos fuentes hoy: las que tienen página (ADR 0013). BI & Visualization la gana con los reportes
 // por área (ADR 0020).
 const CAPACIDADES_CON_PAGINA = ["data-engineering", "data-quality", "data-modeling", "bi-visualization", "dataops"];
@@ -98,7 +107,7 @@ test("la taxonomía declara governance y ai antes de que tengan evidencia", () =
 });
 
 for (const idioma of ["en", "es"]) {
-  test(`con el contenido del sitio salen las 5 capacidades con evidencia, en orden, en ${idioma}`, () => {
+  test(`con el contenido del sitio salen las 6 capacidades con evidencia, en orden, en ${idioma}`, () => {
     const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma);
     assert.deepEqual(
       vista.map((capacidad) => capacidad.id),
@@ -121,14 +130,14 @@ for (const idioma of ["en", "es"]) {
 }
 
 for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
-  test(`cada tarjeta con evidencia tiene al menos una diapositiva, y solo BI y Data Modeling tienen más, en ${idioma}`, () => {
+  test(`cada tarjeta lleva sus proyectos y después sus reportes, que solo tienen BI y Data Modeling, en ${idioma}`, () => {
     const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, [], REPORTES);
     assert.deepEqual(
       vista.map((capacidad) => [capacidad.id, armarDiapositivas(capacidad, REPORTES, idioma).map(({ id }) => id)]),
       CAPACIDADES_VISIBLES.map((id) => {
         const conReportes = ["data-modeling", "bi-visualization"].includes(id);
         const reportes = conReportes ? ["finanzas-banca", "operaciones-mineria"] : [];
-        return [id, ["itsm-analytics-e2e", ...reportes]];
+        return [id, [...PROYECTOS_POR_CAPACIDAD[id], ...reportes]];
       }),
     );
   });

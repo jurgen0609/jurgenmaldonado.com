@@ -99,6 +99,8 @@ export function armarPolitica(hashes) {
     // Los atributos style del sitio solo fijan propiedades propias (--orden, --ancho, --transicion).
     "style-src-attr 'unsafe-inline'",
     "img-src 'self'",
+    // El video de un caso se sirve desde el propio sitio (ADR 0022).
+    "media-src 'self'",
     "font-src 'self'",
     "connect-src 'self'",
     `frame-src ${ORIGEN_REPORTE}`,

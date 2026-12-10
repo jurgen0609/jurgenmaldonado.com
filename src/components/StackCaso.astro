@@ -1,23 +1,28 @@
 ---
-// Propósito : muestra el stack que usa un proyecto: sus herramientas con logo o sigla y sus prácticas, filtradas del
-//             stack completo del inicio por la marca p1.
-// Entradas  : las props idioma y textos (el bloque stack del proyecto); los datos que arma src/i18n/stack.mjs con
-//             los logos de src/assets/logos y los textos del stack del inicio.
+// Propósito : muestra el stack que usa un proyecto: sus herramientas con logo o sigla y sus prácticas, las que el
+//             proyecto declara o, sin declararlas, las que el inicio marca como usadas en P1 (ADR 0022).
+// Entradas  : las props idioma, textos (el bloque stack del proyecto) y propio (el stack que declara el proyecto); los
+//             datos que arma src/i18n/stack.mjs con los logos de src/assets/logos y los textos del stack del inicio.
 // Salidas   : la sección del stack del proyecto, sin JavaScript.
 
 import { contenidoDe } from "../i18n/contenido.mjs";
-import { armarStack } from "../i18n/stack.mjs";
+import { armarStackDelCaso } from "../i18n/stack.mjs";
 
-/** @type {{ idioma: "en" | "es", textos: { titulo: string, practicas: string } }} */
-const { idioma, textos } = Astro.props;
+/**
+ * @type {{
+ *   idioma: "en" | "es",
+ *   textos: { titulo: string, practicas: string },
+ *   propio?: { herramientas: (string | { nombre: string, sigla: string })[], practicas: string[] },
+ * }}
+ */
+const { idioma, textos, propio } = Astro.props;
 const { stack } = await contenidoDe(idioma);
-const { grupos, practicas } = armarStack(
+const { herramientas, practicas } = armarStackDelCaso(
   idioma,
   stack,
   import.meta.glob("../assets/logos/*.svg", { eager: true, import: "default" }),
+  propio,
 );
-const herramientas = grupos.flatMap((grupo) => grupo.herramientas).filter((herramienta) => herramienta.p1);
-const practicasDelProyecto = practicas.filter((practica) => practica.p1);
 ---
 
 <section class="stack-caso" aria-labelledby="titulo-stack-caso">
@@ -39,7 +44,7 @@ const practicasDelProyecto = practicas.filter((practica) => practica.p1);
   </ul>
   <h3>{textos.practicas}</h3>
   <ul class="fichas">
-    {practicasDelProyecto.map((practica) => (
+    {practicas.map((practica) => (
       <li class="ficha ficha-practica" title={practica.detalle}>
         {practica.nombre}
       </li>

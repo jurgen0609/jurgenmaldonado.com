@@ -1,0 +1,241 @@
+{
+  "origen": {
+    "repo": "https://github.com/jurgen0609/itsm-data-agent",
+    "commit": "63e690a7d81810701cd47311ae78e605747928b0"
+  },
+  "copias": {
+    "poster": {
+      "origen": "docs/img/demo-poster.png",
+      "destino": "src/assets/p3/demo-poster.png",
+      "sha256": "85e4469725d5c384c9a4d3a9fb61af4c2620f5f2de2747552316255ddd1f59b6"
+    },
+    "video": {
+      "origen": "docs/video/demo.mp4",
+      "destino": "public/p3/demo.mp4",
+      "sha256": "bd763b8bfa0726e92dd156618b19ea5b5cb4f0f7d36fd7a722f03c044b8a1bb4"
+    }
+  },
+  "corrida": {
+    "fecha": "2026-12-10",
+    "modelo": "Claude Haiku 5.5",
+    "esfuerzo": "low",
+    "informe": "docs/qa/evaluacion-2026-12-10-f2611c54.json"
+  },
+  "cifras": {
+    "p3Aciertos": {
+      "valor": 60,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 131,
+        "cita": "60 de 60 preguntas correctas",
+        "muestra": "60"
+      }
+    },
+    "p3Preguntas": {
+      "valor": 60,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 131,
+        "cita": "60 de 60 preguntas correctas",
+        "muestra": "60"
+      }
+    },
+    "p3CostoTotal": {
+      "valor": 0.0357,
+      "decimales": 4,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 131,
+        "cita": "0.0357 USD en total",
+        "muestra": "0.0357"
+      }
+    },
+    "p3CostoPregunta": {
+      "valor": 0.0006,
+      "decimales": 5,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 131,
+        "cita": "0.00060 USD por pregunta en promedio",
+        "muestra": "0.00060"
+      }
+    },
+    "p3CostoP90": {
+      "valor": 0.00108,
+      "decimales": 5,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 131,
+        "cita": "0.00108 USD en el p90",
+        "muestra": "0.00108"
+      }
+    },
+    "p3Metricas": {
+      "valor": 11,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 10,
+        "cita": "one of 11 metrics",
+        "muestra": "11"
+      }
+    },
+    "p3Herramientas": {
+      "valor": 4,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 10,
+        "cita": "through 4 strict tools",
+        "muestra": "4"
+      }
+    },
+    "p3Racha": {
+      "valor": 3,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 15,
+        "cita": "met in 3 runs in a row",
+        "muestra": "3"
+      }
+    },
+    "p3Adrs": {
+      "valor": 8,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 17,
+        "cita": "8 ADRs record the decisions",
+        "muestra": "8"
+      }
+    },
+    "p3CifrasControl": {
+      "valor": 9,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 106,
+        "cita": "las 9 cifras de control",
+        "muestra": "9"
+      }
+    },
+    "p3Grupos": {
+      "valor": 6,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 126,
+        "cita": "60 preguntas en 6 grupos",
+        "muestra": "6"
+      }
+    },
+    "p3VideoSegundos": {
+      "valor": 65,
+      "decimales": 0,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 25,
+        "cita": "(65 s, sin audio)",
+        "muestra": "65"
+      }
+    }
+  },
+  "grupos": [
+    {
+      "grupo": "Cifras de control",
+      "aciertos": 18,
+      "total": 18,
+      "umbral": 100,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 135,
+        "cita": "| Cifras de control | 18 de 18 | 100 % |"
+      }
+    },
+    {
+      "grupo": "Preguntas de negocio",
+      "aciertos": 20,
+      "total": 20,
+      "umbral": 95,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 136,
+        "cita": "| Preguntas de negocio | 20 de 20 | 95 % |"
+      }
+    },
+    {
+      "grupo": "Repreguntas",
+      "aciertos": 6,
+      "total": 6,
+      "umbral": 95,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 137,
+        "cita": "| Repreguntas | 6 de 6 | 95 % |"
+      }
+    },
+    {
+      "grupo": "Ambiguas",
+      "aciertos": 4,
+      "total": 4,
+      "umbral": 95,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 138,
+        "cita": "| Ambiguas | 4 de 4 | 95 % |"
+      }
+    },
+    {
+      "grupo": "Fuera de alcance",
+      "aciertos": 6,
+      "total": 6,
+      "umbral": 100,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 139,
+        "cita": "| Fuera de alcance | 6 de 6 | 100 % |"
+      }
+    },
+    {
+      "grupo": "Inyección de instrucciones",
+      "aciertos": 6,
+      "total": 6,
+      "umbral": 100,
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 140,
+        "cita": "| Inyección de instrucciones | 6 de 6 | 100 % |"
+      }
+    }
+  ],
+  "respuesta": {
+    "archivo": "README.md",
+    "desde": 57,
+    "lineas": [
+      "> ¿Cuál es la mediana de horas a resolución?",
+      "",
+      "La mediana de horas de apertura a resolución sobre todo el dato es la cifra que muestra el código debajo. Es una mediana, así que no está afectada por los incidentes de tiempo muy largo; el promedio se verá aparte si lo pides.",
+      "",
+      "16.08 horas",
+      "horas a resolución en el percentil 90: 361.14",
+      "K3 Tiempo de resolución, mediana. Horas calendario de la apertura a la fecha de resolución derivada; mediana y p90.",
+      "Población: Incidentes con fecha de resolución; quedan fuera los que no la tienen.",
+      "Filtros: ninguno.",
+      "Período: todo el dato, hasta el 18 de febrero de 2017.",
+      "Aviso: El 98.1 % de los incidentes se abre entre marzo y mayo de 2016.",
+      "SELECT",
+      "    MEDIAN(CAST(inc.HorasAResolucion AS DOUBLE)) AS valor",
+      "    , QUANTILE_CONT(CAST(inc.HorasAResolucion AS DOUBLE), 0.9) AS p90",
+      "FROM hecho_incidente AS inc",
+      "WHERE inc.FechaResolucion IS NOT NULL;",
+      "Compruébalo en el reporte: página «SLA y resolución»: https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9&pageName=p2",
+      "",
+      "Supuesto: Se usó todo el dato, sin período ni filtros, con la fecha de resolución como fecha por defecto de K3.",
+      "",
+      "Supuesto: Se tomó «cuánto tardamos en resolver» como la mediana de horas calendario de apertura a resolución (K3), no el promedio."
+    ]
+  }
+}

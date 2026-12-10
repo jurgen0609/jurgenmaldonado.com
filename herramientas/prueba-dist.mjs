@@ -42,7 +42,7 @@ import { gzipSync } from "node:zlib";
 import { RUTAS_INDICE_ARTICULOS, rutasDeArticulo } from "../src/i18n/articulos.mjs";
 import { agruparPorCapacidad, CAPACIDAD_CON_CARRUSEL } from "../src/i18n/capacidades.mjs";
 import { armarDiapositivas, armarTarjetas } from "../src/i18n/carrusel.mjs";
-import { formatearCifraVitrina } from "../src/i18n/cifras.mjs";
+import { cifraDeProyecto, formatearCifraVitrina } from "../src/i18n/cifras.mjs";
 import { formatearCifra } from "../src/i18n/formato.mjs";
 import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
@@ -89,6 +89,12 @@ const PROYECTOS = readdirSync(CARPETA_PROYECTOS)
     ...JSON.parse(readFileSync(path.join(CARPETA_PROYECTOS, archivo), "utf8")),
   }));
 const PROYECTO = PROYECTOS.find((proyecto) => proyecto.id === PROYECTO_P1);
+// El caso del agente (ADR 0022): sin reporte ni hallazgos, con evaluación, respuesta anotada y video.
+const PROYECTO_P3 = PROYECTOS.find((proyecto) => proyecto.id === "itsm-data-agent");
+const CASOS_P3 = {
+  en: path.join("en", "projects", PROYECTO_P3.id, "index.html"),
+  es: path.join("proyectos", PROYECTO_P3.id, "index.html"),
+};
 const CAPACIDADES = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "capacidades.json"), "utf8"));
 const CARPETA_REPORTES = path.join(RAIZ, "src", "content", "reportes");
 const REPORTES = readdirSync(CARPETA_REPORTES)
@@ -232,7 +238,8 @@ function archivoDeUrl(url) {
 for (const [idioma, archivo] of Object.entries(CASOS)) {
   test(`${archivo} trae las cifras y las barras finales del caso en el HTML`, () => {
     const html = leerPagina(archivo);
-    const ids = [...PROYECTO.comun.cifras, ...PROYECTO.comun.hallazgos.flatMap((hallazgo) => hallazgo.barras)];
+    const barras = PROYECTO.comun.hallazgos.filas.flatMap((hallazgo) => hallazgo.barras);
+    const ids = [...PROYECTO.comun.cifras, ...barras];
     for (const { id } of ids) {
       const texto = formatearCifra(DATOS_P1.cifras[id].valor, idioma);
       assert.ok(html.includes(texto), `falta ${id} (${texto}) en ${archivo}`);
@@ -245,6 +252,30 @@ for (const [idioma, archivo] of Object.entries(CASOS)) {
     const inicioDemo = html.indexOf("data-demo");
     assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
     assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${PROYECTO.comun.reporte}"`));
+  });
+}
+
+for (const [idioma, archivo] of Object.entries(CASOS_P3)) {
+  test(`${archivo} trae las cifras del agente con los decimales de su fuente`, () => {
+    const html = leerPagina(archivo);
+    for (const { id } of PROYECTO_P3.comun.cifras) {
+      const { valor, decimales } = cifraDeProyecto(id);
+      const texto = formatearCifra(valor, idioma, decimales);
+      assert.ok(html.includes(texto), `falta ${id} (${texto}) en ${archivo}`);
+    }
+  });
+
+  test(`${archivo} publica el video propio sin descargarlo antes de tiempo, sin iframe`, () => {
+    const html = leerPagina(archivo);
+    assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
+    const video = html.match(/<video\b[^>]*>/)?.[0] ?? "";
+    assert.match(video, /\spreload="none"/, `el video de ${archivo} se descarga solo`);
+    assert.doesNotMatch(video, /\sautoplay/);
+    assert.ok(
+      html.includes(`<source src="${PROYECTO_P3.comun.video}" type="video/mp4"`),
+      `falta el video en ${archivo}`,
+    );
+    assert.ok(existsSync(path.join(DIST, PROYECTO_P3.comun.video)), "el video no está en dist");
   });
 }
 
@@ -443,7 +474,7 @@ for (const archivo of Object.values(PAGINAS_CV)) {
 const METODO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "metodo.json"), "utf8"));
 const COMO_TRABAJO = { en: path.join("en", "how-i-work", "index.html"), es: path.join("como-trabajo", "index.html") };
 // Los únicos repos públicos que el sitio puede enlazar; cualquier otro, como los de sistema/, es privado.
-const REPOS_PUBLICOS = new Set([PROYECTO_P1, "jurgenmaldonado.com", "bi-report-gallery"]);
+const REPOS_PUBLICOS = new Set([PROYECTO_P1, "itsm-data-agent", "jurgenmaldonado.com", "bi-report-gallery"]);
 
 for (const archivo of Object.values(COMO_TRABAJO)) {
   test(`${archivo} trae los 5 pasos en orden, cada uno con sus pruebas, y los toolkits sin enlaces`, () => {
@@ -1227,6 +1258,25 @@ function fuentesDe(directivas, nombre) {
 }
 
 /**
+ * Dice qué directiva gobierna una etiqueta: la fuente de un video es media, aunque use la misma etiqueta que una imagen.
+ * @param {string} nombre - la etiqueta.
+ * @param {string} [tipo] - su atributo type.
+ * @returns {string | undefined} la directiva.
+ */
+function directivaDe(nombre, tipo) {
+  return nombre === "source" && tipo?.startsWith("video/") ? "media-src" : DIRECTIVA_DE_ETIQUETA[nombre];
+}
+
+/**
+ * Arma la carga del póster de un video, que es una imagen.
+ * @param {string} [url] - el atributo poster.
+ * @returns {{ directiva: string, url: string }[]} la carga, o ninguna sin póster.
+ */
+function postersDe(url) {
+  return url ? [{ directiva: "img-src", url }] : [];
+}
+
+/**
  * Lista lo que una página carga desde su HTML: cada URL con la directiva de la CSP que la gobierna.
  * @param {string} html - el HTML de la página.
  * @returns {{ directiva: string, url: string }[]} las cargas.
@@ -1237,10 +1287,11 @@ function cargasDe(html) {
     /<(script|link|img|source|iframe|video|audio|embed|object)\b[^>]*>/g,
   )) {
     const atributo = (clave) => etiqueta.match(new RegExp(`\\s${clave}="([^"]*)"`))?.[1];
-    const urls = [atributo("src"), atributo("data"), atributo("poster"), ...(atributo("srcset") ?? "").split(",")]
+    const urls = [atributo("src"), atributo("data"), ...(atributo("srcset") ?? "").split(",")]
       .map((valor) => valor?.trim().split(/\s+/)[0])
       .filter(Boolean);
-    let directiva = DIRECTIVA_DE_ETIQUETA[nombre];
+    cargas.push(...postersDe(atributo("poster")));
+    let directiva = directivaDe(nombre, atributo("type"));
     if (nombre === "link") {
       const rel = atributo("rel") ?? "";
       directiva = rel === "preload" ? `${atributo("as")}-src` : DIRECTIVA_DE_LINK[rel];
