@@ -1,13 +1,13 @@
 {
   "origen": {
     "repo": "https://github.com/jurgen0609/bi-report-gallery",
-    "commit": "2e3705e5cd1a32e0eefa0fb6123ef8aed4a76fde"
+    "commit": "a675fead626076b8ed4b81fbdd1328f940572ad7"
   },
   "capturas": {
     "finanzas-banca": {
       "origen": "docs/img/finanzas-banca-p1.png",
       "destino": "src/assets/vitrina/finanzas-banca-p1.png",
-      "sha256": "c988075397e5317261d67e3057afb928cf9d46a3528b80b450aa47b74c0fc6d1"
+      "sha256": "82284bb51b4de3f47e1c892ce46cae9b6d8c6dba74805a6aeb68139a63292d38"
     },
     "operaciones-mineria": {
       "origen": "docs/img/operaciones-mineria-p1.png",
