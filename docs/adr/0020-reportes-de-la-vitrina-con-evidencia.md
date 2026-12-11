@@ -20,7 +20,7 @@ arquitectura, hallazgos ni artículos, así que no cabe en la colección `proyec
   `es` y `en` y esquema estricto (`src/i18n/reportes.mjs`). El slug es la carpeta del reporte en la vitrina. El build
   falla si falta un idioma o un campo, o si una lista de un idioma no tiene el largo de la común.
 - **Una copia fijada con evidencia.** `herramientas/vitrina.mjs` lee la vitrina con `git show` en un commit fijado
-  (`COMMIT_VITRINA`, hoy `2e3705e`) y escribe `src/datos/vitrina.json`: por cifra, su valor, su unidad y la línea
+  (`COMMIT_VITRINA`, hoy `a675fea`) y escribe `src/datos/vitrina.json`: por cifra, su valor, su unidad y la línea
   entera del `README.md` que la dice; por captura, su huella sha256. Copia las capturas a `src/assets/vitrina/`.
 - **Dos comprobaciones.**
   - `npm run vitrina:comprobar`, en la capa `datos vitrina` del gate local: la copia es igual a la vitrina y cada
