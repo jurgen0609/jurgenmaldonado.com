@@ -19,15 +19,26 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "a675fead626076b8ed4b81fbdd1328f940572ad7";
+export const COMMIT_VITRINA = "5ac8e0adc8af963a3db48690bdbd91fe68af4aab";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
 // Cada reporte con ficha y el prefijo de sus cifras.
-export const REPORTES = { "finanzas-banca": "fin", "operaciones-mineria": "ope" };
+export const REPORTES = { "comercial-banca": "com", "finanzas-banca": "fin", "operaciones-mineria": "ope" };
 
 // La fila es el texto que identifica la línea del README; la muestra, el número tal como está escrito en ella.
 const CIFRAS = [
+  { id: "comSemanaReal", unidad: "millones", fila: "| Desembolsos de la semana, contra una meta de", muestra: "347.6" },
+  { id: "comSemanaMeta", unidad: "millones", fila: "| Desembolsos de la semana, contra una meta de", muestra: "397.4" },
+  { id: "comSemanaPct", unidad: "porcentaje", fila: "| Desembolsos de la semana, contra una meta de", muestra: "87.5" },
+  { id: "comMesReal", unidad: "millones", fila: "| Setiembre de 2026, contra una meta de", muestra: "1,660.1" },
+  { id: "comMesMeta", unidad: "millones", fila: "| Setiembre de 2026, contra una meta de", muestra: "1,748.6" },
+  { id: "comMesPct", unidad: "porcentaje", fila: "| Setiembre de 2026, contra una meta de", muestra: "94.9" },
+  { id: "comZonaPct", unidad: "porcentaje", fila: "| Zona más atrasada de la semana", muestra: "61.0" },
+  { id: "comAprobacion", unidad: "porcentaje", fila: "| Tasa de aprobación de la cohorte", muestra: "60.1" },
+  { id: "comAprobacionAnterior", unidad: "porcentaje", fila: "| Tasa de aprobación de la cohorte", muestra: "66.8" },
+  { id: "comCuadreCuadran", unidad: "conteo", fila: "[23,217 de 23,217 cifras]", muestra: "23,217" },
+  { id: "comCuadreTotal", unidad: "conteo", fila: "[23,217 de 23,217 cifras]", muestra: "23,217" },
   {
     id: "finUtilidadReal",
     unidad: "millones",
