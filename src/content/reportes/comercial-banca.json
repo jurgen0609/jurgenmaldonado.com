@@ -1,0 +1,218 @@
+{
+  "comun": {
+    "nivel": "tactico",
+    "orden": 1,
+    "reporte": "https://app.powerbi.com/view?r=eyJrIjoiY2VkNGE0NGEtYjUwYy00YzQ5LTgwMGMtM2YwZTJmZGZmMmQwIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+    "portada": "../../assets/vitrina/comercial-banca-p1.png",
+    "respuesta": {
+      "estado": "frena"
+    },
+    "cifras": [
+      {
+        "id": "comSemanaReal",
+        "estado": "frena"
+      },
+      {
+        "id": "comMesReal"
+      },
+      {
+        "id": "comZonaPct",
+        "estado": "frena"
+      },
+      {
+        "id": "comAprobacion"
+      }
+    ],
+    "cuadre": {
+      "cuadran": "comCuadreCuadran",
+      "total": "comCuadreTotal"
+    },
+    "decisiones": [
+      {
+        "adr": "0018",
+        "archivo": "docs/adr/0018-embudo-derivado-de-los-desembolsos.md"
+      },
+      {
+        "adr": "0019",
+        "archivo": "docs/adr/0019-semana-y-meta-prorrateada.md"
+      },
+      {
+        "adr": "0017",
+        "archivo": "docs/adr/0017-un-modelo-por-reporte.md"
+      },
+      {
+        "adr": "0021",
+        "archivo": "docs/adr/0021-chips-en-panel-con-la-agencia-sincronizada.md"
+      },
+      {
+        "adr": "0011",
+        "archivo": "docs/adr/0011-lo-publicado-sale-de-main.md"
+      }
+    ],
+    "pruebas": {
+      "cuadre": "reportes/comercial-banca/qa/cuadre-modelo.json",
+      "gate": "docs/qa/gate.md",
+      "servicio": "reportes/comercial-banca/qa/servicio.md",
+      "spec": "reportes/comercial-banca/spec.md"
+    },
+    "atribucion": {
+      "fuente": "https://estadisticas.bcrp.gob.pe/estadisticas/series/"
+    },
+    "evidencias": [
+      {
+        "capacidad": "bi-visualization",
+        "adrs": ["docs/adr/0021-chips-en-panel-con-la-agencia-sincronizada.md"],
+        "codigo": ["reportes/comercial-banca/pbip/"],
+        "grafico": "captura"
+      },
+      {
+        "capacidad": "data-modeling",
+        "adrs": ["docs/adr/0018-embudo-derivado-de-los-desembolsos.md", "docs/adr/0019-semana-y-meta-prorrateada.md"],
+        "codigo": ["transformacion/modelos/banca/"],
+        "grafico": "cuadre"
+      }
+    ]
+  },
+  "es": {
+    "tituloPagina": "Seguimiento comercial: Jurgen Maldonado",
+    "descripcion": "Dos páginas de nivel táctico para la reunión del lunes de la gerencia comercial de Plenabank, un banco ficticio, con sus jefes zonales y de agencia: la semana cerrada contra su meta, el ranking de zonas y agencias, el embudo de solicitudes, los ejecutivos contra sus pares y el tiempo de respuesta.",
+    "nombre": "Seguimiento comercial",
+    "area": "Comercial: banca",
+    "bajada": "Dos páginas de nivel táctico para la reunión del lunes de la gerencia comercial de Plenabank, un banco ficticio, con sus jefes zonales y de agencia: la semana cerrada contra su meta, el ranking de zonas y agencias, el embudo de solicitudes, los ejecutivos contra sus pares y el tiempo de respuesta.",
+    "pregunta": "¿Llegamos a la meta de desembolsos de la semana y quién nos dejó atrás?",
+    "si": "No.",
+    "respuesta": "La semana 39 cerró en {comSemanaPct} de su meta. La zona más atrasada fue Centro, con {comZonaPct}.",
+    "corte": "Semana del 21 al 27/09/2026, con corte al 30/09/2026, datos sintéticos.",
+    "meta": {
+      "audiencia": "Gerencia comercial, jefes zonales y de agencia",
+      "area": "Comercial",
+      "sector": "Banca"
+    },
+    "demo": {
+      "titulo": "El reporte en vivo",
+      "texto": "Publicado con Publish to Web, abre sin cuenta. No se carga nada de Microsoft hasta que lo pides.",
+      "boton": "Cargar el reporte en vivo",
+      "aviso": "El reporte está en español.",
+      "cargando": "Cargando el reporte",
+      "tituloReporte": "Reporte de Seguimiento comercial, en vivo en Power BI",
+      "altCaptura": "Página 1, Metas de la semana: titular con el avance y la zona más atrasada, cuatro cifras, ranking de zonas, embudo de solicitudes y avance por producto",
+      "pie": "Página 1, Metas de la semana: titular con el avance y la zona más atrasada, cuatro cifras, ranking de zonas, embudo de solicitudes y avance por producto."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Desembolsos de la semana",
+        "contexto": "{comSemanaPct} de una meta de {comSemanaMeta}"
+      },
+      {
+        "etiqueta": "Desembolsos de setiembre",
+        "contexto": "{comMesPct} de una meta de {comMesMeta}"
+      },
+      {
+        "etiqueta": "Avance de la zona más atrasada",
+        "contexto": "Centro, sobre su meta de la semana"
+      },
+      {
+        "etiqueta": "Tasa de aprobación de la cohorte",
+        "contexto": "contra {comAprobacionAnterior} un año antes"
+      }
+    ],
+    "decisiones": [
+      "El embudo de solicitudes se deriva de los desembolsos, que no cambian.",
+      "La semana ISO, la meta prorrateada y las selecciones son medidas.",
+      "Cada reporte usa su modelo y una prueba mantiene conformes las tablas comunes.",
+      "La zona y la agencia se eligen en sus chips, sin drill-through.",
+      "Lo que se publica sale de main."
+    ],
+    "verificacion": {
+      "texto": "El generador, dbt y DAX calculan las cifras de control por separado, y el modelo cuadra en todas. Un gate de calidad recorre el repo en cada cambio, y el reporte publicado se probó en el servicio."
+    },
+    "atribucion": "Datos: sintéticos, calibrados con series del agregado «Empresas Bancarias» de BCRPData. Fuente: BCRP. Plenabank es un banco ficticio y los datos no describen a ninguna empresa ni persona real.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Dos páginas de nivel táctico, para la reunión semanal",
+          "Ranking de zonas y agencias contra la meta, sin hacer un clic",
+          "Cuatro chips en panel propio, con navegación propia"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Embudo de solicitudes derivado de los desembolsos, que no cambian",
+          "Meta mensual repartida por semana ISO como medida, sin guardarla",
+          "{comCuadreCuadran} de {comCuadreTotal} cifras de control cuadradas entre generador, dbt y DAX"
+        ]
+      }
+    ]
+  },
+  "en": {
+    "tituloPagina": "Sales tracking: Jurgen Maldonado",
+    "descripcion": "Two tactical pages for the Monday meeting of the sales management of Plenabank, a fictional bank, with its zone and branch heads: the closed week against its target, the zone and branch ranking, the application funnel, loan officers against their peers and response time.",
+    "nombre": "Sales tracking",
+    "area": "Sales: banking",
+    "bajada": "Two tactical pages for the Monday meeting of the sales management of Plenabank, a fictional bank, with its zone and branch heads: the closed week against its target, the zone and branch ranking, the application funnel, loan officers against their peers and response time.",
+    "pregunta": "Did we hit the week's disbursement target, and who fell behind?",
+    "si": "No.",
+    "respuesta": "Week 39 closed at {comSemanaPct} of target. The zone furthest behind was Centro, at {comZonaPct}.",
+    "corte": "Week of September 21 to 27, 2026, data as of September 30, 2026, synthetic.",
+    "meta": {
+      "audiencia": "Sales management, zone and branch heads",
+      "area": "Sales",
+      "sector": "Banking"
+    },
+    "demo": {
+      "titulo": "The live report",
+      "texto": "Published with Publish to Web, it opens without an account. Nothing loads from Microsoft until you ask for it.",
+      "boton": "Load the live report",
+      "aviso": "The report text is in Spanish.",
+      "cargando": "Loading the report",
+      "tituloReporte": "Sales tracking report, live in Power BI",
+      "altCaptura": "Page 1, Weekly targets: a headline with progress and the zone furthest behind, four figures, zone ranking, application funnel and progress by product",
+      "pie": "Page 1, Weekly targets: a headline with progress and the zone furthest behind, four figures, zone ranking, application funnel and progress by product."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Disbursements for the week",
+        "contexto": "{comSemanaPct} of a {comSemanaMeta} target"
+      },
+      {
+        "etiqueta": "September disbursements",
+        "contexto": "{comMesPct} of a {comMesMeta} target"
+      },
+      {
+        "etiqueta": "Progress of the zone furthest behind",
+        "contexto": "Centro, against its weekly target"
+      },
+      {
+        "etiqueta": "Approval rate of the cohort",
+        "contexto": "against {comAprobacionAnterior} a year earlier"
+      }
+    ],
+    "decisiones": [
+      "The application funnel is derived from disbursements, which do not change.",
+      "The ISO week, the prorated target and the selections are measures.",
+      "Each report uses its own model, and a test keeps the shared tables conformed.",
+      "Zone and branch are picked in their chips, without drill-through.",
+      "What is published comes from main."
+    ],
+    "verificacion": {
+      "texto": "The generator, dbt and DAX compute the control figures separately, and the model ties out on all of them. A quality gate runs over the repo on every change, and the published report was tested in the service."
+    },
+    "atribucion": "Data: synthetic, calibrated with series from the «Empresas Bancarias» (banking companies) aggregate in BCRPData. Source: BCRP. Plenabank is a fictional bank, and the data describe no real company or person.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Two tactical pages for the weekly meeting",
+          "Zone and branch ranking against target, without a click",
+          "Four chips in custom panels, with custom navigation"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Application funnel derived from disbursements, which stay unchanged",
+          "Monthly target spread by ISO week as a measure, never stored",
+          "{comCuadreCuadran} of {comCuadreTotal} control figures tied out across the generator, dbt and DAX"
+        ]
+      }
+    ]
+  }
+}

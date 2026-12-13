@@ -149,7 +149,9 @@ test("la ficha enlaza cada cifra, decisión y prueba al repo en el commit fijado
 });
 
 test("la ficha de Finanzas enlaza su fuente pública y nombra el ADR de su gate; la de Operaciones, ninguno", () => {
-  const [finanzas, operaciones] = CONTENIDOS.map(({ datos }) => armarFicha(datos, "es"));
+  const [finanzas, operaciones] = ["finanzas-banca", "operaciones-mineria"].map((buscado) =>
+    armarFicha(CONTENIDOS.find(({ slug }) => slug === buscado).datos, "es"),
+  );
   assert.equal(finanzas.atribucion.mencion, "BCRPData");
   assert.ok(finanzas.atribucion.url);
   assert.equal(finanzas.pruebas[1].nombre, "El gate de calidad (ADR 0004)");
