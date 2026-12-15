@@ -8,7 +8,6 @@
 import { Image } from "astro:assets";
 
 import GraficoEvidencia from "./GraficoEvidencia.astro";
-import Cuadre from "./graficos/Cuadre.astro";
 import { vistaDeDiapositiva } from "../i18n/carrusel.mjs";
 
 // Anchos que se publican de la captura y el ancho que ocupa en la tarjeta.
@@ -40,9 +39,6 @@ const vista = vistaDeDiapositiva(diapositiva, { capacidad, verEn, verFicha });
             sizes={TAMANOS_CAPTURA}
             format="webp"
           />
-        )}
-        {vista.cuadre && vista.grafico === "cuadre" && (
-          <Cuadre cifra={vista.cuadre.cifra} etiqueta={vista.cuadre.etiqueta} />
         )}
       </div>
     )}

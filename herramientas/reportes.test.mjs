@@ -62,7 +62,7 @@ test("el esquema falla si falta un idioma, un campo o un elemento de una lista",
   const sinCampo = structuredClone(datos);
   delete sinCampo.es.corte;
   const listaCorta = structuredClone(datos);
-  listaCorta.en.decisiones.pop();
+  listaCorta.en.cifras.pop();
   for (const alterado of [sinIdioma, sinCampo, listaCorta]) {
     assert.equal(ESQUEMA.safeParse(alterado).success, false);
   }
@@ -78,8 +78,7 @@ test("cada marcador es una cifra de la vitrina y es el mismo en los dos idiomas"
         assert.ok(id in VITRINA.cifras, `{${id}} no es una cifra de la vitrina, en ${donde}`);
       }
     }
-    const ids = [...datos.comun.cifras.map((cifra) => cifra.id), ...Object.values(datos.comun.cuadre)];
-    for (const id of ids) {
+    for (const { id } of datos.comun.cifras) {
       assert.ok(id in VITRINA.cifras, `${id} no es una cifra de la vitrina, en ${slug}`);
     }
   }
@@ -135,29 +134,31 @@ test("las cifras de P1 y las de la vitrina salen del mismo formato (ADR 0021)", 
   }
 });
 
-test("la ficha enlaza cada cifra, decisión y prueba al repo en el commit fijado", () => {
-  const base = `${VITRINA.origen.repo}/blob/${VITRINA.origen.commit}/`;
-  for (const { datos } of CONTENIDOS) {
-    for (const idioma of ["en", "es"]) {
+test("la ficha trae sus cifras con valor, el resumen ejecutivo relleno y el resumen técnico con su pila", () => {
+  for (const { slug, datos } of CONTENIDOS) {
+    for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
       const ficha = armarFicha(datos, idioma);
-      const urls = [...ficha.cifras, ...ficha.decisiones, ...ficha.pruebas].map((enlace) => enlace.url);
-      assert.ok(urls.every((url) => url.startsWith(base)));
-      assert.equal(ficha.cifras.length, datos.comun.cifras.length);
-      assert.equal(ficha.pruebas.length, Object.keys(datos.comun.pruebas).length);
+      const { construccion, decisiones, garantia, stack } = datos[idioma].tecnico;
+      assert.deepEqual(
+        ficha.cifras.map(({ id, valor }) => [id, valor]),
+        datos.comun.cifras.map(({ id }) => [id, formatearCifraVitrina(id, idioma)]),
+      );
+      assert.equal(ficha.ejecutivo, rellenar(datos[idioma].ejecutivo, idioma), slug);
+      assert.doesNotMatch(ficha.ejecutivo, /\{\w+\}/, slug);
+      assert.deepEqual(ficha.tecnico, { parrafos: [construccion, decisiones, garantia], stack });
+      assert.equal(ficha.meta.length, 3);
+      assert.equal(ficha.repo, VITRINA.origen.repo);
     }
   }
 });
 
-test("la ficha de Finanzas enlaza su fuente pública y nombra el ADR de su gate; la de Operaciones, ninguno", () => {
+test("la ficha de Finanzas enlaza su fuente pública; la de Operaciones, ninguna", () => {
   const [finanzas, operaciones] = ["finanzas-banca", "operaciones-mineria"].map((buscado) =>
     armarFicha(CONTENIDOS.find(({ slug }) => slug === buscado).datos, "es"),
   );
   assert.equal(finanzas.atribucion.mencion, "BCRPData");
   assert.ok(finanzas.atribucion.url);
-  assert.equal(finanzas.pruebas[1].nombre, "El gate de calidad (ADR 0004)");
   assert.equal(operaciones.atribucion.url, undefined);
-  assert.equal(operaciones.pruebas[1].nombre, "El gate de calidad");
-  assert.equal(finanzas.cuadre, "278 de 278");
   assert.throws(() => armarFicha(CONTENIDOS[0].datos, "pt"), /Idioma inválido/);
 });
 

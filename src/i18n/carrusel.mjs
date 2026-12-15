@@ -7,7 +7,7 @@
 // Salidas   : las funciones armarTarjetas, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
 
 import { rellenar } from "./cifras.mjs";
-import { IDIOMAS, NIVELES, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL, TEXTOS_FICHA } from "./textos.mjs";
+import { IDIOMAS, NIVELES, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } from "./textos.mjs";
 
 /**
  * @typedef {object} TarjetaDeReporte lo que muestra la tarjeta de un reporte en un idioma.
@@ -106,10 +106,9 @@ export function armarTarjetas(proyectos, reportes, idioma) {
  * @property {string} fuente - de dónde sale: la clave y el área del proyecto, o el área del reporte.
  * @property {string[]} desarrollos - lo que se desarrolló, con sus cifras.
  * @property {string} url - el bloque de la capacidad en el caso, o la ficha del reporte.
- * @property {string} [grafico] - el mini gráfico que la acompaña; un reporte lleva captura o cuadre.
+ * @property {string} [grafico] - el mini gráfico que la acompaña; un reporte lleva su captura.
  * @property {string} [etiquetaGrafico] - la etiqueta del gráfico de un proyecto o el texto alternativo de la captura.
  * @property {import("astro").ImageMetadata} [portada] - la captura de un reporte.
- * @property {{ cifra: string, etiqueta: string }} [cuadre] - las cifras de control que cuadran en un reporte.
  */
 
 /**
@@ -125,12 +124,8 @@ function diapositivaDeReporte(reporte, capacidad, idioma) {
   if (posicion < 0) {
     throw new Error(`Reporte inválido en armarDiapositivas: ${reporte.slug} no prueba ${capacidad}`);
   }
-  const { cuadre, evidencias, portada } = reporte.comun;
+  const { evidencias, portada } = reporte.comun;
   const propios = reporte[idioma];
-  const { cuadreCifra, cuadreEtiqueta } = TEXTOS_FICHA[idioma];
-  const cifraDelCuadre = cuadreCifra
-    .replace("{cuadran}", `{${cuadre.cuadran}}`)
-    .replace("{total}", `{${cuadre.total}}`);
   return {
     id: reporte.slug,
     clave: null,
@@ -140,7 +135,6 @@ function diapositivaDeReporte(reporte, capacidad, idioma) {
     grafico: evidencias[posicion].grafico,
     etiquetaGrafico: propios.demo.altCaptura,
     portada,
-    cuadre: { cifra: rellenar(cifraDelCuadre, idioma), etiqueta: cuadreEtiqueta },
   };
 }
 

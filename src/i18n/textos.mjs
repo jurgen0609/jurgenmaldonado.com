@@ -104,7 +104,7 @@ export const TEXTOS_CARRUSEL = {
     seccion: "Reports by area",
     titulo: "Each report, designed for whoever reads it",
     introduccion:
-      "One report per business area, at the level of whoever decides: strategic for the board, tactical for management, operational for the shift. Each one answers its question in 5 seconds, without a click.",
+      "One report per business area, at the level of whoever decides: strategic for the board, tactical for management, operational for the shift. Each one answers its question on the first page, without a click.",
     grupoFiltro: "Filter the reports by level",
     todos: "All",
     lista: "Reports by area",
@@ -125,7 +125,7 @@ export const TEXTOS_CARRUSEL = {
     seccion: "Reportes por área",
     titulo: "Cada reporte, diseñado para quien lo lee",
     introduccion:
-      "Un reporte por área de negocio, al nivel de quien decide: estratégico para el directorio, táctico para la gerencia, operativo para el turno. Cada uno responde su pregunta en 5 segundos, sin hacer un clic.",
+      "Un reporte por área de negocio, al nivel de quien decide: estratégico para el directorio, táctico para la gerencia, operativo para el turno. Cada uno responde su pregunta en la primera página, sin hacer un clic.",
     grupoFiltro: "Filtrar los reportes por nivel",
     todos: "Todos",
     lista: "Reportes por área",
@@ -144,48 +144,24 @@ export const TEXTOS_CARRUSEL = {
   },
 };
 
-// Los textos de la ficha de un reporte que no dependen del reporte; {n}, {cuadran} y {total} se reemplazan al armarla.
+// Los textos de la ficha de un reporte que no dependen del reporte.
 export const TEXTOS_FICHA = {
   en: {
     volver: "Reports by area",
-    etiquetaPregunta: "The 5-second question",
-    notaRespuesta: "Answered on the first page, without a click.",
-    meta: { audiencia: "Audience", nivel: "Level", area: "Area", sector: "Sector" },
-    cifrasTitulo: "The figures, with their source",
-    cifrasNota: "Each figure links to the README line it comes from, at the published commit.",
-    fuente: "README, line {n}",
-    decisionesTitulo: "Decisions",
-    verificacionTitulo: "How it was verified",
-    cuadreCifra: "{cuadran} of {total}",
-    cuadreEtiqueta: "control figures tie out",
-    pruebas: {
-      cuadre: "The model tie-out",
-      gate: "The quality gate",
-      servicio: "The test in the service",
-      spec: "The report spec",
-    },
-    repo: "See the code on GitHub",
+    meta: { nivel: "Level", area: "Area", sector: "Sector" },
+    ejecutivoTitulo: "Executive summary",
+    tecnicoTitulo: "Technical summary",
+    stack: "Stack",
+    repo: "Code and decisions on GitHub",
     todos: "All reports by area",
   },
   es: {
     volver: "Reportes por área",
-    etiquetaPregunta: "La pregunta de los 5 segundos",
-    notaRespuesta: "Se responde en la primera página, sin hacer un clic.",
-    meta: { audiencia: "Audiencia", nivel: "Nivel", area: "Área", sector: "Sector" },
-    cifrasTitulo: "Las cifras, con su fuente",
-    cifrasNota: "Cada cifra enlaza a la línea del README de la que sale, en el commit publicado.",
-    fuente: "README, línea {n}",
-    decisionesTitulo: "Decisiones",
-    verificacionTitulo: "Cómo se verificó",
-    cuadreCifra: "{cuadran} de {total}",
-    cuadreEtiqueta: "cifras de control cuadran",
-    pruebas: {
-      cuadre: "El cuadre del modelo",
-      gate: "El gate de calidad",
-      servicio: "La prueba en el servicio",
-      spec: "La spec del reporte",
-    },
-    repo: "Ver el código en GitHub",
+    meta: { nivel: "Nivel", area: "Área", sector: "Sector" },
+    ejecutivoTitulo: "Resumen ejecutivo",
+    tecnicoTitulo: "Resumen técnico",
+    stack: "Stack",
+    repo: "Código y decisiones en GitHub",
     todos: "Todos los reportes por área",
   },
 };

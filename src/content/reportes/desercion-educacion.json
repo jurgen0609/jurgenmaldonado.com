@@ -22,38 +22,6 @@
         "id": "desRegla"
       }
     ],
-    "cuadre": {
-      "cuadran": "desCuadreCuadran",
-      "total": "desCuadreTotal"
-    },
-    "decisiones": [
-      {
-        "adr": "0022",
-        "archivo": "docs/adr/0022-corte-y-particion.md"
-      },
-      {
-        "adr": "0023",
-        "archivo": "docs/adr/0023-modelo-de-desercion.md"
-      },
-      {
-        "adr": "0025",
-        "archivo": "docs/adr/0025-lo-que-filtra-va-en-deneb.md"
-      },
-      {
-        "adr": "0027",
-        "archivo": "docs/adr/0027-superficie-plana-y-riel-compacto.md"
-      },
-      {
-        "adr": "0011",
-        "archivo": "docs/adr/0011-lo-publicado-sale-de-main.md"
-      }
-    ],
-    "pruebas": {
-      "cuadre": "reportes/desercion-educacion/qa/cuadre-modelo.json",
-      "gate": "docs/qa/gate.md",
-      "servicio": "reportes/desercion-educacion/qa/servicio.md",
-      "spec": "reportes/desercion-educacion/spec.md"
-    },
     "atribucion": {
       "fuente": "https://doi.org/10.24432/C5MC89",
       "mencion": "UCI Machine Learning Repository"
@@ -69,7 +37,7 @@
         "capacidad": "data-modeling",
         "adrs": ["docs/adr/0022-corte-y-particion.md", "docs/adr/0023-modelo-de-desercion.md"],
         "codigo": ["transformacion/modelos/educacion/", "ml/desercion/"],
-        "grafico": "cuadre"
+        "grafico": "captura"
       }
     ]
   },
@@ -78,11 +46,11 @@
     "descripcion": "Una lista de alumnos ordenada por riesgo de abandono para el tutor de un instituto politécnico ficticio, con las razones de cada uno, y una página que explica cómo decide el modelo y cuánto creerle.",
     "nombre": "Deserción estudiantil",
     "area": "Retención: educación superior",
-    "bajada": "Dos páginas para el tutor o coordinador de bienestar estudiantil de un instituto politécnico, una institución ficticia. La primera es una lista de alumnos ordenada por riesgo de abandono, con las tres razones de cada uno y los que caben en la semana ya marcados. La segunda explica cómo decide el modelo y cuánto creerle.",
+    "paraQuien": "Para el tutor o coordinador de bienestar estudiantil de un instituto politécnico. La institución es ficticia; los alumnos son reales y anónimos.",
     "pregunta": "¿A qué alumnos llamo primero y por qué?",
     "si": "A estos.",
-    "respuesta": "Son {desLlamar} de {desAlumnos} alumnos, en orden de riesgo y con sus razones. Con esas llamadas, la lista encuentra {desEncontrados} de los {desAbandonos} abandonos; una regla simple de dos condiciones, {desRegla}.",
-    "corte": "Cierre del primer semestre, alumnos reales y anónimos de una institución de Portugal.",
+    "respuesta": "Son {desLlamar} de {desAlumnos} alumnos, en orden de riesgo y con sus razones. Con esas llamadas, la lista encuentra {desEncontrados} de los {desAbandonos} abandonos; una regla simple de dos condiciones encuentra {desRegla}.",
+    "corte": "Cierre del primer semestre.",
     "meta": {
       "audiencia": "Tutor o coordinador de bienestar estudiantil",
       "area": "Retención",
@@ -98,6 +66,7 @@
       "altCaptura": "Página 1, Lista de acción: titular con a cuántos alumnos llamar, un punto por alumno, carreras con foto, temas de la llamada y lista de alumnos con sus razones",
       "pie": "Página 1, Lista de acción: titular con a cuántos alumnos llamar, un punto por alumno, carreras con foto, temas de la llamada y lista de alumnos con sus razones."
     },
+    "ejecutivo": "Un tutor no puede llamar a todos sus alumnos cada semana. El reporte ordena a los {desAlumnos} alumnos por su riesgo de abandonar al cierre del primer semestre, marca a los que caben en la semana y da las razones de cada uno. La segunda página muestra cuánto creerle al modelo y si encuentra igual de bien a cada grupo. El tutor lo usa para ordenar sus llamadas y elegir qué ofrecer en cada una: tutoría, bienestar o apoyo económico.",
     "cifras": [
       {
         "etiqueta": "Alumnos a llamar esta semana",
@@ -116,15 +85,11 @@
         "contexto": "con dos condiciones y las mismas llamadas"
       }
     ],
-    "decisiones": [
-      "La prueba se abre una sola vez y el corte es el cierre del primer semestre.",
-      "Power BI repite con Python cada cifra de control del modelo.",
-      "Lo que filtra va en Deneb, y restablecer los filtros es un marcador que oculta los paneles.",
-      "Un solo plano y un riel compacto, para que la lista tenga espacio.",
-      "Lo que se publica sale de main."
-    ],
-    "verificacion": {
-      "texto": "Python, dbt y DAX calculan las cifras de control por separado, y el modelo da las mismas en todas. Un gate de calidad revisa el repo en cada cambio, y el reporte publicado se probó en el servicio."
+    "tecnico": {
+      "construccion": "Los datos son públicos: alumnos reales y anónimos de una institución de Portugal. Una regresión logística en scikit-learn calcula el riesgo de cada alumno, un pipeline en dbt sobre DuckDB arma el star schema, y Power BI solo lee las predicciones.",
+      "decisiones": "Lo más delicado fue la prueba. Los datos de prueba se abrieron una sola vez, al final, y el corte es el cierre del primer semestre: el modelo solo usa lo que se sabe en ese momento. La regresión logística se quedó porque un modelo más complejo no la superó en la validación, y sus razones se pueden leer.",
+      "garantia": "Antes de publicar, cada cifra se calcula por tres caminos independientes y se comparan. La ficha del modelo publica sus límites y su desempeño por grupo.",
+      "stack": ["Python", "scikit-learn", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
     },
     "atribucion": "Datos: alumnos reales y anónimos de «Predict Students' Dropout and Academic Success» (Realinho et al., 2021), UCI Machine Learning Repository, con licencia Creative Commons Atribución (CC BY). El Instituto Politécnico Brezania es ficticio: es solo la etiqueta del reporte.",
     "evidencias": [
@@ -139,7 +104,7 @@
         "desarrollos": [
           "Un modelo de clasificación entrenado, elegido y probado una sola vez",
           "{desEncontrados} abandonos encontrados, contra {desRegla} de una regla simple",
-          "{desCuadreCuadran} de {desCuadreTotal} cifras de control cuadradas entre Python, dbt y DAX"
+          "Cada cifra calculada por tres caminos antes de publicar"
         ]
       }
     ]
@@ -149,11 +114,11 @@
     "descripcion": "A list of students ranked by dropout risk for the tutor of a fictional polytechnic institute, with the reasons for each one, and a page that explains how the model decides and how far to trust it.",
     "nombre": "Student dropout",
     "area": "Retention: higher education",
-    "bajada": "Two pages for the tutor or student welfare coordinator of a polytechnic institute, a fictional institution. The first is a list of students ranked by dropout risk, with three reasons for each and the ones who fit in the week already marked. The second explains how the model decides and how far to trust it.",
+    "paraQuien": "For the tutor or student wellbeing coordinator at a polytechnic institute. The institution is fictitious; the students are real and anonymous.",
     "pregunta": "Which students do I call first, and why?",
-    "si": "These.",
-    "respuesta": "That is {desLlamar} of {desAlumnos} students, in order of risk and with their reasons. With those calls, the list finds {desEncontrados} of the {desAbandonos} dropouts; a simple two-condition rule finds {desRegla}.",
-    "corte": "End of the first semester, real and anonymous students from an institution in Portugal.",
+    "si": "These ones.",
+    "respuesta": "They are {desLlamar} of {desAlumnos} students, in order of risk and with their reasons. With those calls, the list finds {desEncontrados} of the {desAbandonos} dropouts; a simple two-condition rule finds {desRegla}.",
+    "corte": "End of the first semester.",
     "meta": {
       "audiencia": "Tutor or student welfare coordinator",
       "area": "Retention",
@@ -169,48 +134,45 @@
       "altCaptura": "Page 1, Action list: a headline with how many students to call, one dot per student, majors with a photo, call topics and a list of students with their reasons",
       "pie": "Page 1, Action list: a headline with how many students to call, one dot per student, majors with a photo, call topics and a list of students with their reasons."
     },
+    "ejecutivo": "A tutor can't call every student every week. The report ranks the {desAlumnos} students by their risk of dropping out at the end of the first semester, marks the ones that fit in the week and gives the reasons for each. The second page shows how far to trust the model and whether it finds dropouts equally well in every group. The tutor uses it to order the calls and pick what to offer in each one: tutoring, wellbeing support or financial aid.",
     "cifras": [
       {
         "etiqueta": "Students to call this week",
         "contexto": "of {desAlumnos} on the list"
       },
       {
-        "etiqueta": "With few approved units",
-        "contexto": "of the {desLlamar} for the week"
+        "etiqueta": "With few courses passed",
+        "contexto": "of the week's {desLlamar}"
       },
       {
         "etiqueta": "Dropouts the list finds",
-        "contexto": "of {desAbandonos}, with those same calls"
+        "contexto": "of {desAbandonos}, with the same calls"
       },
       {
         "etiqueta": "Dropouts a simple rule finds",
         "contexto": "with two conditions and the same calls"
       }
     ],
-    "decisiones": [
-      "The test set is opened once, and the cutoff is the end of the first semester.",
-      "Power BI repeats each of the model's control figures with Python.",
-      "What filters lives in Deneb, and resetting the filters is a bookmark that hides the panels.",
-      "A single plane and a compact rail, so the list has room.",
-      "What is published comes from main."
-    ],
-    "verificacion": {
-      "texto": "Python, dbt and DAX compute the control figures separately, and the model gives the same ones on all of them. A quality gate runs over the repo on every change, and the published report was tested in the service."
+    "tecnico": {
+      "construccion": "The data is public: real, anonymous students from an institution in Portugal. A logistic regression in scikit-learn scores each student's risk, a dbt pipeline on DuckDB builds the star schema, and Power BI only reads the predictions.",
+      "decisiones": "The hardest part was the test. The test data was opened once, at the end, and the cut-off is the end of the first semester: the model only uses what is known at that point. The logistic regression stayed because a more complex model didn't beat it in validation, and its reasons can be read.",
+      "garantia": "Before publishing, every figure is computed three independent ways and the results are compared. The model card publishes its limits and its performance by group.",
+      "stack": ["Python", "scikit-learn", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
     },
-    "atribucion": "Data: real, anonymous students from «Predict Students' Dropout and Academic Success» (Realinho et al., 2021), UCI Machine Learning Repository, under a Creative Commons Attribution (CC BY) license. Instituto Politécnico Brezania is fictional: it is only the report's label.",
+    "atribucion": "Data: real, anonymous students from «Predict Students' Dropout and Academic Success» (Realinho et al., 2021), UCI Machine Learning Repository, under a Creative Commons Attribution (CC BY) license. Brezania Polytechnic Institute is fictitious: it is only the report's label.",
     "evidencias": [
       {
         "desarrollos": [
           "Two operational pages, for the tutor's week of calls",
-          "All {desAlumnos} students with their reasons, in view without a click",
-          "Filters by major, shift and each major's photo, with custom navigation"
+          "All {desAlumnos} students with their reasons, visible without a click",
+          "Filters by program, shift and each program's photo, with custom navigation"
         ]
       },
       {
         "desarrollos": [
-          "A classification model trained, chosen and tested only once",
+          "A classification model trained, chosen and tested once",
           "{desEncontrados} dropouts found, against {desRegla} for a simple rule",
-          "{desCuadreCuadran} of {desCuadreTotal} control figures tied out across Python, dbt and DAX"
+          "Every figure computed three ways before publishing"
         ]
       }
     ]

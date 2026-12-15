@@ -22,38 +22,6 @@
         "id": "opeDisponibilidad"
       }
     ],
-    "cuadre": {
-      "cuadran": "opeCuadreCuadran",
-      "total": "opeCuadreTotal"
-    },
-    "decisiones": [
-      {
-        "adr": "0012",
-        "archivo": "docs/adr/0012-mina-por-ciclos-y-corte-en-dbt.md"
-      },
-      {
-        "adr": "0013",
-        "archivo": "docs/adr/0013-turno-y-corte-desconectados.md"
-      },
-      {
-        "adr": "0014",
-        "archivo": "docs/adr/0014-redondeo-del-cuadre.md"
-      },
-      {
-        "adr": "0015",
-        "archivo": "docs/adr/0015-selector-en-panel-y-navegacion-propia.md"
-      },
-      {
-        "adr": "0011",
-        "archivo": "docs/adr/0011-lo-publicado-sale-de-main.md"
-      }
-    ],
-    "pruebas": {
-      "cuadre": "reportes/operaciones-mineria/qa/cuadre-modelo.json",
-      "gate": "docs/qa/gate.md",
-      "servicio": "reportes/operaciones-mineria/qa/servicio.md",
-      "spec": "reportes/operaciones-mineria/spec.md"
-    },
     "atribucion": {},
     "evidencias": [
       {
@@ -66,7 +34,7 @@
         "capacidad": "data-modeling",
         "adrs": ["docs/adr/0012-mina-por-ciclos-y-corte-en-dbt.md", "docs/adr/0013-turno-y-corte-desconectados.md"],
         "codigo": ["transformacion/modelos/mineria/"],
-        "grafico": "cuadre"
+        "grafico": "captura"
       }
     ]
   },
@@ -75,11 +43,11 @@
     "descripcion": "Dos páginas de nivel operativo para el supervisor de turno de carguío y acarreo de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero.",
     "nombre": "Carguío y acarreo",
     "area": "Operaciones: minería",
-    "bajada": "Dos páginas de nivel operativo para el supervisor de turno de carguío y acarreo de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero.",
+    "paraQuien": "Para el supervisor de turno de carguío y acarreo de Minera Cuprandes, que lo lee cada hora. Empresa y datos de ejemplo.",
     "pregunta": "¿Vamos al ritmo del plan del turno?",
     "si": "No.",
     "respuesta": "Al corte de las 14:00 van {opeToneladasReal}, {opeDesvio} contra el plan ({opeDesvioPct}). Para cerrar en plan hace falta {opeRitmo}.",
-    "corte": "Turno 30/09 A con corte a las 14:00, datos sintéticos.",
+    "corte": "Turno 30/09 A, con corte a las 14:00.",
     "meta": {
       "audiencia": "Supervisor de turno de carguío y acarreo",
       "area": "Operaciones",
@@ -95,9 +63,10 @@
       "altCaptura": "Página 1 del reporte, Turno en curso: titular con el desvío contra el plan, tres cifras grandes, avance del turno y lista de acciones por prioridad",
       "pie": "Página 1, Turno en curso: titular con el desvío contra el plan, tres cifras grandes, avance del turno y lista de acciones por prioridad."
     },
+    "ejecutivo": "El supervisor necesita saber cada hora si el turno va a cerrar en plan, mientras todavía hay tiempo de corregir. El reporte compara las toneladas movidas con el plan a la hora del corte, calcula el ritmo que hace falta para cerrar el turno en plan y ordena los equipos por lo que hay que atender primero: uno detenido, uno lento o una pala con cola. El supervisor lo usa para pedir apoyo, mover camiones o avisar temprano que el plan no se cumple.",
     "cifras": [
       {
-        "etiqueta": "Toneladas reales al corte",
+        "etiqueta": "Toneladas al corte",
         "contexto": ""
       },
       {
@@ -105,38 +74,34 @@
         "contexto": "{opeDesvioPct}, contra un plan al corte de {opePlanCorte}"
       },
       {
-        "etiqueta": "Ritmo requerido para cerrar en plan",
-        "contexto": "con {opeHorasRestantes} horas restantes"
+        "etiqueta": "Ritmo para cerrar en plan",
+        "contexto": "con {opeHorasRestantes} horas por delante"
       },
       {
-        "etiqueta": "Disponibilidad física",
+        "etiqueta": "Disponibilidad de la flota",
         "contexto": "uso de la disponibilidad: {opeUso}"
       }
     ],
-    "decisiones": [
-      "La mina se simula ciclo por ciclo y el corte se calcula en dbt.",
-      "El turno y la hora de corte son una tabla desconectada.",
-      "Lo que da el modelo se redondea por el mismo camino que la celda del prototipo.",
-      "El turno y la hora se eligen en un panel propio y la navegación es propia.",
-      "Lo que se publica de cada reporte sale de main."
-    ],
-    "verificacion": {
-      "texto": "El generador, dbt y DAX calculan las cifras de control por separado, y el modelo cuadra en todas. Un gate de calidad recorre el repo en cada cambio, y el reporte publicado se probó en el servicio."
+    "tecnico": {
+      "construccion": "Los datos son de ejemplo: una simulación de la flota, camión por camión y ciclo por ciclo. Un pipeline en dbt sobre DuckDB calcula el corte de cada hora y arma un star schema, y Power BI lee ese modelo.",
+      "decisiones": "El turno y la hora de corte son una tabla sin relación, para que un solo control mueva todas las cifras de la página. La disponibilidad, el uso y la eficiencia siguen la guía pública del Global Mining Guidelines Group, para que un supervisor de mina las reconozca.",
+      "garantia": "Antes de publicar, cada cifra se calcula por tres caminos independientes y se comparan.",
+      "stack": ["Python", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
     },
-    "atribucion": "Datos: sintéticos, de una simulación de flota con semilla fija; Minera Cuprandes es una minera ficticia. Las definiciones de tiempo (disponibilidad, uso y eficiencia) siguen la guía del Global Mining Guidelines Group (GMG), «Marco normalizado de clasificación del tiempo para equipos móviles en la minería a cielo abierto» (2020).",
+    "atribucion": "Datos de ejemplo, de una simulación de flota; Minera Cuprandes es una minera ficticia. Las definiciones de tiempo (disponibilidad, uso y eficiencia) siguen la guía del Global Mining Guidelines Group (GMG), «Marco normalizado de clasificación del tiempo para equipos móviles en la minería a cielo abierto» (2020).",
     "evidencias": [
       {
         "desarrollos": [
           "Dos páginas de nivel operativo, leídas cada hora en la sala de control",
-          "Ritmo requerido y acciones por prioridad, sin hacer un clic",
+          "Ritmo para cerrar en plan y acciones por prioridad, sin hacer un clic",
           "Turno y hora en un panel propio, con navegación propia"
         ]
       },
       {
         "desarrollos": [
-          "Mina simulada ciclo por ciclo, con el corte calculado en dbt",
-          "Turno y hora de corte como tabla desconectada",
-          "{opeCuadreCuadran} de {opeCuadreTotal} cifras de control cuadradas entre generador, dbt y DAX"
+          "Mina simulada ciclo por ciclo, con el corte de cada hora en dbt",
+          "Turno y hora de corte como tabla sin relación",
+          "Cada cifra calculada por tres caminos antes de publicar"
         ]
       }
     ]
@@ -146,11 +111,11 @@
     "descripcion": "Two operational pages for the loading and hauling shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first.",
     "nombre": "Loading and hauling",
     "area": "Operations: mining",
-    "bajada": "Two operational pages for the loading and hauling shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first.",
+    "paraQuien": "For the load-and-haul shift supervisor at Minera Cuprandes, who reads it every hour. Sample company and data.",
     "pregunta": "Are we on pace with the shift plan?",
     "si": "No.",
-    "respuesta": "At the 14:00 cut-off the shift has {opeToneladasReal}, {opeDesvio} against plan ({opeDesvioPct}). Closing on plan needs {opeRitmo}.",
-    "corte": "Shift 09/30 A with a 14:00 cut-off, synthetic data.",
+    "respuesta": "As of 14:00 the shift has moved {opeToneladasReal}, {opeDesvio} against plan ({opeDesvioPct}). Closing on plan takes {opeRitmo}.",
+    "corte": "Shift 09/30 A, as of 14:00.",
     "meta": {
       "audiencia": "Loading and hauling shift supervisor",
       "area": "Operations",
@@ -166,48 +131,45 @@
       "altCaptura": "Page 1 of the report, Shift in progress: a headline with the deviation from plan, three large figures, shift progress and a ranked action list",
       "pie": "Page 1, Shift in progress: a headline with the deviation from plan, three large figures, shift progress and a ranked action list."
     },
+    "ejecutivo": "Every hour, the supervisor needs to know whether the shift will close on plan, while there is still time to correct it. The report compares tonnes moved with the plan at the cut-off hour, computes the pace needed to close the shift on plan and ranks equipment by what needs attention first: one stopped, one slow or a shovel with a queue. The supervisor uses it to ask for support, move trucks or warn early that the plan won't be met.",
     "cifras": [
       {
-        "etiqueta": "Actual tonnes at cut-off",
+        "etiqueta": "Tonnes at cut-off",
         "contexto": ""
       },
       {
-        "etiqueta": "Deviation from plan",
+        "etiqueta": "Gap against plan",
         "contexto": "{opeDesvioPct}, against a cut-off plan of {opePlanCorte}"
       },
       {
-        "etiqueta": "Rate needed to close on plan",
-        "contexto": "with {opeHorasRestantes} hours left"
+        "etiqueta": "Pace to close on plan",
+        "contexto": "with {opeHorasRestantes} hours to go"
       },
       {
-        "etiqueta": "Physical availability",
+        "etiqueta": "Fleet availability",
         "contexto": "use of availability: {opeUso}"
       }
     ],
-    "decisiones": [
-      "The mine is simulated cycle by cycle, and the cut-off is computed in dbt.",
-      "The shift and the cut-off hour are a disconnected table.",
-      "What the model returns is rounded the same way as the prototype cell.",
-      "The shift and hour are picked in a custom panel, with custom navigation.",
-      "What is published for each report comes from main."
-    ],
-    "verificacion": {
-      "texto": "The generator, dbt and DAX compute the control figures separately, and the model ties out on all of them. A quality gate runs over the repo on every change, and the published report was tested in the service."
+    "tecnico": {
+      "construccion": "The data is sample data: a simulation of the fleet, truck by truck and cycle by cycle. A dbt pipeline on DuckDB computes each hour's cut-off and builds a star schema, and Power BI reads that model.",
+      "decisiones": "The shift and the cut-off hour are a disconnected table, so a single control moves every figure on the page. Availability, use and efficiency follow the public guideline of the Global Mining Guidelines Group, so a mine supervisor recognizes them.",
+      "garantia": "Before publishing, every figure is computed three independent ways and the results are compared.",
+      "stack": ["Python", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
     },
-    "atribucion": "Data: synthetic, from a fleet simulation with a fixed seed; Minera Cuprandes is a fictional mine. The time definitions (availability, use and efficiency) follow the Global Mining Guidelines Group (GMG) guideline on time classification for mobile equipment in open-pit mining (2020).",
+    "atribucion": "Sample data, from a fleet simulation; Minera Cuprandes is a fictitious mining company. Time definitions (availability, use and efficiency) follow the Global Mining Guidelines Group (GMG) guideline, «Time Usage Model for Surface Mobile Mining Equipment» (2020).",
     "evidencias": [
       {
         "desarrollos": [
           "Two operational pages, read every hour in the control room",
-          "Required rate and ranked actions, without a click",
-          "Shift and hour in a custom panel, with custom navigation"
+          "Pace to close on plan and actions by priority, without a click",
+          "Shift and hour in a panel of their own, with custom navigation"
         ]
       },
       {
         "desarrollos": [
-          "Mine simulated cycle by cycle, with the cut-off computed in dbt",
+          "Mine simulated cycle by cycle, with each hour's cut-off in dbt",
           "Shift and cut-off hour as a disconnected table",
-          "{opeCuadreCuadran} of {opeCuadreTotal} control figures tied out across the generator, dbt and DAX"
+          "Every figure computed three ways before publishing"
         ]
       }
     ]
