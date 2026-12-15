@@ -17,7 +17,7 @@ const MINIMO_CIFRAS = 3;
 const MAXIMO_CIFRAS = 4;
 const MINIMO_DESARROLLOS = 3;
 const MAXIMO_DESARROLLOS = 4;
-// La atribución de Finanzas enlaza su fuente pública en la mención que el texto hace de ella.
+// La atribución enlaza su fuente pública en la mención que el texto hace de ella; sin otra, la mención es BCRPData.
 const MENCION_DE_LA_FUENTE = "BCRPData";
 const PATRON_ADR = /docs\/adr\/(\d{4})-/;
 // Las listas que cada idioma escribe en el mismo orden y con el mismo largo que lo común.
@@ -46,7 +46,7 @@ function esquemaComun(image) {
       cuadre: z.object({ cuadran: texto, total: texto }).strict(),
       decisiones: z.array(z.object({ adr: z.string().regex(/^\d{4}$/), archivo: texto }).strict()).min(1),
       pruebas: z.object({ cuadre: texto, gate: texto, servicio: texto, spec: texto }).strict(),
-      atribucion: z.object({ fuente: z.url().optional() }).strict(),
+      atribucion: z.object({ fuente: z.url().optional(), mencion: texto.optional() }).strict(),
       evidencias: z
         .array(
           z
@@ -134,22 +134,23 @@ function urlEnLaVitrina(ruta) {
  * Parte la atribución en la mención de su fuente, para enlazarla.
  * @param {string} atribucion - el texto de la atribución.
  * @param {string} [fuente] - la URL de la fuente pública, si el reporte tiene una.
+ * @param {string} [mencion] - el texto que se enlaza; sin él, BCRPData.
  * @returns {{ antes: string, mencion: string, despues: string, url: string | undefined }} las partes; sin fuente, todo el
  *   texto va en antes.
  * @throws {Error} si el reporte declara una fuente y el texto no la menciona.
  */
-function partirAtribucion(atribucion, fuente) {
+function partirAtribucion(atribucion, fuente, mencion = MENCION_DE_LA_FUENTE) {
   if (!fuente) {
     return { antes: atribucion, mencion: "", despues: "", url: undefined };
   }
-  const posicion = atribucion.indexOf(MENCION_DE_LA_FUENTE);
+  const posicion = atribucion.indexOf(mencion);
   if (posicion < 0) {
-    throw new Error(`Atribución inválida en el reporte: no menciona ${MENCION_DE_LA_FUENTE}`);
+    throw new Error(`Atribución inválida en el reporte: no menciona ${mencion}`);
   }
   return {
     antes: atribucion.slice(0, posicion),
-    mencion: MENCION_DE_LA_FUENTE,
-    despues: atribucion.slice(posicion + MENCION_DE_LA_FUENTE.length),
+    mencion,
+    despues: atribucion.slice(posicion + mencion.length),
     url: fuente,
   };
 }
@@ -244,7 +245,7 @@ export function armarFicha(reporte, idioma) {
     })),
     cuadre: textos.cuadreCifra.replace("{cuadran}", cuadran).replace("{total}", total),
     pruebas: enlacesDePruebas(comun.pruebas, textos.pruebas),
-    atribucion: partirAtribucion(propios.atribucion, comun.atribucion.fuente),
+    atribucion: partirAtribucion(propios.atribucion, comun.atribucion.fuente, comun.atribucion.mencion),
     repo: DATOS_VITRINA.origen.repo,
   };
 }

@@ -136,7 +136,9 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
       vista.map((capacidad) => [capacidad.id, armarDiapositivas(capacidad, REPORTES, idioma).map(({ id }) => id)]),
       CAPACIDADES_VISIBLES.map((id) => {
         const conReportes = ["data-modeling", "bi-visualization"].includes(id);
-        const reportes = conReportes ? ["finanzas-banca", "comercial-banca", "operaciones-mineria"] : [];
+        const reportes = conReportes
+          ? ["finanzas-banca", "comercial-banca", "operaciones-mineria", "desercion-educacion"]
+          : [];
         return [id, [...PROYECTOS_POR_CAPACIDAD[id], ...reportes]];
       }),
     );

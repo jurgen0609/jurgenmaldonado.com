@@ -1,0 +1,218 @@
+{
+  "comun": {
+    "nivel": "operativo",
+    "orden": 2,
+    "reporte": "https://app.powerbi.com/view?r=eyJrIjoiMjc0M2JiY2UtZGIyOS00ODgxLWJkZDMtZDhmNjU5ZjU3ZjZlIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+    "portada": "../../assets/vitrina/desercion-educacion-p1.png",
+    "respuesta": {
+      "estado": "pasa"
+    },
+    "cifras": [
+      {
+        "id": "desLlamar"
+      },
+      {
+        "id": "desPocasUnidades"
+      },
+      {
+        "id": "desEncontrados",
+        "estado": "pasa"
+      },
+      {
+        "id": "desRegla"
+      }
+    ],
+    "cuadre": {
+      "cuadran": "desCuadreCuadran",
+      "total": "desCuadreTotal"
+    },
+    "decisiones": [
+      {
+        "adr": "0022",
+        "archivo": "docs/adr/0022-corte-y-particion.md"
+      },
+      {
+        "adr": "0023",
+        "archivo": "docs/adr/0023-modelo-de-desercion.md"
+      },
+      {
+        "adr": "0025",
+        "archivo": "docs/adr/0025-lo-que-filtra-va-en-deneb.md"
+      },
+      {
+        "adr": "0027",
+        "archivo": "docs/adr/0027-superficie-plana-y-riel-compacto.md"
+      },
+      {
+        "adr": "0011",
+        "archivo": "docs/adr/0011-lo-publicado-sale-de-main.md"
+      }
+    ],
+    "pruebas": {
+      "cuadre": "reportes/desercion-educacion/qa/cuadre-modelo.json",
+      "gate": "docs/qa/gate.md",
+      "servicio": "reportes/desercion-educacion/qa/servicio.md",
+      "spec": "reportes/desercion-educacion/spec.md"
+    },
+    "atribucion": {
+      "fuente": "https://doi.org/10.24432/C5MC89",
+      "mencion": "UCI Machine Learning Repository"
+    },
+    "evidencias": [
+      {
+        "capacidad": "bi-visualization",
+        "adrs": ["docs/adr/0025-lo-que-filtra-va-en-deneb.md", "docs/adr/0027-superficie-plana-y-riel-compacto.md"],
+        "codigo": ["reportes/desercion-educacion/pbip/"],
+        "grafico": "captura"
+      },
+      {
+        "capacidad": "data-modeling",
+        "adrs": ["docs/adr/0022-corte-y-particion.md", "docs/adr/0023-modelo-de-desercion.md"],
+        "codigo": ["transformacion/modelos/educacion/", "ml/desercion/"],
+        "grafico": "cuadre"
+      }
+    ]
+  },
+  "es": {
+    "tituloPagina": "Deserción estudiantil: Jurgen Maldonado",
+    "descripcion": "Una lista de alumnos ordenada por riesgo de abandono para el tutor de un instituto politécnico ficticio, con las razones de cada uno, y una página que explica cómo decide el modelo y cuánto creerle.",
+    "nombre": "Deserción estudiantil",
+    "area": "Retención: educación superior",
+    "bajada": "Dos páginas para el tutor o coordinador de bienestar estudiantil de un instituto politécnico, una institución ficticia. La primera es una lista de alumnos ordenada por riesgo de abandono, con las tres razones de cada uno y los que caben en la semana ya marcados. La segunda explica cómo decide el modelo y cuánto creerle.",
+    "pregunta": "¿A qué alumnos llamo primero y por qué?",
+    "si": "A estos.",
+    "respuesta": "Son {desLlamar} de {desAlumnos} alumnos, en orden de riesgo y con sus razones. Con esas llamadas, la lista encuentra {desEncontrados} de los {desAbandonos} abandonos; una regla simple de dos condiciones, {desRegla}.",
+    "corte": "Cierre del primer semestre, alumnos reales y anónimos de una institución de Portugal.",
+    "meta": {
+      "audiencia": "Tutor o coordinador de bienestar estudiantil",
+      "area": "Retención",
+      "sector": "Educación superior"
+    },
+    "demo": {
+      "titulo": "El reporte en vivo",
+      "texto": "Publicado con Publish to Web, abre sin cuenta. No se carga nada de Microsoft hasta que lo pides.",
+      "boton": "Cargar el reporte en vivo",
+      "aviso": "El reporte está en español.",
+      "cargando": "Cargando el reporte",
+      "tituloReporte": "Reporte de Deserción estudiantil, en vivo en Power BI",
+      "altCaptura": "Página 1, Lista de acción: titular con a cuántos alumnos llamar, un punto por alumno, carreras con foto, temas de la llamada y lista de alumnos con sus razones",
+      "pie": "Página 1, Lista de acción: titular con a cuántos alumnos llamar, un punto por alumno, carreras con foto, temas de la llamada y lista de alumnos con sus razones."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Alumnos a llamar esta semana",
+        "contexto": "de {desAlumnos} en la lista"
+      },
+      {
+        "etiqueta": "Con pocas unidades aprobadas",
+        "contexto": "de los {desLlamar} de la semana"
+      },
+      {
+        "etiqueta": "Abandonos que encuentra la lista",
+        "contexto": "de {desAbandonos}, con esas mismas llamadas"
+      },
+      {
+        "etiqueta": "Abandonos que encuentra una regla simple",
+        "contexto": "con dos condiciones y las mismas llamadas"
+      }
+    ],
+    "decisiones": [
+      "La prueba se abre una sola vez y el corte es el cierre del primer semestre.",
+      "Power BI repite con Python cada cifra de control del modelo.",
+      "Lo que filtra va en Deneb, y restablecer los filtros es un marcador que oculta los paneles.",
+      "Un solo plano y un riel compacto, para que la lista tenga espacio.",
+      "Lo que se publica sale de main."
+    ],
+    "verificacion": {
+      "texto": "Python, dbt y DAX calculan las cifras de control por separado, y el modelo da las mismas en todas. Un gate de calidad revisa el repo en cada cambio, y el reporte publicado se probó en el servicio."
+    },
+    "atribucion": "Datos: alumnos reales y anónimos de «Predict Students' Dropout and Academic Success» (Realinho et al., 2021), UCI Machine Learning Repository, con licencia Creative Commons Atribución (CC BY). El Instituto Politécnico Brezania es ficticio: es solo la etiqueta del reporte.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Dos páginas de nivel operativo, para la semana de llamadas del tutor",
+          "Los {desAlumnos} alumnos con sus razones, a la vista sin hacer un clic",
+          "Filtros por carrera, turno y la foto de cada carrera, con navegación propia"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Un modelo de clasificación entrenado, elegido y probado una sola vez",
+          "{desEncontrados} abandonos encontrados, contra {desRegla} de una regla simple",
+          "{desCuadreCuadran} de {desCuadreTotal} cifras de control cuadradas entre Python, dbt y DAX"
+        ]
+      }
+    ]
+  },
+  "en": {
+    "tituloPagina": "Student dropout: Jurgen Maldonado",
+    "descripcion": "A list of students ranked by dropout risk for the tutor of a fictional polytechnic institute, with the reasons for each one, and a page that explains how the model decides and how far to trust it.",
+    "nombre": "Student dropout",
+    "area": "Retention: higher education",
+    "bajada": "Two pages for the tutor or student welfare coordinator of a polytechnic institute, a fictional institution. The first is a list of students ranked by dropout risk, with three reasons for each and the ones who fit in the week already marked. The second explains how the model decides and how far to trust it.",
+    "pregunta": "Which students do I call first, and why?",
+    "si": "These.",
+    "respuesta": "That is {desLlamar} of {desAlumnos} students, in order of risk and with their reasons. With those calls, the list finds {desEncontrados} of the {desAbandonos} dropouts; a simple two-condition rule finds {desRegla}.",
+    "corte": "End of the first semester, real and anonymous students from an institution in Portugal.",
+    "meta": {
+      "audiencia": "Tutor or student welfare coordinator",
+      "area": "Retention",
+      "sector": "Higher education"
+    },
+    "demo": {
+      "titulo": "The live report",
+      "texto": "Published with Publish to Web, it opens without an account. Nothing loads from Microsoft until you ask for it.",
+      "boton": "Load the live report",
+      "aviso": "The report text is in Spanish.",
+      "cargando": "Loading the report",
+      "tituloReporte": "Student dropout report, live in Power BI",
+      "altCaptura": "Page 1, Action list: a headline with how many students to call, one dot per student, majors with a photo, call topics and a list of students with their reasons",
+      "pie": "Page 1, Action list: a headline with how many students to call, one dot per student, majors with a photo, call topics and a list of students with their reasons."
+    },
+    "cifras": [
+      {
+        "etiqueta": "Students to call this week",
+        "contexto": "of {desAlumnos} on the list"
+      },
+      {
+        "etiqueta": "With few approved units",
+        "contexto": "of the {desLlamar} for the week"
+      },
+      {
+        "etiqueta": "Dropouts the list finds",
+        "contexto": "of {desAbandonos}, with those same calls"
+      },
+      {
+        "etiqueta": "Dropouts a simple rule finds",
+        "contexto": "with two conditions and the same calls"
+      }
+    ],
+    "decisiones": [
+      "The test set is opened once, and the cutoff is the end of the first semester.",
+      "Power BI repeats each of the model's control figures with Python.",
+      "What filters lives in Deneb, and resetting the filters is a bookmark that hides the panels.",
+      "A single plane and a compact rail, so the list has room.",
+      "What is published comes from main."
+    ],
+    "verificacion": {
+      "texto": "Python, dbt and DAX compute the control figures separately, and the model gives the same ones on all of them. A quality gate runs over the repo on every change, and the published report was tested in the service."
+    },
+    "atribucion": "Data: real, anonymous students from «Predict Students' Dropout and Academic Success» (Realinho et al., 2021), UCI Machine Learning Repository, under a Creative Commons Attribution (CC BY) license. Instituto Politécnico Brezania is fictional: it is only the report's label.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Two operational pages, for the tutor's week of calls",
+          "All {desAlumnos} students with their reasons, in view without a click",
+          "Filters by major, shift and each major's photo, with custom navigation"
+        ]
+      },
+      {
+        "desarrollos": [
+          "A classification model trained, chosen and tested only once",
+          "{desEncontrados} dropouts found, against {desRegla} for a simple rule",
+          "{desCuadreCuadran} of {desCuadreTotal} control figures tied out across Python, dbt and DAX"
+        ]
+      }
+    ]
+  }
+}
