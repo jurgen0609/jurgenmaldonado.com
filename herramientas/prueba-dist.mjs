@@ -1385,6 +1385,21 @@ test("cada reporte tiene su ficha", () => {
   assert.ok(REPORTES.length > 0, "la colección reportes no tiene archivos");
 });
 
+// Lo que la ficha no le dice al visitante. «gate» va como palabra: es parte de «aggregate», que cita la atribución.
+const JERGA_DE_FICHA = [
+  /cuadre/i,
+  /cuadran/i,
+  /\bgate\b/i,
+  /huella/i,
+  /README, l[ií]nea/i,
+  /README, line/i,
+  /sintético/i,
+  /synthetic/i,
+  /5[ -]segundos/i,
+  /5[ -]seconds?/i,
+  /ADR 00/,
+];
+
 for (const { slug, comun, ...textos } of REPORTES) {
   for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
     const rutas = rutasDeReporte(slug);
@@ -1403,14 +1418,18 @@ for (const { slug, comun, ...textos } of REPORTES) {
 
     test(`${archivo} trae a la vista la pregunta y la demo como enlace al reporte, sin iframe`, () => {
       const html = leerPagina(archivo);
-      assert.ok(textoVisible(html).includes(propios.pregunta), "falta la pregunta de los 5 segundos");
+      assert.ok(textoVisible(html).includes(propios.pregunta), "falta la pregunta");
+      assert.ok(textoVisible(html).includes(propios.paraQuien), "falta para quién es el reporte");
+      for (const parrafo of [propios.tecnico.construccion, propios.tecnico.decisiones, propios.tecnico.garantia]) {
+        assert.ok(textoVisible(html).includes(parrafo), `falta en el resumen técnico: ${parrafo}`);
+      }
       assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
       const inicioDemo = html.indexOf("data-demo");
       assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
       assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${comun.reporte}"`));
     });
 
-    test(`${archivo} publica las cifras de la vitrina y su cuadre, sin marcadores sin resolver`, () => {
+    test(`${archivo} publica las cifras de la vitrina, sin marcadores sin resolver`, () => {
       const html = leerPagina(archivo).replace(/<script[\s\S]*?<\/script>/g, "");
       const filas = [...html.matchAll(/<li data-cifra="(\w+)"[^>]*>([\s\S]*?)<\/li>/g)];
       assert.deepEqual(
@@ -1420,10 +1439,6 @@ for (const { slug, comun, ...textos } of REPORTES) {
       for (const [, id, fila] of filas) {
         assert.ok(fila.includes(formatearCifraVitrina(id, idioma)), `falta ${id} en ${archivo}`);
       }
-      const cuadre = html.match(/<span class="cuadre-cifra"[^>]*>([^<]+)<\/span>/)?.[1] ?? "";
-      for (const id of Object.values(comun.cuadre)) {
-        assert.ok(cuadre.includes(formatearCifraVitrina(id, idioma)), `falta ${id} en el cuadre de ${archivo}`);
-      }
       assert.doesNotMatch(html.slice(html.indexOf("<main"), html.indexOf("</main>")), PATRON_MARCADOR_SIN_RESOLVER);
     });
 
@@ -1432,14 +1447,21 @@ for (const { slug, comun, ...textos } of REPORTES) {
       const parrafo = html.match(/<p class="atribucion"[^>]*>([\s\S]*?)<\/p>/)?.[1];
       assert.ok(parrafo, `falta la atribución en ${archivo}`);
       assert.equal(textoVisible(parrafo), propios.atribucion);
-      // Los datos son sintéticos, o reales con su fuente pública declarada y enlazada.
+      // Los datos son de ejemplo, o reales con su fuente pública declarada y enlazada.
       const mencion = comun.atribucion.mencion ?? "BCRPData";
-      assert.match(propios.atribucion, comun.atribucion.mencion ? /reales|real,/ : /sintéticos|synthetic/);
+      assert.match(propios.atribucion, comun.atribucion.mencion ? /reales|real,/ : /de ejemplo|sample data/i);
       assert.equal(parrafo.includes("<a "), Boolean(comun.atribucion.fuente));
       if (comun.atribucion.fuente) {
         assert.ok(parrafo.includes(`href="${comun.atribucion.fuente}"`), "la atribución no enlaza su fuente");
         assert.ok(propios.atribucion.includes(mencion), `la atribución no cita ${mencion}`);
       }
+    });
+
+    test(`${archivo} cuenta el reporte sin jerga`, () => {
+      const html = leerPagina(archivo).replace(/<(script|style)[\s\S]*?<\/\1>/g, "");
+      const texto = textoVisible(html);
+      const halladas = JERGA_DE_FICHA.filter((patron) => patron.test(texto)).map((patron) => patron.source);
+      assert.deepEqual(halladas, [], `jerga en ${archivo}`);
     });
 
     test(`${archivo} carga 30 kB de JavaScript comprimido o menos`, () => {

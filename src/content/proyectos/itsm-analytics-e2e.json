@@ -145,7 +145,7 @@
       "of resolved incidents within SLA, March to May 2016",
       "median time to resolution",
       "events ingested from the source log",
-      "control figures that reconcile before anything is published"
+      "key figures checked two ways before publishing"
     ],
     "acciones": {
       "reporte": "Open the live report",
@@ -388,7 +388,7 @@
       "de los incidentes resueltos dentro del SLA, de marzo a mayo de 2016",
       "mediana del tiempo a resolución",
       "eventos ingeridos del registro de origen",
-      "cifras de control que cuadran antes de publicar nada"
+      "cifras clave revisadas por dos caminos antes de publicar"
     ],
     "acciones": {
       "reporte": "Abrir el reporte en vivo",

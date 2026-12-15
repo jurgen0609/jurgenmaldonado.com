@@ -86,16 +86,17 @@ test("los destacados van con el proyecto primero y después los reportes en orde
     diapositivas.map((diapositiva) => [diapositiva.fuente, diapositiva.url, diapositiva.grafico]),
     [
       ["P1, Área", "/proyectos/itsm-analytics-e2e/#data-modeling", "barras"],
-      ["Finanzas: banca", "/reportes/finanzas-banca/", "cuadre"],
-      ["Operaciones: minería", "/reportes/operaciones-mineria/", "cuadre"],
+      ["Finanzas: banca", "/reportes/finanzas-banca/", "captura"],
+      ["Operaciones: minería", "/reportes/operaciones-mineria/", "captura"],
     ],
   );
   assert.deepEqual(diapositivas[0].desarrollos, ["Uno de 141,712 eventos"]);
   assert.equal(diapositivas[0].etiquetaGrafico, "Barras de 141,712");
-  assert.deepEqual(
-    diapositivas.slice(1).map((diapositiva) => diapositiva.cuadre?.cifra),
-    ["278 de 278", "12,804 de 12,804"],
-  );
+  for (const diapositiva of diapositivas.slice(1)) {
+    const { comun, es } = REPORTES.find((reporte) => reporte.slug === diapositiva.id);
+    assert.equal(diapositiva.portada, comun.portada);
+    assert.equal(diapositiva.etiquetaGrafico, es.demo.altCaptura);
+  }
 });
 
 test("el enlace de un destacado se nombra por capacidad en un proyecto y por área en un reporte", () => {

@@ -1,7 +1,7 @@
 ---
-// Propósito : arma la ficha de un reporte por área en un idioma (ADR 0020): la pregunta de los 5 segundos con su
-//             respuesta a la vista, para quién es, el reporte en vivo, las cifras con su fuente, las decisiones, cómo se
-//             verificó, la atribución de sus datos y el enlace al repo.
+// Propósito : arma la ficha de un reporte por área en un idioma (ADR 0020): para quién es, la pregunta con su respuesta a
+//             la vista, el reporte en vivo, el resumen ejecutivo con sus cifras, el resumen técnico con el enlace al repo y
+//             la atribución de sus datos.
 // Entradas  : las props idioma (en o es) e id (el slug en la colección reportes); la vista de armarFicha, con las cifras
 //             de src/datos/vitrina.json.
 // Salidas   : el contenido de /reportes/<slug>/ o /en/reports/<slug>/, sin la cabecera ni el pie, que pone Base.astro.
@@ -28,17 +28,16 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
       {textos.volver}
     </a>
     <h1 id="titulo-reporte">{propios.nombre}</h1>
-    <p class="bajada">{propios.bajada}</p>
+    <p class="para-quien">{propios.paraQuien}</p>
 
-    <div class="cinco-segundos">
-      <p class="rotulo">{textos.etiquetaPregunta}</p>
+    <div class="pregunta-clave">
       <p class="pregunta">{propios.pregunta}</p>
       <p class="respuesta">
         <strong class={comun.respuesta.estado}>{propios.si}</strong> {ficha.respuesta}
       </p>
-      <p class="nota">{ficha.nota}</p>
     </div>
 
+    <p class="corte">{propios.corte}</p>
     <dl class="meta">
       {ficha.meta.map((dato) => (
         <div>
@@ -55,50 +54,36 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     </Demo>
   </div>
 
-  <section class="bloque" aria-labelledby="titulo-cifras">
-    <h2 id="titulo-cifras">{textos.cifrasTitulo}</h2>
-    <p class="introduccion">{ficha.notaCifras}</p>
-    <ul class="cifras">
-      {ficha.cifras.map((cifra) => (
-        <li data-cifra={cifra.id}>
-          <span class="etiqueta">{cifra.etiqueta}</span>
-          <span class="valor">{cifra.valor}</span>
-          <span class:list={["contexto", cifra.estado]}>{cifra.contexto}</span>
-          <a class="fuente" href={cifra.url}>
-            {cifra.fuente}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <div class="bloque dos-columnas">
-    <section aria-labelledby="titulo-decisiones">
-      <h2 id="titulo-decisiones">{textos.decisionesTitulo}</h2>
-      <ul class="decisiones">
-        {ficha.decisiones.map((decision) => (
-          <li>
-            <span>{decision.texto}</span>
-            <a class="registro" href={decision.url}>
-              {decision.nombre}
-            </a>
+  <div class="bloque resumenes">
+    <section aria-labelledby="titulo-ejecutivo">
+      <h2 id="titulo-ejecutivo">{textos.ejecutivoTitulo}</h2>
+      <p class="parrafo">{ficha.ejecutivo}</p>
+      <ul class="cifras">
+        {ficha.cifras.map((cifra) => (
+          <li data-cifra={cifra.id}>
+            <span class="etiqueta">{cifra.etiqueta}</span>
+            <span class="valor">{cifra.valor}</span>
+            <span class:list={["contexto", cifra.estado]}>{cifra.contexto}</span>
           </li>
         ))}
       </ul>
     </section>
-    <section aria-labelledby="titulo-verificacion">
-      <h2 id="titulo-verificacion">{textos.verificacionTitulo}</h2>
-      <p class="cuadre">
-        <span class="cuadre-cifra">{ficha.cuadre}</span> <span class="cuadre-etiqueta">{textos.cuadreEtiqueta}</span>
-      </p>
-      <p class="introduccion">{propios.verificacion.texto}</p>
-      <ul class="pruebas">
-        {ficha.pruebas.map((prueba) => (
-          <li>
-            <a href={prueba.url}>{prueba.nombre}</a> <span aria-hidden="true">→</span>
-          </li>
+    <section aria-labelledby="titulo-tecnico">
+      <h2 id="titulo-tecnico">{textos.tecnicoTitulo}</h2>
+      {ficha.tecnico.parrafos.map((parrafo) => (
+        <p class="parrafo">{parrafo}</p>
+      ))}
+      <h3 id="titulo-stack">{textos.stack}</h3>
+      <ul class="stack" aria-labelledby="titulo-stack">
+        {ficha.tecnico.stack.map((herramienta) => (
+          <li>{herramienta}</li>
         ))}
       </ul>
+      <p class="acciones">
+        <a class="boton" href={ficha.repo}>
+          {textos.repo}
+        </a>
+      </p>
     </section>
   </div>
 
@@ -108,9 +93,6 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     {atribucion.despues}
   </p>
   <p class="acciones">
-    <a class="boton" href={ficha.repo}>
-      {textos.repo}
-    </a>
     <a class="boton-secundario" href={rutaVolver}>
       {textos.todos}
     </a>
@@ -140,7 +122,7 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     text-wrap: balance;
   }
 
-  .bajada {
+  .para-quien {
     margin: var(--espacio-4) 0 0;
     max-width: 68ch;
     color: var(--color-tinta-suave);
@@ -148,7 +130,7 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     line-height: 1.6;
   }
 
-  .cinco-segundos {
+  .pregunta-clave {
     margin-top: var(--espacio-8);
     max-width: 47.5rem;
     padding: var(--espacio-6) 1.75rem;
@@ -157,20 +139,15 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     background: var(--color-superficie);
   }
 
-  .rotulo,
-  .nota {
-    margin: 0;
+  .corte {
+    margin: var(--espacio-6) 0 0;
     color: var(--color-tinta-tenue);
-    font-size: 0.8125rem;
+    font-size: var(--texto-sm);
     line-height: 1.5;
   }
 
-  .nota {
-    margin-top: var(--espacio-2);
-  }
-
   .pregunta {
-    margin: var(--espacio-2) 0 0;
+    margin: 0;
     font-size: 1.625rem;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -192,12 +169,12 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
   }
 
   .meta {
-    margin: var(--espacio-6) 0 0;
+    margin: var(--espacio-3) 0 0;
     max-width: 47.5rem;
     padding: var(--espacio-4) 0;
     border-block: 1px solid var(--color-linea);
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--espacio-4) var(--espacio-6);
   }
 
@@ -225,12 +202,40 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     line-height: 1.15;
   }
 
-  .introduccion {
-    margin: var(--espacio-3) 0 0;
+  .resumenes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-12);
+  }
+
+  .parrafo {
+    margin: var(--espacio-4) 0 0;
     max-width: 68ch;
     color: var(--color-tinta-suave);
-    font-size: 0.9375rem;
     line-height: 1.6;
+  }
+
+  h3 {
+    margin: var(--espacio-6) 0 0;
+    font-size: var(--texto-sm);
+    font-weight: 600;
+  }
+
+  .stack {
+    margin: var(--espacio-2) 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+  }
+
+  .stack li {
+    padding: var(--espacio-1) var(--espacio-3);
+    border: 1px solid var(--color-linea);
+    border-radius: var(--radio-control);
+    background: var(--color-superficie);
+    font-size: var(--texto-sm);
   }
 
   .cifras {
@@ -238,7 +243,7 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     padding: 0;
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-top: 1px solid var(--color-linea);
   }
 
@@ -251,7 +256,7 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     align-items: flex-start;
   }
 
-  .cifras li:nth-child(4n + 1) {
+  .cifras li:nth-child(2n + 1) {
     padding-left: 0;
     border-left: 0;
   }
@@ -282,85 +287,10 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     color: var(--color-tinta-tenue);
   }
 
-  .fuente,
-  .registro,
-  .pruebas a,
   .atribucion a {
     color: var(--color-acento);
     text-decoration: underline;
     text-underline-offset: 3px;
-  }
-
-  .fuente,
-  .registro {
-    font-family: var(--fuente-tecnica);
-    font-size: var(--texto-xs);
-  }
-
-  .fuente {
-    margin-top: auto;
-    padding-top: var(--espacio-3);
-  }
-
-  .dos-columnas {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--espacio-12);
-  }
-
-  .decisiones {
-    margin: var(--espacio-6) 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--color-linea);
-  }
-
-  .decisiones li {
-    padding: var(--espacio-3) 0;
-    border-bottom: 1px solid var(--color-linea);
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--espacio-4);
-    line-height: 1.5;
-  }
-
-  .registro {
-    flex: none;
-  }
-
-  .cuadre {
-    margin: var(--espacio-6) 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--espacio-3);
-  }
-
-  .cuadre-cifra {
-    color: var(--color-pasa);
-    font-size: 2.5rem;
-    font-weight: 600;
-    letter-spacing: var(--tracking-titulo);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .cuadre-etiqueta {
-    color: var(--color-tinta-suave);
-  }
-
-  .pruebas {
-    margin: var(--espacio-4) 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: var(--espacio-2);
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-
-  .pruebas span {
-    color: var(--color-acento);
   }
 
   .atribucion {
@@ -393,8 +323,8 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
     white-space: nowrap;
   }
 
-  @media (max-width: 860px) {
-    .dos-columnas {
+  @media (max-width: 960px) {
+    .resumenes {
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -405,11 +335,11 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
       font-size: 1.625rem;
     }
 
-    .bajada {
+    .para-quien {
       font-size: var(--texto-base);
     }
 
-    .cinco-segundos {
+    .pregunta-clave {
       padding: var(--espacio-4);
     }
 
@@ -421,23 +351,13 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
       font-size: var(--texto-base);
     }
 
-    .meta,
-    .cifras {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .cifras li {
       padding-right: var(--espacio-2);
       padding-left: var(--espacio-3);
     }
 
-    .cifras li:nth-child(4n + 1) {
-      padding-left: 0;
-    }
-
     .cifras li:nth-child(2n + 1) {
       padding-left: 0;
-      border-left: 0;
     }
 
     .valor {
