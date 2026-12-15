@@ -1432,11 +1432,13 @@ for (const { slug, comun, ...textos } of REPORTES) {
       const parrafo = html.match(/<p class="atribucion"[^>]*>([\s\S]*?)<\/p>/)?.[1];
       assert.ok(parrafo, `falta la atribución en ${archivo}`);
       assert.equal(textoVisible(parrafo), propios.atribucion);
-      assert.match(propios.atribucion, /sintéticos|synthetic/);
+      // Los datos son sintéticos, o reales con su fuente pública declarada y enlazada.
+      const mencion = comun.atribucion.mencion ?? "BCRPData";
+      assert.match(propios.atribucion, comun.atribucion.mencion ? /reales|real,/ : /sintéticos|synthetic/);
       assert.equal(parrafo.includes("<a "), Boolean(comun.atribucion.fuente));
       if (comun.atribucion.fuente) {
         assert.ok(parrafo.includes(`href="${comun.atribucion.fuente}"`), "la atribución no enlaza su fuente");
-        assert.ok(propios.atribucion.includes("BCRPData"), "la atribución no cita BCRPData");
+        assert.ok(propios.atribucion.includes(mencion), `la atribución no cita ${mencion}`);
       }
     });
 

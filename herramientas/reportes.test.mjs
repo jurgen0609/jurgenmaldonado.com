@@ -161,6 +161,16 @@ test("la ficha de Finanzas enlaza su fuente pública y nombra el ADR de su gate;
   assert.throws(() => armarFicha(CONTENIDOS[0].datos, "pt"), /Idioma inválido/);
 });
 
+test("la ficha de Deserción enlaza su fuente pública en la mención que declara", () => {
+  const { datos } = CONTENIDOS.find(({ slug }) => slug === "desercion-educacion");
+  for (const idioma of ["es", "en"]) {
+    const { atribucion } = armarFicha(datos, idioma);
+    assert.equal(atribucion.mencion, "UCI Machine Learning Repository");
+    assert.equal(atribucion.url, "https://doi.org/10.24432/C5MC89");
+    assert.ok(atribucion.antes.includes("Realinho"));
+  }
+});
+
 test("la ficha vive en /reportes/ y en /en/reports/, y sus datos estructurados escapan «<»", () => {
   assert.deepEqual(rutasDeReporte("finanzas-banca"), {
     es: "/reportes/finanzas-banca/",

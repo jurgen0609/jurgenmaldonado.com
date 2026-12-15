@@ -38,6 +38,7 @@ test("el carrusel va del nivel estratégico al operativo, y P1 lleva a su caso",
       ["tactico", "/proyectos/itsm-analytics-e2e/", "Ver el caso"],
       ["tactico", "/reportes/comercial-banca/", "Ver la ficha"],
       ["operativo", "/reportes/operaciones-mineria/", "Ver la ficha"],
+      ["operativo", "/reportes/desercion-educacion/", "Ver la ficha"],
     ],
   );
   assert.deepEqual(
@@ -47,6 +48,7 @@ test("el carrusel va del nivel estratégico al operativo, y P1 lleva a su caso",
       "/en/projects/itsm-analytics-e2e/",
       "/en/reports/comercial-banca/",
       "/en/reports/operaciones-mineria/",
+      "/en/reports/desercion-educacion/",
     ],
   );
 });

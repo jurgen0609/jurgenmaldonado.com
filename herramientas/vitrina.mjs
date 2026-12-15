@@ -19,12 +19,17 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "5ac8e0adc8af963a3db48690bdbd91fe68af4aab";
+export const COMMIT_VITRINA = "e5c66eb27835d70338d204e4273adc2f8820b7ff";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
 // Cada reporte con ficha y el prefijo de sus cifras.
-export const REPORTES = { "comercial-banca": "com", "finanzas-banca": "fin", "operaciones-mineria": "ope" };
+export const REPORTES = {
+  "comercial-banca": "com",
+  "desercion-educacion": "des",
+  "finanzas-banca": "fin",
+  "operaciones-mineria": "ope",
+};
 
 // La fila es el texto que identifica la línea del README; la muestra, el número tal como está escrito en ella.
 const CIFRAS = [
@@ -39,6 +44,19 @@ const CIFRAS = [
   { id: "comAprobacionAnterior", unidad: "porcentaje", fila: "| Tasa de aprobación de la cohorte", muestra: "66.8" },
   { id: "comCuadreCuadran", unidad: "conteo", fila: "[23,217 de 23,217 cifras]", muestra: "23,217" },
   { id: "comCuadreTotal", unidad: "conteo", fila: "[23,217 de 23,217 cifras]", muestra: "23,217" },
+  { id: "desLlamar", unidad: "conteo", fila: "| Alumnos a llamar esta semana", muestra: "133" },
+  { id: "desAlumnos", unidad: "conteo", fila: "| Alumnos a llamar esta semana", muestra: "885" },
+  {
+    id: "desPocasUnidades",
+    unidad: "conteo",
+    fila: "| Alumnos de la lista con pocas unidades aprobadas",
+    muestra: "124",
+  },
+  { id: "desEncontrados", unidad: "conteo", fila: "| Abandonos que encuentra la lista con", muestra: "126" },
+  { id: "desAbandonos", unidad: "conteo", fila: "| Abandonos que encuentra la lista con", muestra: "284" },
+  { id: "desRegla", unidad: "conteo", fila: "| Abandonos que encuentra la lista con", muestra: "115" },
+  { id: "desCuadreCuadran", unidad: "conteo", fila: "[9,746 de 9,746 cifras]", muestra: "9,746" },
+  { id: "desCuadreTotal", unidad: "conteo", fila: "[9,746 de 9,746 cifras]", muestra: "9,746" },
   {
     id: "finUtilidadReal",
     unidad: "millones",
