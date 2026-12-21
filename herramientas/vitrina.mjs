@@ -19,7 +19,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "e5c66eb27835d70338d204e4273adc2f8820b7ff";
+export const COMMIT_VITRINA = "545a455740981a1e017a3e5d36d1f8596e1d2771";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
@@ -42,8 +42,8 @@ const CIFRAS = [
   { id: "comZonaPct", unidad: "porcentaje", fila: "| Zona más atrasada de la semana", muestra: "61.0" },
   { id: "comAprobacion", unidad: "porcentaje", fila: "| Tasa de aprobación de la cohorte", muestra: "60.1" },
   { id: "comAprobacionAnterior", unidad: "porcentaje", fila: "| Tasa de aprobación de la cohorte", muestra: "66.8" },
-  { id: "comCuadreCuadran", unidad: "conteo", fila: "[23,217 de 23,217 cifras]", muestra: "23,217" },
-  { id: "comCuadreTotal", unidad: "conteo", fila: "[23,217 de 23,217 cifras]", muestra: "23,217" },
+  { id: "comCuadreCuadran", unidad: "conteo", fila: "[36,860 de 36,860 cifras]", muestra: "36,860" },
+  { id: "comCuadreTotal", unidad: "conteo", fila: "[36,860 de 36,860 cifras]", muestra: "36,860" },
   { id: "desLlamar", unidad: "conteo", fila: "| Alumnos a llamar esta semana", muestra: "133" },
   { id: "desAlumnos", unidad: "conteo", fila: "| Alumnos a llamar esta semana", muestra: "885" },
   {

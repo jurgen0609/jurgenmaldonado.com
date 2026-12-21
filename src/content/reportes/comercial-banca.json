@@ -29,7 +29,7 @@
     "evidencias": [
       {
         "capacidad": "bi-visualization",
-        "adrs": ["docs/adr/0021-chips-en-panel-con-la-agencia-sincronizada.md"],
+        "adrs": ["docs/adr/0025-lo-que-filtra-va-en-deneb.md"],
         "codigo": ["reportes/comercial-banca/pbip/"],
         "grafico": "captura"
       },
