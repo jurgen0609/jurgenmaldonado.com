@@ -1,13 +1,13 @@
 {
   "origen": {
     "repo": "https://github.com/jurgen0609/bi-report-gallery",
-    "commit": "e5c66eb27835d70338d204e4273adc2f8820b7ff"
+    "commit": "545a455740981a1e017a3e5d36d1f8596e1d2771"
   },
   "capturas": {
     "comercial-banca": {
       "origen": "docs/img/comercial-banca-p1.png",
       "destino": "src/assets/vitrina/comercial-banca-p1.png",
-      "sha256": "1399448b79e65ce4a7a41f91b3b86783827c784eacd12294284fc269b5069ddb"
+      "sha256": "8772c1ccec6c5a8bcf55ddc3489b912a20532c9c3d91a608bc0032706066945e"
     },
     "desercion-educacion": {
       "origen": "docs/img/desercion-educacion-p1.png",
@@ -117,23 +117,23 @@
       }
     },
     "comCuadreCuadran": {
-      "valor": 23217,
+      "valor": 36860,
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
         "linea": 93,
-        "cita": "[23,217 de 23,217 cifras](reportes/comercial-banca/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
-        "muestra": "23,217"
+        "cita": "[36,860 de 36,860 cifras](reportes/comercial-banca/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
+        "muestra": "36,860"
       }
     },
     "comCuadreTotal": {
-      "valor": 23217,
+      "valor": 36860,
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
         "linea": 93,
-        "cita": "[23,217 de 23,217 cifras](reportes/comercial-banca/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
-        "muestra": "23,217"
+        "cita": "[36,860 de 36,860 cifras](reportes/comercial-banca/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
+        "muestra": "36,860"
       }
     },
     "desLlamar": {
