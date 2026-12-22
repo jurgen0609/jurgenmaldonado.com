@@ -177,12 +177,12 @@
       }
     },
     "adrs": {
-      "valor": 15,
+      "valor": 18,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 90,
-        "cita": "15 architecture decision records",
-        "muestra": "15"
+        "archivo": "docs/adr/README.md",
+        "commit": "e9557a31157e3fddb495baa1573866e6402ec6c1",
+        "patron": "^\\| \\[\\d{4}\\]\\(",
+        "conteo": 18
       }
     },
     "capasGate": {

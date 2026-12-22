@@ -1,5 +1,5 @@
 // Propósito : genera src/content/cv.json desde el CV público oficial, conservando los textos propios del sitio y la
-//             verificación de cada certificación; con --comprobar solo compara (ADR 0019).
+//             verificación y el nombre en inglés de cada certificación; con --comprobar solo compara (ADR 0019).
 // Entradas  : la fuente en --fuente <ruta> o en ../../proyecto-cv-jurgen/publico/cv.json; src/content/cv.json; el
 //             correo y los perfiles de src/i18n/textos.mjs y el dominio de astro.config.mjs.
 // Salidas   : src/content/cv.json, o con --comprobar un mensaje y código 1 si no coincide con la fuente; código 1 si
@@ -20,6 +20,8 @@ const DESTINO = path.join(RAIZ, "src", "content", "cv.json");
 export const FUENTE_POR_DEFECTO = path.resolve(RAIZ, "..", "..", "proyecto-cv-jurgen", "publico", "cv.json");
 // Los textos de la página, que la fuente oficial no trae.
 const TEXTOS_DEL_SITIO = ["pagina", "etiquetas", "sobreMi"];
+// Los datos de una certificación que la fuente oficial no trae.
+const DATOS_DE_CERTIFICACION = ["nombreEn", "verificacion"];
 
 /**
  * Compara el contacto de la fuente con el que publica el sitio.
@@ -52,13 +54,14 @@ function comprobarContacto(contacto, enlaces) {
 export function unirCv(publico, actual, enlaces) {
   const { contacto, certificaciones, ...comun } = publico.comun;
   comprobarContacto(contacto, enlaces);
-  const verificaciones = new Map(actual.comun.certificaciones.map(({ id, verificacion }) => [id, verificacion]));
+  const actuales = new Map(actual.comun.certificaciones.map((certificacion) => [certificacion.id, certificacion]));
   const unido = {
     comun: {
       ...comun,
       certificaciones: certificaciones.map((certificacion) => {
-        const verificacion = verificaciones.get(certificacion.id);
-        return verificacion ? { ...certificacion, verificacion } : certificacion;
+        const propia = actuales.get(certificacion.id) ?? {};
+        const claves = DATOS_DE_CERTIFICACION.filter((clave) => propia[clave]);
+        return { ...certificacion, ...Object.fromEntries(claves.map((clave) => [clave, propia[clave]])) };
       }),
     },
   };

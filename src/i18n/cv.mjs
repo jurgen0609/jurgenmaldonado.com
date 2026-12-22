@@ -4,7 +4,7 @@
 // Entradas  : el contenido de src/content/cv.json, ya leído; la usan el esquema de la colección, las páginas y las
 //             pruebas.
 // Salidas   : la lista SECCIONES_DE_RESPALDO y las funciones problemasDelCv, problemasDeRespaldo, formatearMes,
-//             formatearPeriodo, formatearAnios, textoDeEnlace y aniosDeExperiencia.
+//             formatearPeriodo, formatearAnios, nombreDeCertificacion, textoDeEnlace y aniosDeExperiencia.
 
 import { LOCALES_FECHA } from "./formato.mjs";
 
@@ -176,6 +176,16 @@ export function formatearAnios({ inicio, fin }, vigente) {
   const [anioInicio] = inicio.split("-");
   const anioFin = fin === null ? vigente : fin.split("-")[0];
   return anioInicio === anioFin ? anioInicio : `${anioInicio}${SEPARADOR_DE_PERIODO}${anioFin}`;
+}
+
+/**
+ * Escribe el nombre de una certificación: el oficial, precedido en inglés por su traducción si la tiene.
+ * @param {{ nombre: string, nombreEn?: string }} certificacion - una entrada de comun.certificaciones.
+ * @param {string} idioma - en o es.
+ * @returns {string} el nombre listo para publicar, como Advanced Excel (Excel Avanzado).
+ */
+export function nombreDeCertificacion({ nombre, nombreEn }, idioma) {
+  return idioma === "en" && nombreEn ? `${nombreEn} (${nombre})` : nombre;
 }
 
 /**
