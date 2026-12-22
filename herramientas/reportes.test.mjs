@@ -110,8 +110,8 @@ test("el número de cada cifra es el que está escrito en el README", () => {
 });
 
 test("las cifras de la vitrina salen con el estándar en los dos idiomas, con su unidad", () => {
-  assert.equal(formatearCifraVitrina("finUtilidadReal", "es"), "1,237.6 M");
-  assert.equal(formatearCifraVitrina("finUtilidadReal", "en"), "1,237.6 M");
+  assert.equal(formatearCifraVitrina("finUtilidadReal", "es"), "1,238 M");
+  assert.equal(formatearCifraVitrina("finUtilidadReal", "en"), "1,238 M");
   assert.equal(formatearCifraVitrina("finBrechaPct", "es"), "+4.0 %");
   assert.equal(formatearCifraVitrina("finBrechaPct", "en"), "+4.0%");
   assert.equal(formatearCifraVitrina("opeDesvio", "es"), "−2,350 t");

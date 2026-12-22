@@ -45,7 +45,7 @@
   },
   "es": {
     "tituloPagina": "Planeamiento financiero: Jurgen Maldonado",
-    "descripcion": "Dos páginas de nivel estratégico para la Gerencia de Finanzas y el directorio de Plenabank, un banco ficticio: real contra plan, año anterior y forecast de cierre, con notación inspirada en IBCS y un solo control, el mes de cierre.",
+    "descripcion": "Dos páginas de nivel estratégico para la Gerencia de Finanzas y el directorio de Plenabank, un banco ficticio: por qué la utilidad se aparta del plan, quién debe actuar y cómo cerrará el año.",
     "nombre": "Planeamiento financiero",
     "area": "Finanzas: banca",
     "paraQuien": "Para la Gerencia de Finanzas y el directorio de Plenabank. Empresa y datos de ejemplo.",
@@ -65,10 +65,10 @@
       "aviso": "El reporte está en español.",
       "cargando": "Cargando el reporte",
       "tituloReporte": "Reporte de Planeamiento financiero, en vivo en Power BI",
-      "altCaptura": "Página 1 del reporte, Resultados frente al plan: cinco cifras grandes, puente del plan al real y acumulado del año",
-      "pie": "Página 1, Resultados frente al plan: cinco cifras grandes, puente del plan al real y acumulado del año."
+      "altCaptura": "Página 1 del reporte, Resultados vs plan: el hallazgo en el titular, la variación de la utilidad neta por palanca, cinco indicadores clave y la proyección de cierre",
+      "pie": "Página 1, Resultados vs plan: la variación de la utilidad por palanca, cinco indicadores clave y la proyección de cierre."
     },
-    "ejecutivo": "El directorio necesita saber cada mes si el banco va a cumplir la utilidad del año y qué la está moviendo. El reporte compara el resultado con el plan y con el año anterior, explica la diferencia por palanca (volumen, tasa, mix, riesgo de crédito y gastos) y proyecta el cierre. Con esa lectura, el directorio ratifica o revisa la guía de utilidad y elige dónde poner el foco del mes siguiente.",
+    "ejecutivo": "El directorio necesita saber cada mes si el banco va a cumplir la utilidad del año y quién tiene que actuar. El reporte explica la diferencia contra el plan palanca por palanca (volumen, mix, tasa, riesgo de crédito y gastos), nombra al producto o rubro que más pesa en cada caída, propone la acción y proyecta el cierre. Con esa lectura, el directorio ratifica o revisa la guía de utilidad y asigna el foco del mes siguiente.",
     "cifras": [
       {
         "etiqueta": "Utilidad neta, enero a setiembre",
@@ -89,7 +89,7 @@
     ],
     "tecnico": {
       "construccion": "Los datos son de ejemplo, calibrados con series públicas del BCRP. Un pipeline en dbt sobre DuckDB arma un star schema, y Power BI lee ese modelo.",
-      "decisiones": "Tres decisiones pesaron. La cartera es una foto mensual agregada y el patrimonio va en un hecho aparte. El mes de cierre es una tabla sin relación, para que un solo control mueva todas las cifras. Las páginas se dibujan con HTML Content y Deneb, porque los visuales nativos no dibujan la notación IBCS elegida.",
+      "decisiones": "Tres decisiones pesaron. La cartera es una foto mensual agregada y el patrimonio va en un hecho aparte. El mes de cierre es una tabla sin relación, para que las series del año sigan completas al elegir un mes. Las páginas se dibujan con HTML Content y Deneb, porque los visuales nativos no dibujan la notación IBCS elegida.",
       "garantia": "Antes de publicar, cada cifra se calcula por tres caminos independientes y se comparan.",
       "stack": ["Python", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
     },
@@ -98,7 +98,7 @@
       {
         "desarrollos": [
           "Dos páginas para el directorio, con notación inspirada en IBCS",
-          "Del plan al resultado y al cierre proyectado, con un solo control",
+          "Cada caída del plan con su responsable, su monto y su acción",
           "Páginas dibujadas con HTML Content y Deneb"
         ]
       },
@@ -113,7 +113,7 @@
   },
   "en": {
     "tituloPagina": "Financial planning: Jurgen Maldonado",
-    "descripcion": "Two strategic pages for the finance management and the board of Plenabank, a fictional bank: actual against plan, prior year and year-end forecast, with IBCS-inspired notation and a single control, the closing month.",
+    "descripcion": "Two strategic pages for the finance management and the board of Plenabank, a fictional bank: why net income departs from plan, who needs to act and how the year will close.",
     "nombre": "Financial planning",
     "area": "Finance: banking",
     "paraQuien": "For the Finance team and the board of Plenabank. Sample company and data.",
@@ -133,10 +133,10 @@
       "aviso": "The report text is in Spanish.",
       "cargando": "Loading the report",
       "tituloReporte": "Financial planning report, live in Power BI",
-      "altCaptura": "Page 1 of the report, Results against plan: five large figures, a bridge from plan to actual and year to date",
-      "pie": "Page 1, Results against plan: five large figures, a bridge from plan to actual and year to date."
+      "altCaptura": "Page 1 of the report, Results against plan: the finding in the headline, the net income variance by lever, five key indicators and the year-end projection",
+      "pie": "Page 1, Results against plan: the profit variance by lever, five key indicators and the year-end projection."
     },
-    "ejecutivo": "Each month the board needs to know whether the bank will meet its profit for the year and what is driving it. The report compares the result with the plan and with last year, explains the gap by lever (volume, rate, mix, credit risk and expenses) and projects the close. With that reading, the board confirms or revises its profit guidance and picks where to focus next month.",
+    "ejecutivo": "Each month the board needs to know whether the bank will meet its profit for the year and who has to act. The report explains the gap against plan lever by lever (volume, mix, rate, credit risk and expenses), names the product or cost line that weighs most in each shortfall, proposes the action and projects the close. With that reading, the board confirms or revises its profit guidance and assigns next month's focus.",
     "cifras": [
       {
         "etiqueta": "Net income, January to September",
@@ -157,7 +157,7 @@
     ],
     "tecnico": {
       "construccion": "The data is sample data, calibrated with public series from Peru's central bank (BCRP). A dbt pipeline on DuckDB builds a star schema, and Power BI reads that model.",
-      "decisiones": "Three decisions mattered. The loan book is an aggregated monthly snapshot and equity sits in its own fact table. The closing month is a disconnected table, so a single control moves every figure. Pages are drawn with HTML Content and Deneb, because native visuals can't draw the chosen IBCS notation.",
+      "decisiones": "Three decisions mattered. The loan book is an aggregated monthly snapshot and equity sits in its own fact table. The closing month is a disconnected table, so the full-year series stay complete when you pick a month. Pages are drawn with HTML Content and Deneb, because native visuals can't draw the chosen IBCS notation.",
       "garantia": "Before publishing, every figure is computed three independent ways and the results are compared.",
       "stack": ["Python", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
     },
@@ -166,7 +166,7 @@
       {
         "desarrollos": [
           "Two pages for the board, with IBCS-inspired notation",
-          "From plan to result and to the projected close, with a single control",
+          "Each shortfall against plan with its owner, amount and action",
           "Pages drawn with HTML Content and Deneb"
         ]
       },

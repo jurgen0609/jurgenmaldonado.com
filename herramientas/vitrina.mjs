@@ -19,7 +19,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "545a455740981a1e017a3e5d36d1f8596e1d2771";
+export const COMMIT_VITRINA = "33b445a8d39af2b7f00d0cb5885a0ca40a411a99";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
@@ -61,20 +61,20 @@ const CIFRAS = [
     id: "finUtilidadReal",
     unidad: "millones",
     fila: "| Utilidad neta, enero a setiembre: real |",
-    muestra: "1,237.6",
+    muestra: "1,238",
   },
   {
     id: "finUtilidadPlan",
     unidad: "millones",
     fila: "| Utilidad neta, enero a setiembre: plan |",
-    muestra: "1,190.0",
+    muestra: "1,190",
   },
   { id: "finBrecha", unidad: "millones", conSigno: true, fila: "| Brecha contra el plan |", muestra: "+47.6" },
   { id: "finBrechaPct", unidad: "porcentaje", conSigno: true, fila: "| Brecha contra el plan |", muestra: "+4.0" },
-  { id: "finForecast", unidad: "millones", fila: "| Forecast de cierre del año", muestra: "1,676.7" },
-  { id: "finPlanAnual", unidad: "millones", fila: "| Forecast de cierre del año", muestra: "1,620.0" },
-  { id: "finCuadreCuadran", unidad: "conteo", fila: "[278 de 278 cifras]", muestra: "278" },
-  { id: "finCuadreTotal", unidad: "conteo", fila: "[278 de 278 cifras]", muestra: "278" },
+  { id: "finForecast", unidad: "millones", fila: "| Proyección de cierre del año", muestra: "1,677" },
+  { id: "finPlanAnual", unidad: "millones", fila: "| Proyección de cierre del año", muestra: "1,620" },
+  { id: "finCuadreCuadran", unidad: "conteo", fila: "[3,336 de 3,336 cifras]", muestra: "3,336" },
+  { id: "finCuadreTotal", unidad: "conteo", fila: "[3,336 de 3,336 cifras]", muestra: "3,336" },
   { id: "opeToneladasReal", unidad: "toneladas", fila: "| Toneladas reales al corte |", muestra: "42,450" },
   { id: "opePlanCorte", unidad: "toneladas", fila: "| Plan al corte,", muestra: "44,800" },
   { id: "opePlanTurno", unidad: "toneladas", fila: "| Plan al corte,", muestra: "76,800" },

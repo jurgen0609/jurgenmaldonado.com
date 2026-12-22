@@ -86,14 +86,15 @@ export function vistaDeCifra({ id, unidad, total }, idioma) {
   return { valor, decimales, sufijo: unidad ? sufijoDeUnidad(unidad, idioma) : "" };
 }
 
-// La unidad va después del número (ADR 0020), que sale con el formato estándar en los dos idiomas (ADR 0021).
+// La unidad va después del número (ADR 0020), que sale con el formato estándar en los dos idiomas (ADR 0021) y con
+// los decimales de su cita: la ficha dice la cifra como la dice el reporte.
 // El porcentaje usa el sufijo de cada idioma; el resto no cambia con el idioma. El espacio es duro (U+00A0).
 const UNIDADES_VITRINA = {
-  millones: { decimales: 1, sufijo: () => "\u00a0M" },
-  porcentaje: { decimales: 1, sufijo: (idioma) => sufijoDeUnidad("porcentaje", idioma) },
-  toneladas: { decimales: 0, sufijo: () => "\u00a0t" },
-  toneladasHora: { decimales: 0, sufijo: () => "\u00a0t/h" },
-  conteo: { decimales: 0, sufijo: () => "" },
+  millones: () => "\u00a0M",
+  porcentaje: (idioma) => sufijoDeUnidad("porcentaje", idioma),
+  toneladas: () => "\u00a0t",
+  toneladasHora: () => "\u00a0t/h",
+  conteo: () => "",
 };
 
 /**
@@ -118,13 +119,13 @@ export function cifraDeVitrina(id) {
  * @throws {Error} si la cifra no existe o su unidad no se reconoce.
  */
 export function numeroDeVitrina(id) {
-  const { valor, unidad, conSigno } = cifraDeVitrina(id);
-  const formato = UNIDADES_VITRINA[unidad];
-  if (!formato) {
+  const { valor, unidad, conSigno, evidencia } = cifraDeVitrina(id);
+  if (!UNIDADES_VITRINA[unidad]) {
     throw new Error(`Unidad inválida en vitrina.json: ${unidad} en ${id}`);
   }
   const signoPositivo = conSigno && valor > 0 ? "+" : "";
-  return `${signoPositivo}${escribirNumero(valor, formato.decimales)}`;
+  const decimales = evidencia.muestra.split(".")[1]?.length ?? 0;
+  return `${signoPositivo}${escribirNumero(valor, decimales)}`;
 }
 
 /**
@@ -136,7 +137,7 @@ export function numeroDeVitrina(id) {
  */
 export function formatearCifraVitrina(id, idioma) {
   const numero = numeroDeVitrina(id);
-  return `${numero}${UNIDADES_VITRINA[cifraDeVitrina(id).unidad].sufijo(idioma)}`;
+  return `${numero}${UNIDADES_VITRINA[cifraDeVitrina(id).unidad](idioma)}`;
 }
 
 /**
