@@ -15,8 +15,9 @@ significa dos textos que se separan sin que nada avise.
 - `herramientas/copiar-cv.mjs` genera `src/content/cv.json` desde `publico/cv.json`. El resultado se versiona y se
   revisa en el PR, como antes.
 - La fuente manda en título, ubicación, resumen, habilidades, experiencia, docencia, educación y certificaciones.
-- El sitio conserva lo que es de la página: `pagina`, `etiquetas`, `sobreMi` y la `verificacion` de cada
-  certificación, unida por `id`.
+- El sitio conserva lo que es de la página: `pagina`, `etiquetas`, `sobreMi` y, de cada certificación, la
+  `verificacion` y el nombre traducido (`nombreEn`), unidos por `id`. La versión en inglés muestra la traducción y el
+  nombre oficial entre paréntesis.
 - El contacto de la fuente no se copia. Se compara con el correo, los perfiles y el dominio que publica el sitio, y
   la copia falla si difieren.
 - La capa «CV público» del gate local corre `copiar-cv:comprobar` si la fuente existe. El CI público no ve el repo

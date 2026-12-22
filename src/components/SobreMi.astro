@@ -6,7 +6,7 @@
 // Salidas   : el contenido de /sobre-mi/ o /en/about/, sin la cabecera ni el pie, que pone Base.astro.
 
 import { cvDelSitio } from "../i18n/contenido.mjs";
-import { formatearAnios } from "../i18n/cv.mjs";
+import { formatearAnios, nombreDeCertificacion } from "../i18n/cv.mjs";
 import { ENLACES, RUTAS_COMO_TRABAJO, RUTAS_CV } from "../i18n/textos.mjs";
 
 /** @type {{ idioma: "en" | "es" }} */
@@ -86,7 +86,7 @@ const enlaces = [
       <ul class="lineas">
         {comun.certificaciones.map((certificacion) => (
           <li data-certificacion={certificacion.id}>
-            <span class="empleador">{certificacion.nombre}</span>
+            <span class="empleador">{nombreDeCertificacion(certificacion, idioma)}</span>
             <span class="rol">{certificacion.emisor}</span>
             {certificacion.verificacion && (
               <a class="anios subraya" href={certificacion.verificacion}>

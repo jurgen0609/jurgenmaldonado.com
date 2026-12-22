@@ -17,6 +17,7 @@ import {
   formatearAnios,
   formatearMes,
   formatearPeriodo,
+  nombreDeCertificacion,
   problemasDelCv,
   problemasDeRespaldo,
 } from "../src/i18n/cv.mjs";
@@ -144,4 +145,11 @@ test("el método no enlaza al código de los toolkits", () => {
   for (const toolkit of METODO.comun.toolkits) {
     assert.ok(!enlaces.some((enlace) => enlace.includes(toolkit.id)), `enlace al código de ${toolkit.id}`);
   }
+});
+
+test("una certificación con nombre en español muestra en inglés la traducción y el nombre oficial", () => {
+  const conTraduccion = { nombre: "Excel Avanzado", nombreEn: "Advanced Excel" };
+  assert.equal(nombreDeCertificacion(conTraduccion, "en"), "Advanced Excel (Excel Avanzado)");
+  assert.equal(nombreDeCertificacion(conTraduccion, "es"), "Excel Avanzado");
+  assert.equal(nombreDeCertificacion({ nombre: "Tableau" }, "en"), "Tableau");
 });

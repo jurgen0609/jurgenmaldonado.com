@@ -57,7 +57,12 @@
         "nombre": "VBA for Creative Problem Solving",
         "emisor": "University of Colorado Boulder"
       },
-      { "id": "excel-austral", "nombre": "Excel Avanzado", "emisor": "Universidad Austral, Coursera" }
+      {
+        "id": "excel-austral",
+        "nombre": "Excel Avanzado",
+        "emisor": "Universidad Austral, Coursera",
+        "nombreEn": "Advanced Excel"
+      }
     ]
   },
   "en": {

@@ -28,7 +28,7 @@ const PUBLICO = {
       github: "github.com/persona",
       web: "example.com",
     },
-    certificaciones: [{ id: "una" }, { id: "nueva" }],
+    certificaciones: [{ id: "una" }, { id: "dos" }, { id: "nueva" }],
   },
   en: { resumen: "New summary." },
   es: { resumen: "Resumen nuevo." },
@@ -36,7 +36,12 @@ const PUBLICO = {
 
 const propios = { pagina: { titulo: "CV" }, etiquetas: { resumen: "Resumen" }, sobreMi: { datos: [] } };
 const ACTUAL = {
-  comun: { certificaciones: [{ id: "una", verificacion: "https://example.com/una" }] },
+  comun: {
+    certificaciones: [
+      { id: "una", verificacion: "https://example.com/una" },
+      { id: "dos", nombreEn: "Two" },
+    ],
+  },
   en: { resumen: "Old summary.", ...propios },
   es: { resumen: "Resumen viejo.", ...propios },
 };
@@ -47,10 +52,14 @@ test("unirCv toma los textos de la fuente y conserva los propios del sitio", () 
   assert.deepEqual(unido.es, { resumen: "Resumen nuevo.", ...propios });
 });
 
-test("unirCv quita el contacto y conserva la verificación por id", () => {
+test("unirCv quita el contacto y conserva la verificación y el nombre en inglés por id", () => {
   const { comun } = unirCv(PUBLICO, ACTUAL, ENLACES);
   assert.equal(comun.contacto, undefined);
-  assert.deepEqual(comun.certificaciones, [{ id: "una", verificacion: "https://example.com/una" }, { id: "nueva" }]);
+  assert.deepEqual(comun.certificaciones, [
+    { id: "una", verificacion: "https://example.com/una" },
+    { id: "dos", nombreEn: "Two" },
+    { id: "nueva" },
+  ]);
 });
 
 test("unirCv falla con un contacto distinto o con un dato que el sitio no publica", () => {

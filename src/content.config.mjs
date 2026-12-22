@@ -334,7 +334,18 @@ const comunDelCv = z
     docencia: z.array(z.object({ id: texto, institucion: texto, ...periodo }).strict()).min(1),
     educacion: z.object({ institucion: texto, inicio: ANIO, fin: ANIO }).strict(),
     certificaciones: z
-      .array(z.object({ id: texto, nombre: texto, emisor: texto, verificacion: z.url().optional() }).strict())
+      .array(
+        z
+          .object({
+            id: texto,
+            nombre: texto,
+            emisor: texto,
+            // Propios del sitio: la traducción de un nombre en español y el enlace que verifica la certificación.
+            nombreEn: texto.optional(),
+            verificacion: z.url().optional(),
+          })
+          .strict(),
+      )
       .min(1),
   })
   .strict();

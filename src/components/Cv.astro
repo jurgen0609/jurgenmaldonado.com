@@ -6,7 +6,7 @@
 // Salidas   : el contenido de /cv/ o /en/cv/, sin la cabecera ni el pie, que pone Base.astro y que la impresión oculta.
 
 import { cvDelSitio } from "../i18n/contenido.mjs";
-import { formatearMes, formatearPeriodo, textoDeEnlace } from "../i18n/cv.mjs";
+import { formatearMes, formatearPeriodo, nombreDeCertificacion, textoDeEnlace } from "../i18n/cv.mjs";
 import { ENLACES, RUTAS_INICIO, RUTAS_PDF_CV } from "../i18n/textos.mjs";
 
 const SEPARADOR = ", ";
@@ -54,7 +54,7 @@ const docencia = comun.docencia.map((curso, posicion) => ({
 const periodoEducacion = `${comun.educacion.inicio} – ${comun.educacion.fin}`;
 const certificaciones = comun.certificaciones.map((certificacion) => ({
   ...certificacion,
-  texto: `${certificacion.nombre}${SEPARADOR}${certificacion.emisor}`,
+  texto: `${nombreDeCertificacion(certificacion, idioma)}${SEPARADOR}${certificacion.emisor}`,
 }));
 const actualizado = `${etiquetas.actualizado}: ${formatearMes(comun.actualizado, idioma)}`;
 ---
