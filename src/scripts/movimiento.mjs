@@ -5,21 +5,13 @@
 // Salidas   : data-movimiento en la raíz y data-visible en cada bloque que entró. Sin este script, o con movimiento
 //             reducido, no se marca nada y la página queda en su estado final.
 
+import { avanceDeLaCuenta, suavizar } from "../i18n/cuenta.mjs";
 import { decimalesDe, formatearCifra } from "../i18n/formato.mjs";
 
 // Un bloque se revela cuando asoma una quinta parte, sin esperar al borde exacto de la pantalla.
 const UMBRAL_VISIBLE = 0.2;
 const MARGEN_VISIBLE = "0px 0px -8% 0px";
 const DURACION_CUENTA = 1800;
-
-/**
- * Curva de salida cúbica: arranca rápido y se posa en el valor final.
- * @param {number} avance - de 0 a 1.
- * @returns {number} el avance suavizado, de 0 a 1.
- */
-function suavizar(avance) {
-  return 1 - (1 - avance) ** 3;
-}
 
 /**
  * Devuelve los decimales con que se escribe una cifra: los que declara su fuente o los de su número.
@@ -42,7 +34,7 @@ function contar(cifra) {
   const decimales = decimalesDeLaCifra(cifra);
   const inicio = performance.now();
   const avanzar = (ahora = inicio) => {
-    const avance = Math.min(1, (ahora - inicio) / DURACION_CUENTA);
+    const avance = avanceDeLaCuenta(ahora - inicio, DURACION_CUENTA);
     cifra.textContent = formatearCifra(valor * suavizar(avance), idioma, decimales);
     if (avance < 1) {
       requestAnimationFrame(avanzar);
