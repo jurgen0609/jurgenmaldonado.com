@@ -61,6 +61,9 @@ diaria del registro completo, que es la que cuenta el inicio.
 
 - Cambiar una cifra de P1 en el sitio es mover `COMMIT_P1`, correr `npm run datos-p1` y revisar el diff de
   `p1.json`. Si una cita ya no está en P1, el generador falla con la cita que falta.
+- Una cifra que creció en P1 después de `COMMIT_P1` puede llevar su propio commit, guardado en su evidencia. Hoy es
+  solo el total de ADR (`adrs`), contado en el índice de `docs/adr/` de P1 en `COMMIT_INDICE_ADR`: el README de ese
+  commit se reescribió y ya no trae las citas de otras 18 cifras.
 - Una cifra nueva en el inicio entra a `CIFRAS` de `datos-p1.mjs` con su evidencia y a los textos como
   marcador; escrita a mano, la prueba la rechaza.
 - El CI no ve P1: si alguien edita `p1.json` y su evidencia a la vez sin regenerar, solo lo detecta la capa

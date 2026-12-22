@@ -3,7 +3,8 @@
 //             compara. En los dos modos exige que cada fragmento de código de un artículo sea igual a sus líneas en P1.
 // Entradas  : el clon de P1 en GATE_P1_RUTA (en .env) o en ../p01-itsm-analytics-e2e, leído con git show en
 //             COMMIT_P1: el README, la spec, los ADR que citan los artículos, docs/qa/gate.md, el workflow del CI,
-//             reporte/diseno/prototipo/datos.json y los archivos que nombra cada fragmento;
+//             reporte/diseno/prototipo/datos.json y los archivos que nombra cada fragmento; el índice de los ADR,
+//             en COMMIT_INDICE_ADR;
 //             src/content/articulos/<slug>/{en,es}.md, con sus bloques fuente="ruta#Lx-Ly".
 // Salidas   : src/datos/p1.json, o con --comprobar un mensaje y código 1 si el archivo no coincide con P1; un mensaje
 //             por fragmento que no coincide, y código 1.
@@ -26,11 +27,15 @@ const IDIOMAS_ARTICULO = ["en", "es"];
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_P1 = "https://github.com/jurgen0609/itsm-analytics-e2e";
 export const COMMIT_P1 = "765d7a29ae87784c2966c3b91b7afa54ce25f3bb";
+// El total de ADR creció después de COMMIT_P1, y el README posterior ya no trae las citas de las demás cifras: solo
+// el índice de los ADR se lee en un commit más nuevo.
+export const COMMIT_INDICE_ADR = "e9557a31157e3fddb495baa1573866e6402ec6c1";
 const README = "README.md";
 const GATE = "docs/qa/gate.md";
 const DATOS = "reporte/diseno/prototipo/datos.json";
 const SPEC = "docs/spec.md";
 const CI = ".github/workflows/ci.yml";
+const INDICE_ADR = "docs/adr/README.md";
 const ADR_INCREMENTAL = "docs/adr/0002-incremental-marca-refresco-barrido.md";
 const ADR_REGLAS = "docs/adr/0010-reglas-sobre-estado-candidato.md";
 const ADR_GOLD = "docs/adr/0011-gold-en-la-transaccion-de-publicacion.md";
@@ -41,6 +46,8 @@ const FORMATO_ES = "es";
 const PATRON_CAPA_OK = /^\| [a-z_]+ \| OK \|/gm;
 // Cualquier fila de capa del informe, con su nombre y su veredicto.
 const PATRON_CAPA = /^\| ([a-z_]+) \| ([A-Z]+) \|/gm;
+// Una fila del índice de los ADR: «| [0001](0001-python-para-la-ingesta.md) | ...».
+const PATRON_ADR = /^\| \[\d{4}\]\(/gm;
 // Un job del workflow del CI: cada uno declara su máquina con runs-on, a cuatro espacios.
 const PATRON_JOB_CI = /^ {4}runs-on: /gm;
 
@@ -89,7 +96,7 @@ const CIFRAS = [
   },
   { id: "traspasos", tipo: "linea", archivo: README, cita: "(16,817 group-to-group handoffs)", muestra: "16,817" },
   { id: "incidentes", tipo: "linea", archivo: README, cita: "events of 24,918", muestra: "24,918" },
-  { id: "adrs", tipo: "linea", archivo: README, cita: "15 architecture decision records", muestra: "15" },
+  { id: "adrs", tipo: "conteo", archivo: INDICE_ADR, patron: PATRON_ADR.source, commit: COMMIT_INDICE_ADR },
   { id: "capasGate", tipo: "conteo", archivo: GATE, patron: PATRON_CAPA_OK.source },
   {
     id: "p90Horas",
@@ -225,21 +232,26 @@ const CIFRAS = [
 
 // Cada archivo de P1 que el generador lee: el de cada cifra, más los de las series.
 const ARCHIVOS_P1 = [...new Set([...CIFRAS.map((definicion) => definicion.archivo), README, GATE, DATOS])];
+// El commit de cada archivo que no se lee en COMMIT_P1.
+const COMMITS_PROPIOS = Object.fromEntries(
+  CIFRAS.filter(({ commit }) => commit).map(({ archivo, commit }) => [archivo, commit]),
+);
 
 // Las cifras de tipo línea se escriben en palabras en el README; la muestra se traduce con este mapa.
 const NUMEROS_EN_PALABRAS = { seven: 7, "one row per incident and one per event": 2 };
 
 /**
- * Lee un archivo de P1 tal como está en COMMIT_P1, sin depender de la rama abierta en el clon.
+ * Lee un archivo de P1 tal como está en un commit fijo, sin depender de la rama abierta en el clon.
  * @param {string} rutaP1 - la carpeta del clon de P1.
  * @param {string} archivo - la ruta del archivo dentro de P1, con "/".
+ * @param {string} [commit] - el commit que se lee; por defecto, COMMIT_P1.
  * @returns {string} el contenido, con fin de línea LF.
  * @throws {Error} si git no encuentra el commit o el archivo.
  */
-function leerDeP1(rutaP1, archivo) {
-  const salida = spawnSync("git", ["-C", rutaP1, "show", `${COMMIT_P1}:${archivo}`], { encoding: "utf8" });
+function leerDeP1(rutaP1, archivo, commit = COMMIT_P1) {
+  const salida = spawnSync("git", ["-C", rutaP1, "show", `${commit}:${archivo}`], { encoding: "utf8" });
   if (salida.error || salida.status !== 0) {
-    throw new Error(`No se pudo leer ${archivo} de P1 en ${COMMIT_P1}: ${salida.stderr || salida.error?.message}`);
+    throw new Error(`No se pudo leer ${archivo} de P1 en ${commit}: ${salida.stderr || salida.error?.message}`);
   }
   return salida.stdout.replace(/\r\n/g, "\n");
 }
@@ -281,6 +293,17 @@ function leerRuta(objeto, ruta) {
 }
 
 /**
+ * Cuenta las líneas de un archivo que cumplen el patrón de una cifra.
+ * @param {{ archivo: string, patron: string, commit?: string }} definicion - una entrada de CIFRAS de tipo conteo.
+ * @param {string} texto - el contenido del archivo.
+ * @returns {{ valor: number, evidencia: object }} la cifra con su evidencia, y su commit si no es COMMIT_P1.
+ */
+function armarConteo({ archivo, patron, commit }, texto) {
+  const conteo = [...texto.matchAll(new RegExp(patron, "gm"))].length;
+  return { valor: conteo, evidencia: { archivo, ...(commit && { commit }), patron, conteo } };
+}
+
+/**
  * Arma la evidencia y el valor de una cifra a partir de los archivos de P1.
  * @param {object} definicion - una entrada de CIFRAS.
  * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su ruta.
@@ -300,8 +323,7 @@ function armarCifra(definicion, archivos) {
     return { valor: numeroDeMuestra(muestra, formato), evidencia };
   }
   if (definicion.tipo === "conteo") {
-    const conteo = texto.match(new RegExp(definicion.patron, "gm"))?.length ?? 0;
-    return { valor: conteo, evidencia: { archivo: definicion.archivo, patron: definicion.patron, conteo } };
+    return armarConteo(definicion, texto);
   }
   const datos = JSON.parse(texto);
   if (definicion.tipo === "json") {
@@ -423,7 +445,9 @@ export function comprobarFragmentos() {
  */
 export function sincronizarDatosP1(esComprobacion) {
   const rutaP1 = rutaDelClonP1();
-  const archivos = Object.fromEntries(ARCHIVOS_P1.map((archivo) => [archivo, leerDeP1(rutaP1, archivo)]));
+  const archivos = Object.fromEntries(
+    ARCHIVOS_P1.map((archivo) => [archivo, leerDeP1(rutaP1, archivo, COMMITS_PROPIOS[archivo])]),
+  );
   const esperado = generarDatos(archivos);
   if (!esComprobacion) {
     writeFileSync(RUTA_DATOS_P1, esperado, "utf8");
