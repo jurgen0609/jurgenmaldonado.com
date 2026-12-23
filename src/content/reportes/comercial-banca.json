@@ -16,7 +16,7 @@
         "id": "comMesReal"
       },
       {
-        "id": "comZonaPct",
+        "id": "comLimaCentroFalta",
         "estado": "frena"
       },
       {
@@ -43,13 +43,13 @@
   },
   "es": {
     "tituloPagina": "Seguimiento comercial: Jurgen Maldonado",
-    "descripcion": "Dos páginas de nivel táctico para la reunión del lunes de la gerencia comercial de Plenabank, un banco ficticio, con sus jefes zonales y de agencia: la semana cerrada contra su meta, el ranking de zonas y agencias, el embudo de solicitudes, los ejecutivos contra sus pares y el tiempo de respuesta.",
+    "descripcion": "Dos páginas de nivel táctico para la reunión del lunes de la gerencia comercial de Plenabank, un banco ficticio, con sus jefes zonales y de agencia: la semana cerrada vs su meta, la brecha por zona y agencia, las llamadas del lunes, el avance de las solicitudes, los ejecutivos vs sus pares y el tiempo de respuesta.",
     "nombre": "Seguimiento comercial",
     "area": "Comercial: banca",
     "paraQuien": "Para la gerencia comercial de Plenabank y sus jefes zonales y de agencia, en la reunión del lunes. Empresa y datos de ejemplo.",
     "pregunta": "¿Llegamos a la meta de desembolsos de la semana y quién nos dejó atrás?",
     "si": "No.",
-    "respuesta": "La semana 39 cerró en {comSemanaPct} de su meta. La zona más atrasada fue Centro, con {comZonaPct}.",
+    "respuesta": "La semana 39 cerró en {comSemanaPct} de su meta: faltaron {comSemanaFalta}, sobre todo en Lima Centro ({comLimaCentroFalta}) y Centro ({comCentroFalta}).",
     "corte": "Semana del 21 al 27/09/2026, con corte al 30/09/2026.",
     "meta": {
       "audiencia": "Gerencia comercial, jefes zonales y de agencia",
@@ -63,10 +63,10 @@
       "aviso": "El reporte está en español.",
       "cargando": "Cargando el reporte",
       "tituloReporte": "Reporte de Seguimiento comercial, en vivo en Power BI",
-      "altCaptura": "Página 1, Metas de la semana: titular con el avance y la zona más atrasada, cuatro cifras, ranking de zonas, embudo de solicitudes y avance por producto",
-      "pie": "Página 1, Metas de la semana: titular con el avance y la zona más atrasada, cuatro cifras, ranking de zonas, embudo de solicitudes y avance por producto."
+      "altCaptura": "Página 1, Metas de la semana: titular con lo que faltó y en qué zonas, cuatro cifras, desembolsos por producto con fotos, brecha vs meta por zona con las llamadas del lunes y avance de las solicitudes",
+      "pie": "Página 1, Metas de la semana: titular con lo que faltó y en qué zonas, cuatro cifras, desembolsos por producto con fotos, brecha vs meta por zona con las llamadas del lunes y avance de las solicitudes."
     },
-    "ejecutivo": "Cada lunes, la gerencia comercial revisa con sus jefes cómo cerró la semana. El reporte compara los desembolsos con la meta de la semana y del mes, ordena zonas y agencias por su avance y sigue las solicitudes desde que entran hasta que se desembolsan. Así se ve si faltó demanda o faltó aprobación. Con eso, la gerencia decide a quién llama, dónde pone el apoyo de la semana y si pide una campaña para cerrar el mes.",
+    "ejecutivo": "Cada lunes, la gerencia comercial revisa con sus jefes cómo cerró la semana. El reporte compara los desembolsos con la meta de la semana y del mes, muestra cuánto le falta a cada zona y agencia, propone las llamadas del lunes y sigue las solicitudes desde que entran hasta que se desembolsan. Así se ve si faltó demanda o faltó aprobación. Con eso, la gerencia decide a quién llama, dónde pone el apoyo de la semana y si pide una campaña para cerrar el mes.",
     "cifras": [
       {
         "etiqueta": "Desembolsos de la semana",
@@ -77,12 +77,12 @@
         "contexto": "{comMesPct} de una meta de {comMesMeta}"
       },
       {
-        "etiqueta": "Avance de la zona más atrasada",
-        "contexto": "Centro, sobre su meta de la semana"
+        "etiqueta": "Lo que faltó en Lima Centro",
+        "contexto": "la mayor brecha; en Centro faltaron {comCentroFalta}"
       },
       {
         "etiqueta": "Solicitudes aprobadas",
-        "contexto": "contra {comAprobacionAnterior} un año antes"
+        "contexto": "vs {comAprobacionAnterior} un año antes"
       }
     ],
     "tecnico": {
@@ -96,7 +96,7 @@
       {
         "desarrollos": [
           "Dos páginas de nivel táctico, para la reunión semanal",
-          "Zonas y agencias ordenadas contra su meta, sin hacer un clic",
+          "Zonas y agencias ordenadas por lo que les falta para la meta, sin hacer un clic",
           "Filtros en un panel propio, con navegación propia"
         ]
       },
@@ -111,13 +111,13 @@
   },
   "en": {
     "tituloPagina": "Sales tracking: Jurgen Maldonado",
-    "descripcion": "Two tactical pages for the Monday meeting of the sales management of Plenabank, a fictional bank, with its zone and branch heads: the closed week against its target, the zone and branch ranking, the application funnel, loan officers against their peers and response time.",
+    "descripcion": "Two tactical pages for the Monday meeting of the sales management of Plenabank, a fictional bank, with its zone and branch heads: the closed week against its target, the gap by zone and branch, Monday's calls, application progress, loan officers against their peers and response time.",
     "nombre": "Sales tracking",
     "area": "Sales: banking",
     "paraQuien": "For Plenabank's sales management and its zone and branch heads, in the Monday meeting. Sample company and data.",
     "pregunta": "Did we hit the week's disbursement target, and who held us back?",
     "si": "No.",
-    "respuesta": "Week 39 closed at {comSemanaPct} of its target. The furthest-behind zone was Centro, at {comZonaPct}.",
+    "respuesta": "Week 39 closed at {comSemanaPct} of its target: {comSemanaFalta} short, mostly in Lima Centro ({comLimaCentroFalta}) and Centro ({comCentroFalta}).",
     "corte": "Week of 09/21 to 09/27/2026, as of 09/30/2026.",
     "meta": {
       "audiencia": "Sales management, zone and branch heads",
@@ -131,10 +131,10 @@
       "aviso": "The report text is in Spanish.",
       "cargando": "Loading the report",
       "tituloReporte": "Sales tracking report, live in Power BI",
-      "altCaptura": "Page 1, Weekly targets: a headline with progress and the zone furthest behind, four figures, zone ranking, application funnel and progress by product",
-      "pie": "Page 1, Weekly targets: a headline with progress and the zone furthest behind, four figures, zone ranking, application funnel and progress by product."
+      "altCaptura": "Page 1, Weekly targets: a headline with the shortfall and the zones behind it, four figures, disbursements by product with photos, gap to target by zone with Monday's calls and application progress",
+      "pie": "Page 1, Weekly targets: a headline with the shortfall and the zones behind it, four figures, disbursements by product with photos, gap to target by zone with Monday's calls and application progress."
     },
-    "ejecutivo": "Every Monday, sales management reviews with its heads how the week closed. The report compares disbursements with the weekly and monthly targets, ranks zones and branches by progress and follows applications from intake to disbursement. That shows whether demand or approval fell short. From there, management decides whom to call, where to put the week's support and whether to ask for a campaign to close the month.",
+    "ejecutivo": "Every Monday, sales management reviews with its heads how the week closed. The report compares disbursements with the weekly and monthly targets, shows how far each zone and branch is from target, proposes Monday's calls and follows applications from intake to disbursement. That shows whether demand or approval fell short. From there, management decides whom to call, where to put the week's support and whether to ask for a campaign to close the month.",
     "cifras": [
       {
         "etiqueta": "Disbursements for the week",
@@ -145,12 +145,12 @@
         "contexto": "{comMesPct} of a {comMesMeta} target"
       },
       {
-        "etiqueta": "Progress of the furthest-behind zone",
-        "contexto": "Centro, against its weekly target"
+        "etiqueta": "Shortfall in Lima Centro",
+        "contexto": "the largest gap; Centro was {comCentroFalta} short"
       },
       {
         "etiqueta": "Applications approved",
-        "contexto": "against {comAprobacionAnterior} a year earlier"
+        "contexto": "vs {comAprobacionAnterior} a year earlier"
       }
     ],
     "tecnico": {
@@ -164,7 +164,7 @@
       {
         "desarrollos": [
           "Two tactical pages, for the weekly meeting",
-          "Zones and branches ranked against their target, without a click",
+          "Zones and branches ranked by their gap to target, without a click",
           "Filters in a panel of their own, with custom navigation"
         ]
       },

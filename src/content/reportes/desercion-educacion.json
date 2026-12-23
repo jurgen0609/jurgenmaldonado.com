@@ -43,7 +43,7 @@
   },
   "es": {
     "tituloPagina": "Deserción estudiantil: Jurgen Maldonado",
-    "descripcion": "Una lista de alumnos ordenada por riesgo de abandono para el tutor de un instituto politécnico ficticio, con las razones de cada uno, y una página que explica cómo decide el modelo y cuánto creerle.",
+    "descripcion": "Una lista de alumnos ordenada por riesgo de abandono para el tutor de un instituto politécnico ficticio, con las razones de cada uno, y una página con el desempeño del modelo: cuántos abandonos encuentra y en qué grupos falla.",
     "nombre": "Deserción estudiantil",
     "area": "Retención: educación superior",
     "paraQuien": "Para el tutor o coordinador de bienestar estudiantil de un instituto politécnico. La institución es ficticia; los alumnos son reales y anónimos.",
@@ -97,7 +97,7 @@
         "desarrollos": [
           "Dos páginas de nivel operativo, para la semana de llamadas del tutor",
           "Los {desAlumnos} alumnos con sus razones, a la vista sin hacer un clic",
-          "Filtros por carrera, turno y la foto de cada carrera, con navegación propia"
+          "Filtros por carrera, turno, tema de la llamada y la foto de cada carrera, con navegación propia"
         ]
       },
       {
@@ -111,7 +111,7 @@
   },
   "en": {
     "tituloPagina": "Student dropout: Jurgen Maldonado",
-    "descripcion": "A list of students ranked by dropout risk for the tutor of a fictional polytechnic institute, with the reasons for each one, and a page that explains how the model decides and how far to trust it.",
+    "descripcion": "A list of students ranked by dropout risk for the tutor of a fictional polytechnic institute, with the reasons for each one, and a page on how the model performs: how many dropouts it finds and in which groups it falls short.",
     "nombre": "Student dropout",
     "area": "Retention: higher education",
     "paraQuien": "For the tutor or student wellbeing coordinator at a polytechnic institute. The institution is fictitious; the students are real and anonymous.",
@@ -165,7 +165,7 @@
         "desarrollos": [
           "Two operational pages, for the tutor's week of calls",
           "All {desAlumnos} students with their reasons, visible without a click",
-          "Filters by program, shift and each program's photo, with custom navigation"
+          "Filters by program, shift, call topic and each program's photo, with custom navigation"
         ]
       },
       {

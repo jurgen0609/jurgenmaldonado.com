@@ -19,7 +19,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "33b445a8d39af2b7f00d0cb5885a0ca40a411a99";
+export const COMMIT_VITRINA = "2157e107a9b1e90ec6f9c8f8bb10da2e13dd180c";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
@@ -33,17 +33,24 @@ export const REPORTES = {
 
 // La fila es el texto que identifica la línea del README; la muestra, el número tal como está escrito en ella.
 const CIFRAS = [
-  { id: "comSemanaReal", unidad: "millones", fila: "| Desembolsos de la semana, contra una meta de", muestra: "347.6" },
-  { id: "comSemanaMeta", unidad: "millones", fila: "| Desembolsos de la semana, contra una meta de", muestra: "397.4" },
-  { id: "comSemanaPct", unidad: "porcentaje", fila: "| Desembolsos de la semana, contra una meta de", muestra: "87.5" },
-  { id: "comMesReal", unidad: "millones", fila: "| Setiembre de 2026, contra una meta de", muestra: "1,660.1" },
-  { id: "comMesMeta", unidad: "millones", fila: "| Setiembre de 2026, contra una meta de", muestra: "1,748.6" },
-  { id: "comMesPct", unidad: "porcentaje", fila: "| Setiembre de 2026, contra una meta de", muestra: "94.9" },
-  { id: "comZonaPct", unidad: "porcentaje", fila: "| Zona más atrasada de la semana", muestra: "61.0" },
-  { id: "comAprobacion", unidad: "porcentaje", fila: "| Tasa de aprobación de la cohorte", muestra: "60.1" },
-  { id: "comAprobacionAnterior", unidad: "porcentaje", fila: "| Tasa de aprobación de la cohorte", muestra: "66.8" },
-  { id: "comCuadreCuadran", unidad: "conteo", fila: "[36,860 de 36,860 cifras]", muestra: "36,860" },
-  { id: "comCuadreTotal", unidad: "conteo", fila: "[36,860 de 36,860 cifras]", muestra: "36,860" },
+  { id: "comSemanaReal", unidad: "millones", fila: "| Desembolsos de la semana, vs una meta de", muestra: "348" },
+  { id: "comSemanaMeta", unidad: "millones", fila: "| Desembolsos de la semana, vs una meta de", muestra: "397" },
+  { id: "comSemanaPct", unidad: "porcentaje", fila: "| Desembolsos de la semana, vs una meta de", muestra: "87.5" },
+  { id: "comSemanaFalta", unidad: "millones", fila: "| Lo que faltó para la meta de la semana", muestra: "49.9" },
+  { id: "comLimaCentroFalta", unidad: "millones", fila: "| Zonas a las que más les faltó", muestra: "20.5" },
+  { id: "comCentroFalta", unidad: "millones", fila: "| Zonas a las que más les faltó", muestra: "15.1" },
+  { id: "comMesReal", unidad: "millones", fila: "| Setiembre de 2026, vs una meta de", muestra: "1,660" },
+  { id: "comMesMeta", unidad: "millones", fila: "| Setiembre de 2026, vs una meta de", muestra: "1,749" },
+  { id: "comMesPct", unidad: "porcentaje", fila: "| Setiembre de 2026, vs una meta de", muestra: "94.9" },
+  { id: "comAprobacion", unidad: "porcentaje", fila: "| Tasa de aprobación de las solicitudes", muestra: "60.1" },
+  {
+    id: "comAprobacionAnterior",
+    unidad: "porcentaje",
+    fila: "| Tasa de aprobación de las solicitudes",
+    muestra: "66.8",
+  },
+  { id: "comCuadreCuadran", unidad: "conteo", fila: "[37,820 de 37,820 cifras]", muestra: "37,820" },
+  { id: "comCuadreTotal", unidad: "conteo", fila: "[37,820 de 37,820 cifras]", muestra: "37,820" },
   { id: "desLlamar", unidad: "conteo", fila: "| Alumnos a llamar esta semana", muestra: "133" },
   { id: "desAlumnos", unidad: "conteo", fila: "| Alumnos a llamar esta semana", muestra: "885" },
   {
@@ -71,6 +78,8 @@ const CIFRAS = [
   },
   { id: "finBrecha", unidad: "millones", conSigno: true, fila: "| Brecha contra el plan |", muestra: "+47.6" },
   { id: "finBrechaPct", unidad: "porcentaje", conSigno: true, fila: "| Brecha contra el plan |", muestra: "+4.0" },
+  // La misma brecha, citada sin signo: la frase de la ficha ya dice «sobre el plan».
+  { id: "finSobrePlan", unidad: "millones", fila: "**La historia del dato:** el banco gana", muestra: "47.6" },
   { id: "finForecast", unidad: "millones", fila: "| Proyección de cierre del año", muestra: "1,677" },
   { id: "finPlanAnual", unidad: "millones", fila: "| Proyección de cierre del año", muestra: "1,620" },
   { id: "finCuadreCuadran", unidad: "conteo", fila: "[3,336 de 3,336 cifras]", muestra: "3,336" },
