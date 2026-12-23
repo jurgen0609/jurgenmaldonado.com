@@ -51,7 +51,7 @@
     "paraQuien": "Para la Gerencia de Finanzas y el directorio de Plenabank. Empresa y datos de ejemplo.",
     "pregunta": "¿Cumplimos la utilidad del plan?",
     "si": "Sí.",
-    "respuesta": "De enero a setiembre la utilidad neta llegó a S/ {finUtilidadReal}, S/ {finBrecha} sobre el plan ({finBrechaPct}).",
+    "respuesta": "De enero a setiembre la utilidad neta llegó a S/ {finUtilidadReal}, S/ {finSobrePlan} sobre el plan ({finBrechaPct}).",
     "corte": "Corte al 30/09/2026.",
     "meta": {
       "audiencia": "Gerencia de Finanzas y directorio",
@@ -119,7 +119,7 @@
     "paraQuien": "For the Finance team and the board of Plenabank. Sample company and data.",
     "pregunta": "Did we meet the profit plan?",
     "si": "Yes.",
-    "respuesta": "From January to September, net income reached S/ {finUtilidadReal}, S/ {finBrecha} above plan ({finBrechaPct}).",
+    "respuesta": "From January to September, net income reached S/ {finUtilidadReal}, S/ {finSobrePlan} above plan ({finBrechaPct}).",
     "corte": "As of 09/30/2026.",
     "meta": {
       "audiencia": "Finance management and the board",
