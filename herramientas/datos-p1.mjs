@@ -3,8 +3,8 @@
 //             compara. En los dos modos exige que cada fragmento de código de un artículo sea igual a sus líneas en P1.
 // Entradas  : el clon de P1 en GATE_P1_RUTA (en .env) o en ../p01-itsm-analytics-e2e, leído con git show en
 //             COMMIT_P1: el README, la spec, los ADR que citan los artículos, docs/qa/gate.md, el workflow del CI,
-//             reporte/diseno/prototipo/datos.json y los archivos que nombra cada fragmento; el índice de los ADR,
-//             en COMMIT_INDICE_ADR;
+//             reporte/diseno/prototipo/datos.json y los archivos que nombra cada fragmento; en COMMIT_R8, el índice
+//             de los ADR y las cifras del README que nacieron con el reporte reconstruido;
 //             src/content/articulos/<slug>/{en,es}.md, con sus bloques fuente="ruta#Lx-Ly".
 // Salidas   : src/datos/p1.json, o con --comprobar un mensaje y código 1 si el archivo no coincide con P1; un mensaje
 //             por fragmento que no coincide, y código 1.
@@ -27,9 +27,9 @@ const IDIOMAS_ARTICULO = ["en", "es"];
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_P1 = "https://github.com/jurgen0609/itsm-analytics-e2e";
 export const COMMIT_P1 = "765d7a29ae87784c2966c3b91b7afa54ce25f3bb";
-// El total de ADR creció después de COMMIT_P1, y el README posterior ya no trae las citas de las demás cifras: solo
-// el índice de los ADR se lee en un commit más nuevo.
-export const COMMIT_INDICE_ADR = "e9557a31157e3fddb495baa1573866e6402ec6c1";
+// El README posterior a COMMIT_P1 se reescribió y ya no trae las citas de las demás cifras: solo el total de ADR y las
+// cifras del reporte reconstruido se leen en este commit.
+export const COMMIT_R8 = "297f81c10cec896bcd503549f55166b7fa710ba9";
 const README = "README.md";
 const GATE = "docs/qa/gate.md";
 const DATOS = "reporte/diseno/prototipo/datos.json";
@@ -88,15 +88,55 @@ const CIFRAS = [
   { id: "pctCola", tipo: "linea", archivo: README, cita: "26.5 % in queue", muestra: "26.5" },
   { id: "pctEspera", tipo: "linea", archivo: README, cita: "35.7 % waiting", muestra: "35.7" },
   {
-    id: "pctTraspasos",
+    id: "pctSlaMayo",
     tipo: "linea",
     archivo: README,
-    cita: "One group receives 24.9 % of all transfers",
-    muestra: "24.9",
+    cita: "en mayo llegó a 78.1 %",
+    muestra: "78.1",
+    commit: COMMIT_R8,
   },
-  { id: "traspasos", tipo: "linea", archivo: README, cita: "(16,817 group-to-group handoffs)", muestra: "16,817" },
+  {
+    id: "backlogCierre",
+    tipo: "linea",
+    archivo: README,
+    cita: "a 1,246 el 31 de mayo",
+    muestra: "1,246",
+    commit: COMMIT_R8,
+  },
+  {
+    id: "pctSlaSinCambio",
+    tipo: "linea",
+    archivo: README,
+    cita: "80.0 % sin cambios de grupo",
+    muestra: "80.0",
+    commit: COMMIT_R8,
+  },
+  {
+    id: "pctSlaConCambio",
+    tipo: "linea",
+    archivo: README,
+    cita: "48.8 % con al menos uno",
+    muestra: "48.8",
+    commit: COMMIT_R8,
+  },
+  {
+    id: "pctConCambio",
+    tipo: "linea",
+    archivo: README,
+    cita: "El 44.1 % de los incidentes",
+    muestra: "44.1",
+    commit: COMMIT_R8,
+  },
+  {
+    id: "pctEsperaUsuario",
+    tipo: "linea",
+    archivo: README,
+    cita: "El 94.3 % de la",
+    muestra: "94.3",
+    commit: COMMIT_R8,
+  },
   { id: "incidentes", tipo: "linea", archivo: README, cita: "events of 24,918", muestra: "24,918" },
-  { id: "adrs", tipo: "conteo", archivo: INDICE_ADR, patron: PATRON_ADR.source, commit: COMMIT_INDICE_ADR },
+  { id: "adrs", tipo: "conteo", archivo: INDICE_ADR, patron: PATRON_ADR.source, commit: COMMIT_R8 },
   { id: "capasGate", tipo: "conteo", archivo: GATE, patron: PATRON_CAPA_OK.source },
   {
     id: "p90Horas",
@@ -230,11 +270,18 @@ const CIFRAS = [
   { id: "jobsCi", tipo: "conteo", archivo: CI, patron: PATRON_JOB_CI.source },
 ];
 
-// Cada archivo de P1 que el generador lee: el de cada cifra, más los de las series.
-const ARCHIVOS_P1 = [...new Set([...CIFRAS.map((definicion) => definicion.archivo), README, GATE, DATOS])];
-// El commit de cada archivo que no se lee en COMMIT_P1.
-const COMMITS_PROPIOS = Object.fromEntries(
-  CIFRAS.filter(({ commit }) => commit).map(({ archivo, commit }) => [archivo, commit]),
+/**
+ * Arma la clave de un archivo de P1 en un commit: el README se lee en dos.
+ * @param {{ archivo: string, commit?: string }} lectura - el archivo y su commit; por defecto, COMMIT_P1.
+ * @returns {string} la clave, con la forma que git show recibe.
+ */
+const claveDe = ({ archivo, commit = COMMIT_P1 }) => `${commit}:${archivo}`;
+// Cada archivo de P1 que el generador lee, con su commit: el de cada cifra, más los de las series.
+const LECTURAS_P1 = new Map(
+  [...CIFRAS, { archivo: GATE }, { archivo: DATOS }].map(({ archivo, commit }) => [
+    claveDe({ archivo, commit }),
+    { archivo, commit },
+  ]),
 );
 
 // Las cifras de tipo línea se escriben en palabras en el README; la muestra se traduce con este mapa.
@@ -306,20 +353,27 @@ function armarConteo({ archivo, patron, commit }, texto) {
 /**
  * Arma la evidencia y el valor de una cifra a partir de los archivos de P1.
  * @param {object} definicion - una entrada de CIFRAS.
- * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su ruta.
+ * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su clave (claveDe).
  * @returns {{ valor: number, evidencia: object }} la cifra con su evidencia.
  * @throws {Error} si la cita ya no está en P1 o el tipo no se reconoce.
  */
 function armarCifra(definicion, archivos) {
-  const texto = archivos[definicion.archivo];
+  const texto = archivos[claveDe(definicion)];
   if (definicion.tipo === "linea") {
     const lineas = texto.split("\n");
     const indice = lineas.findIndex((linea) => linea.includes(definicion.cita));
     if (indice < 0) {
       throw new Error(`Cita inválida en ${definicion.archivo}: «${definicion.cita}» ya no está en P1`);
     }
-    const { archivo, cita, muestra, formato } = definicion;
-    const evidencia = { archivo, linea: indice + 1, cita, muestra, ...(formato && { formato }) };
+    const { archivo, cita, muestra, formato, commit } = definicion;
+    const evidencia = {
+      archivo,
+      ...(commit && { commit }),
+      linea: indice + 1,
+      cita,
+      muestra,
+      ...(formato && { formato }),
+    };
     return { valor: numeroDeMuestra(muestra, formato), evidencia };
   }
   if (definicion.tipo === "conteo") {
@@ -344,16 +398,19 @@ function armarCifra(definicion, archivos) {
 
 /**
  * Arma el contenido de p1.json: el origen, las cifras con su evidencia y las series de los gráficos.
- * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su ruta.
+ * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su clave (claveDe).
  * @returns {string} el JSON con dos espacios de sangría y salto de línea final.
  */
 export function generarDatos(archivos) {
   const cifras = Object.fromEntries(CIFRAS.map((definicion) => [definicion.id, armarCifra(definicion, archivos)]));
-  const datos = JSON.parse(archivos[DATOS]);
+  const datos = JSON.parse(archivos[claveDe({ archivo: DATOS })]);
   const series = {
     abiertosPorMes: datos.porMes.map(({ mes, abiertos }) => ({ mes, abiertos })),
     reglas: datos.calidad.reglas.map(({ regla, resultado }) => ({ codigo: regla, avisa: resultado === "AVISA" })),
-    capasGate: [...archivos[GATE].matchAll(PATRON_CAPA)].map(([, nombre, veredicto]) => ({ nombre, veredicto })),
+    capasGate: [...archivos[claveDe({ archivo: GATE })].matchAll(PATRON_CAPA)].map(([, nombre, veredicto]) => ({
+      nombre,
+      veredicto,
+    })),
   };
   const contenido = { origen: { repo: REPO_P1, commit: COMMIT_P1, archivoSeries: DATOS }, cifras, series };
   return `${JSON.stringify(contenido, null, 2)}\n`;
@@ -446,7 +503,7 @@ export function comprobarFragmentos() {
 export function sincronizarDatosP1(esComprobacion) {
   const rutaP1 = rutaDelClonP1();
   const archivos = Object.fromEntries(
-    ARCHIVOS_P1.map((archivo) => [archivo, leerDeP1(rutaP1, archivo, COMMITS_PROPIOS[archivo])]),
+    [...LECTURAS_P1].map(([clave, { archivo, commit }]) => [clave, leerDeP1(rutaP1, archivo, commit)]),
   );
   const esperado = generarDatos(archivos);
   if (!esComprobacion) {

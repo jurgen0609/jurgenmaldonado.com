@@ -41,7 +41,7 @@ diaria del registro completo, que es la que cuenta el inicio.
   (`abiertosPorMes`, 13 meses de febrero de 2016 a febrero de 2017), que cubre lo mismo que la cifra de su fila y
   no tiene una barra corta por una semana incompleta.
 - **La captura y la atribución de los datos.** La captura del reporte es
-  `docs/img/resumen-claro.png` de P1, copiada a `src/assets/p1/` y servida en WebP con `<Picture>`. Los datos de
+  `docs/img/resumen.png` de P1, copiada a `src/assets/p1/` y servida en WebP con `<Picture>`. Los datos de
   P1 son el _Incident management process enriched event log_ (Amaral, Fantinato y Peres, 2018, UCI Machine
   Learning Repository) bajo CC BY 4.0, que pide atribución, enlace a la licencia y aviso de cambios junto a lo
   derivado. Un pie bajo la captura lo dice en los dos idiomas, con enlace al DOI y a la licencia, y
@@ -61,9 +61,10 @@ diaria del registro completo, que es la que cuenta el inicio.
 
 - Cambiar una cifra de P1 en el sitio es mover `COMMIT_P1`, correr `npm run datos-p1` y revisar el diff de
   `p1.json`. Si una cita ya no está en P1, el generador falla con la cita que falta.
-- Una cifra que creció en P1 después de `COMMIT_P1` puede llevar su propio commit, guardado en su evidencia. Hoy es
-  solo el total de ADR (`adrs`), contado en el índice de `docs/adr/` de P1 en `COMMIT_INDICE_ADR`: el README de ese
-  commit se reescribió y ya no trae las citas de otras 18 cifras.
+- Una cifra que nació o creció en P1 después de `COMMIT_P1` puede llevar su propio commit, guardado en su
+  evidencia. En `COMMIT_R8` se leen el total de ADR (`adrs`), contado en el índice de `docs/adr/` de P1, y 6 cifras
+  del README del reporte reconstruido. Las demás siguen en `COMMIT_P1`: el README posterior se reescribió y ya no
+  trae sus citas.
 - Una cifra nueva en el inicio entra a `CIFRAS` de `datos-p1.mjs` con su evidencia y a los textos como
   marcador; escrita a mano, la prueba la rechaza.
 - El CI no ve P1: si alguien edita `p1.json` y su evidencia a la vez sin regenerar, solo lo detecta la capa

@@ -34,7 +34,14 @@
   "seQuedanEnEspanol": ["ingesta", "cifra de control"],
   "nombresPropios": {
     "criterio": "Las páginas del reporte de P1 se citan como se llaman. La prueba las descuenta en la forma «página <nombre>» y dentro de un elemento con translate=\"no\".",
-    "paginasDelReporteP1": ["Resumen", "SLA y resolución", "Backlog", "Flujo", "Tiempo en espera", "Calidad de datos"]
+    "paginasDelReporteP1": [
+      "Resumen del servicio",
+      "Cumplimiento de SLA",
+      "Backlog",
+      "Traspasos entre grupos",
+      "Tiempo de espera",
+      "Confianza de la información"
+    ]
   },
   "revisionManual": [
     {

@@ -11,7 +11,7 @@ import { test } from "node:test";
 
 import { armarBarras } from "../src/i18n/barras.mjs";
 import { cifraDeProyecto, formatearCifra, rellenar, sufijoDeUnidad, vistaDeCifra } from "../src/i18n/cifras.mjs";
-import { COMMIT_INDICE_ADR, COMMIT_P1, RUTA_DATOS_P1, numeroDeMuestra } from "./datos-p1.mjs";
+import { COMMIT_P1, COMMIT_R8, RUTA_DATOS_P1, numeroDeMuestra } from "./datos-p1.mjs";
 import { RUTA_DATOS_P3 } from "./datos-p3.mjs";
 
 const DATOS_P1 = JSON.parse(readFileSync(RUTA_DATOS_P1, "utf8"));
@@ -53,11 +53,19 @@ test("p1.json sale del commit fijado de P1", () => {
   assert.equal(DATOS_P1.origen.commit, COMMIT_P1);
 });
 
-test("solo el total de ADR se lee en otro commit de P1", () => {
+test("solo el total de ADR y las cifras del reporte reconstruido se leen en otro commit de P1", () => {
   const conCommitPropio = Object.entries(DATOS_P1.cifras)
     .filter(([, { evidencia }]) => evidencia.commit)
     .map(([id, { evidencia }]) => [id, evidencia.commit]);
-  assert.deepEqual(conCommitPropio, [["adrs", COMMIT_INDICE_ADR]]);
+  assert.deepEqual(conCommitPropio, [
+    ["pctSlaMayo", COMMIT_R8],
+    ["backlogCierre", COMMIT_R8],
+    ["pctSlaSinCambio", COMMIT_R8],
+    ["pctSlaConCambio", COMMIT_R8],
+    ["pctConCambio", COMMIT_R8],
+    ["pctEsperaUsuario", COMMIT_R8],
+    ["adrs", COMMIT_R8],
+  ]);
 });
 
 for (const [id, { valor, evidencia }] of CIFRAS) {
@@ -198,10 +206,10 @@ test("ninguna cifra de P1 de dos o más dígitos está escrita a mano en el cont
     formatearCifra(valor, "es"),
     new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(valor),
   ]);
-  // El respaldo de un dato de About no se publica: cita el CV, con sus fechas (2023-11), y lo prueba cv.test.mjs.
+  // Los datos de About salen del CV, con su respaldo, y los prueba cv.test.mjs: «20 dashboards» no es el total de ADR.
   const textos = CONTENIDOS.flatMap(({ nombre, en, es }) =>
     [...listarTextos(en), ...listarTextos(es)]
-      .filter(([ruta]) => !ruta.includes(".respaldo."))
+      .filter(([ruta]) => !ruta.includes(".sobreMi.datos."))
       .map(([ruta, texto]) => [`${nombre}${ruta}`, texto]),
   );
   for (const [ruta, texto] of textos) {

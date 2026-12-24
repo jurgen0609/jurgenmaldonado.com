@@ -4,7 +4,7 @@
     "nivel": "tactico",
     "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
-    "portada": "../../assets/p1/resumen-claro.png",
+    "portada": "../../assets/p1/resumen.png",
     "cifras": [
       {
         "id": "pctSla",
@@ -22,7 +22,7 @@
       }
     ],
     "hallazgos": {
-      "captura": "../../assets/p1/flujo-claro.png",
+      "captura": "../../assets/p1/traspasos.png",
       "filas": [
         {
           "tipo": "barras",
@@ -109,7 +109,7 @@
         "adrs": ["docs/adr/0006-publicacion-por-lote.md", "docs/adr/0010-reglas-sobre-estado-candidato.md"],
         "codigo": ["dw/085_ctrl_reglas.sql"],
         "grafico": "reglas",
-        "captura": "../../assets/p1/calidad-oscuro.png"
+        "captura": "../../assets/p1/confianza.png"
       },
       {
         "capacidad": "data-modeling",

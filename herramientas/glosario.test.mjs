@@ -68,12 +68,18 @@ test("cada hallazgo dice el término en inglés y trae el texto original con su 
 });
 
 test("un nombre de página del reporte de P1 se descuenta como página o sin traducir, y en ningún otro lugar", () => {
-  const nombres = leerNombresPropios();
+  // Nombre de prueba con una traducción prohibida dentro: los nombres vigentes de P1 no traen ninguna.
+  const nombres = ["pagina calidad de datos"];
   const buscar = (html) => traduccionesEn(textoVisible(html), GLOSARIO, nombres).map((hallazgo) => hallazgo.encontrada);
   assert.deepEqual(buscar("<p>La página Calidad de datos lista las cifras.</p>"), []);
   assert.deepEqual(buscar('<img alt="Página Calidad de datos del reporte">'), []);
   assert.deepEqual(buscar('<td class="pagina" translate="no">Calidad de datos</td>'), []);
   assert.deepEqual(buscar("<p>Calidad de datos declarativa, en la página Calidad de datos.</p>"), ["Calidad de datos"]);
+});
+
+test("cada página del reporte de P1 se arma como «página <nombre>», sin mayúsculas ni tildes", () => {
+  assert.equal(leerNombresPropios().length, DECLARADO.nombresPropios.paginasDelReporteP1.length);
+  assert.ok(leerNombresPropios().includes("pagina confianza de la informacion"));
 });
 
 test("una frase larga se cuenta una vez y no otra por su palabra corta, y el reporte sigue el orden del texto", () => {
