@@ -149,22 +149,64 @@
         "muestra": "35.7"
       }
     },
-    "pctTraspasos": {
-      "valor": 24.9,
+    "pctSlaMayo": {
+      "valor": 78.1,
       "evidencia": {
         "archivo": "README.md",
-        "linea": 41,
-        "cita": "One group receives 24.9 % of all transfers",
-        "muestra": "24.9"
+        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
+        "linea": 48,
+        "cita": "en mayo llegó a 78.1 %",
+        "muestra": "78.1"
       }
     },
-    "traspasos": {
-      "valor": 16817,
+    "backlogCierre": {
+      "valor": 1246,
       "evidencia": {
         "archivo": "README.md",
-        "linea": 41,
-        "cita": "(16,817 group-to-group handoffs)",
-        "muestra": "16,817"
+        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
+        "linea": 49,
+        "cita": "a 1,246 el 31 de mayo",
+        "muestra": "1,246"
+      }
+    },
+    "pctSlaSinCambio": {
+      "valor": 80,
+      "evidencia": {
+        "archivo": "README.md",
+        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
+        "linea": 50,
+        "cita": "80.0 % sin cambios de grupo",
+        "muestra": "80.0"
+      }
+    },
+    "pctSlaConCambio": {
+      "valor": 48.8,
+      "evidencia": {
+        "archivo": "README.md",
+        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
+        "linea": 50,
+        "cita": "48.8 % con al menos uno",
+        "muestra": "48.8"
+      }
+    },
+    "pctConCambio": {
+      "valor": 44.1,
+      "evidencia": {
+        "archivo": "README.md",
+        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
+        "linea": 50,
+        "cita": "El 44.1 % de los incidentes",
+        "muestra": "44.1"
+      }
+    },
+    "pctEsperaUsuario": {
+      "valor": 94.3,
+      "evidencia": {
+        "archivo": "README.md",
+        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
+        "linea": 53,
+        "cita": "El 94.3 % de la",
+        "muestra": "94.3"
       }
     },
     "incidentes": {
@@ -177,12 +219,12 @@
       }
     },
     "adrs": {
-      "valor": 18,
+      "valor": 20,
       "evidencia": {
         "archivo": "docs/adr/README.md",
-        "commit": "e9557a31157e3fddb495baa1573866e6402ec6c1",
+        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
         "patron": "^\\| \\[\\d{4}\\]\\(",
-        "conteo": 18
+        "conteo": 20
       }
     },
     "capasGate": {

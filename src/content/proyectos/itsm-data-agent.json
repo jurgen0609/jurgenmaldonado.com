@@ -79,13 +79,13 @@
       "filas": [
         {
           "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
-          "pagina": "SLA and resolution"
+          "pagina": "SLA compliance"
         },
-        { "pregunta": "How long does resolution take?", "pagina": "SLA and resolution" },
+        { "pregunta": "How long does resolution take?", "pagina": "SLA compliance" },
         { "pregunta": "How much backlog was there on a date, and how old was it?", "pagina": "Backlog" },
-        { "pregunta": "Which tickets bounce between groups, and which get reopened?", "pagina": "Flow" },
-        { "pregunta": "How much of a ticket's life is waiting?", "pagina": "Time waiting" },
-        { "pregunta": "How many incidents came in?", "pagina": "Summary" }
+        { "pregunta": "Which tickets bounce between groups, and which get reopened?", "pagina": "Group handoffs" },
+        { "pregunta": "How much of a ticket's life is waiting?", "pagina": "Waiting time" },
+        { "pregunta": "How many incidents came in?", "pagina": "Service summary" }
       ]
     },
     "evaluacion": {
@@ -265,12 +265,12 @@
       "titulo": "Qué responde el agente",
       "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte del proyecto 1" },
       "filas": [
-        { "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?", "pagina": "SLA y resolución" },
-        { "pregunta": "¿Cuánto tarda la resolución?", "pagina": "SLA y resolución" },
+        { "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?", "pagina": "Cumplimiento de SLA" },
+        { "pregunta": "¿Cuánto tarda la resolución?", "pagina": "Cumplimiento de SLA" },
         { "pregunta": "¿Cuánto backlog había a una fecha y qué antigüedad tenía?", "pagina": "Backlog" },
-        { "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?", "pagina": "Flujo" },
-        { "pregunta": "¿Cuánto de la vida de un ticket es espera?", "pagina": "Tiempo en espera" },
-        { "pregunta": "¿Cuántos incidentes entraron?", "pagina": "Resumen" }
+        { "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?", "pagina": "Traspasos entre grupos" },
+        { "pregunta": "¿Cuánto de la vida de un ticket es espera?", "pagina": "Tiempo de espera" },
+        { "pregunta": "¿Cuántos incidentes entraron?", "pagina": "Resumen del servicio" }
       ]
     },
     "evaluacion": {

@@ -4,7 +4,7 @@
     "nivel": "tactico",
     "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
-    "portada": "../../assets/p1/resumen-claro.png",
+    "portada": "../../assets/p1/resumen.png",
     "cifras": [
       {
         "id": "pctSla",
@@ -22,7 +22,7 @@
       }
     ],
     "hallazgos": {
-      "captura": "../../assets/p1/flujo-claro.png",
+      "captura": "../../assets/p1/traspasos.png",
       "filas": [
         {
           "tipo": "barras",
@@ -71,7 +71,11 @@
           "escala": "porcentaje",
           "barras": [
             {
-              "id": "pctTraspasos",
+              "id": "pctSlaSinCambio",
+              "unidad": "porcentaje"
+            },
+            {
+              "id": "pctSlaConCambio",
               "unidad": "porcentaje"
             }
           ]
@@ -105,7 +109,7 @@
         "adrs": ["docs/adr/0006-publicacion-por-lote.md", "docs/adr/0010-reglas-sobre-estado-candidato.md"],
         "codigo": ["dw/085_ctrl_reglas.sql"],
         "grafico": "reglas",
-        "captura": "../../assets/p1/calidad-oscuro.png"
+        "captura": "../../assets/p1/confianza.png"
       },
       {
         "capacidad": "data-modeling",
@@ -118,10 +122,7 @@
       },
       {
         "capacidad": "bi-visualization",
-        "adrs": [
-          "docs/adr/0004-snapshot-en-import-para-publish-to-web.md",
-          "docs/adr/0013-interruptor-de-modo-con-chrome-en-visuales.md"
-        ],
+        "adrs": ["docs/adr/0004-snapshot-en-import-para-publish-to-web.md", "docs/adr/0019-un-solo-modo-claro.md"],
         "codigo": ["reporte/pbip/"],
         "grafico": "captura"
       },
@@ -164,58 +165,58 @@
       "filas": [
         {
           "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
-          "pagina": "Summary; SLA and resolution"
+          "pagina": "Service summary; SLA compliance"
         },
         {
           "pregunta": "How long does resolution take, and how does it trend month by month?",
-          "pagina": "SLA and resolution"
+          "pagina": "Service summary"
         },
         {
           "pregunta": "Where does the backlog pile up, and since when?",
           "pagina": "Backlog"
         },
         {
-          "pregunta": "Which tickets bounce between groups, and which get reopened?",
-          "pagina": "Flow"
+          "pregunta": "Between which groups do incidents bounce, and how many get reopened?",
+          "pagina": "Group handoffs"
         },
         {
           "pregunta": "How much of a ticket's life is waiting rather than work?",
-          "pagina": "Time waiting"
+          "pagina": "Waiting time"
         },
         {
-          "pregunta": "Can I trust today's data?",
-          "pagina": "Data quality"
+          "pregunta": "Can I trust the data?",
+          "pagina": "Data confidence"
         }
       ]
     },
     "hallazgos": {
       "titulo": "What the data shows",
-      "introduccion": "From the published report, for March to May 2016, when {pctPeriodo}% of the incidents were opened.",
+      "introduccion": "Figures measured in the report's model, for March to May 2016, when {pctPeriodo}% of the incidents were opened.",
       "filas": [
         {
           "titulo": "{pctSla}% of resolved incidents met the SLA",
-          "texto": "It collapsed to {pctSlaMinimo}% in the week of 7 to 13 March, during a ticket wave, and recovered as the backlog came down from its peak of {picoBacklog} open incidents.",
+          "texto": "It collapsed to {pctSlaMinimo}% in the week of 7 to 13 March, when more incidents came in than were resolved, and reached {pctSlaMayo}% in May. The backlog came down from its peak of {picoBacklog} open incidents to {backlogCierre} at the end of May.",
           "etiquetas": ["March to May 2016", "Week of 7 to 13 March"]
         },
         {
           "titulo": "A median of {medianaHoras} h, a mean of {mediaHoras} h",
-          "texto": "A long tail of incidents drives the average, so the report leads with the median and the 90th percentile.",
+          "texto": "A long tail of incidents drives the average, so the report shows each month's median next to it.",
           "etiquetas": ["Median", "Mean"]
         },
         {
           "titulo": "{pctNoTrabajo}% of the time to resolution is not work",
-          "texto": "From opening to resolution, an incident spends {pctCola}% of its time in a queue and {pctEspera}% waiting on someone else.",
+          "texto": "From opening to resolution, an incident spends {pctCola}% of its time in a queue and {pctEspera}% waiting. {pctEsperaUsuario}% of that wait is for the user to reply. Times by phase are approximate.",
           "etiquetas": ["In queue", "Waiting"]
         },
         {
-          "titulo": "One group receives {pctTraspasos}% of all transfers",
-          "texto": "Out of {traspasos} group-to-group handoffs, the clearest place to look for routing problems.",
-          "etiquetas": ["Transfers received by that group"]
+          "titulo": "On time: {pctSlaSinCambio}% with no group change, {pctSlaConCambio}% with at least one",
+          "texto": "{pctConCambio}% of resolved incidents changed groups. The report shows which pairs of groups hand over the most cases, so they can agree on who handles what.",
+          "etiquetas": ["No group change", "At least one change"]
         }
       ],
       "etiquetaResto": "Work",
-      "altFlujo": "Flow page of the report: a Sankey of the most frequent transfer routes between groups and a matrix of who hands incidents to whom",
-      "pieFlujo": "The Flow page of the report, in Spanish: who hands incidents to whom."
+      "altFlujo": "Group handoffs page of the report: SLA compliance by number of group changes, the pairs of groups with the most handoffs, and the reopened incidents",
+      "pieFlujo": "The Group handoffs page, in Spanish: SLA compliance by how many times the incident changed groups."
     },
     "demo": {
       "titulo": "The live report",
@@ -224,7 +225,7 @@
       "aviso": "The report text is in Spanish.",
       "cargando": "Loading the report",
       "tituloReporte": "Project 1 report, live in Power BI",
-      "altCaptura": "Summary page of the report: SLA, resolution times and volume, March to May 2016"
+      "altCaptura": "Service summary page of the report: weekly SLA compliance, daily backlog, mean time to resolution, time waiting on users and SLA misses by group, March to May 2016"
     },
     "arquitectura": {
       "titulo": "How it's built",
@@ -299,18 +300,18 @@
           "{reglas} declarative T-SQL rules, each one stops the batch or warns",
           "Schema contract, freshness, volume and domains",
           "Quarantine with its reason: {cuarentena} of {eventos} events",
-          "The result of every rule, visible in the report"
+          "The result of every rule, recorded for every batch"
         ],
         "construido": "{reglas} declarative rules in T-SQL, from schema contract and freshness to volume and domains, that stop the batch or warn, with a quarantine that keeps the reason.",
         "decision": "A batch that breaks a blocking rule is not published, and the report stays on the last good one.",
         "alternativa": "Publishing anyway and flagging the problem in the report would show a figure that the rule says can't be trusted.",
-        "detalle": "{reglas} rules live in a config table with a severity. A blocking rule holds the batch and the report stays on the last good one; a warning publishes and shows on the quality page. Bad events go to quarantine with their reason: {cuarentena} of {eventos}.",
+        "detalle": "{reglas} rules live in a config table with a severity. A blocking rule holds the batch and the report stays on the last good one; a warning publishes and is recorded with its batch. Bad events go to quarantine with their reason: {cuarentena} of {eventos}. In the report, the Data confidence page says it in business terms.",
         "pruebaCifra": "{lotesFrenados} batches stopped",
         "pruebaTexto": "{cuarentena} events quarantined; {reglasAvisa} rules warn, in amber",
         "etiquetaGrafico": "The quality rules of the last batch: {reglasAvisa} warn, none stops the batch",
         "captura": {
-          "alt": "Data quality page of the report: the quality rules by layer with their result in the last batch, the control figures and a calendar of daily batches",
-          "pie": "The Data quality page, in Spanish. It lists the control figures counted on incidents; the ones that count events are checked on the raw layer and on the transition fact."
+          "alt": "Data confidence page of the report: the status of six topics with how much of the data is complete, the excluded records with their reason, and the fixes pending in the source system",
+          "pie": "The Data confidence page, in Spanish: how much of the data is complete, what was excluded and what to fix in the source system."
         }
       },
       {
@@ -332,13 +333,13 @@
         "desarrollos": [
           "A {paginas}-page Power BI report kept as code (PBIP)",
           "Each page titled with its finding, with a how-to-read layer",
-          "Deneb and HTML visuals fed by measures, in light and dark mode",
+          "Deneb and HTML visuals fed by measures, in a single light mode",
           "Published with a public link: opens without an account"
         ],
         "construido": "A {paginas}-page Power BI report kept as code, with Deneb and HTML visuals fed by measures and a how-to-read layer on every page.",
         "decision": "Publish an import snapshot with Publish to Web, so the report opens without an account.",
         "alternativa": "A gateway with scheduled refresh would keep a PC on and expose the local SQL Server, for a source that doesn't change.",
-        "detalle": "The report (PBIR) and the model (TMDL) are versioned, linted and checked with the Best Practice Analyzer. Each page leads with the finding as its title, so a manager gets the answer before reading the chart, and a data quality page shows what the rules flagged. A light and a dark mode switch the page chrome with bookmarks, and the colours of each visual come from measures.",
+        "detalle": "The report (PBIR) and the model (TMDL) are versioned, linted and checked with the Best Practice Analyzer. Each page leads with the finding as its title, so a manager gets the answer before reading the chart, and the Data confidence page says how much of the data is complete. The report has a single light mode: with two, every change was built and checked twice, and no business question asked for it.",
         "pruebaCifra": "{paginas} pages",
         "pruebaTexto": "live, with a public link",
         "etiquetaGrafico": "Detail of the report's summary page"
@@ -407,58 +408,58 @@
       "filas": [
         {
           "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?",
-          "pagina": "Resumen; SLA y resolución"
+          "pagina": "Resumen del servicio; Cumplimiento de SLA"
         },
         {
           "pregunta": "¿Cuánto tarda la resolución y cómo evoluciona mes a mes?",
-          "pagina": "SLA y resolución"
+          "pagina": "Resumen del servicio"
         },
         {
           "pregunta": "¿Dónde se acumula el backlog y desde cuándo?",
           "pagina": "Backlog"
         },
         {
-          "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?",
-          "pagina": "Flujo"
+          "pregunta": "¿Entre qué grupos rebotan los incidentes y cuántos se reabren?",
+          "pagina": "Traspasos entre grupos"
         },
         {
           "pregunta": "¿Cuánto de la vida de un ticket es espera y no trabajo?",
-          "pagina": "Tiempo en espera"
+          "pagina": "Tiempo de espera"
         },
         {
-          "pregunta": "¿Puedo confiar en el dato de hoy?",
-          "pagina": "Calidad de datos"
+          "pregunta": "¿Puedo confiar en el dato?",
+          "pagina": "Confianza de la información"
         }
       ]
     },
     "hallazgos": {
       "titulo": "Qué muestran los datos",
-      "introduccion": "Del reporte publicado, para marzo a mayo de 2016, cuando se abrió el {pctPeriodo} % de los incidentes.",
+      "introduccion": "Cifras medidas en el modelo del reporte, de marzo a mayo de 2016, cuando se abrió el {pctPeriodo} % de los incidentes.",
       "filas": [
         {
           "titulo": "El {pctSla} % de los incidentes resueltos cumplió el SLA",
-          "texto": "Cayó a {pctSlaMinimo} % en la semana del 7 al 13 de marzo, durante una ola de tickets, y se recuperó a medida que el backlog bajó desde su pico de {picoBacklog} incidentes abiertos.",
+          "texto": "Cayó a {pctSlaMinimo} % en la semana del 7 al 13 de marzo, cuando entraron más incidentes de los que se resolvieron, y en mayo llegó a {pctSlaMayo} %. El backlog bajó de su pico de {picoBacklog} incidentes abiertos a {backlogCierre} al cierre de mayo.",
           "etiquetas": ["Marzo a mayo de 2016", "Semana del 7 al 13 de marzo"]
         },
         {
           "titulo": "Una mediana de {medianaHoras} h y una media de {mediaHoras} h",
-          "texto": "Una cola larga de incidentes arrastra el promedio, así que el reporte abre con la mediana y el percentil 90.",
+          "texto": "Una cola larga de incidentes arrastra el promedio, así que el reporte muestra al lado la mediana de cada mes.",
           "etiquetas": ["Mediana", "Media"]
         },
         {
           "titulo": "El {pctNoTrabajo} % del tiempo a resolución no es trabajo",
-          "texto": "De la apertura a la resolución, un incidente pasa el {pctCola} % de su tiempo en cola y el {pctEspera} % esperando a alguien más.",
+          "texto": "De la apertura a la resolución, un incidente pasa el {pctCola} % de su tiempo en cola y el {pctEspera} % en espera. El {pctEsperaUsuario} % de esa espera es por respuesta del usuario. Los tiempos por fase son aproximados.",
           "etiquetas": ["En cola", "En espera"]
         },
         {
-          "titulo": "Un grupo recibe el {pctTraspasos} % de los traspasos",
-          "texto": "De {traspasos} traspasos entre grupos, es el primer lugar donde buscar problemas de enrutamiento.",
-          "etiquetas": ["Traspasos que recibe ese grupo"]
+          "titulo": "A tiempo: {pctSlaSinCambio} % sin cambio de grupo, {pctSlaConCambio} % con cambio",
+          "texto": "El {pctConCambio} % de los incidentes resueltos cambió de grupo. El reporte muestra qué pares de grupos se pasan más casos, para acordar qué atiende cada uno.",
+          "etiquetas": ["Sin cambios de grupo", "Con al menos un cambio"]
         }
       ],
       "etiquetaResto": "Trabajo",
-      "altFlujo": "Página Flujo del reporte: un Sankey de las rutas de traspaso más frecuentes entre grupos y una matriz de quién pasa incidentes a quién",
-      "pieFlujo": "La página Flujo del reporte: quién pasa incidentes a quién."
+      "altFlujo": "Página Traspasos entre grupos del reporte: el cumplimiento de SLA según los cambios de grupo, los pares de grupos con más traspasos y los incidentes reabiertos",
+      "pieFlujo": "La página Traspasos entre grupos: el cumplimiento de SLA según cuántas veces cambió de grupo el incidente."
     },
     "demo": {
       "titulo": "El reporte en vivo",
@@ -467,7 +468,7 @@
       "aviso": "El reporte está en español.",
       "cargando": "Cargando el reporte",
       "tituloReporte": "Reporte del proyecto 1, en vivo en Power BI",
-      "altCaptura": "Página Resumen del reporte: SLA, tiempos de resolución y volumen, de marzo a mayo de 2016"
+      "altCaptura": "Página Resumen del servicio del reporte: cumplimiento de SLA por semana, backlog por día, tiempo medio de resolución, espera por respuesta de usuarios e incumplimientos por grupo, de marzo a mayo de 2016"
     },
     "arquitectura": {
       "titulo": "Cómo está hecho",
@@ -542,18 +543,18 @@
           "{reglas} reglas declarativas en T-SQL, cada una con severidad FRENA o AVISA",
           "Schema contract, frescura, volumen y dominios",
           "Quarantine con su motivo: {cuarentena} de {eventos} eventos",
-          "El resultado de cada regla, visible en el reporte"
+          "El resultado de cada regla, registrado en cada batch"
         ],
         "construido": "{reglas} reglas declarativas en T-SQL, del schema contract y la frescura al volumen y los dominios, que frenan el batch o avisan, con una quarantine que guarda el motivo.",
         "decision": "Un batch que rompe una regla que frena no se publica, y el reporte queda en el último batch bueno.",
         "alternativa": "Publicar igual y marcar el problema en el reporte mostraría una cifra que la regla dice que no es confiable.",
-        "detalle": "{reglas} reglas viven en una tabla de configuración con su severidad. Una regla que frena retiene el batch y el reporte queda en el último batch bueno; una que avisa publica y se ve en la página de calidad. Los eventos malos van a quarantine con su motivo: {cuarentena} de {eventos}.",
+        "detalle": "{reglas} reglas viven en una tabla de configuración con su severidad. Una regla que frena retiene el batch y el reporte queda en el último batch bueno; una que avisa publica y queda registrada con su batch. Los eventos malos van a quarantine con su motivo: {cuarentena} de {eventos}. En el reporte, la página Confianza de la información lo dice en palabras del negocio.",
         "pruebaCifra": "{lotesFrenados} batches frenados",
         "pruebaTexto": "{cuarentena} eventos en quarantine; {reglasAvisa} reglas avisan, en ámbar",
         "etiquetaGrafico": "Las reglas de calidad del último batch: {reglasAvisa} avisan, ninguna frena el batch",
         "captura": {
-          "alt": "Página Calidad de datos del reporte: las reglas de calidad por capa con su resultado en el último batch, las cifras de control y un calendario de batches diarios",
-          "pie": "La página Calidad de datos lista las cifras de control que cuentan incidentes; las que cuentan eventos se cuadran en la capa raw y en el hecho de transiciones."
+          "alt": "Página Confianza de la información del reporte: el estado de seis temas con la parte del dato que está completa, los registros excluidos con su motivo y las correcciones pendientes en el sistema de origen",
+          "pie": "La página Confianza de la información: qué parte del dato está completa, qué se excluyó y qué conviene corregir en el sistema de origen."
         }
       },
       {
@@ -575,13 +576,13 @@
         "desarrollos": [
           "Reporte de {paginas} páginas en Power BI, versionado como código (PBIP)",
           "Cada página titulada con su hallazgo y con su «¿Cómo leer?»",
-          "Visuales Deneb y HTML alimentados por measures, en modo claro y oscuro",
+          "Visuales Deneb y HTML alimentados por measures, en un solo modo claro",
           "Publicado con enlace público: abre sin cuenta"
         ],
         "construido": "Un reporte de Power BI de {paginas} páginas guardado como código, con visuales Deneb y HTML alimentados por measures y una capa de cómo leer en cada página.",
         "decision": "Publicar un snapshot en import con Publish to Web, para que el reporte abra sin cuenta.",
         "alternativa": "Un gateway con refresco programado obligaría a tener una PC encendida y expondría el SQL Server local, para una fuente que no cambia.",
-        "detalle": "El reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer. Cada página abre con el hallazgo como título, así un gerente tiene la respuesta antes de leer el gráfico, y una página de data quality muestra lo que marcaron las reglas. Un modo claro y uno oscuro cambian el chrome de la página con bookmarks, y los colores de cada visual salen de measures.",
+        "detalle": "El reporte (PBIR) y el modelo (TMDL) se versionan, pasan por un linter y por el Best Practice Analyzer. Cada página abre con el hallazgo como título, así un gerente tiene la respuesta antes de leer el gráfico, y la página Confianza de la información dice qué parte del dato está completa. El reporte tiene un solo modo, claro: con dos, cada cambio se construía y se verificaba dos veces, y ninguna pregunta de negocio lo pedía.",
         "pruebaCifra": "{paginas} páginas",
         "pruebaTexto": "en vivo, con un enlace público",
         "etiquetaGrafico": "Detalle de la página de resumen del reporte"
