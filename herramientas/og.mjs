@@ -187,7 +187,7 @@ async function generar(esForzado) {
   if (!esForzado && veredicto.esValido) {
     return `${veredicto.mensaje}: no se dibujan`;
   }
-  const { cliente, cerrar } = await abrirNavegador(navegadorDelEntorno(), "og-");
+  const { cliente, cerrar } = await abrirNavegador(navegadorDelEntorno(), "og");
   try {
     for (const idioma of IDIOMAS) {
       const destino = path.join(PUBLICO, RUTAS_OG[idioma]);
@@ -195,7 +195,7 @@ async function generar(esForzado) {
       writeFileSync(destino, await dibujar(cliente, tarjetas[idioma]));
     }
   } finally {
-    cerrar();
+    await cerrar();
   }
   const huella = huellaDe(tarjetas);
   writeFileSync(ARCHIVO_HUELLA, `${huella}\n`);

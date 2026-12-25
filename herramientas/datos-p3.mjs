@@ -22,7 +22,7 @@ export const RUTA_PROYECTO_P3 = path.join(RAIZ, "src", "content", "proyectos", "
 const RUTA_CLON_POR_DEFECTO = path.join("..", "p03-itsm-data-agent");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_P3 = "https://github.com/jurgen0609/itsm-data-agent";
-export const COMMIT_P3 = "63e690a7d81810701cd47311ae78e605747928b0";
+export const COMMIT_P3 = "324ab02e4f34abe61d90edf905e7db042da39607";
 const README = "README.md";
 // El video pesa más que el tope por defecto de spawnSync (1 MiB) si crece.
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
@@ -35,9 +35,9 @@ const COPIAS = {
 const CIFRAS = [
   { id: "p3Aciertos", cita: "60 de 60 preguntas correctas", muestra: "60" },
   { id: "p3Preguntas", cita: "60 de 60 preguntas correctas", muestra: "60" },
-  { id: "p3CostoTotal", cita: "0.0357 USD en total", muestra: "0.0357" },
-  { id: "p3CostoPregunta", cita: "0.00060 USD por pregunta en promedio", muestra: "0.00060" },
-  { id: "p3CostoP90", cita: "0.00108 USD en el p90", muestra: "0.00108" },
+  { id: "p3CostoTotal", cita: "0.0319 USD en total", muestra: "0.0319" },
+  { id: "p3CostoPregunta", cita: "0.00053 USD por pregunta en promedio", muestra: "0.00053" },
+  { id: "p3CostoP90", cita: "0.00096 USD en el p90", muestra: "0.00096" },
   { id: "p3Metricas", cita: "one of 11 metrics", muestra: "11" },
   { id: "p3Herramientas", cita: "through 4 strict tools", muestra: "4" },
   { id: "p3Racha", cita: "met in 3 runs in a row", muestra: "3" },

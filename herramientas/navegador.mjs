@@ -1,17 +1,22 @@
-// Propósito : abre un navegador headless (Edge o Chrome) con un perfil temporal y lo controla por CDP, para las
+// Propósito : abre un navegador headless (Edge o Chrome) con un perfil fijo y lo controla por CDP, para las
 //             herramientas que imprimen o dibujan desde el sitio: el PDF del CV y las tarjetas para redes.
 // Entradas  : NAVEGADOR_HEADLESS en el entorno (el .env que carga cada herramienta), la ruta del ejecutable.
-// Salidas   : las funciones navegadorDelEntorno, abrirNavegador y esperar; no escribe nada fuera de su perfil
-//             temporal, que borra al cerrar.
+// Salidas   : las funciones navegadorDelEntorno, abrirNavegador y esperar; escribe solo en su perfil,
+//             que conserva entre corridas.
 
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { once } from "node:events";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 const VARIABLE_NAVEGADOR = "NAVEGADOR_HEADLESS";
 const INTENTOS_CONEXION = 50;
 const PAUSA_CONEXION_MS = 200;
+const PLAZO_CIERRE_MS = 5000;
+// Un perfil nuevo por corrida suma un intento fallido de inicio de sesión en Windows: con 10 en 10 minutos, la cuenta
+// queda bloqueada.
+const CARPETA_PERFILES = path.join(process.env.LOCALAPPDATA ?? tmpdir(), "edge-headless");
 
 /**
  * Espera un tiempo.
@@ -80,17 +85,20 @@ async function conectarCdp(urlSocket) {
 }
 
 /**
- * Abre el navegador headless con un perfil temporal y se conecta a su primera página.
+ * Abre el navegador headless con el perfil fijo de la herramienta y se conecta a su primera página.
  * @param {string} navegador - la ruta del ejecutable de Edge o Chrome.
- * @param {string} prefijoPerfil - el prefijo de la carpeta temporal del perfil, para reconocer quién la creó.
+ * @param {string} herramienta - el nombre de la herramienta, que da nombre a su perfil; no admite dos corridas a la vez.
  * @returns {Promise<{ cliente: object, cerrar: Function }>} el cliente CDP y la función que cierra todo.
  * @throws {Error} si el navegador no abre la depuración remota a tiempo.
  */
-export async function abrirNavegador(navegador, prefijoPerfil) {
-  const perfil = mkdtempSync(path.join(tmpdir(), prefijoPerfil));
+export async function abrirNavegador(navegador, herramienta) {
+  const perfil = path.join(CARPETA_PERFILES, `sitio-${herramienta}`);
+  const archivoPuerto = path.join(perfil, "DevToolsActivePort");
+  mkdirSync(perfil, { recursive: true });
+  // El puerto de la corrida anterior ya no responde.
+  rmSync(archivoPuerto, { force: true });
   const banderas = ["--headless=new", "--no-first-run", "--remote-debugging-port=0", `--user-data-dir=${perfil}`];
   const proceso = spawn(navegador, [...banderas, "about:blank"], { stdio: "ignore" });
-  const archivoPuerto = path.join(perfil, "DevToolsActivePort");
   let pagina;
   for (let intento = 0; intento < INTENTOS_CONEXION && !pagina; intento += 1) {
     await esperar(PAUSA_CONEXION_MS);
@@ -100,20 +108,24 @@ export async function abrirNavegador(navegador, prefijoPerfil) {
       pagina = objetivos.find((objetivo) => objetivo.type === "page");
     }
   }
-  const cerrarProceso = () => {
-    proceso.kill();
-    rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  };
   if (!pagina) {
-    cerrarProceso();
+    proceso.kill();
     throw new Error(`No se pudo abrir ${navegador}: no expuso la depuración remota a tiempo`);
   }
   const cliente = await conectarCdp(pagina.webSocketDebuggerUrl);
+  // El perfil se conserva: sin esto podría imprimir una versión anterior de la página.
+  await cliente.enviar("Network.enable");
+  await cliente.enviar("Network.setCacheDisabled", { cacheDisabled: true });
   return {
     cliente,
-    cerrar: () => {
+    // Con un cierre forzado el perfil no se guarda y la corrida siguiente cuenta como un perfil nuevo.
+    cerrar: async () => {
+      const salida = once(proceso, "exit");
+      cliente.enviar("Browser.close");
+      const plazo = setTimeout(() => proceso.kill(), PLAZO_CIERRE_MS);
+      await salida;
+      clearTimeout(plazo);
       cliente.cerrar();
-      cerrarProceso();
     },
   };
 }

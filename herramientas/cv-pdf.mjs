@@ -137,7 +137,7 @@ async function generar(esForzado) {
   }
   const navegador = navegadorDelEntorno();
   const servidor = await servirDist();
-  const { cliente, cerrar } = await abrirNavegador(navegador, "cv-pdf-");
+  const { cliente, cerrar } = await abrirNavegador(navegador, "cv-pdf");
   try {
     await cliente.enviar("Page.enable");
     for (const idioma of Object.keys(RUTAS_CV)) {
@@ -147,7 +147,7 @@ async function generar(esForzado) {
       writeFileSync(destino, pdf);
     }
   } finally {
-    cerrar();
+    await cerrar();
     servidor.cerrar();
   }
   writeFileSync(ARCHIVO_HUELLA, `${huella}\n`);

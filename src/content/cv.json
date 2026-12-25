@@ -14,6 +14,7 @@
       { "id": "ferreyros", "empleador": "Ferreyros", "inicio": "2023-01", "fin": "2024-03", "equipo": 4 },
       { "id": "camposol", "empleador": "Camposol", "inicio": "2022-06", "fin": "2022-12" },
       { "id": "independiente", "empleador": null, "inicio": "2022-03", "fin": "2022-05" },
+      { "id": "bcp", "empleador": "Banco de Crédito BCP", "inicio": "2021-12", "fin": "2022-02" },
       { "id": "oncocare", "empleador": "Oncocare (Pacífico Seguros)", "inicio": "2019-12", "fin": "2022-02" },
       {
         "id": "oncocare-practica",
@@ -141,6 +142,14 @@
         "logros": [
           "Built from scratch the analytical warehouse of a small business: dimensional model, ETLs in SQL and VBA, data marts for Operations and Finance, and the Power BI dashboards with the business KPIs.",
           "Analyzed the satisfaction surveys and the general student survey of an education client and developed the dropout model in Python (scikit-learn, Random Forest) with early alerts per student."
+        ]
+      },
+      {
+        "rol": "Data Analyst",
+        "contexto": "project-based contract",
+        "logros": [
+          "Owned the bank's Human Resources data end to end, from ingestion and processing through to report delivery.",
+          "Built the attendance, absence and compliance tracking used to monitor staff during the pandemic."
         ]
       },
       {
@@ -273,6 +282,14 @@
         "logros": [
           "Implementé de cero el warehouse analítico de una pyme: modelo dimensional, ETLs en SQL y VBA, datamarts para Operaciones y Finanzas, y los dashboards de Power BI con los KPIs del negocio.",
           "Analicé las encuestas de satisfacción y la encuesta general de alumnos de un cliente educativo y desarrollé el modelo de deserción en Python (scikit-learn, Random Forest) con alertas tempranas por alumno."
+        ]
+      },
+      {
+        "rol": "Analista de Datos",
+        "contexto": "por proyecto",
+        "logros": [
+          "Llevé de extremo a extremo los datos de Recursos Humanos del banco, desde la ingesta y el procesamiento hasta la entrega de los reportes.",
+          "Construí el seguimiento de asistencia, faltas y cumplimiento con el que se monitoreó al personal durante la pandemia."
         ]
       },
       {
