@@ -1,7 +1,7 @@
 {
   "origen": {
     "repo": "https://github.com/jurgen0609/bi-report-gallery",
-    "commit": "2157e107a9b1e90ec6f9c8f8bb10da2e13dd180c"
+    "commit": "7f9f8b8fbd893d112c3197c8597e6771be43f13a"
   },
   "capturas": {
     "comercial-banca": {
@@ -22,7 +22,7 @@
     "operaciones-mineria": {
       "origen": "docs/img/operaciones-mineria-p1.png",
       "destino": "src/assets/vitrina/operaciones-mineria-p1.png",
-      "sha256": "9f56c963d9f72460519cb732bda6893f5a63c83a76a0e8aac9c87b3e28879320"
+      "sha256": "0acaf8548330ed420c24fca8cb11f7ab50f5fb4f1bb0561b3ef13fe049a355aa"
     }
   },
   "cifras": {
@@ -161,7 +161,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 166,
+        "linea": 168,
         "cita": "| Alumnos a llamar esta semana, con una capacidad del 15 % | 133 de 885 |",
         "muestra": "133"
       }
@@ -171,7 +171,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 166,
+        "linea": 168,
         "cita": "| Alumnos a llamar esta semana, con una capacidad del 15 % | 133 de 885 |",
         "muestra": "885"
       }
@@ -181,7 +181,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 167,
+        "linea": 169,
         "cita": "| Alumnos de la lista con pocas unidades aprobadas | 124 |",
         "muestra": "124"
       }
@@ -191,7 +191,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 168,
+        "linea": 170,
         "cita": "| Abandonos que encuentra la lista con 133 llamadas, vs una regla simple de dos condiciones | 126 de 284, vs 115 |",
         "muestra": "126"
       }
@@ -201,7 +201,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 168,
+        "linea": 170,
         "cita": "| Abandonos que encuentra la lista con 133 llamadas, vs una regla simple de dos condiciones | 126 de 284, vs 115 |",
         "muestra": "284"
       }
@@ -211,7 +211,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 168,
+        "linea": 170,
         "cita": "| Abandonos que encuentra la lista con 133 llamadas, vs una regla simple de dos condiciones | 126 de 284, vs 115 |",
         "muestra": "115"
       }
@@ -221,7 +221,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 187,
+        "linea": 189,
         "cita": "[9,746 de 9,746 cifras](reportes/desercion-educacion/qa/cuadre-modelo.json); la [ficha del modelo](ml/desercion/model_card.md)",
         "muestra": "9,746"
       }
@@ -231,7 +231,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 187,
+        "linea": 189,
         "cita": "[9,746 de 9,746 cifras](reportes/desercion-educacion/qa/cuadre-modelo.json); la [ficha del modelo](ml/desercion/model_card.md)",
         "muestra": "9,746"
       }
@@ -333,7 +333,7 @@
       "unidad": "toneladas",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 125,
+        "linea": 126,
         "cita": "| Toneladas reales al corte | 42,450 t |",
         "muestra": "42,450"
       }
@@ -343,8 +343,8 @@
       "unidad": "toneladas",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 126,
-        "cita": "| Plan al corte, contra un plan del turno de 76,800 t | 44,800 t |",
+        "linea": 127,
+        "cita": "| Plan al corte, vs un plan del turno de 76,800 t | 44,800 t |",
         "muestra": "44,800"
       }
     },
@@ -353,8 +353,8 @@
       "unidad": "toneladas",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 126,
-        "cita": "| Plan al corte, contra un plan del turno de 76,800 t | 44,800 t |",
+        "linea": 127,
+        "cita": "| Plan al corte, vs un plan del turno de 76,800 t | 44,800 t |",
         "muestra": "76,800"
       }
     },
@@ -364,8 +364,8 @@
       "conSigno": true,
       "evidencia": {
         "archivo": "README.md",
-        "linea": 127,
-        "cita": "| Desvío contra el plan | −2,350 t (−5.2 %) |",
+        "linea": 128,
+        "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
         "muestra": "−2,350"
       }
     },
@@ -375,8 +375,8 @@
       "conSigno": true,
       "evidencia": {
         "archivo": "README.md",
-        "linea": 127,
-        "cita": "| Desvío contra el plan | −2,350 t (−5.2 %) |",
+        "linea": 128,
+        "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
         "muestra": "−5.2"
       }
     },
@@ -385,7 +385,7 @@
       "unidad": "toneladasHora",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 128,
+        "linea": 129,
         "cita": "| Ritmo requerido para cerrar en plan, con 5 horas restantes | 6,870 t/h |",
         "muestra": "6,870"
       }
@@ -395,7 +395,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 128,
+        "linea": 129,
         "cita": "| Ritmo requerido para cerrar en plan, con 5 horas restantes | 6,870 t/h |",
         "muestra": "5"
       }
@@ -405,7 +405,7 @@
       "unidad": "porcentaje",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 129,
+        "linea": 130,
         "cita": "| Disponibilidad física y uso de la disponibilidad | 95.8 % y 92.9 % |",
         "muestra": "95.8"
       }
@@ -415,7 +415,7 @@
       "unidad": "porcentaje",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 129,
+        "linea": 130,
         "cita": "| Disponibilidad física y uso de la disponibilidad | 95.8 % y 92.9 % |",
         "muestra": "92.9"
       }
@@ -425,8 +425,8 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 130,
-        "cita": "| Acciones por atender | 4 |",
+        "linea": 131,
+        "cita": "| Avisos por prioridad | 4 |",
         "muestra": "4"
       }
     },
@@ -435,7 +435,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 141,
+        "linea": 143,
         "cita": "[12,804 de 12,804 cifras](reportes/operaciones-mineria/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
         "muestra": "12,804"
       }
@@ -445,7 +445,7 @@
       "unidad": "conteo",
       "evidencia": {
         "archivo": "README.md",
-        "linea": 141,
+        "linea": 143,
         "cita": "[12,804 de 12,804 cifras](reportes/operaciones-mineria/qa/cuadre-modelo.json); un [gate de calidad](docs/qa/gate.md)",
         "muestra": "12,804"
       }
