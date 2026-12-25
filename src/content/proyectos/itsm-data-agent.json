@@ -81,7 +81,7 @@
           "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
           "pagina": "SLA compliance"
         },
-        { "pregunta": "How long does resolution take?", "pagina": "SLA compliance" },
+        { "pregunta": "How long does resolution take?", "pagina": "SLA compliance and Service summary" },
         { "pregunta": "How much backlog was there on a date, and how old was it?", "pagina": "Backlog" },
         { "pregunta": "Which tickets bounce between groups, and which get reopened?", "pagina": "Group handoffs" },
         { "pregunta": "How much of a ticket's life is waiting?", "pagina": "Waiting time" },
@@ -124,7 +124,10 @@
           "quien": "the model picks them among closed values; the code validates and writes them"
         },
         { "linea": "The SQL", "quien": "the compiler, on DuckDB in read-only mode" },
-        { "linea": "The link", "quien": "the catalog: the page of project 1's report with the same figure" }
+        {
+          "linea": "The link",
+          "quien": "the catalog: the page of project 1's report that holds the metric, with the same figure from March to May 2016"
+        }
       ]
     },
     "video": {
@@ -266,7 +269,7 @@
       "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte del proyecto 1" },
       "filas": [
         { "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?", "pagina": "Cumplimiento de SLA" },
-        { "pregunta": "¿Cuánto tarda la resolución?", "pagina": "Cumplimiento de SLA" },
+        { "pregunta": "¿Cuánto tarda la resolución?", "pagina": "Cumplimiento de SLA y Resumen del servicio" },
         { "pregunta": "¿Cuánto backlog había a una fecha y qué antigüedad tenía?", "pagina": "Backlog" },
         { "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?", "pagina": "Traspasos entre grupos" },
         { "pregunta": "¿Cuánto de la vida de un ticket es espera?", "pagina": "Tiempo de espera" },
@@ -309,7 +312,10 @@
           "quien": "el modelo los elige entre valores cerrados; el código los valida y los escribe"
         },
         { "linea": "El SQL", "quien": "el compilador, sobre DuckDB en solo lectura" },
-        { "linea": "El enlace", "quien": "el catálogo: la página del reporte del proyecto 1 con la misma cifra" }
+        {
+          "linea": "El enlace",
+          "quien": "el catálogo: la página del reporte del proyecto 1 donde está la métrica, con la misma cifra de marzo a mayo de 2016"
+        }
       ]
     },
     "video": {

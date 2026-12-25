@@ -237,8 +237,8 @@ test("ninguna cifra de P3 de dos o más dígitos está escrita a mano en su caso
 
 test("una cifra de P3 conserva los decimales de su fuente al rellenar, igual en los dos idiomas", () => {
   for (const idioma of ["en", "es"]) {
-    assert.equal(rellenar("{p3CostoPregunta} USD", idioma), "0.00060 USD");
-    assert.equal(rellenar("{p3CostoTotal}", idioma), "0.0357");
+    assert.equal(rellenar("{p3CostoPregunta} USD", idioma), "0.00053 USD");
+    assert.equal(rellenar("{p3CostoTotal}", idioma), "0.0319");
   }
   assert.equal(vistaDeCifra({ id: "p3Aciertos", total: "p3Preguntas" }, "es").sufijo, " de 60");
   assert.equal(vistaDeCifra({ id: "p3Aciertos", total: "p3Preguntas" }, "en").sufijo, " of 60");
