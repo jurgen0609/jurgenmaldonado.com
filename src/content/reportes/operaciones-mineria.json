@@ -39,17 +39,17 @@
     ]
   },
   "es": {
-    "tituloPagina": "Carguío y acarreo: Jurgen Maldonado",
-    "descripcion": "Dos páginas de nivel operativo para el supervisor de turno de carguío y acarreo de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero.",
-    "nombre": "Carguío y acarreo",
+    "tituloPagina": "Producción de mina: Jurgen Maldonado",
+    "descripcion": "Dos páginas de nivel operativo para el supervisor de turno de mina de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero.",
+    "nombre": "Producción de mina",
     "area": "Operaciones: minería",
-    "paraQuien": "Para el supervisor de turno de carguío y acarreo de Minera Cuprandes, que lo lee cada hora. Empresa y datos de ejemplo.",
+    "paraQuien": "Para el supervisor de turno de mina de Minera Cuprandes, que lo lee cada hora. Empresa y datos de ejemplo.",
     "pregunta": "¿Vamos al ritmo del plan del turno?",
     "si": "No.",
     "respuesta": "Al corte de las 14:00 van {opeToneladasReal}, {opeDesvio} contra el plan ({opeDesvioPct}). Para cerrar en plan hace falta {opeRitmo}.",
     "corte": "Turno 30/09 A, con corte a las 14:00.",
     "meta": {
-      "audiencia": "Supervisor de turno de carguío y acarreo",
+      "audiencia": "Supervisor de turno de mina",
       "area": "Operaciones",
       "sector": "Minería"
     },
@@ -59,9 +59,9 @@
       "boton": "Cargar el reporte en vivo",
       "aviso": "El reporte está en español.",
       "cargando": "Cargando el reporte",
-      "tituloReporte": "Reporte de Carguío y acarreo, en vivo en Power BI",
-      "altCaptura": "Página 1 del reporte, Turno en curso: titular con el desvío contra el plan, tres cifras grandes, avance del turno y lista de acciones por prioridad",
-      "pie": "Página 1, Turno en curso: titular con el desvío contra el plan, tres cifras grandes, avance del turno y lista de acciones por prioridad."
+      "tituloReporte": "Reporte de Producción de mina, en vivo en Power BI",
+      "altCaptura": "Página 1 del reporte, Turno en curso: titular con lo que falta y la pala que más pierde, toneladas vs plan, variación por pala, avisos por prioridad y camiones produciendo",
+      "pie": "Página 1, Turno en curso: titular con lo que falta y la pala que más pierde, toneladas vs plan, variación por pala, avisos por prioridad y camiones produciendo."
     },
     "ejecutivo": "El supervisor necesita saber cada hora si el turno va a cerrar en plan, mientras todavía hay tiempo de corregir. El reporte compara las toneladas movidas con el plan a la hora del corte, calcula el ritmo que hace falta para cerrar el turno en plan y ordena los equipos por lo que hay que atender primero: uno detenido, uno lento o una pala con cola. El supervisor lo usa para pedir apoyo, mover camiones o avisar temprano que el plan no se cumple.",
     "cifras": [
@@ -93,7 +93,7 @@
       {
         "desarrollos": [
           "Dos páginas de nivel operativo, leídas cada hora en la sala de control",
-          "Ritmo para cerrar en plan y acciones por prioridad, sin hacer un clic",
+          "Ritmo para cerrar en plan y avisos por prioridad, sin hacer un clic",
           "Turno y hora en un panel propio, con navegación propia"
         ]
       },
@@ -107,17 +107,17 @@
     ]
   },
   "en": {
-    "tituloPagina": "Loading and hauling: Jurgen Maldonado",
-    "descripcion": "Two operational pages for the loading and hauling shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first.",
-    "nombre": "Loading and hauling",
+    "tituloPagina": "Mine production: Jurgen Maldonado",
+    "descripcion": "Two operational pages for the mine shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first.",
+    "nombre": "Mine production",
     "area": "Operations: mining",
-    "paraQuien": "For the load-and-haul shift supervisor at Minera Cuprandes, who reads it every hour. Sample company and data.",
+    "paraQuien": "For the mine shift supervisor at Minera Cuprandes, who reads it every hour. Sample company and data.",
     "pregunta": "Are we on pace with the shift plan?",
     "si": "No.",
     "respuesta": "As of 14:00 the shift has moved {opeToneladasReal}, {opeDesvio} against plan ({opeDesvioPct}). Closing on plan takes {opeRitmo}.",
     "corte": "Shift 09/30 A, as of 14:00.",
     "meta": {
-      "audiencia": "Loading and hauling shift supervisor",
+      "audiencia": "Mine shift supervisor",
       "area": "Operations",
       "sector": "Mining"
     },
@@ -127,9 +127,9 @@
       "boton": "Load the live report",
       "aviso": "The report text is in Spanish.",
       "cargando": "Loading the report",
-      "tituloReporte": "Loading and hauling report, live in Power BI",
-      "altCaptura": "Page 1 of the report, Shift in progress: a headline with the deviation from plan, three large figures, shift progress and a ranked action list",
-      "pie": "Page 1, Shift in progress: a headline with the deviation from plan, three large figures, shift progress and a ranked action list."
+      "tituloReporte": "Mine production report, live in Power BI",
+      "altCaptura": "Page 1 of the report, Shift in progress: a headline with the tonnes still needed and the shovel losing the most, tonnes vs plan, variance by shovel, alerts by priority and producing trucks",
+      "pie": "Page 1, Shift in progress: a headline with the tonnes still needed and the shovel losing the most, tonnes vs plan, variance by shovel, alerts by priority and producing trucks."
     },
     "ejecutivo": "Every hour, the supervisor needs to know whether the shift will close on plan, while there is still time to correct it. The report compares tonnes moved with the plan at the cut-off hour, computes the pace needed to close the shift on plan and ranks equipment by what needs attention first: one stopped, one slow or a shovel with a queue. The supervisor uses it to ask for support, move trucks or warn early that the plan won't be met.",
     "cifras": [
@@ -161,7 +161,7 @@
       {
         "desarrollos": [
           "Two operational pages, read every hour in the control room",
-          "Pace to close on plan and actions by priority, without a click",
+          "Pace to close on plan and alerts by priority, without a click",
           "Shift and hour in a panel of their own, with custom navigation"
         ]
       },

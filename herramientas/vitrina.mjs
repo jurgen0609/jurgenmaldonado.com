@@ -19,7 +19,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "2157e107a9b1e90ec6f9c8f8bb10da2e13dd180c";
+export const COMMIT_VITRINA = "7f9f8b8fbd893d112c3197c8597e6771be43f13a";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
@@ -87,13 +87,13 @@ const CIFRAS = [
   { id: "opeToneladasReal", unidad: "toneladas", fila: "| Toneladas reales al corte |", muestra: "42,450" },
   { id: "opePlanCorte", unidad: "toneladas", fila: "| Plan al corte,", muestra: "44,800" },
   { id: "opePlanTurno", unidad: "toneladas", fila: "| Plan al corte,", muestra: "76,800" },
-  { id: "opeDesvio", unidad: "toneladas", conSigno: true, fila: "| Desvío contra el plan |", muestra: "−2,350" },
-  { id: "opeDesvioPct", unidad: "porcentaje", conSigno: true, fila: "| Desvío contra el plan |", muestra: "−5.2" },
+  { id: "opeDesvio", unidad: "toneladas", conSigno: true, fila: "| Desvío vs el plan,", muestra: "−2,350" },
+  { id: "opeDesvioPct", unidad: "porcentaje", conSigno: true, fila: "| Desvío vs el plan,", muestra: "−5.2" },
   { id: "opeRitmo", unidad: "toneladasHora", fila: "| Ritmo requerido para cerrar en plan", muestra: "6,870" },
   { id: "opeHorasRestantes", unidad: "conteo", fila: "| Ritmo requerido para cerrar en plan", muestra: "5" },
   { id: "opeDisponibilidad", unidad: "porcentaje", fila: "| Disponibilidad física", muestra: "95.8" },
   { id: "opeUso", unidad: "porcentaje", fila: "| Disponibilidad física", muestra: "92.9" },
-  { id: "opeAcciones", unidad: "conteo", fila: "| Acciones por atender |", muestra: "4" },
+  { id: "opeAcciones", unidad: "conteo", fila: "| Avisos por prioridad |", muestra: "4" },
   { id: "opeCuadreCuadran", unidad: "conteo", fila: "[12,804 de 12,804 cifras]", muestra: "12,804" },
   { id: "opeCuadreTotal", unidad: "conteo", fila: "[12,804 de 12,804 cifras]", muestra: "12,804" },
 ];
