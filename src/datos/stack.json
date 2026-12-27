@@ -92,7 +92,7 @@
         },
         {
           "nombre": "Databricks",
-          "detalle": { "en": "notebooks, Spark jobs", "es": "notebooks, procesos Spark" },
+          "detalle": { "en": "Lakeflow, Auto Loader, Unity Catalog", "es": "Lakeflow, Auto Loader, Unity Catalog" },
           "logo": "databricks",
           "p1": false
         },

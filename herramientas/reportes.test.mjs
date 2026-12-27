@@ -164,6 +164,19 @@ test("la ficha trae sus cifras con valor, el resumen ejecutivo relleno y el resu
   }
 });
 
+test("la ficha muestra las capturas propias de sus evidencias, en su orden y con su texto", () => {
+  for (const { slug, datos } of CONTENIDOS) {
+    for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
+      const propias = datos.comun.evidencias.flatMap(({ captura }, posicion) =>
+        captura ? [{ imagen: captura, texto: datos[idioma].evidencias[posicion].altCaptura }] : [],
+      );
+      assert.deepEqual(armarFicha(datos, idioma).capturas, propias, slug);
+    }
+  }
+  const operaciones = CONTENIDOS.find(({ slug }) => slug === "operaciones-mineria").datos;
+  assert.equal(armarFicha(operaciones, "es").capturas.length, 2);
+});
+
 test("la ficha de Finanzas enlaza su fuente pública; la de Operaciones, ninguna", () => {
   const [finanzas, operaciones] = ["finanzas-banca", "operaciones-mineria"].map((buscado) =>
     armarFicha(CONTENIDOS.find(({ slug }) => slug === buscado).datos, "es"),

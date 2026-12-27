@@ -174,6 +174,7 @@ function partirAtribucion(atribucion, fuente, mencion = MENCION_DE_LA_FUENTE) {
  * @property {string} ejecutivo - el resumen ejecutivo, con sus cifras.
  * @property {CifraDeFicha[]} cifras - las cifras del resumen ejecutivo.
  * @property {{ parrafos: string[], stack: string[] }} tecnico - el resumen técnico y su pila de herramientas.
+ * @property {{ imagen: import("astro").ImageMetadata, texto: string }[]} capturas - las capturas propias de las evidencias, en su orden.
  * @property {{ antes: string, mencion: string, despues: string, url: string | undefined }} atribucion - la atribución.
  * @property {string} repo - el repo de los reportes.
  */
@@ -210,6 +211,9 @@ export function armarFicha(reporte, idioma) {
       contexto: rellenar(propios.cifras[posicion].contexto, idioma),
     })),
     tecnico: { parrafos: [construccion, decisiones, garantia], stack },
+    capturas: comun.evidencias.flatMap(({ captura }, posicion) =>
+      captura ? [{ imagen: captura, texto: propios.evidencias[posicion].altCaptura }] : [],
+    ),
     atribucion: partirAtribucion(propios.atribucion, comun.atribucion.fuente, comun.atribucion.mencion),
     repo: DATOS_VITRINA.origen.repo,
   };

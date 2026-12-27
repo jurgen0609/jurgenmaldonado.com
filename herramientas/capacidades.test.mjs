@@ -54,7 +54,7 @@ const PROYECTOS_POR_CAPACIDAD = {
 const CAPACIDADES_CON_PAGINA = ["data-engineering", "data-quality", "data-modeling", "bi-visualization", "dataops"];
 // Los reportes por área que prueban cada capacidad, en el orden de lectura del carrusel.
 const REPORTES_POR_CAPACIDAD = {
-  "data-engineering": ["retencion-salud"],
+  "data-engineering": ["retencion-salud", "operaciones-mineria"],
   "data-modeling": [
     "finanzas-banca",
     "comercial-banca",
