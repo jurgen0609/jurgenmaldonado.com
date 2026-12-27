@@ -1,23 +1,29 @@
 ---
 // Propósito : muestra algunas capas del gate de QA de P1 en OK, como muestra del informe completo.
-// Entradas  : la prop etiqueta (el nombre de la lista); la serie capasGate de src/datos/p1.json.
-// Salidas   : una lista de capas con su resultado.
+// Entradas  : las props etiqueta (el nombre de la lista) e idioma (en o es); la serie capasGate de src/datos/p1.json.
+// Salidas   : una lista de capas con su resultado, con el nombre traducido en inglés.
 
 import DATOS_P1 from "../../datos/p1.json" with { type: "json" };
 
 // Una capa por tramo de la cadena: código, seguridad, modelo y reporte. El total de capas va en la cifra.
-const CAPAS_VISIBLES = ["estilo", "seguridad", "cuadre_modelo", "reporte"];
+// En el repositorio las capas tienen nombre en español: en inglés se muestra lo que revisa cada una.
+const CAPAS_VISIBLES = [
+  { es: "estilo", en: "style" },
+  { es: "seguridad", en: "security" },
+  { es: "cuadre_modelo", en: "model reconciliation" },
+  { es: "reporte", en: "report" },
+];
 const RESULTADO_EN_VERDE = "OK";
 const ETIQUETA_EN_VERDE = "OK";
 
-/** @type {{ etiqueta: string }} */
-const { etiqueta } = Astro.props;
-const capas = CAPAS_VISIBLES.map((nombre) => {
-  const capa = DATOS_P1.series.capasGate.find((candidata) => candidata.nombre === nombre);
+/** @type {{ etiqueta: string, idioma: "en" | "es" }} */
+const { etiqueta, idioma } = Astro.props;
+const capas = CAPAS_VISIBLES.map((visible) => {
+  const capa = DATOS_P1.series.capasGate.find((candidata) => candidata.nombre === visible.es);
   if (!capa || capa.resultado !== RESULTADO_EN_VERDE) {
-    throw new Error(`Capa del gate inválida en Gate.astro: ${nombre} no está en verde en p1.json`);
+    throw new Error(`Capa del gate inválida en Gate.astro: ${visible.es} no está en verde en p1.json`);
   }
-  return capa.nombre;
+  return idioma === "en" ? visible.en : visible.es;
 });
 ---
 
