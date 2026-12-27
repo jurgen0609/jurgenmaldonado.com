@@ -104,7 +104,7 @@ test("las capas del gate de la serie cuadran con la cifra y todas están en OK",
   const { capasGate } = DATOS_P1.series;
   assert.equal(capasGate.length, DATOS_P1.cifras.capasGate.valor);
   assert.deepEqual(
-    capasGate.filter((capa) => capa.veredicto !== "OK"),
+    capasGate.filter((capa) => capa.resultado !== "OK"),
     [],
   );
 });

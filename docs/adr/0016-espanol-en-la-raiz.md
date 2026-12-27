@@ -7,8 +7,8 @@
 
 ## Contexto
 
-Hasta S3c el inglés vivía en la raíz y el español en `/es/` (ADR 0003). Jurgen decidió que el español pasa a idioma
-predeterminado y que el texto en español deja de traducir los términos técnicos: «dashboard» y no «tablero», «batch» y
+Hasta S3c el inglés vivía en la raíz y el español en `/es/` (ADR 0003). El español pasa a ser el idioma
+predeterminado y el texto en español deja de traducir los términos técnicos: «dashboard» y no «tablero», «batch» y
 no «lote». Un término técnico en inglés es el que se usa en el oficio y demuestra seniority; traducido, se lee como
 un texto de otro rubro. Medido el 2026-12-06:
 

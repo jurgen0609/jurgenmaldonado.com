@@ -53,6 +53,11 @@ arquitectura, hallazgos ni artículos, así que no cabe en la colección `proyec
   `datos vitrina` del gate local, como pasa con P1.
 - El CSS de la demo, que ahora comparten dos rutas, sale en línea en las páginas que la usan: la CSP lleva su hash.
 
+## Reportes en las páginas de capacidad
+
+El carrusel es solo de BI & Visualization. Las demás páginas de capacidad listan las fichas de los reportes que la
+prueban, con su nombre, su pregunta y su área: la cabecera los cuenta como fuente y tienen que poder abrirse.
+
 ## Destacados en las tarjetas de capacidad (S8d)
 
 Se cumplió lo que anunció el [ADR 0018](0018-capacidades-por-proyecto.md): con más de una fuente por capacidad, el mini

@@ -1,20 +1,20 @@
 ---
-// Propósito : muestra algunas capas del gate de QA de P1 con su veredicto GO, como muestra del informe completo.
+// Propósito : muestra algunas capas del gate de QA de P1 en OK, como muestra del informe completo.
 // Entradas  : la prop etiqueta (el nombre de la lista); la serie capasGate de src/datos/p1.json.
-// Salidas   : una lista de capas con su veredicto.
+// Salidas   : una lista de capas con su resultado.
 
 import DATOS_P1 from "../../datos/p1.json" with { type: "json" };
 
 // Una capa por tramo de la cadena: código, seguridad, modelo y reporte. El total de capas va en la cifra.
 const CAPAS_VISIBLES = ["estilo", "seguridad", "cuadre_modelo", "reporte"];
-const VEREDICTO_EN_VERDE = "OK";
-const ETIQUETA_EN_VERDE = "GO";
+const RESULTADO_EN_VERDE = "OK";
+const ETIQUETA_EN_VERDE = "OK";
 
 /** @type {{ etiqueta: string }} */
 const { etiqueta } = Astro.props;
 const capas = CAPAS_VISIBLES.map((nombre) => {
   const capa = DATOS_P1.series.capasGate.find((candidata) => candidata.nombre === nombre);
-  if (!capa || capa.veredicto !== VEREDICTO_EN_VERDE) {
+  if (!capa || capa.resultado !== RESULTADO_EN_VERDE) {
     throw new Error(`Capa del gate inválida en Gate.astro: ${nombre} no está en verde en p1.json`);
   }
   return capa.nombre;
@@ -25,7 +25,7 @@ const capas = CAPAS_VISIBLES.map((nombre) => {
   {capas.map((nombre, orden) => (
     <li class="capa-gate" style={`--orden: ${orden}`}>
       {nombre}
-      <span class="veredicto">{ETIQUETA_EN_VERDE}</span>
+      <span class="resultado">{ETIQUETA_EN_VERDE}</span>
     </li>
   ))}
 </ul>
@@ -48,7 +48,7 @@ const capas = CAPAS_VISIBLES.map((nombre) => {
     gap: var(--espacio-2);
   }
 
-  .veredicto {
+  .resultado {
     color: var(--color-pasa);
   }
 </style>

@@ -13,7 +13,7 @@ import { FOTO_PERSONA } from "../i18n/foto.mjs";
 
 // El recorte mide 445 px de ancho: un ancho mayor no suma nitidez.
 const ANCHOS_FOTO = [240, 360, 445];
-// En pantallas angostas la foto ocupa 15rem; en el hero de dos columnas, 20.625rem (330 px del canvas firmado).
+// En pantallas angostas la foto ocupa 15rem; en el hero de dos columnas, 20.625rem (330 px del canvas).
 const TAMANOS_FOTO = "(max-width: 1000px) 15rem, 20.625rem";
 
 /** @type {{ idioma: "en" | "es" }} */
@@ -42,7 +42,7 @@ const { resumen } = await contenidoDe(idioma);
 </div>
 
 <style>
-  /* Medidas en % de la columna de 566 x 520 px del canvas firmado, para que la composición escale con la columna. */
+  /* Medidas en % de la columna de 566 x 520 px del canvas, para que la composición escale con la columna. */
   .retrato {
     position: relative;
     width: min(100%, 35.375rem);

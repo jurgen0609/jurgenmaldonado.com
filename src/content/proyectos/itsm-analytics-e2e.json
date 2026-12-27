@@ -82,13 +82,7 @@
         }
       ]
     },
-    "documentos": [
-      "docs/arquitectura.md",
-      "docs/diccionario-datos.md",
-      "docs/spec.md",
-      "docs/plan.md",
-      "docs/adr/README.md"
-    ],
+    "documentos": ["docs/arquitectura.md", "docs/diccionario-datos.md", "docs/spec.md", "docs/adr/README.md"],
     "atribucion": {
       "datos": "https://doi.org/10.24432/C57S4H",
       "licencia": "https://creativecommons.org/licenses/by/4.0/"
@@ -346,18 +340,18 @@
       },
       {
         "desarrollos": [
-          "{capasGate}-layer QA gate with a GO or NO-GO verdict",
+          "{capasGate}-layer QA gate that reports the result of each layer",
           "CI on GitHub Actions on every pull request",
           "Public and private linters, and automated tests",
           "Development data warehouse in a Docker container"
         ],
-        "construido": "A QA gate with a GO or NO-GO verdict by layer, CI on every pull request, linters, tests and the warehouse in a container.",
-        "decision": "The verdict is defined once, in the gate: CI runs the public linters and the local gate adds the private ones.",
-        "alternativa": "Writing the verdict in the workflow YAML would leave two definitions of GO, one for CI and one for the machine, that drift apart.",
+        "construido": "A QA gate that reports each layer, CI on every pull request, linters, tests and the warehouse in a container.",
+        "decision": "The checks are defined once, in the gate: CI runs the public linters and the local gate adds the private ones.",
+        "alternativa": "Writing the checks in the workflow YAML would leave two definitions, one for CI and one for the machine, that drift apart.",
         "detalle": "CI on GitHub Actions runs the gate on every pull request. Unit and integration tests run with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog. SQL Server 2022 and the API run in Docker Compose, and the warehouse deploys from numbered scripts that can be rerun without changing anything. {adrs} architecture decision records keep the context, the decision, the rejected alternatives and the consequences.",
-        "pruebaCifra": "GO in {capasGate} layers",
+        "pruebaCifra": "OK in {capasGate} layers",
         "pruebaTexto": "on every change",
-        "etiquetaGrafico": "Layers of the QA gate with their GO verdict"
+        "etiquetaGrafico": "Layers of the QA gate in OK"
       }
     ],
     "stack": {
@@ -367,7 +361,7 @@
     "documentacion": {
       "titulo": "Documentation",
       "nota": "The technical documentation is in Spanish.",
-      "enlaces": ["Architecture", "Data dictionary", "Specification", "Build plan", "Decision records"]
+      "enlaces": ["Architecture", "Data dictionary", "Specification", "Decision records"]
     },
     "atribucion": {
       "prefijo": "Data:",
@@ -589,18 +583,18 @@
       },
       {
         "desarrollos": [
-          "Gate QA de {capasGate} capas con un veredicto GO o NO-GO",
+          "Gate QA de {capasGate} capas con el resultado de cada una",
           "CI en GitHub Actions en cada pull request",
           "Linters públicos y propios, y pruebas automáticas",
           "Data warehouse de desarrollo en un contenedor Docker"
         ],
-        "construido": "Un gate de QA con veredicto GO o NO-GO por capa, CI en cada pull request, linters, pruebas y el warehouse en un contenedor.",
-        "decision": "El veredicto se define una sola vez, en el gate: el CI corre los linters públicos y el gate local suma los propios.",
-        "alternativa": "Escribir el veredicto en el YAML del workflow dejaría dos definiciones de GO, una para el CI y otra para la máquina, que divergen.",
+        "construido": "Un gate de QA que informa cada capa, CI en cada pull request, linters, pruebas y el warehouse en un contenedor.",
+        "decision": "La revisión se define una sola vez, en el gate: el CI corre los linters públicos y el gate local suma los propios.",
+        "alternativa": "Escribir las comprobaciones en el YAML del workflow dejaría dos definiciones, una para el CI y otra para la máquina, que divergen.",
         "detalle": "El CI en GitHub Actions corre el gate en cada pull request. Las pruebas unitarias y de integración corren con pytest; las del warehouse despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado. SQL Server 2022 y la API corren en Docker Compose, y el warehouse se despliega con scripts numerados que se pueden volver a correr sin cambiar nada. {adrs} registros de decisión de arquitectura guardan el contexto, la decisión, las alternativas descartadas y las consecuencias.",
-        "pruebaCifra": "GO en {capasGate} capas",
+        "pruebaCifra": "OK en {capasGate} capas",
         "pruebaTexto": "en cada cambio",
-        "etiquetaGrafico": "Capas del gate de QA con su veredicto GO"
+        "etiquetaGrafico": "Capas del gate de QA en OK"
       }
     ],
     "stack": {
@@ -610,13 +604,7 @@
     "documentacion": {
       "titulo": "Documentación",
       "nota": "La documentación técnica está en español.",
-      "enlaces": [
-        "Arquitectura",
-        "Diccionario de datos",
-        "Especificación",
-        "Plan de construcción",
-        "Registros de decisión"
-      ]
+      "enlaces": ["Arquitectura", "Diccionario de datos", "Especificación", "Registros de decisión"]
     },
     "atribucion": {
       "prefijo": "Datos:",

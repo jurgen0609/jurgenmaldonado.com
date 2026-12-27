@@ -120,7 +120,7 @@ const inicio = defineCollection({
 const CIFRAS_DEL_CASO = 4;
 const PREGUNTAS_DEL_REPORTE = 6;
 const HALLAZGOS = 4;
-const DOCUMENTOS = 5;
+const DOCUMENTOS = 4;
 const UNIDADES = ["porcentaje", "horas", "usd"];
 // Los gráficos de un hallazgo: barras sueltas sobre una escala, o una barra apilada con el resto de la escala.
 const TIPOS_DE_HALLAZGO = ["barras", "apilada"];
@@ -404,15 +404,16 @@ const cv = defineCollection({
     }),
 });
 
-// El método de How I work: 5 pasos, cada uno con su evidencia en un repo público, y los toolkits sin enlace.
+// El método de How I work: 5 pasos, cada uno con su evidencia en un repo público.
 const PASOS_DEL_METODO = 5;
 
 const comunDelMetodo = z
   .object({
     pasos: z.array(z.object({ id: texto, evidencias: z.array(z.url()).min(1) }).strict()).length(PASOS_DEL_METODO),
-    toolkits: z.array(z.object({ id: texto, nombre: texto }).strict()).min(1),
   })
   .strict();
+
+const apartadoDelMetodo = z.object({ titulo: texto, texto }).strict();
 
 const textosDelMetodo = z
   .object({
@@ -424,14 +425,8 @@ const textosDelMetodo = z
     pasos: z
       .array(z.object({ titulo: texto, texto, evidencias: z.array(texto).min(1) }).strict())
       .length(PASOS_DEL_METODO),
-    toolkits: z
-      .object({
-        titulo: texto,
-        introduccion: texto,
-        nota: texto,
-        filas: z.array(z.object({ descripcion: texto, produce: texto }).strict()).min(1),
-      })
-      .strict(),
+    herramientas: apartadoDelMetodo,
+    ia: apartadoDelMetodo,
   })
   .strict();
 

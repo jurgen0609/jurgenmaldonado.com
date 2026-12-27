@@ -12,7 +12,7 @@ calidad, 359 lotes diarios, 11 capas del gate y otras más, además de cinco min
 El sitio solo declara lo construido: cada cifra tiene que poder rastrearse hasta el repo público de P1, y una
 cifra escrita a mano en un texto se desactualiza sin que nadie lo note cuando P1 cambia.
 
-Tres cifras del canvas firmado no estaban escritas en P1 con esa forma: el p90 de 287 h, los 359 lotes diarios
+Tres cifras del canvas no estaban escritas en P1 con esa forma: el p90 de 287 h, los 359 lotes diarios
 (el informe del gate dice «52 lotes publicados») y las 3 reglas en ámbar. Las tres existen en el
 `datos.json` del prototipo de P1; los 52 lotes son la simulación semanal del CI de P1 y los 359, la simulación
 diaria del registro completo, que es la que cuenta el inicio.

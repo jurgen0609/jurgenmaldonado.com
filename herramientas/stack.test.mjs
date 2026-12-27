@@ -29,7 +29,7 @@ const FONDOS_DEL_LOGO = ["fondo", "superficie"];
 const MINIMO_LOGO = 3;
 const TOTAL_HERRAMIENTAS = 38;
 const TOTAL_PRACTICAS = 9;
-// Las fichas de herramientas del hero, en el canvas firmado de S6.
+// Las fichas de herramientas del hero, en el canvas de S6.
 const TOTAL_DESTACADAS = 7;
 
 /**
@@ -44,7 +44,7 @@ function archivosDelLogo(logo) {
   return { oscuro: `${logo}-oscuro.svg`, claro: `${logo}-claro.svg` };
 }
 
-test("el stack tiene las herramientas y prácticas del canvas firmado", () => {
+test("el stack tiene las herramientas y prácticas del canvas", () => {
   assert.equal(HERRAMIENTAS.length, TOTAL_HERRAMIENTAS);
   assert.equal(STACK.practicas.length, TOTAL_PRACTICAS);
 });

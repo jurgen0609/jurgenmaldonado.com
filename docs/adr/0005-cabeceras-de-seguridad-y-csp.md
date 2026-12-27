@@ -11,8 +11,7 @@ política de seguridad de contenido (CSP) tiene que permitir, medido sobre el `d
 
 - 4 scripts en línea distintos: el modo guardado antes de pintar y el interruptor (`Base.astro`), las pestañas del
   stack y la demo del caso, que Astro deja en línea por su tamaño.
-- 10 estilos en línea distintos: el opt-in de la transición entre páginas, que va en línea a propósito (napkin del
-  sitio, 8), los dos `@font-face` de las fuentes alojadas y 7 bloques de componentes.
+- 10 estilos en línea distintos: el opt-in de la transición entre páginas, que va en línea a propósito, los dos `@font-face` de las fuentes alojadas y 7 bloques de componentes.
 - 424 atributos `style` que solo fijan propiedades propias (`--orden`, `--ancho`, `--transicion`).
 - Ningún manejador `on*=`, ninguna URL `data:` y un solo origen externo: `https://app.powerbi.com`, el reporte de P1
   que la demo crea al clic (ADR 0008).
