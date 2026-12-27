@@ -500,6 +500,7 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
     }
 
     .cabecera nav:popover-open {
+      box-sizing: border-box;
       position: fixed;
       inset: 4.5rem 0 auto;
       width: 100%;
@@ -518,6 +519,24 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
     .cabecera nav a,
     .cabecera nav button {
       min-height: 2.75rem;
+    }
+  }
+
+  /* A 320 px la marca y los dos botones entran juntos solo con menos relleno. */
+  @media (max-width: 400px) {
+    .cabecera-fila {
+      padding-inline: var(--espacio-3);
+      gap: var(--espacio-2);
+    }
+
+    .marca {
+      font-size: var(--texto-sm);
+    }
+
+    .cabecera .boton-menu,
+    .cabecera .boton-chico {
+      padding-inline: var(--espacio-2);
+      font-size: var(--texto-xs);
     }
   }
 </style>
