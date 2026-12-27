@@ -46,7 +46,7 @@
   --espacio-24: 6rem;
   --radio-control: 8px;
   --radio-marco: 12px;
-  --ancho-contenedor: 72rem;
+  --ancho-contenedor: clamp(72rem, 80vw, 120rem);
   --ancho-lectura: 68ch;
   --duracion-micro: 120ms;
   --duracion-corta: 200ms;

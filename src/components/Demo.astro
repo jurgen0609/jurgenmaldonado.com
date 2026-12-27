@@ -12,8 +12,8 @@ import { Picture } from "astro:assets";
 import { estilosDeRecortes } from "../i18n/reportes.mjs";
 
 // Anchos que se publican de la captura y el ancho que ocupa en cada pantalla.
-const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
-const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520, 1920];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), (max-width: 1440px) 74rem, min(80vw, 120rem)";
 // Un recorte amplía la captura varias veces el ancho de la pantalla.
 const TAMANOS_RECORTE = "300vw";
 

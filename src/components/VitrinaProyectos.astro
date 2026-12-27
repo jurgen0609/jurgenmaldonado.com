@@ -18,7 +18,7 @@ const { proyectos: textos } = await contenidoDe(idioma);
 const origenes = idioma === "es" ? ORIGENES_DE_DATOS.es : ORIGENES_DE_DATOS.en;
 const piezas = armarMuro(await proyectosDelSitio(), await reportesDelSitio(), idioma);
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
-const TAMANOS_CAPTURA = "(max-width: 900px) 100vw, 44rem";
+const TAMANOS_CAPTURA = "(max-width: 900px) 100vw, (max-width: 1440px) 44rem, 60vw";
 ---
 
 <section class="proyectos" id={ANCLAS.proyectos} aria-labelledby="titulo-proyectos">
@@ -270,6 +270,23 @@ const TAMANOS_CAPTURA = "(max-width: 900px) 100vw, 44rem";
     font-size: var(--texto-sm);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  /* Sobre 1440 px las tarjetas se ensanchan con la ventana: la captura crece en alto y muestra la misma zona. */
+  @media (min-width: 1441px) {
+    .foto {
+      height: auto;
+      aspect-ratio: 19 / 9;
+    }
+
+    .pieza-b .foto {
+      aspect-ratio: 13 / 9;
+    }
+
+    .pieza-c .foto {
+      height: auto;
+      aspect-ratio: 3 / 2;
+    }
   }
 
   @media (max-width: 900px) {

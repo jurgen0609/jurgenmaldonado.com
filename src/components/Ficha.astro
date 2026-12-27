@@ -27,8 +27,8 @@ const ficha = armarFicha(reporte, idioma, id);
 const { textos, atribucion } = ficha;
 const siguiente = siguienteTarjeta(await tarjetasDeReportes(idioma), id);
 const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
-const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
-const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520, 1920];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), (max-width: 1440px) 74rem, min(80vw, 120rem)";
 ---
 
 <article class="ficha-reporte" aria-labelledby="titulo-proyecto">
