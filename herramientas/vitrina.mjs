@@ -1,9 +1,11 @@
 // Propósito : genera src/datos/vitrina.json con las cifras de los reportes por área, cada una con la línea del README de
-//             bi-report-gallery que la prueba, en un commit fijo, y copia la captura de cada reporte; con --comprobar
-//             solo compara, y exige además que cada cuadre coincida con su cuadre-modelo.json (ADR 0020).
+//             bi-report-gallery que la prueba, en un commit fijo, y copia la captura de cada reporte y las de sus
+//             evidencias; con --comprobar solo compara, y exige además que cada cuadre coincida con su
+//             cuadre-modelo.json (ADR 0020).
 // Entradas  : el clon de bi-report-gallery en GATE_VITRINA_RUTA (en .env) o en ../vitrina-reportes, leído con git show
-//             en COMMIT_VITRINA: el README, docs/img/<slug>-p1.png y reportes/<slug>/qa/cuadre-modelo.json.
-// Salidas   : src/datos/vitrina.json y src/assets/vitrina/<slug>-p1.png, o con --comprobar un mensaje por diferencia y
+//             en COMMIT_VITRINA: el README, docs/img/<slug>-p1.png, las CAPTURAS_DE_EVIDENCIA y
+//             reportes/<slug>/qa/cuadre-modelo.json.
+// Salidas   : src/datos/vitrina.json y las capturas de src/assets/vitrina/, o con --comprobar un mensaje por diferencia y
 //             código 1.
 // Ejecución : npm run vitrina (escribe) o npm run vitrina:comprobar (solo lee); se puede repetir.
 
@@ -19,7 +21,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "7f9f8b8fbd893d112c3197c8597e6771be43f13a";
+export const COMMIT_VITRINA = "d3448fcdb28cf0fa9c09e8bda64f9ed32e31c5d3";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
@@ -29,6 +31,11 @@ export const REPORTES = {
   "desercion-educacion": "des",
   "finanzas-banca": "fin",
   "operaciones-mineria": "ope",
+  "retencion-salud": "ret",
+};
+// Las capturas que acompañan una evidencia en lugar de la portada: el nombre de la copia y su archivo en la vitrina.
+export const CAPTURAS_DE_EVIDENCIA = {
+  "retencion-salud-pipeline": "reportes/retencion-salud/qa/prod-pipeline.png",
 };
 
 // La fila es el texto que identifica la línea del README; la muestra, el número tal como está escrito en ella.
@@ -96,6 +103,20 @@ const CIFRAS = [
   { id: "opeAcciones", unidad: "conteo", fila: "| Avisos por prioridad |", muestra: "4" },
   { id: "opeCuadreCuadran", unidad: "conteo", fila: "[12,804 de 12,804 cifras]", muestra: "12,804" },
   { id: "opeCuadreTotal", unidad: "conteo", fila: "[12,804 de 12,804 cifras]", muestra: "12,804" },
+  { id: "retSalidas", unidad: "conteo", fila: "| Salidas, vs 129 un año antes", muestra: "154" },
+  { id: "retSalidasAntes", unidad: "conteo", fila: "| Salidas, vs 129 un año antes", muestra: "129" },
+  { id: "retSalidasMas", unidad: "conteo", fila: "| Salidas, vs 129 un año antes", muestra: "25" },
+  { id: "retRotacion", unidad: "porcentaje", fila: "| Rotación, vs un tope de", muestra: "17.2" },
+  { id: "retTope", unidad: "porcentaje", fila: "| Rotación, vs un tope de", muestra: "15" },
+  { id: "retMedicinaMas", unidad: "conteo", fila: "| Servicio donde más subieron las salidas", muestra: "15" },
+  { id: "retSiguen", unidad: "conteo", fila: "| Ingresos que siguen a los 12 meses", muestra: "72" },
+  { id: "retSiguenAntes", unidad: "conteo", fila: "| Ingresos que siguen a los 12 meses", muestra: "78" },
+  { id: "retDias", unidad: "conteo", fila: "| Días para cubrir una plaza", muestra: "52.1" },
+  { id: "retDiasEstandar", unidad: "conteo", fila: "| Días para cubrir una plaza", muestra: "45" },
+  { id: "retContratos", unidad: "conteo", fila: "| Contratos que vencen en 90 días", muestra: "60" },
+  { id: "retCuentas", unidad: "conteo", fila: "La seguridad por servicio se probó con", muestra: "13" },
+  { id: "retCuadreCuadran", unidad: "conteo", fila: "[18,605 de 18,605 cifras]", muestra: "18,605" },
+  { id: "retCuadreTotal", unidad: "conteo", fila: "[18,605 de 18,605 cifras]", muestra: "18,605" },
 ];
 
 /**
@@ -145,11 +166,14 @@ function armarCifra({ id, unidad, conSigno, fila, muestra }, lineas) {
  */
 export function generarDatos(leerTexto, leerBinario) {
   const lineas = leerTexto(README).split("\n");
+  const copias = [
+    ...Object.keys(REPORTES).map((slug) => [slug, `docs/img/${slug}-p1.png`, `${slug}-p1.png`]),
+    ...Object.entries(CAPTURAS_DE_EVIDENCIA).map(([nombre, origen]) => [nombre, origen, `${nombre}.png`]),
+  ];
   const capturas = Object.fromEntries(
-    Object.keys(REPORTES).map((slug) => {
-      const origen = `docs/img/${slug}-p1.png`;
-      const destino = `src/assets/vitrina/${slug}-p1.png`;
-      return [slug, { origen, destino, sha256: huellaDe(leerBinario(origen)) }];
+    copias.map(([nombre, origen, copia]) => {
+      const destino = `src/assets/vitrina/${copia}`;
+      return [nombre, { origen, destino, sha256: huellaDe(leerBinario(origen)) }];
     }),
   );
   const cifras = Object.fromEntries(CIFRAS.map((definicion) => [definicion.id, armarCifra(definicion, lineas)]));

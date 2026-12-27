@@ -51,6 +51,8 @@ function esquemaComun(image) {
               adrs: z.array(texto),
               codigo: z.array(texto),
               grafico: z.literal("captura"),
+              // Sin captura propia, la evidencia muestra la portada del reporte.
+              captura: image().optional(),
             })
             .strict(),
         )
@@ -91,14 +93,19 @@ const textosDelReporte = z
       .strict(),
     atribucion: texto,
     evidencias: z.array(
-      z.object({ desarrollos: z.array(texto).min(MINIMO_DESARROLLOS).max(MAXIMO_DESARROLLOS) }).strict(),
+      z
+        .object({
+          desarrollos: z.array(texto).min(MINIMO_DESARROLLOS).max(MAXIMO_DESARROLLOS),
+          altCaptura: texto.optional(),
+        })
+        .strict(),
     ),
   })
   .strict();
 
 /**
- * Arma el esquema de un reporte: lo común y los textos de los dos idiomas. Falla si falta un idioma o un campo, o si
- * una lista de un idioma no tiene el largo de la común.
+ * Arma el esquema de un reporte: lo común y los textos de los dos idiomas. Falla si falta un idioma o un campo, si una
+ * lista de un idioma no tiene el largo de la común o si la captura de una evidencia va sin su texto alternativo.
  * @param {Function} image - el ayudante de Astro que resuelve una imagen relativa al JSON del reporte.
  * @returns el esquema de un reporte.
  */
@@ -114,6 +121,13 @@ export function esquemaDeReporte(image) {
             contexto.addIssue({ code: "custom", message });
           }
         }
+        datos.comun.evidencias.forEach(({ capacidad, captura }, posicion) => {
+          const altCaptura = datos[idioma].evidencias[posicion]?.altCaptura;
+          if (Boolean(captura) !== Boolean(altCaptura)) {
+            const message = `Evidencia inválida en ${idioma}, ${capacidad}: captura y altCaptura van juntas`;
+            contexto.addIssue({ code: "custom", message });
+          }
+        });
       }
     });
 }

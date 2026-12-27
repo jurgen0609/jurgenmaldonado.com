@@ -52,6 +52,24 @@ const PROYECTOS_POR_CAPACIDAD = {
 // Las capacidades con dos fuentes hoy: las que tienen página (ADR 0013). BI & Visualization la gana con los reportes
 // por área (ADR 0020).
 const CAPACIDADES_CON_PAGINA = ["data-engineering", "data-quality", "data-modeling", "bi-visualization", "dataops"];
+// Los reportes por área que prueban cada capacidad, en el orden de lectura del carrusel.
+const REPORTES_POR_CAPACIDAD = {
+  "data-engineering": ["retencion-salud"],
+  "data-modeling": [
+    "finanzas-banca",
+    "comercial-banca",
+    "retencion-salud",
+    "operaciones-mineria",
+    "desercion-educacion",
+  ],
+  "bi-visualization": [
+    "finanzas-banca",
+    "comercial-banca",
+    "retencion-salud",
+    "operaciones-mineria",
+    "desercion-educacion",
+  ],
+};
 const CARPETA_ARTICULOS = new URL("../src/content/articulos/", import.meta.url);
 const PATRON_CAPACIDAD_ARTICULO = /^capacidad:\s*"?([\w-]+)"?\s*$/m;
 // Los artículos del repo en la forma que recibe la vista: basta su capacidad y su ruta.
@@ -130,30 +148,21 @@ for (const idioma of ["en", "es"]) {
 }
 
 for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
-  test(`cada tarjeta lleva sus proyectos y después sus reportes, que solo tienen BI y Data Modeling, en ${idioma}`, () => {
+  test(`cada tarjeta lleva sus proyectos y después los reportes que la prueban, en ${idioma}`, () => {
     const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, [], REPORTES);
     assert.deepEqual(
       vista.map((capacidad) => [capacidad.id, armarDiapositivas(capacidad, REPORTES, idioma).map(({ id }) => id)]),
-      CAPACIDADES_VISIBLES.map((id) => {
-        const conReportes = ["data-modeling", "bi-visualization"].includes(id);
-        const reportes = conReportes
-          ? ["finanzas-banca", "comercial-banca", "operaciones-mineria", "desercion-educacion"]
-          : [];
-        return [id, [...PROYECTOS_POR_CAPACIDAD[id], ...reportes]];
-      }),
+      CAPACIDADES_VISIBLES.map((id) => [id, [...PROYECTOS_POR_CAPACIDAD[id], ...(REPORTES_POR_CAPACIDAD[id] ?? [])]]),
     );
   });
 }
 
-test("los reportes por área suman fuentes a BI & Visualization y a Data Modeling, y a ninguna otra", () => {
+test("los reportes por área suman fuentes solo a las capacidades que prueban", () => {
   const vista = agruparPorCapacidad(CAPACIDADES, PROYECTOS, "es", ARTICULOS, REPORTES);
-  const slugs = REPORTES.map((reporte) => reporte.slug);
+  const conReportes = vista.filter((capacidad) => capacidad.reportes.length > 0);
   assert.deepEqual(
-    vista.filter((capacidad) => capacidad.reportes.length > 0).map((capacidad) => [capacidad.id, capacidad.reportes]),
-    [
-      ["data-modeling", slugs],
-      ["bi-visualization", slugs],
-    ],
+    Object.fromEntries(conReportes.map(({ id, reportes }) => [id, [...reportes].sort()])),
+    Object.fromEntries(Object.entries(REPORTES_POR_CAPACIDAD).map(([id, reportes]) => [id, [...reportes].sort()])),
   );
   for (const capacidad of vista) {
     assert.equal(

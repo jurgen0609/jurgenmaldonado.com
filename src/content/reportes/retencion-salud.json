@@ -1,0 +1,206 @@
+{
+  "comun": {
+    "nivel": "tactico",
+    "orden": 2,
+    "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZTY5ODdjYmEtNjFlNy00M2VmLThkMzAtMjM4ODMxOGIyOGUzIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
+    "portada": "../../assets/vitrina/retencion-salud-p1.png",
+    "respuesta": {
+      "estado": "frena"
+    },
+    "cifras": [
+      {
+        "id": "retSalidas",
+        "estado": "frena"
+      },
+      {
+        "id": "retRotacion",
+        "estado": "frena"
+      },
+      {
+        "id": "retSiguen",
+        "estado": "frena"
+      },
+      {
+        "id": "retDias",
+        "estado": "frena"
+      }
+    ],
+    "atribucion": {},
+    "evidencias": [
+      {
+        "capacidad": "bi-visualization",
+        "adrs": ["docs/adr/0033-tablas-por-servicio-con-boton-por-fila.md"],
+        "codigo": ["reportes/retencion-salud/pbip/"],
+        "grafico": "captura"
+      },
+      {
+        "capacidad": "data-modeling",
+        "adrs": ["docs/adr/0032-dos-copias-y-seguridad-por-servicio.md"],
+        "codigo": [
+          "reportes/retencion-salud/sql/",
+          "reportes/retencion-salud/fabric/sm_retencion_interna.SemanticModel/"
+        ],
+        "grafico": "captura"
+      },
+      {
+        "capacidad": "data-engineering",
+        "adrs": ["docs/adr/0031-fabric-pyspark-y-tsql.md", "docs/adr/0035-prod-desde-git.md"],
+        "codigo": ["reportes/retencion-salud/fabric/", "reportes/retencion-salud/pipeline/"],
+        "grafico": "captura",
+        "captura": "../../assets/vitrina/retencion-salud-pipeline.png"
+      }
+    ]
+  },
+  "es": {
+    "tituloPagina": "Retención de enfermería: Jurgen Maldonado",
+    "descripcion": "Dos páginas de nivel táctico para RRHH y la dirección de enfermería del Hospital Arvenia, un hospital ficticio: en qué servicios subieron las salidas, por qué motivo y quién actúa, cuántos ingresos siguen al año, cuánto tarda cubrir una plaza y qué contratos vencen. Los datos se cargan en Microsoft Fabric.",
+    "nombre": "Retención de enfermería",
+    "area": "Recursos humanos: salud",
+    "paraQuien": "Para la jefatura de RRHH y la dirección de enfermería del Hospital Arvenia. Hospital y datos de ejemplo.",
+    "pregunta": "¿Se va más gente que el año pasado, y dónde?",
+    "si": "Sí.",
+    "respuesta": "Salieron {retSalidas} personas en 12 meses, {retSalidasMas} más que en los 12 anteriores. Donde más subió fue Medicina, con {retMedicinaMas} más.",
+    "corte": "De octubre de 2025 a setiembre de 2026.",
+    "meta": {
+      "audiencia": "Jefatura de RRHH y dirección de enfermería",
+      "area": "Recursos humanos",
+      "sector": "Salud"
+    },
+    "demo": {
+      "titulo": "El reporte en vivo",
+      "texto": "Publicado con Publish to Web, abre sin cuenta. No se carga nada de Microsoft hasta que lo pides.",
+      "boton": "Cargar el reporte en vivo",
+      "aviso": "El reporte está en español.",
+      "cargando": "Cargando el reporte",
+      "tituloReporte": "Reporte de Retención de enfermería, en vivo en Power BI",
+      "altCaptura": "Página 1, Salidas de personal: titular con el aumento y el servicio donde más subió, cuatro cifras, salidas por servicio con su acción y su responsable, y motivos de salida",
+      "pie": "Página 1, Salidas de personal: titular con el aumento y el servicio donde más subió, cuatro cifras, salidas por servicio con su acción y su responsable, y motivos de salida."
+    },
+    "ejecutivo": "Cuando alguien de enfermería renuncia, el hospital tarda semanas en cubrir su plaza. El reporte muestra en qué servicios subieron las salidas, qué motivo se repite más en cada uno y quién debe actuar: enfermería o RRHH. La segunda página sigue a los ingresos durante su primer año, mide cuánto tarda cubrir una plaza y cuenta los contratos que vencen en 90 días ({retContratos} al último corte). Con eso, RRHH y la dirección de enfermería deciden dónde revisar turnos o comparar sueldos, y qué renovaciones ver primero.",
+    "cifras": [
+      {
+        "etiqueta": "Salidas en 12 meses",
+        "contexto": "vs {retSalidasAntes} un año antes"
+      },
+      {
+        "etiqueta": "Rotación",
+        "contexto": "sobre un tope de {retTope}"
+      },
+      {
+        "etiqueta": "Ingresos que siguen a los 12 meses",
+        "contexto": "de cada 100, vs {retSiguenAntes} del grupo anterior"
+      },
+      {
+        "etiqueta": "Días para cubrir una plaza",
+        "contexto": "vs un estándar de {retDiasEstandar}"
+      }
+    ],
+    "tecnico": {
+      "construccion": "Los datos son de ejemplo. Un pipeline mensual en Microsoft Fabric los lleva de una base SQL al Lakehouse, los limpia con PySpark y arma el star schema en el Warehouse con T-SQL. El reporte público lee una copia exportada de ese resultado.",
+      "decisiones": "Hay dos copias del mismo semantic model. La pública abre sin cuenta. En la interna, cada jefatura ve solo sus servicios, y de ella salen un reporte paginado con los contratos por vencer y un aviso mensual por correo, los dos de uso interno. Con menos de 10 salidas el motivo no se muestra, para no señalar a nadie.",
+      "garantia": "Si la carga de un mes no concilia, sigue publicado el anterior. Antes de publicar, cada cifra se calcula por dos caminos independientes y se comparan.",
+      "stack": ["Microsoft Fabric", "PySpark", "T-SQL", "Power BI", "DAX", "Deneb", "Power Automate"]
+    },
+    "atribucion": "Datos de ejemplo, de un generador propio. El Hospital Arvenia es ficticio.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Dos páginas de nivel táctico, para RRHH y enfermería",
+          "Cada servicio en alza, con su acción y su responsable",
+          "Un clic en un servicio filtra las dos páginas"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Star schema en el Warehouse: se publica completo o no se publica",
+          "Seguridad por servicio en la copia interna, probada con {retCuentas} cuentas",
+          "Cada cifra calculada por dos caminos antes de publicar"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Pipeline mensual en Microsoft Fabric, de la base SQL al Warehouse",
+          "Limpieza y reglas de calidad en PySpark, con pruebas que corren sin Fabric",
+          "Un mes se puede recargar sin duplicar datos"
+        ],
+        "altCaptura": "Corrida del pipeline en Microsoft Fabric: elegir el mes, cargar bronze, calcular silver, cargar gold y registrar la corrida, con cada actividad en correcto"
+      }
+    ]
+  },
+  "en": {
+    "tituloPagina": "Nursing retention: Jurgen Maldonado",
+    "descripcion": "Two tactical pages for HR and the nursing management of Hospital Arvenia, a fictional hospital: which wards lost more staff, why and who acts, how many new hires are still there after a year, how long a vacancy takes to fill and which contracts are expiring. The data is loaded in Microsoft Fabric.",
+    "nombre": "Nursing retention",
+    "area": "Human resources: healthcare",
+    "paraQuien": "For the head of HR and the nursing management of Hospital Arvenia. Sample hospital and data.",
+    "pregunta": "Are more people leaving than last year, and where?",
+    "si": "Yes.",
+    "respuesta": "{retSalidas} people left in 12 months, {retSalidasMas} more than in the 12 before. The biggest rise was in Internal Medicine, with {retMedicinaMas} more.",
+    "corte": "October 2025 to September 2026.",
+    "meta": {
+      "audiencia": "Head of HR and nursing management",
+      "area": "Human resources",
+      "sector": "Healthcare"
+    },
+    "demo": {
+      "titulo": "The live report",
+      "texto": "Published with Publish to Web, it opens without an account. Nothing loads from Microsoft until you ask for it.",
+      "boton": "Load the live report",
+      "aviso": "The report text is in Spanish.",
+      "cargando": "Loading the report",
+      "tituloReporte": "Nursing retention report, live in Power BI",
+      "altCaptura": "Page 1, Staff exits: a headline with the increase and the ward that rose most, four figures, exits by ward with the action and who owns it, and reasons for leaving",
+      "pie": "Page 1, Staff exits: a headline with the increase and the ward that rose most, four figures, exits by ward with the action and who owns it, and reasons for leaving."
+    },
+    "ejecutivo": "When someone on the nursing staff resigns, the hospital takes weeks to fill the position. The report shows which wards lost more people, the most common reason in each one and who should act: nursing or HR. The second page follows new hires through their first year, measures how long a vacancy takes to fill and counts the contracts that expire within 90 days ({retContratos} at the latest cut-off). With that, HR and nursing management decide where to review shifts or compare salaries, and which renewals to look at first.",
+    "cifras": [
+      {
+        "etiqueta": "Exits in 12 months",
+        "contexto": "vs {retSalidasAntes} a year earlier"
+      },
+      {
+        "etiqueta": "Turnover",
+        "contexto": "above a ceiling of {retTope}"
+      },
+      {
+        "etiqueta": "New hires still there after 12 months",
+        "contexto": "out of every 100, vs {retSiguenAntes} in the previous group"
+      },
+      {
+        "etiqueta": "Days to fill a vacancy",
+        "contexto": "vs a standard of {retDiasEstandar}"
+      }
+    ],
+    "tecnico": {
+      "construccion": "The data is sample data. A monthly pipeline in Microsoft Fabric takes it from a SQL database to the Lakehouse, cleans it with PySpark and builds the star schema in the Warehouse with T-SQL. The public report reads an exported copy of that result.",
+      "decisiones": "There are two copies of the same semantic model. The public one opens without an account. In the internal one, each ward manager sees only their own wards, and it feeds a paginated report of expiring contracts and a monthly email alert, both for internal use. With fewer than 10 exits the reason isn't shown, so nobody is singled out.",
+      "garantia": "If a month's load doesn't reconcile, the previous one stays published. Before publishing, every figure is computed two independent ways and the results are compared.",
+      "stack": ["Microsoft Fabric", "PySpark", "T-SQL", "Power BI", "DAX", "Deneb", "Power Automate"]
+    },
+    "atribucion": "Sample data, from a generator built for this report. Hospital Arvenia is fictitious.",
+    "evidencias": [
+      {
+        "desarrollos": [
+          "Two tactical pages, for HR and nursing",
+          "Every ward on the rise, with its action and its owner",
+          "One click on a ward filters both pages"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Star schema in the Warehouse: it is published complete or not at all",
+          "Row-level security by ward in the internal copy, tested with {retCuentas} accounts",
+          "Every figure computed two ways before publishing"
+        ]
+      },
+      {
+        "desarrollos": [
+          "Monthly pipeline in Microsoft Fabric, from the SQL database to the Warehouse",
+          "Cleaning and quality rules in PySpark, with tests that run without Fabric",
+          "A month can be reloaded without duplicating data"
+        ],
+        "altCaptura": "Pipeline run in Microsoft Fabric: pick the month, load bronze, compute silver, load gold and log the run, with every activity succeeded"
+      }
+    ]
+  }
+}
