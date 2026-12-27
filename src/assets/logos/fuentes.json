@@ -7,6 +7,13 @@
       "url": "https://simpleicons.org/",
       "tratamiento": "forma original; relleno con el color de marca, o con la tinta del modo si no da 3:1 sobre su fondo"
     },
+    "svg-logos": {
+      "nombre": "SVG Logos, por @iconify-json/logos",
+      "version": "1.2.21",
+      "licencia": "CC0-1.0",
+      "url": "https://github.com/gilbarbara/logos",
+      "tratamiento": "forma y color originales"
+    },
     "azure": {
       "nombre": "Azure Public Service Icons",
       "version": "V23",
@@ -25,14 +32,18 @@
   "logos": {
     "analysisservices.svg": "azure",
     "apacheairflow.svg": "simple-icons",
+    "apachespark.svg": "simple-icons",
     "astro.svg": "simple-icons",
     "azure.svg": "azure",
     "azuredevops.svg": "azure",
     "azuresql.svg": "azure",
+    "claude-claro.svg": "simple-icons",
+    "claude-oscuro.svg": "simple-icons",
     "cloudflare-claro.svg": "simple-icons",
     "cloudflare-oscuro.svg": "simple-icons",
     "databricks.svg": "simple-icons",
     "datafactoryfabric.svg": "fabric",
+    "dbt.svg": "svg-logos",
     "docker.svg": "simple-icons",
     "fabric.svg": "fabric",
     "fastapi.svg": "simple-icons",

@@ -62,7 +62,7 @@ const destacadas = armarDestacadas(
     </p>
     <ul class="fichas" aria-labelledby="titulo-herramientas">
       {destacadas.map((herramienta) => (
-        <li class="destacada">
+        <li class:list={["destacada", { "solo-ancha": herramienta.soloAncha }]}>
           {herramienta.imagenes.map((imagen) => (
             <img class={`logo modo-${imagen.modo}`} src={imagen.src} alt="" width="18" height="18" />
           ))}
@@ -193,6 +193,16 @@ const destacadas = armarDestacadas(
     color: var(--color-tinta-suave);
     font-size: var(--texto-sm);
     white-space: nowrap;
+  }
+
+  .destacada.solo-ancha {
+    display: none;
+  }
+
+  @media (min-width: 1600px) {
+    .destacada.solo-ancha {
+      display: inline-flex;
+    }
   }
 
   .logo {

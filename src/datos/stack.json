@@ -1,5 +1,6 @@
 {
   "destacadas": ["powerbi", "sqlserver", "python", "fabric", "databricks", "azure", "githubactions"],
+  "destacadasEnPantallaAncha": ["dbt", "apachespark", "apacheairflow", "googlebigquery", "claude"],
   "grupos": [
     {
       "id": "plataformas",
@@ -50,6 +51,16 @@
           "p1": false
         },
         {
+          "nombre": "Claude API",
+          "nombreEs": "API de Claude",
+          "detalle": {
+            "en": "the assistant that answers from the report data",
+            "es": "el asistente que responde con el dato del reporte"
+          },
+          "logo": "claude",
+          "p1": false
+        },
+        {
           "nombre": "PostgreSQL",
           "detalle": { "en": "relational sources", "es": "fuentes relacionales" },
           "logo": "postgresql",
@@ -69,7 +80,7 @@
         {
           "nombre": "dbt",
           "detalle": { "en": "models and tests in my own projects", "es": "modelos y pruebas en proyectos propios" },
-          "sigla": "dbt",
+          "logo": "dbt",
           "p1": false
         },
         {
@@ -106,6 +117,12 @@
           "nombre": "Databricks",
           "detalle": { "en": "Lakeflow, Auto Loader, Unity Catalog", "es": "Lakeflow, Auto Loader, Unity Catalog" },
           "logo": "databricks",
+          "p1": false
+        },
+        {
+          "nombre": "Apache Spark",
+          "detalle": { "en": "PySpark on Fabric and Databricks", "es": "PySpark en Fabric y Databricks" },
+          "logo": "apachespark",
           "p1": false
         },
         {
