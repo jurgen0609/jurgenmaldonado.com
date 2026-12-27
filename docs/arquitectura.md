@@ -67,10 +67,11 @@ Cómo se arma cada parte, de qué fuente sale y qué la comprueba. Las decisione
   fuentes o más, un proyecto o un artículo ([ADR 0013](adr/0013-paginas-por-capacidad.md)). Una sola vista del
   sitio decide qué capacidad tiene página; las tarjetas del inicio, los bloques del caso y los artículos la enlazan
   solo si existe. No hay índice: la sección Capacidades del inicio cumple ese papel.
-- **Reportes por área:** `/reportes/<slug>/` y `/en/reports/<slug>/`, una ficha por reporte del repo
-  [bi-report-gallery](https://github.com/jurgen0609/bi-report-gallery), desde la colección
-  [`src/content/reportes/`](../src/content/reportes/). Sus cifras y capturas salen de
-  [`src/datos/vitrina.json`](../src/datos/vitrina.json), copiado desde un commit fijado
+- **Proyectos:** el inicio los muestra en una sola vitrina, proyectos y reportes por área al mismo nivel
+  ([ADR 0024](adr/0024-una-sola-vitrina-de-proyectos.md)). Cada reporte del repo
+  [bi-report-gallery](https://github.com/jurgen0609/bi-report-gallery) tiene su ficha en `/proyectos/<id>/` y
+  `/en/projects/<id>/`, desde la colección [`src/content/reportes/`](../src/content/reportes/). Sus cifras y capturas
+  salen de [`src/datos/vitrina.json`](../src/datos/vitrina.json), copiado desde un commit fijado
   ([ADR 0020](adr/0020-reportes-de-la-vitrina-con-evidencia.md)).
 - **DNS y correo:** [`docs/dns.md`](dns.md).
 

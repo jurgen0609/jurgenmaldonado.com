@@ -1,0 +1,70 @@
+---
+// Propósito : muestra en el inicio «Resultados en empresas»: tres resultados que el CV público respalda.
+// Entradas  : la prop idioma; la sección resultados de la colección inicio en ese idioma.
+// Salidas   : la sección, entre la trayectoria y los proyectos (herramientas/cv.test.mjs comprueba cada respaldo).
+
+import { contenidoDe } from "../i18n/contenido.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { resultados } = await contenidoDe(idioma);
+---
+
+<section class="resultados" aria-labelledby="titulo-resultados">
+  <h2 id="titulo-resultados">{resultados.titulo}</h2>
+  <ul>
+    {resultados.datos.map((dato) => (
+      <li>
+        <b>{dato.cifra}</b>
+        <span>{dato.detalle}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .resultados {
+    padding-top: var(--espacio-12);
+  }
+
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espacio-8) 2.5rem;
+    list-style: none;
+  }
+
+  li {
+    padding-top: var(--espacio-4);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  b {
+    display: block;
+    font-size: var(--texto-2xl);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  span {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-tinta-suave);
+    font-size: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+</style>

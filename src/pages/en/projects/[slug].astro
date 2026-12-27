@@ -1,23 +1,42 @@
 ---
-// Propósito : publica en inglés la página de cada proyecto de la colección proyectos.
-// Entradas  : la colección proyectos; las rutas de src/i18n/textos.mjs.
+// Propósito : publica en inglés la página de cada proyecto: el caso de la colección proyectos o la ficha de un reporte
+//             de la colección reportes (ADR 0020 y 0024).
+// Entradas  : las colecciones proyectos y reportes; las rutas de src/i18n/textos.mjs; los datos estructurados de
+//             src/i18n/reportes.mjs.
 // Salidas   : dist/en/projects/<id>/index.html, una página por proyecto.
 
 import { getCollection } from "astro:content";
 
 import Caso from "../../../components/Caso.astro";
+import Ficha from "../../../components/Ficha.astro";
 import Base from "../../../layouts/Base.astro";
-import { rutasDeProyecto } from "../../../i18n/textos.mjs";
+import { datosEstructuradosDeReporte } from "../../../i18n/reportes.mjs";
+import { RUTAS_INICIO, rutasDeProyecto } from "../../../i18n/textos.mjs";
 
 export async function getStaticPaths() {
-  const proyectos = await getCollection("proyectos");
-  return proyectos.map((proyecto) => ({ params: { slug: proyecto.id }, props: { proyecto } }));
+  const casos = await getCollection("proyectos");
+  const fichas = await getCollection("reportes");
+  return [
+    ...casos.map((entrada) => ({ params: { slug: entrada.id }, props: { entrada, esFicha: false } })),
+    ...fichas.map((entrada) => ({ params: { slug: entrada.id }, props: { entrada, esFicha: true } })),
+  ];
 }
 
-const { proyecto } = Astro.props;
-const textos = proyecto.data.en;
+const { entrada, esFicha } = Astro.props;
+const textos = entrada.data.en;
+const rutas = rutasDeProyecto(entrada.id);
+const datos = esFicha
+  ? datosEstructuradosDeReporte({
+      nombre: textos.nombre,
+      descripcion: textos.descripcion,
+      idioma: "en",
+      url: new URL(rutas.en, Astro.site).href,
+      sitio: new URL(RUTAS_INICIO.en, Astro.site).href,
+    })
+  : undefined;
 ---
 
-<Base idioma="en" rutas={rutasDeProyecto(proyecto.id)} titulo={textos.tituloPagina} descripcion={textos.descripcion}>
-  <Caso idioma="en" id={proyecto.id} />
+<Base idioma="en" rutas={rutas} titulo={textos.tituloPagina} descripcion={textos.descripcion}>
+  {datos && <script type="application/ld+json" slot="cabeza" is:inline set:html={datos} />}
+  {esFicha ? <Ficha idioma="en" id={entrada.id} /> : <Caso idioma="en" id={entrada.id} />}
 </Base>

@@ -42,8 +42,8 @@ const PATRON_NUMERO_ADR = /(\d{4})-[^/]+\.md$/;
  */
 
 /**
- * @typedef {Evidencia & { proyecto: string, clave: string, area: string, textos: TextosDeEvidencia }}
- *   EvidenciaDeLaVista una evidencia con su proyecto, la clave del proyecto y, en el idioma de la vista, el área del
+ * @typedef {Evidencia & { proyecto: string, clave: string, nombreCorto: string, area: string, textos: TextosDeEvidencia }}
+ *   EvidenciaDeLaVista una evidencia con su proyecto, su clave, su nombre corto y, en el idioma de la vista, el área del
  *   proyecto y sus textos.
  */
 
@@ -77,6 +77,7 @@ function evidenciasDe(proyecto, idioma, idsValidos) {
       ...evidencia,
       proyecto: proyecto.id,
       clave: proyecto.comun.clave,
+      nombreCorto: proyecto[idioma].nombreCorto,
       area: proyecto[idioma].area,
       textos: proyecto[idioma].evidencias[posicion],
     };
@@ -209,7 +210,7 @@ export function enlacesDeEvidencia(evidencia, repo) {
   };
 }
 
-// Los textos de interfaz de la página de una capacidad (ADR 0013); {capacidad}, {clave}, {descripcion}, {fuentes} y
+// Los textos de interfaz de la página de una capacidad (ADR 0013); {capacidad}, {proyecto}, {descripcion}, {fuentes} y
 // {lista} se reemplazan al armarla.
 const TEXTOS_CAPACIDAD = {
   en: {
@@ -233,7 +234,7 @@ const TEXTOS_CAPACIDAD = {
       adrs: "Decision records:",
       codigo: "Code:",
     },
-    verCaso: "The {capacidad} block in the {clave} case study",
+    verCaso: "The {capacidad} block in the {proyecto} case study",
     todaLaEvidencia: "All evidence",
     todaLaEvidenciaDe: "All {capacidad} evidence",
   },
@@ -258,7 +259,7 @@ const TEXTOS_CAPACIDAD = {
       adrs: "Registros de decisión:",
       codigo: "Código:",
     },
-    verCaso: "El bloque {capacidad} en el caso {clave}",
+    verCaso: "El bloque {capacidad} en el caso {proyecto}",
     todaLaEvidencia: "Toda la evidencia",
     todaLaEvidenciaDe: "Toda la evidencia de {capacidad}",
   },

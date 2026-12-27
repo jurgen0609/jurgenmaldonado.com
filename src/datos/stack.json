@@ -14,6 +14,12 @@
           "p1": true
         },
         {
+          "nombre": "DuckDB",
+          "detalle": { "en": "analytical database in my own projects", "es": "base analítica en proyectos propios" },
+          "sigla": "Db",
+          "p1": false
+        },
+        {
           "nombre": "Azure SQL Database",
           "detalle": { "en": "staging and serving layers", "es": "capas de staging y de consumo" },
           "logo": "azuresql",
@@ -61,6 +67,12 @@
           "p1": true
         },
         {
+          "nombre": "dbt",
+          "detalle": { "en": "models and tests in my own projects", "es": "modelos y pruebas en proyectos propios" },
+          "sigla": "dbt",
+          "p1": false
+        },
+        {
           "nombre": "pandas",
           "detalle": { "en": "data wrangling", "es": "preparación de datos" },
           "logo": "pandas",
@@ -68,7 +80,7 @@
         },
         {
           "nombre": "FastAPI",
-          "detalle": { "en": "the mock ITSM API of project 1", "es": "la API ITSM simulada del proyecto 1" },
+          "detalle": { "en": "the mock API of ITSM analytics", "es": "la API simulada de Analítica ITSM" },
           "logo": "fastapi",
           "p1": true
         },

@@ -56,9 +56,6 @@ const bloqueHallazgos = comun.hallazgos &&
       <span aria-hidden="true">←</span>
       {caso.volver}
     </a>
-    <p class="clave entra transicion" style={`--transicion: clave-${id}`}>
-      {comun.clave}
-    </p>
     <h1 id="titulo-caso" class="entra transicion" style={`--orden: 1; --transicion: titulo-${id}`}>
       {caso.nombre}
     </h1>
@@ -217,13 +214,6 @@ const bloqueHallazgos = comun.hallazgos &&
     display: inline-flex;
     gap: var(--espacio-2);
     font-size: var(--texto-sm);
-  }
-
-  .clave {
-    margin: var(--espacio-8) 0 0;
-    color: var(--color-tinta-tenue);
-    font-family: var(--fuente-tecnica);
-    font-size: var(--texto-xs);
   }
 
   h1 {

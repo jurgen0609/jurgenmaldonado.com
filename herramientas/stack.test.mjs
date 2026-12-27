@@ -27,7 +27,7 @@ const MODOS = ["oscuro", "claro"];
 const FONDOS_DEL_LOGO = ["fondo", "superficie"];
 // WCAG 1.4.11: una marca gráfica que identifica algo pide 3:1 contra lo que la rodea.
 const MINIMO_LOGO = 3;
-const TOTAL_HERRAMIENTAS = 38;
+const TOTAL_HERRAMIENTAS = 40;
 const TOTAL_PRACTICAS = 9;
 // Las fichas de herramientas del hero, en el canvas de S6.
 const TOTAL_DESTACADAS = 7;

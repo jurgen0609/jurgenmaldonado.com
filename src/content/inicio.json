@@ -40,34 +40,35 @@
       "etiqueta": "Track record",
       "cifras": [
         {
-          "prefijo": "+",
           "valor": 7,
           "unidad": "years",
-          "detalle": "of experience in BI and data"
+          "detalle": "of experience in BI and data",
+          "prefijo": "+"
         },
         {
-          "prefijo": "+",
           "valor": 50,
-          "detalle": "data pipelines built"
+          "detalle": "data pipelines built",
+          "prefijo": "+"
         },
         {
-          "prefijo": "+",
           "valor": 100,
-          "detalle": "reports and dashboards delivered"
+          "detalle": "reports and dashboards delivered",
+          "prefijo": "+"
         },
         {
           "valor": 4,
           "unidad": "sectors",
           "detalle": "mining, banking, healthcare and education"
         }
-      ]
+      ],
+      "nota": "My own count, 2019 to 2026."
     },
     "stack": {
       "titulo": "Stack",
       "herramientas": "tools",
       "practicas": "practices",
-      "leyendaP1": "in project 1, code public",
-      "tituloP1": "Used in project 1, code public",
+      "leyendaP1": "in ITSM analytics, code public",
+      "tituloP1": "Used in ITSM analytics, code public",
       "etiquetaPestanas": "Stack by category",
       "todo": "All",
       "grupos": {
@@ -86,22 +87,19 @@
       "verEn": "See it in"
     },
     "proyectos": {
-      "seccion": "Projects",
-      "titulo": "From the source system to the dashboard",
-      "leerCaso": "Read the case",
-      "verReporte": "View the live report",
-      "codigo": "Code on GitHub",
-      "capacidades": "What it proves:"
+      "titulo": "Projects",
+      "introduccion": "Seven complete solutions, from source data to decision. The companies are fictitious; the data is sample or public. The reports are in Spanish.",
+      "verProyecto": "See the project"
     },
     "articulos": {
       "seccion": "Writing",
-      "titulo": "The decisions behind project 1",
+      "titulo": "The decisions behind ITSM analytics",
       "introduccion": "One article per decision, with the code that carries it and how it is proven."
     },
     "sobreMi": {
       "seccion": "About",
       "titulo": "Business first, then data",
-      "parrafo": "I started in finance, and it left me with a habit: understanding what each area decides before I touch any data. Finance decides with a budget; Sales, with a target; Operations, with its output; IT, with an SLA. Today I lead BI and data projects end to end, from the requirement with the business to the delivery, in mining, banking, healthcare and education. I also teach specialized Power BI courses, data bootcamps and other analytics tools.",
+      "parrafo": "I started in finance, and it left me with a habit: understanding what each area decides before I touch any data. Finance decides with a budget; Sales, with a target; Operations, with its output; IT, with an SLA. Since then I've led BI and data projects end to end, from the requirement with the business to the delivery, in mining, banking, healthcare and education. I also teach specialized Power BI courses, data bootcamps and other analytics tools.",
       "datos": [
         {
           "cifra": "Tech Lead of 4 analysts",
@@ -111,16 +109,6 @@
             "seccion": "experiencia",
             "id": "ferreyros",
             "cita": "Led 4 analysts as Tech Lead"
-          }
-        },
-        {
-          "cifra": "From 30 to 2 min",
-          "detalle": "The refresh of a consumer goods model, after rewriting its DAX measures.",
-          "icono": "reloj",
-          "respaldo": {
-            "seccion": "experiencia",
-            "id": "prediqt",
-            "cita": "went from 30 minutes to 2"
           }
         },
         {
@@ -173,6 +161,38 @@
     "contacto": {
       "pregunta": "Is your data telling different stories?",
       "invitacion": "Tell me the problem and we'll work out where to start."
+    },
+    "resultados": {
+      "titulo": "Results in companies",
+      "datos": [
+        {
+          "cifra": "From 30 to 2 min",
+          "detalle": "Refresh of a consumer goods model",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "prediqt",
+            "cita": "the refresh went from 30 minutes to 2"
+          }
+        },
+        {
+          "cifra": "25% less time",
+          "detalle": "To consolidate the financial reporting of a bank",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "prediqt",
+            "cita": "cutting the consolidation time of financial reporting by 25%"
+          }
+        },
+        {
+          "cifra": "30% less time",
+          "detalle": "To deploy at a heavy machinery company",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "ferreyros",
+            "cita": "cut deployment times by 30%"
+          }
+        }
+      ]
     }
   },
   "es": {
@@ -236,14 +256,15 @@
           "unidad": "sectores",
           "detalle": "minería, banca, salud y educación"
         }
-      ]
+      ],
+      "nota": "Conteo propio, 2019 a 2026."
     },
     "stack": {
       "titulo": "Stack",
       "herramientas": "herramientas",
       "practicas": "prácticas",
-      "leyendaP1": "en el proyecto 1, código público",
-      "tituloP1": "Usada en el proyecto 1, código público",
+      "leyendaP1": "en Analítica ITSM, código público",
+      "tituloP1": "Usada en Analítica ITSM, código público",
       "etiquetaPestanas": "Stack por categoría",
       "todo": "Todo",
       "grupos": {
@@ -262,22 +283,19 @@
       "verEn": "Verlo en"
     },
     "proyectos": {
-      "seccion": "Proyectos",
-      "titulo": "Del sistema de origen al dashboard",
-      "leerCaso": "Leer el caso",
-      "verReporte": "Ver reporte en vivo",
-      "codigo": "Código en GitHub",
-      "capacidades": "Lo que prueba:"
+      "titulo": "Proyectos",
+      "introduccion": "Siete soluciones completas, del dato de origen a la decisión. Las empresas son ficticias; los datos, de ejemplo o públicos.",
+      "verProyecto": "Ver el proyecto"
     },
     "articulos": {
       "seccion": "Artículos",
-      "titulo": "Las decisiones detrás del proyecto 1",
+      "titulo": "Las decisiones detrás de Analítica ITSM",
       "introduccion": "Un artículo por decisión, con el código que la sostiene y cómo se prueba."
     },
     "sobreMi": {
       "seccion": "Sobre mí",
       "titulo": "Primero el negocio, después el dato",
-      "parrafo": "Empecé en Finanzas, y de ahí me quedó una costumbre: entender qué decide cada área antes de tocar un dato. Finanzas decide con un presupuesto; Comercial, con una meta; Operaciones, con su producción; TI, con un SLA. Hoy lidero proyectos de BI y datos de punta a punta, del requerimiento con el negocio a la entrega, en minería, banca, salud y educación. También dicto cursos especializados de Power BI, bootcamps de datos y otras herramientas de analítica.",
+      "parrafo": "Empecé en Finanzas, y de ahí me quedó una costumbre: entender qué decide cada área antes de tocar un dato. Finanzas decide con un presupuesto; Comercial, con una meta; Operaciones, con su producción; TI, con un SLA. Desde entonces he llevado proyectos de BI y datos de punta a punta, del requerimiento con el negocio a la entrega, en minería, banca, salud y educación. También dicto cursos especializados de Power BI, bootcamps de datos y otras herramientas de analítica.",
       "datos": [
         {
           "cifra": "Tech Lead de 4 analistas",
@@ -287,16 +305,6 @@
             "seccion": "experiencia",
             "id": "ferreyros",
             "cita": "Lideré como Tech Lead a 4 analistas"
-          }
-        },
-        {
-          "cifra": "De 30 a 2 min",
-          "detalle": "El refresh de un modelo de consumo masivo, tras reescribir sus DAX measures.",
-          "icono": "reloj",
-          "respaldo": {
-            "seccion": "experiencia",
-            "id": "prediqt",
-            "cita": "pasó de 30 minutos a 2"
           }
         },
         {
@@ -349,6 +357,38 @@
     "contacto": {
       "pregunta": "¿Tus datos no cuentan la misma historia?",
       "invitacion": "Cuéntame el problema y vemos por dónde empezar."
+    },
+    "resultados": {
+      "titulo": "Resultados en empresas",
+      "datos": [
+        {
+          "cifra": "De 30 a 2 min",
+          "detalle": "Actualización de un modelo de consumo masivo",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "prediqt",
+            "cita": "la actualización pasó de 30 minutos a 2"
+          }
+        },
+        {
+          "cifra": "25 % menos tiempo",
+          "detalle": "Para consolidar el reporting financiero de un banco",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "prediqt",
+            "cita": "bajando el tiempo de consolidación del reporting financiero en 25%"
+          }
+        },
+        {
+          "cifra": "30 % menos tiempo",
+          "detalle": "De despliegue en una empresa de maquinaria pesada",
+          "respaldo": {
+            "seccion": "experiencia",
+            "id": "ferreyros",
+            "cita": "redujo 30% los tiempos de despliegue"
+          }
+        }
+      ]
     }
   }
 }

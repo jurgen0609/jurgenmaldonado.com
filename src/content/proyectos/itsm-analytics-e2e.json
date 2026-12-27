@@ -1,5 +1,7 @@
 {
   "comun": {
+    "origenDatos": "publico",
+    "vitrina": { "orden": 7, "color": "#334a8e", "tamano": "c" },
     "clave": "P1",
     "nivel": "tactico",
     "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
@@ -129,6 +131,12 @@
     ]
   },
   "en": {
+    "nombreCorto": "ITSM analytics",
+    "vitrina": {
+      "area": "IT service",
+      "hallazgo": "A third of incidents missed the SLA, though May is already improving",
+      "nombre": "ITSM analytics, with SQL Server"
+    },
     "tituloPagina": "ITSM analytics, end to end: a case study by Jurgen Maldonado",
     "descripcion": "How an IT service desk's incident log becomes a report you can trust: a simulated ITSM API, incremental ingestion, declarative data quality, a star schema and a public Power BI report.",
     "volver": "All projects",
@@ -310,7 +318,7 @@
       },
       {
         "desarrollos": [
-          "Star schema with {hechos} facts of written grain and {dimensiones} dimensions",
+          "Star schema with {hechos} fact tables with a documented grain and {dimensiones} dimensions",
           "Gold rebuilt inside the publishing transaction",
           "{cifrasControl} of {cifrasControl} control figures reconciled to two decimals",
           "DAX measures defined once, in TMDL"
@@ -318,7 +326,7 @@
         "construido": "A star schema with {hechos} fact tables and {dimensiones} dimensions, and control figures agreed before building.",
         "decision": "Gold is rebuilt inside the publishing transaction, and the control figures are checked before the commit.",
         "alternativa": "Checking the control figures after the commit would leave a gold layer published that doesn't reconcile.",
-        "detalle": "A star schema in SQL Server: {hechos} fact tables with a written grain, {dimensiones} dimensions with stable keys, and DAX measures defined once in TMDL. Every batch reconciles row counts across layers. With the full log loaded, the {cifrasControl} control figures agreed before building must match to two decimals, and any difference rolls the whole publication back. The semantic model is reconciled against the same figures.",
+        "detalle": "A star schema in SQL Server: {hechos} fact tables with a documented grain, {dimensiones} dimensions with stable keys, and DAX measures defined once in TMDL. Every batch reconciles row counts across layers. With the full log loaded, the {cifrasControl} control figures agreed before building must match to two decimals, and any difference rolls the whole publication back. The semantic model is reconciled against the same figures.",
         "pruebaCifra": "{cifrasControl} of {cifrasControl} control figures",
         "pruebaTexto": "reconciled to two decimals",
         "etiquetaGrafico": "Star schema: {hechos} fact tables joined to {dimensiones} dimensions"
@@ -348,9 +356,9 @@
         "construido": "A QA gate that reports each layer, CI on every pull request, linters, tests and the warehouse in a container.",
         "decision": "The checks are defined once, in the gate: CI runs the public linters and the local gate adds the private ones.",
         "alternativa": "Writing the checks in the workflow YAML would leave two definitions, one for CI and one for the machine, that drift apart.",
-        "detalle": "CI on GitHub Actions runs the gate on every pull request. Unit and integration tests run with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog. SQL Server 2022 and the API run in Docker Compose, and the warehouse deploys from numbered scripts that can be rerun without changing anything. {adrs} architecture decision records keep the context, the decision, the rejected alternatives and the consequences.",
+        "detalle": "CI on GitHub Actions runs the gate on every pull request. CI runs 9 layers; the private linters and the Best Practice Analyzer run on my machine. Unit and integration tests run with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog. SQL Server 2022 and the API run in Docker Compose, and the warehouse deploys from numbered scripts that can be rerun without changing anything. {adrs} architecture decision records keep the context, the decision, the rejected alternatives and the consequences.",
         "pruebaCifra": "OK in {capasGate} layers",
-        "pruebaTexto": "on every change",
+        "pruebaTexto": "before publishing",
         "etiquetaGrafico": "Layers of the QA gate in OK"
       }
     ],
@@ -368,10 +376,16 @@
       "titulo": "Incident management process enriched event log",
       "autoria": "Amaral, Fantinato and Peres (2018), UCI Machine Learning Repository",
       "licencia": "CC BY 4.0",
-      "cambios": "Figures and report aggregated from it by project 1."
+      "cambios": "Figures and report aggregated from it by ITSM analytics."
     }
   },
   "es": {
+    "nombreCorto": "Analítica ITSM",
+    "vitrina": {
+      "area": "Servicio de TI",
+      "hallazgo": "Un tercio de los incidentes no cumplió el SLA, aunque mayo ya mejora",
+      "nombre": "Analítica ITSM, con SQL Server"
+    },
     "tituloPagina": "Analítica ITSM de punta a punta: un caso de Jurgen Maldonado",
     "descripcion": "Cómo el registro de incidentes de una mesa de servicio de TI se vuelve un reporte confiable: una API ITSM simulada, ingesta incremental, calidad declarativa, un modelo estrella y un reporte público de Power BI.",
     "volver": "Todos los proyectos",
@@ -461,7 +475,7 @@
       "boton": "Cargar el reporte en vivo",
       "aviso": "El reporte está en español.",
       "cargando": "Cargando el reporte",
-      "tituloReporte": "Reporte del proyecto 1, en vivo en Power BI",
+      "tituloReporte": "Reporte de Analítica ITSM, en vivo en Power BI",
       "altCaptura": "Página Resumen del servicio del reporte: cumplimiento de SLA por semana, backlog por día, tiempo medio de resolución, espera por respuesta de usuarios e incumplimientos por grupo, de marzo a mayo de 2016"
     },
     "arquitectura": {
@@ -591,9 +605,9 @@
         "construido": "Un gate de QA que informa cada capa, CI en cada pull request, linters, pruebas y el warehouse en un contenedor.",
         "decision": "La revisión se define una sola vez, en el gate: el CI corre los linters públicos y el gate local suma los propios.",
         "alternativa": "Escribir las comprobaciones en el YAML del workflow dejaría dos definiciones, una para el CI y otra para la máquina, que divergen.",
-        "detalle": "El CI en GitHub Actions corre el gate en cada pull request. Las pruebas unitarias y de integración corren con pytest; las del warehouse despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado. SQL Server 2022 y la API corren en Docker Compose, y el warehouse se despliega con scripts numerados que se pueden volver a correr sin cambiar nada. {adrs} registros de decisión de arquitectura guardan el contexto, la decisión, las alternativas descartadas y las consecuencias.",
+        "detalle": "El CI en GitHub Actions corre el gate en cada pull request. El CI corre 9; los linters propios y el Best Practice Analyzer corren en mi máquina. Las pruebas unitarias y de integración corren con pytest; las del warehouse despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado. SQL Server 2022 y la API corren en Docker Compose, y el warehouse se despliega con scripts numerados que se pueden volver a correr sin cambiar nada. {adrs} registros de decisión de arquitectura guardan el contexto, la decisión, las alternativas descartadas y las consecuencias.",
         "pruebaCifra": "OK en {capasGate} capas",
-        "pruebaTexto": "en cada cambio",
+        "pruebaTexto": "antes de publicar",
         "etiquetaGrafico": "Capas del gate de QA en OK"
       }
     ],
@@ -611,7 +625,7 @@
       "titulo": "Incident management process enriched event log",
       "autoria": "Amaral, Fantinato y Peres (2018), UCI Machine Learning Repository",
       "licencia": "CC BY 4.0",
-      "cambios": "Cifras y reporte agregados a partir de él por el proyecto 1."
+      "cambios": "Cifras y reporte agregados a partir de él por Analítica ITSM."
     }
   }
 }

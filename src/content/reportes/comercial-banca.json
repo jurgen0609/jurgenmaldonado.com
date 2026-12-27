@@ -1,5 +1,7 @@
 {
   "comun": {
+    "origenDatos": "ejemplo",
+    "vitrina": { "orden": 5, "color": "#00607a", "tamano": "c" },
     "nivel": "tactico",
     "orden": 1,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiY2VkNGE0NGEtYjUwYy00YzQ5LTgwMGMtM2YwZTJmZGZmMmQwIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
@@ -42,6 +44,11 @@
     ]
   },
   "es": {
+    "vitrina": {
+      "area": "Comercial, banca",
+      "hallazgo": "Faltaron {comSemanaFalta} para la meta de la semana, sobre todo en dos zonas",
+      "nombre": "Seguimiento comercial, con dbt"
+    },
     "tituloPagina": "Seguimiento comercial: Jurgen Maldonado",
     "descripcion": "Dos páginas de nivel táctico para la reunión del lunes de la gerencia comercial de Plenabank, un banco ficticio, con sus jefes zonales y de agencia: la semana cerrada vs su meta, la brecha por zona y agencia, las llamadas del lunes, el avance de las solicitudes, los ejecutivos vs sus pares y el tiempo de respuesta.",
     "nombre": "Seguimiento comercial",
@@ -110,6 +117,11 @@
     ]
   },
   "en": {
+    "vitrina": {
+      "area": "Sales, banking",
+      "hallazgo": "The week closed {comSemanaFalta} short of target, mostly in two zones",
+      "nombre": "Sales tracking, with dbt"
+    },
     "tituloPagina": "Sales tracking: Jurgen Maldonado",
     "descripcion": "Two tactical pages for the Monday meeting of the sales management of Plenabank, a fictional bank, with its zone and branch heads: the closed week against its target, the gap by zone and branch, Monday's calls, application progress, loan officers against their peers and response time.",
     "nombre": "Sales tracking",

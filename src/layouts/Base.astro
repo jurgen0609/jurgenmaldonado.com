@@ -137,15 +137,19 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
         <a class="marca" href={rutaInicio}>
           Jurgen Maldonado
         </a>
-        <nav aria-label={textos.etiquetaNavegacion}>
-          <a class="enlace-nav seccion-nav" href={`${prefijoAnclas}#${ANCLAS.capacidades}`}>
-            {textos.navCapacidades}
-          </a>
-          <a class="enlace-nav seccion-nav" href={`${prefijoAnclas}#${ANCLAS.proyectos}`}>
+        {/* Hasta 840 px el nav se abre con este botón: popover nativo, sin duplicar enlaces. */}
+        <button class="boton-menu" type="button" popovertarget="menu">
+          {textos.menu}
+        </button>
+        <nav id="menu" popover aria-label={textos.etiquetaNavegacion}>
+          <a class="enlace-nav" href={`${prefijoAnclas}#${ANCLAS.proyectos}`}>
             {textos.navProyectos}
           </a>
+          <a class="enlace-nav" href={`${prefijoAnclas}#${ANCLAS.capacidades}`}>
+            {textos.navCapacidades}
+          </a>
           {paginasNav.map((pagina) => (
-            <a class="enlace-nav seccion-nav" href={pagina.url} aria-current={pagina.esActual ? "page" : undefined}>
+            <a class="enlace-nav" href={pagina.url} aria-current={pagina.esActual ? "page" : undefined}>
               {pagina.texto}
             </a>
           ))}
@@ -162,10 +166,10 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
           <button class="interruptor-modo" type="button" aria-pressed="false" id="interruptor-modo" hidden>
             {textos.modoClaro}
           </button>
-          <a class="boton boton-chico" href={`mailto:${ENLACES.correo}`}>
-            {textos.contactar}
-          </a>
         </nav>
+        <a class="boton boton-chico" href={`mailto:${ENLACES.correo}`}>
+          {textos.contactar}
+        </a>
       </div>
     </header>
     <main id="contenido">
@@ -234,6 +238,14 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
       console.warn(`No se pudo guardar el modo: ${String(error)}`);
     }
   }
+
+  // Un enlace a una sección de la misma página no cierra el popover solo: el menú quedaría tapando el destino.
+  const menu = document.getElementById("menu");
+  menu?.addEventListener("click", (evento) => {
+    if (evento.target instanceof HTMLAnchorElement && menu.matches(":popover-open")) {
+      menu.hidePopover();
+    }
+  });
 
   if (interruptor) {
     interruptor.hidden = false;
@@ -325,16 +337,36 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
     margin: 0 auto;
     padding: 0 var(--espacio-6);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: var(--espacio-4);
+    gap: var(--espacio-6);
   }
 
+  /* En ancho, el popover se muestra en la fila como cualquier nav: sin el estilo de diálogo que trae el navegador. */
   .cabecera nav {
     display: flex;
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0 0 0 auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
     align-items: center;
     gap: var(--espacio-6);
     font-size: var(--texto-sm);
+  }
+
+  .cabecera nav a {
+    min-height: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .boton-menu {
+    display: none;
   }
 
   .marca {
@@ -442,24 +474,50 @@ const altTarjeta = `${NOMBRE_PERSONA}. ${resumen.ubicacion}. ${resumen.titular}`
     list-style: none;
   }
 
-  /*
-    Hasta 840 px, las secciones y las páginas salen de la cabecera: medida cada 20 px, en español la fila no entra
-    por debajo de 800 px sin partir un enlace. Las secciones siguen a la vista al bajar y las páginas, en el inicio.
-  */
+  /* Hasta 840 px la fila no entra: quedan la marca, el menú y el contacto, y el resto se abre en un panel. */
   @media (max-width: 840px) {
-    .cabecera nav {
+    .cabecera-fila {
       gap: var(--espacio-3);
     }
 
-    .seccion-nav {
+    .boton-menu {
+      display: inline-flex;
+      align-items: center;
+      height: 2.125rem;
+      margin-left: auto;
+      padding: 0 var(--espacio-3);
+      border: 1px solid var(--color-linea-control);
+      border-radius: var(--radio-control);
+      background: transparent;
+      color: var(--color-tinta);
+      font: inherit;
+      font-size: var(--texto-sm);
+      cursor: pointer;
+    }
+
+    .cabecera nav:not(:popover-open) {
       display: none;
     }
-  }
 
-  /* A 390 px no entran marca, idioma, modo y contacto: el contacto queda en el pie de la página. */
-  @media (max-width: 480px) {
-    .cabecera .boton-chico {
-      display: none;
+    .cabecera nav:popover-open {
+      position: fixed;
+      inset: 4.5rem 0 auto;
+      width: 100%;
+      max-height: calc(100dvh - 4.5rem);
+      margin: 0;
+      padding: var(--espacio-3) var(--espacio-6) var(--espacio-6);
+      overflow-y: auto;
+      border-bottom: 1px solid var(--color-linea);
+      background: var(--color-fondo);
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--espacio-1);
+      font-size: var(--texto-base);
+    }
+
+    .cabecera nav a,
+    .cabecera nav button {
+      min-height: 2.75rem;
     }
   }
 </style>

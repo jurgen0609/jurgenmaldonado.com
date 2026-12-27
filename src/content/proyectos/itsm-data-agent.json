@@ -1,5 +1,7 @@
 {
   "comun": {
+    "origenDatos": "publico",
+    "vitrina": { "orden": 2, "color": "#2952b8", "tamano": "b" },
     "clave": "P3",
     "repo": "https://github.com/jurgen0609/itsm-data-agent",
     "portada": "../../assets/p3/demo-poster.png",
@@ -55,13 +57,25 @@
     ]
   },
   "en": {
+    "nombreCorto": "Ask your data",
+    "vitrina": {
+      "area": "Artificial intelligence",
+      "hallazgo": "An assistant that answers with the same figure as the report",
+      "nombre": "Ask your data, with the Claude API",
+      "chat": {
+        "pregunta": "What was the backlog on May 31, 2016?",
+        "respuesta": "{backlogCierre} incidents",
+        "detalle": "still open at the close of that day",
+        "comprueba": "Check it in the report: Backlog"
+      }
+    },
     "tituloPagina": "Ask your data: a case study by Jurgen Maldonado",
     "descripcion": "An AI agent that answers IT service desk questions with the same figures as the report: a closed semantic catalog, a number guard, a golden set and a CI that replays the API.",
     "volver": "All projects",
     "nombre": "Ask your data",
     "area": "IT management: service desk",
     "pregunta": "Can an AI agent answer questions about the service desk with the same figure as the report, or say it cannot?",
-    "resumen": "An AI agent that answers questions about an IT service desk, in Spanish or English, with the figures of project 1's report. The model picks the metric and the filters from a closed catalog; the code writes the SQL, puts every number in the answer and links the report page where you can check it.",
+    "resumen": "An AI agent that answers questions about an IT service desk, in Spanish or English, with the figures of the ITSM analytics report. The model picks the metric and the filters from a closed catalog; the code writes the SQL, puts every number in the answer and links the report page where you can check it.",
     "cifras": [
       "golden set questions answered right in the latest full run",
       "metrics in a closed semantic catalog",
@@ -75,7 +89,7 @@
     },
     "preguntas": {
       "titulo": "What the agent answers",
-      "columnas": { "pregunta": "Question", "pagina": "Page of project 1's report" },
+      "columnas": { "pregunta": "Question", "pagina": "Page of the ITSM analytics report" },
       "filas": [
         {
           "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
@@ -117,7 +131,7 @@
         { "linea": "The figure and the p90", "quien": "the code, from the rows of the query" },
         {
           "linea": "The metric, its definition and the population",
-          "quien": "the catalog, with the definitions of project 1's spec"
+          "quien": "the catalog, with the definitions of the ITSM analytics spec"
         },
         {
           "linea": "Filters, period and warnings",
@@ -126,7 +140,7 @@
         { "linea": "The SQL", "quien": "the compiler, on DuckDB in read-only mode" },
         {
           "linea": "The link",
-          "quien": "the catalog: the page of project 1's report that holds the metric, with the same figure from March to May 2016"
+          "quien": "the catalog: the page of the ITSM analytics report that holds the metric, with the same figure from March to May 2016"
         }
       ]
     },
@@ -141,7 +155,7 @@
       "capas": [
         {
           "etapa": "Source",
-          "nombre": "Gold product of project 1",
+          "nombre": "Gold product of ITSM analytics",
           "tecnologia": "Parquet, manifest",
           "descripcion": "The gold layer as a versioned release, with its sha256 and {p3CifrasControl} control figures."
         },
@@ -207,11 +221,11 @@
         "desarrollos": [
           "{p3Metricas} metrics with grain, population and allowed dimensions",
           "Each metric tested against hand-written reference SQL",
-          "The gold product of project 1, pinned by its hash"
+          "The gold product of ITSM analytics, pinned by its hash"
         ],
-        "construido": "A closed semantic layer in YAML over the versioned gold product of project 1, which the agent queries on DuckDB.",
+        "construido": "A closed semantic layer in YAML over the versioned gold product of ITSM analytics, which the agent queries on DuckDB.",
         "decision": "The model only picks identifiers from the catalog and the compiler builds the SQL; a member that does not exist fails before that.",
-        "alternativa": "Connecting to project 1's SQL Server would tie the agent to its internal schema; reading the Parquet files with no database would give no stable catalog.",
+        "alternativa": "Connecting to the SQL Server of ITSM analytics would tie the agent to its internal schema; reading the Parquet files with no database would give no stable catalog.",
         "detalle": "For each metric the catalog declares its fact and grain, population, components, allowed dimensions and dates, warnings and report page. Before answering, the agent recomputes the {p3CifrasControl} control figures of the manifest, and it does not start if they differ.",
         "pruebaCifra": "{p3CifrasControl} control figures",
         "pruebaTexto": "recomputed before answering"
@@ -246,13 +260,25 @@
     }
   },
   "es": {
+    "nombreCorto": "Pregunta a tus datos",
+    "vitrina": {
+      "area": "Inteligencia artificial",
+      "hallazgo": "Un asistente que responde con la misma cifra del reporte",
+      "nombre": "Pregunta a tus datos, con la API de Claude",
+      "chat": {
+        "pregunta": "¿Cuál era el backlog al 31 de mayo de 2016?",
+        "respuesta": "{backlogCierre} incidentes",
+        "detalle": "pendientes de resolver al cierre de ese día",
+        "comprueba": "Compruébalo en el reporte: Backlog"
+      }
+    },
     "tituloPagina": "Pregunta a tus datos: un caso de Jurgen Maldonado",
     "descripcion": "Un agente de IA que responde sobre la mesa de servicio de TI con las mismas cifras del reporte: catálogo semántico cerrado, guardia de números, set dorado y un CI que repite la API.",
     "volver": "Todos los proyectos",
     "nombre": "Pregunta a tus datos",
     "area": "Gerencia TI: mesa de servicio",
     "pregunta": "¿Puede un agente de IA responder sobre la mesa de servicio con la misma cifra que el reporte, o decir que no puede?",
-    "resumen": "Un agente de IA que responde, en español o en inglés, preguntas sobre una mesa de servicio de TI con las cifras del reporte del proyecto 1. El modelo elige la métrica y los filtros de un catálogo cerrado; el código escribe el SQL, pone cada número en la respuesta y deja el enlace a la página del reporte donde comprobarlo.",
+    "resumen": "Un agente de IA que responde, en español o en inglés, preguntas sobre una mesa de servicio de TI con las cifras del reporte de Analítica ITSM. El modelo elige la métrica y los filtros de un catálogo cerrado; el código escribe el SQL, pone cada número en la respuesta y deja el enlace a la página del reporte donde comprobarlo.",
     "cifras": [
       "preguntas del set dorado bien respondidas en la última corrida completa",
       "métricas en un catálogo semántico cerrado",
@@ -266,7 +292,7 @@
     },
     "preguntas": {
       "titulo": "Qué responde el agente",
-      "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte del proyecto 1" },
+      "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte de Analítica ITSM" },
       "filas": [
         { "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?", "pagina": "Cumplimiento de SLA" },
         { "pregunta": "¿Cuánto tarda la resolución?", "pagina": "Cumplimiento de SLA y Resumen del servicio" },
@@ -305,7 +331,7 @@
         { "linea": "La cifra y el p90", "quien": "el código, desde las filas de la query" },
         {
           "linea": "La métrica, su definición y la población",
-          "quien": "el catálogo, con las definiciones de la spec del proyecto 1"
+          "quien": "el catálogo, con las definiciones de la spec de Analítica ITSM"
         },
         {
           "linea": "Filtros, período y avisos",
@@ -314,7 +340,7 @@
         { "linea": "El SQL", "quien": "el compilador, sobre DuckDB en solo lectura" },
         {
           "linea": "El enlace",
-          "quien": "el catálogo: la página del reporte del proyecto 1 donde está la métrica, con la misma cifra de marzo a mayo de 2016"
+          "quien": "el catálogo: la página del reporte de Analítica ITSM donde está la métrica, con la misma cifra de marzo a mayo de 2016"
         }
       ]
     },
@@ -329,7 +355,7 @@
       "capas": [
         {
           "etapa": "Fuente",
-          "nombre": "Producto gold del proyecto 1",
+          "nombre": "Producto gold de Analítica ITSM",
           "tecnologia": "Parquet, manifiesto",
           "descripcion": "La capa gold como release versionado, con su sha256 y {p3CifrasControl} cifras de control."
         },
@@ -395,11 +421,11 @@
         "desarrollos": [
           "{p3Metricas} métricas con grano, población y dimensiones permitidas",
           "Cada métrica probada contra un SQL de referencia escrito a mano",
-          "El producto gold del proyecto 1, fijado por su huella"
+          "El producto gold de Analítica ITSM, fijado por su huella"
         ],
-        "construido": "Una capa semántica cerrada en YAML sobre el producto gold versionado del proyecto 1, que el agente consulta en DuckDB.",
+        "construido": "Una capa semántica cerrada en YAML sobre el producto gold versionado de Analítica ITSM, que el agente consulta en DuckDB.",
         "decision": "El modelo solo elige identificadores del catálogo y el compilador arma el SQL; un miembro que no existe falla antes.",
-        "alternativa": "Conectarse al SQL Server del proyecto 1 ataría el agente a su schema interno; leer los Parquet sin una base no daría un catálogo estable.",
+        "alternativa": "Conectarse al SQL Server de Analítica ITSM ataría el agente a su schema interno; leer los Parquet sin una base no daría un catálogo estable.",
         "detalle": "Por cada métrica el catálogo declara su hecho y grano, la población, los componentes, las dimensiones y fechas permitidas, las advertencias y la página del reporte. Antes de responder, el agente recalcula las {p3CifrasControl} cifras de control del manifiesto, y si no cuadran no arranca.",
         "pruebaCifra": "{p3CifrasControl} cifras de control",
         "pruebaTexto": "recalculadas antes de responder"

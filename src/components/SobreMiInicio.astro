@@ -1,7 +1,6 @@
 ---
 // Propósito : presenta en el inicio la sección About: un párrafo sobre la persona, los enlaces a Sobre mí, How I work y
-//             el CV (ADR 0011), y seis datos con su ícono (equipo, refresh, dashboards, alcance, certificación y
-//             docencia). El detalle vive en esas páginas.
+//             el CV (ADR 0011), y cinco datos con su ícono (equipo, dashboards, alcance, certificación y docencia). El detalle vive en esas páginas.
 // Entradas  : la prop idioma; la sección sobreMi de la colección inicio en ese idioma; las rutas de textos.mjs.
 // Salidas   : la sección About, entre el stack y las capacidades; cada dato cita su respaldo en el CV
 //             (herramientas/cv.test.mjs lo comprueba).
@@ -108,6 +107,11 @@ const enlaces = [
     border: 1px solid var(--color-linea-marco);
     border-radius: var(--radio-marco);
     background: var(--color-superficie);
+  }
+
+  /* Con un número impar de datos, el último ocupa la fila entera. */
+  .dato:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   dt :global(.icono) {

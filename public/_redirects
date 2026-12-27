@@ -13,4 +13,7 @@
 /es/* /:splat 301
 /writing/* /en/writing/:splat 301
 /projects/* /en/projects/:splat 301
+# Las fichas de los reportes pasaron a ser proyectos (ADR 0024).
+/reportes/* /proyectos/:splat 301
+/en/reports/* /en/projects/:splat 301
 /capabilities/* /en/capabilities/:splat 301

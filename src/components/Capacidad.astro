@@ -27,7 +27,9 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.capacidades}`;
 const bloques = proyectos.map((proyecto) => ({
   ...proyecto,
   textos: proyecto.evidencia.textos,
-  verCaso: textos.verCaso.replace("{capacidad}", capacidad.nombre).replace("{clave}", proyecto.evidencia.clave),
+  verCaso: textos.verCaso
+    .replace("{capacidad}", capacidad.nombre)
+    .replace("{proyecto}", proyecto.evidencia.nombreCorto),
 }));
 ---
 

@@ -26,4 +26,4 @@ Una decisión por archivo, con su contexto, la alternativa descartada y sus cons
 | [0020](0020-reportes-de-la-vitrina-con-evidencia.md)      | Reportes de la vitrina con evidencia por copia fijada                                         | aceptada             |
 | [0021](0021-un-solo-formato-de-cifras.md)                 | Un solo formato de cifras en los dos idiomas                                                  | aceptada             |
 | [0022](0022-casos-por-tipo-de-proyecto.md)                | Casos por tipo de proyecto: bloques opcionales y cifras por proyecto                          | aceptada             |
-| [0023](0023-worker-para-video-por-rangos.md)              | Un Worker solo para /p3/*, que atiende los pedidos por rango del video                        | aceptada             |
+| $&                                                        |

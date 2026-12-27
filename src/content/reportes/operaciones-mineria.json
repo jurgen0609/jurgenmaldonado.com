@@ -1,5 +1,7 @@
 {
   "comun": {
+    "origenDatos": "ejemplo",
+    "vitrina": { "orden": 3, "color": "#8a4318", "tamano": "b" },
     "nivel": "operativo",
     "orden": 1,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZTBkYWU3MGEtZGIzOS00NjQ3LWFlZmUtODA0MzNlMzgzNjVhIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
@@ -47,6 +49,11 @@
     ]
   },
   "es": {
+    "vitrina": {
+      "area": "Operaciones, minería",
+      "hallazgo": "Faltan {opeFaltan} para ir en plan, y una sola pala explica {opePalaDesvio}",
+      "nombre": "Producción de mina, con Databricks"
+    },
     "tituloPagina": "Producción de mina: Jurgen Maldonado",
     "descripcion": "Dos páginas de nivel operativo para el supervisor de turno de mina de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero. Los datos se cargan en Databricks.",
     "nombre": "Producción de mina",
@@ -100,7 +107,7 @@
     "evidencias": [
       {
         "desarrollos": [
-          "Dos páginas de nivel operativo, leídas cada hora en la sala de control",
+          "Dos páginas de nivel operativo, diseñadas para leerse cada hora en la sala de control",
           "Ritmo para cerrar en plan y avisos por prioridad, sin hacer un clic",
           "Turno y hora en un panel propio, con navegación propia"
         ]
@@ -124,6 +131,11 @@
     ]
   },
   "en": {
+    "vitrina": {
+      "area": "Operations, mining",
+      "hallazgo": "The mine is {opeFaltan} behind plan, and a single shovel explains {opePalaDesvio}",
+      "nombre": "Mine production, with Databricks"
+    },
     "tituloPagina": "Mine production: Jurgen Maldonado",
     "descripcion": "Two operational pages for the mine shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first. The data is loaded in Databricks.",
     "nombre": "Mine production",
@@ -177,7 +189,7 @@
     "evidencias": [
       {
         "desarrollos": [
-          "Two operational pages, read every hour in the control room",
+          "Two operational pages, designed to be read every hour in the control room",
           "Pace to close on plan and alerts by priority, without a click",
           "Shift and hour in a panel of their own, with custom navigation"
         ]

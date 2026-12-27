@@ -21,13 +21,15 @@ import { problemasDelCaso } from "./i18n/caso.mjs";
 import { problemasDelCv, SECCIONES_DE_RESPALDO } from "./i18n/cv.mjs";
 import { NOMBRES_DE_ICONOS } from "./i18n/iconos.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
+import { ORIGEN_DE_DATOS, VITRINA_COMUN, VITRINA_TEXTOS } from "./i18n/muro.mjs";
 import { esquemaDeReporte } from "./i18n/reportes.mjs";
 import { NIVELES } from "./i18n/textos.mjs";
 
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
 const PASOS_DE_LA_TARJETA = 5;
 const CIFRAS_DE_TRAYECTORIA = 4;
-const DATOS_DE_SOBRE_MI = 6;
+const DATOS_DE_SOBRE_MI = 5;
+const RESULTADOS_EN_EMPRESAS = 3;
 // Los desarrollos que la tarjeta de una capacidad lista por proyecto (ADR 0018).
 const MINIMO_DESARROLLOS = 3;
 const MAXIMO_DESARROLLOS = 4;
@@ -77,6 +79,7 @@ const inicio = defineCollection({
     trayectoria: z.object({
       etiqueta: texto,
       cifras: z.array(cifraDeTrayectoria).length(CIFRAS_DE_TRAYECTORIA),
+      nota: texto,
     }),
     stack: z.object({
       titulo: texto,
@@ -92,14 +95,11 @@ const inicio = defineCollection({
     }),
     // Solo los textos de las secciones: las tarjetas se arman desde las colecciones capacidades y proyectos.
     capacidades: z.object({ seccion: texto, titulo: texto, introduccion: texto, verEn: texto }),
-    proyectos: z.object({
-      seccion: texto,
+    resultados: z.object({
       titulo: texto,
-      leerCaso: texto,
-      verReporte: texto,
-      codigo: texto,
-      capacidades: texto,
+      datos: z.array(dato.omit({ icono: true })).length(RESULTADOS_EN_EMPRESAS),
     }),
+    proyectos: z.object({ titulo: texto, introduccion: texto, verProyecto: texto }),
     // La sección de artículos (ADR 0012): las entradas se arman desde la colección articulos.
     articulos: z.object({ seccion: texto, titulo: texto, introduccion: texto }),
     // La sección About lleva a Sobre mí, How I work y el CV (ADR 0011); sus rutas viven en textos.mjs.
@@ -136,6 +136,8 @@ const herramientaDelCaso = z.union([texto, z.object({ nombre: texto, sigla: text
 // Lo que no cambia con el idioma: qué cifras, qué bloques y qué archivos del repo se enlazan.
 const comunDelCaso = z.object({
   clave: texto,
+  origenDatos: ORIGEN_DE_DATOS,
+  vitrina: VITRINA_COMUN,
   repo: z.url(),
   cifras: z.array(cifraDelCaso).length(CIFRAS_DEL_CASO),
   evaluacion: FUENTE_DEL_BLOQUE.optional(),
@@ -154,6 +156,9 @@ const hallazgoDelCaso = z.object({
 });
 
 const textosDelCaso = z.object({
+  // El nombre con que las demás páginas se refieren al proyecto, y su tarjeta en la vitrina del inicio.
+  nombreCorto: texto,
+  vitrina: VITRINA_TEXTOS,
   tituloPagina: texto,
   descripcion: texto,
   volver: texto,

@@ -47,7 +47,6 @@ import { formatearCifra } from "../src/i18n/formato.mjs";
 import { NOMBRE_DE_PILA, NOMBRE_PERSONA } from "../src/i18n/persona.mjs";
 import {
   ANCLAS,
-  ANCLAS_CASO,
   ENLACES,
   LOCALES_OG,
   MEDIDAS_OG,
@@ -76,9 +75,8 @@ const CASOS = {
 };
 // Presupuesto de docs/marca.md: 30 kB de JavaScript comprimido por página.
 const PRESUPUESTO_JS_BYTES = 30 * 1024;
-// Las cifras de P1 que el inicio muestra con su valor final en el HTML: las cuatro de la tarjeta del proyecto y las
-// de la prueba de Data Engineering y de Data Quality.
-const CIFRAS_EN_HTML = ["pctSla", "medianaHoras", "eventos", "cifrasControl", "lotes", "reglas", "cuarentena"];
+// Las cifras de P1 que el inicio muestra con su valor final en el HTML: las de la prueba de cada capacidad.
+const CIFRAS_EN_HTML = ["eventos", "cifrasControl", "lotes", "reglas", "cuarentena"];
 const STACK = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "stack.json"), "utf8"));
 const DATOS_P1 = JSON.parse(readFileSync(path.join(RAIZ, "src", "datos", "p1.json"), "utf8"));
 const CARPETA_PROYECTOS = path.join(RAIZ, "src", "content", "proyectos");
@@ -340,16 +338,14 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
     }
   });
 
-  test(`${archivo} lleva de la portada de P1 a la demo del caso, sin iframe ni enlace a Power BI`, () => {
+  test(`${archivo} lleva desde la vitrina a la página de cada proyecto, sin iframe ni enlace a Power BI`, () => {
     const html = leerPagina(archivo);
     assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
     assert.ok(!html.includes("app.powerbi.com"), `el inicio ${archivo} apunta a Power BI sin pasar por la demo`);
-    const destino = `href="${rutasDeProyecto(PROYECTO_P1)[idioma]}#${ANCLAS_CASO.reporte}"`;
-    const inicioEnlace = html.indexOf(destino);
-    assert.ok(inicioEnlace >= 0, `falta el enlace a la demo en ${archivo}`);
-    const enlace = html.slice(inicioEnlace, html.indexOf("</a>", inicioEnlace));
-    assert.ok(enlace.includes(INICIO[idioma].proyectos.verReporte), "el enlace a la demo no dice que es en vivo");
-    assert.ok(enlace.includes("<img"), "el enlace a la demo no lleva la portada");
+    const vitrina = seccionDe(html, ANCLAS.proyectos);
+    for (const { id, slug } of [...PROYECTOS, ...REPORTES]) {
+      assert.ok(vitrina.includes(`href="${rutasDeProyecto(id ?? slug)[idioma]}"`), `falta ${id ?? slug} en la vitrina`);
+    }
   });
 
   test(`${archivo} no repite el caso: sin la arquitectura ni las etapas`, () => {
@@ -372,11 +368,12 @@ for (const [idioma, archivo] of Object.entries(CASOS)) {
 }
 
 for (const [idioma, archivo] of [...Object.entries(PAGINAS), ...Object.entries(CASOS)]) {
-  test(`${archivo} atribuye los datos de P1 bajo la captura, con su fuente y su licencia`, () => {
+  test(`${archivo} atribuye los datos de P1 junto a su captura, con su fuente y su licencia`, () => {
     const html = leerPagina(archivo);
     const { datos, licencia } = PROYECTO.comun.atribucion;
-    const pie = [...html.matchAll(/<figcaption[^>]*>([\s\S]*?)<\/figcaption>/g)]
-      .map((coincidencia) => coincidencia[1])
+    // En un caso va al pie de la captura; en el inicio, en un párrafo bajo la vitrina.
+    const pie = [...html.matchAll(/<(figcaption|p class="atribucion")[^>]*>([\s\S]*?)<\/(?:figcaption|p)>/g)]
+      .map((coincidencia) => coincidencia[2])
       .find((texto) => texto.includes(`href="${datos}"`));
     assert.ok(pie, `falta el pie con la atribución en ${archivo}`);
     assert.ok(pie.includes(`href="${licencia}"`), "el pie no enlaza a la licencia");
@@ -646,16 +643,16 @@ const CAPACIDAD_DE_ARTICULO = new Map(
 );
 
 for (const [idioma, archivo] of Object.entries(PAGINAS)) {
-  test(`${archivo} pone los reportes entre la trayectoria y el stack, About antes de las capacidades y los artículos entre los proyectos y el contacto`, () => {
+  test(`${archivo} ordena las secciones: franja, resultados, proyectos, capacidades, About, artículos, stack y contacto`, () => {
     const html = leerPagina(archivo);
     const posiciones = [
       'class="trayectoria',
-      `id="${ANCLAS.reportes}"`,
-      'id="titulo-stack"',
-      'id="titulo-sobre-mi-inicio"',
-      'id="capacidades"',
+      'id="titulo-resultados"',
       'id="proyectos"',
+      'id="capacidades"',
+      'id="titulo-sobre-mi-inicio"',
       'id="articulos"',
+      'id="titulo-stack"',
       'id="contacto"',
     ].map((id) => html.indexOf(id));
     assert.ok(
@@ -1393,6 +1390,26 @@ function textoVisible(html) {
     .trim();
 }
 
+// Todo lo que se lee del sitio nombra los proyectos: ni «P1» ni «proyecto 1».
+const PATRON_PROYECTO_POR_NUMERO = /\bP[13]\b|\b(?:proyecto|project) [13]\b/i;
+
+test("cada página trae el botón del menú y el contacto en la cabecera, y ninguna nombra un proyecto por su número", () => {
+  for (const archivo of paginasDeDist()) {
+    const html = leerPagina(archivo).replace(/<(script|style)[\s\S]*?<\/\1>/g, "");
+    const cabecera = html.slice(html.indexOf('<header class="cabecera'), html.indexOf("</header>"));
+    assert.match(cabecera, /popovertarget="menu"/, `falta el menú en ${archivo}`);
+    assert.ok(cabecera.includes(`mailto:${ENLACES.correo}`), `falta el contacto en la cabecera de ${archivo}`);
+    assert.doesNotMatch(textoVisible(html), PATRON_PROYECTO_POR_NUMERO, archivo);
+  }
+});
+
+test("el inicio avisa que las empresas son ficticias", () => {
+  for (const [idioma, archivo] of Object.entries(PAGINAS)) {
+    const vitrina = seccionDe(leerPagina(archivo), ANCLAS.proyectos);
+    assert.ok(textoVisible(vitrina).includes(INICIO[idioma].proyectos.introduccion), `falta el aviso en ${archivo}`);
+  }
+});
+
 test("cada reporte tiene su ficha", () => {
   assert.ok(REPORTES.length > 0, "la colección reportes no tiene archivos");
 });
@@ -1492,11 +1509,11 @@ function tarjetasEsperadas(idioma) {
   return armarTarjetas(PROYECTOS, REPORTES, idioma);
 }
 
-// Las páginas con carrusel (ADR 0020): el inicio y la capacidad BI & Visualization.
+// La página con carrusel (ADR 0020 y 0024): la capacidad BI & Visualization.
 for (const idioma of /** @type {("en" | "es")[]} */ (["es", "en"])) {
   const capacidad = path.join(CARPETAS_CAPACIDADES[idioma], CAPACIDAD_CON_CARRUSEL, "index.html");
 
-  for (const archivo of [PAGINAS[idioma], capacidad]) {
+  for (const archivo of [capacidad]) {
     test(`${archivo} lista los reportes por área, del nivel estratégico al operativo, sin enlaces a Power BI`, () => {
       const html = leerPagina(archivo);
       const inicio = html.indexOf("data-carrusel");

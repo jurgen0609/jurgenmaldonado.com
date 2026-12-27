@@ -1,21 +1,21 @@
 ---
 // Propósito : compone el inicio en un idioma: el hero con el texto, la foto y la tarjeta del método, la franja de
-//             trayectoria, los reportes por área, el stack en su sección, la sección About, las capacidades, los proyectos, los artículos
-//             y el contacto (ADR 0010, 0011, 0012 y 0017).
+//             trayectoria, los resultados en empresas, la vitrina de proyectos, las capacidades, la sección About, los
+//             artículos, el stack y el contacto (ADR 0010, 0011, 0012, 0017 y 0024).
 // Entradas  : la prop idioma (en o es); cada componente lee su sección de la colección inicio.
 // Salidas   : las secciones del inicio, con su hoja y su script de movimiento.
 
 import ArticulosInicio from "./ArticulosInicio.astro";
 import Capacidades from "./Capacidades.astro";
 import Contacto from "./Contacto.astro";
-import Proyectos from "./Proyectos.astro";
-import ReportesInicio from "./ReportesInicio.astro";
+import ResultadosInicio from "./ResultadosInicio.astro";
 import Resumen from "./Resumen.astro";
 import Retrato from "./Retrato.astro";
 import SobreMiInicio from "./SobreMiInicio.astro";
 import Stack from "./Stack.astro";
 import TarjetaMetodo from "./TarjetaMetodo.astro";
 import Trayectoria from "./Trayectoria.astro";
+import VitrinaProyectos from "./VitrinaProyectos.astro";
 import "../styles/movimiento.css";
 
 /** @type {{ idioma: "en" | "es" }} */
@@ -36,19 +36,19 @@ const { idioma } = Astro.props;
 
 <Trayectoria idioma={idioma} />
 
-<ReportesInicio idioma={idioma} />
+<ResultadosInicio idioma={idioma} />
+
+<VitrinaProyectos idioma={idioma} />
+
+<Capacidades idioma={idioma} />
+
+<SobreMiInicio idioma={idioma} />
+
+<ArticulosInicio idioma={idioma} />
 
 <section class="stack-inicio" aria-labelledby="titulo-stack">
   <Stack idioma={idioma} />
 </section>
-
-<SobreMiInicio idioma={idioma} />
-
-<Capacidades idioma={idioma} />
-
-<Proyectos idioma={idioma} />
-
-<ArticulosInicio idioma={idioma} />
 
 <Contacto idioma={idioma} />
 
@@ -87,7 +87,7 @@ const { idioma } = Astro.props;
   }
 
   .stack-inicio {
-    padding-top: var(--espacio-16);
+    padding-block: var(--espacio-16);
   }
 
   /* Con menos de 65.5rem la columna no alcanza y la tarjeta taparía la foto: pasa debajo del retrato. */

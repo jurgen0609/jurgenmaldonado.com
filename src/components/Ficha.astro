@@ -4,7 +4,7 @@
 //             las capturas de ingeniería si sus evidencias las traen y la atribución de sus datos.
 // Entradas  : las props idioma (en o es) e id (el slug en la colección reportes); la vista de armarFicha, con las cifras
 //             de src/datos/vitrina.json.
-// Salidas   : el contenido de /reportes/<slug>/ o /en/reports/<slug>/, sin la cabecera ni el pie, que pone Base.astro.
+// Salidas   : el contenido de /proyectos/<slug>/ o /en/projects/<slug>/, sin la cabecera ni el pie, que pone Base.astro.
 
 import { Picture } from "astro:assets";
 
@@ -20,7 +20,7 @@ const { comun } = reporte;
 const propios = idioma === "es" ? reporte.es : reporte.en;
 const ficha = armarFicha(reporte, idioma);
 const { textos, atribucion } = ficha;
-const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
+const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
 const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
 ---

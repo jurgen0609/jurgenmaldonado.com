@@ -308,6 +308,16 @@
         "muestra": "47.6"
       }
     },
+    "finSinTasa": {
+      "valor": 79.2,
+      "unidad": "millones",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 41,
+        "cita": "**La historia del dato:** el banco gana 47.6 M más de lo planeado, pero sin una mejor tasa iría 79.2 M por debajo.",
+        "muestra": "79.2"
+      }
+    },
     "finForecast": {
       "valor": 1677,
       "unidad": "millones",
@@ -398,6 +408,26 @@
         "linea": 116,
         "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
         "muestra": "−5.2"
+      }
+    },
+    "opeFaltan": {
+      "valor": 2350,
+      "unidad": "toneladas",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 116,
+        "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
+        "muestra": "2,350"
+      }
+    },
+    "opePalaDesvio": {
+      "valor": 1435,
+      "unidad": "toneladas",
+      "evidencia": {
+        "archivo": "README.md",
+        "linea": 116,
+        "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
+        "muestra": "1,435"
       }
     },
     "opeRitmo": {

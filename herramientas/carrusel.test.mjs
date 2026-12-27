@@ -34,23 +34,23 @@ test("el carrusel va del nivel estratégico al operativo, y P1 lleva a su caso",
   assert.deepEqual(
     armarTarjetas(PROYECTOS, REPORTES, "es").map((tarjeta) => [tarjeta.nivel, tarjeta.url, tarjeta.accion]),
     [
-      ["estrategico", "/reportes/finanzas-banca/", "Ver la ficha"],
+      ["estrategico", "/proyectos/finanzas-banca/", "Ver la ficha"],
       ["tactico", "/proyectos/itsm-analytics-e2e/", "Ver el caso"],
-      ["tactico", "/reportes/comercial-banca/", "Ver la ficha"],
-      ["tactico", "/reportes/retencion-salud/", "Ver la ficha"],
-      ["operativo", "/reportes/operaciones-mineria/", "Ver la ficha"],
-      ["operativo", "/reportes/desercion-educacion/", "Ver la ficha"],
+      ["tactico", "/proyectos/comercial-banca/", "Ver la ficha"],
+      ["tactico", "/proyectos/retencion-salud/", "Ver la ficha"],
+      ["operativo", "/proyectos/operaciones-mineria/", "Ver la ficha"],
+      ["operativo", "/proyectos/desercion-educacion/", "Ver la ficha"],
     ],
   );
   assert.deepEqual(
     armarTarjetas(PROYECTOS, REPORTES, "en").map((tarjeta) => tarjeta.url),
     [
-      "/en/reports/finanzas-banca/",
+      "/en/projects/finanzas-banca/",
       "/en/projects/itsm-analytics-e2e/",
-      "/en/reports/comercial-banca/",
-      "/en/reports/retencion-salud/",
-      "/en/reports/operaciones-mineria/",
-      "/en/reports/desercion-educacion/",
+      "/en/projects/comercial-banca/",
+      "/en/projects/retencion-salud/",
+      "/en/projects/operaciones-mineria/",
+      "/en/projects/desercion-educacion/",
     ],
   );
 });
@@ -78,7 +78,14 @@ test("dentro de un nivel manda el orden, el proyecto va antes y sin nivel no ent
  */
 function capacidadDePrueba(reportes) {
   const textos = { desarrollos: ["Uno de {eventos} eventos"], etiquetaGrafico: "Barras de {eventos}" };
-  const evidencia = { proyecto: "itsm-analytics-e2e", clave: "P1", area: "Área", grafico: "barras", textos };
+  const evidencia = {
+    proyecto: "itsm-analytics-e2e",
+    clave: "P1",
+    nombreCorto: "Analítica ITSM",
+    area: "Área",
+    grafico: "barras",
+    textos,
+  };
   return { id: "data-modeling", evidencias: [evidencia], reportes };
 }
 
@@ -87,9 +94,9 @@ test("los destacados van con el proyecto primero y después los reportes en orde
   assert.deepEqual(
     diapositivas.map((diapositiva) => [diapositiva.fuente, diapositiva.url, diapositiva.grafico]),
     [
-      ["P1, Área", "/proyectos/itsm-analytics-e2e/#data-modeling", "barras"],
-      ["Finanzas: banca", "/reportes/finanzas-banca/", "captura"],
-      ["Operaciones: minería", "/reportes/operaciones-mineria/", "captura"],
+      ["Analítica ITSM, Área", "/proyectos/itsm-analytics-e2e/#data-modeling", "barras"],
+      ["Finanzas: banca", "/proyectos/finanzas-banca/", "captura"],
+      ["Operaciones: minería", "/proyectos/operaciones-mineria/", "captura"],
     ],
   );
   assert.deepEqual(diapositivas[0].desarrollos, ["Uno de 141,712 eventos"]);
@@ -121,7 +128,7 @@ test("el enlace de un destacado se nombra por capacidad en un proyecto y por ár
       .map((diapositiva) => vistaDeDiapositiva(diapositiva, rotulos))
       .map(({ enlace, nombreEnlace }) => [enlace, nombreEnlace]),
     [
-      ["Verlo en P1", "Verlo en P1: Data Modeling"],
+      ["Verlo en Analítica ITSM", "Verlo en Analítica ITSM: Data Modeling"],
       ["Ver la ficha", "Ver la ficha: Finanzas: banca"],
     ],
   );

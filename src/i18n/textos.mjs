@@ -2,7 +2,7 @@
 //             y los enlaces externos.
 // Entradas  : ninguna.
 // Salidas   : las constantes IDIOMAS, IDIOMA_PREDETERMINADO, RUTAS_INICIO, RUTAS_SOBRE_MI, RUTAS_COMO_TRABAJO, RUTAS_CV, RUTAS_PDF_CV,
-//             ENLACES, ANCLAS, ANCLAS_CASO, NIVELES, TEXTOS_CARRUSEL, TEXTOS_FICHA y TEXTOS, y las funciones rutasDeProyecto,
+//             ENLACES, ANCLAS, ANCLAS_CASO, NIVELES, ORIGENES_DE_DATOS, TEXTOS_CARRUSEL, TEXTOS_FICHA y TEXTOS, y las funciones rutasDeProyecto,
 //             rutasDeCapacidad, rutasDeReporte y textosDe.
 
 export const IDIOMAS = ["es", "en"];
@@ -39,17 +39,8 @@ export function rutasDeCapacidad(id) {
   return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_CAPACIDADES[codigo]}${id}/`]));
 }
 
-// Carpeta de las fichas de los reportes por área en cada idioma; cada ficha suma su slug (ADR 0020).
-export const CARPETAS_REPORTES = { en: "/en/reports/", es: "/reportes/" };
-
-/**
- * Devuelve la ruta de la ficha de un reporte en cada idioma.
- * @param {string} slug - el slug del reporte, la carpeta que tiene en bi-report-gallery.
- * @returns {Record<string, string>} la ruta por idioma.
- */
-export function rutasDeReporte(slug) {
-  return Object.fromEntries(IDIOMAS.map((codigo) => [codigo, `${CARPETAS_REPORTES[codigo]}${slug}/`]));
-}
+// La ficha de un reporte es la página de un proyecto más: vive en la misma carpeta, con su slug como id.
+export const rutasDeReporte = rutasDeProyecto;
 
 // Las páginas sueltas de S2d (ADR 0011): en español la carpeta es el slug y se traduce.
 /** @type {Record<string, string>} */
@@ -83,7 +74,6 @@ export const ANCLAS = {
   capacidades: "capacidades",
   proyectos: "proyectos",
   articulos: "articulos",
-  reportes: "reportes",
   contacto: "contacto",
 };
 
@@ -97,14 +87,17 @@ export const NIVELES = {
   es: { estrategico: "Estratégico", tactico: "Táctico", operativo: "Operativo" },
 };
 
+// La etiqueta del origen de los datos, en la vitrina del inicio y en la tarjeta del carrusel.
+export const ORIGENES_DE_DATOS = {
+  en: { ejemplo: "Sample data", publico: "Real public data" },
+  es: { ejemplo: "Datos de ejemplo", publico: "Datos públicos reales" },
+};
+
 // Los textos del carrusel de reportes por área, de su tarjeta y de los destacados de cada capacidad; {n} y {total} los
 // escribe el contador.
 export const TEXTOS_CARRUSEL = {
   en: {
     seccion: "Reports by area",
-    titulo: "Each report, designed for whoever reads it",
-    introduccion:
-      "One report per business area, at the level of whoever decides: strategic for the board, tactical for management, operational for the shift. Each one answers its question on the first page, without a click.",
     grupoFiltro: "Filter the reports by level",
     todos: "All",
     lista: "Reports by area",
@@ -123,9 +116,6 @@ export const TEXTOS_CARRUSEL = {
   },
   es: {
     seccion: "Reportes por área",
-    titulo: "Cada reporte, diseñado para quien lo lee",
-    introduccion:
-      "Un reporte por área de negocio, al nivel de quien decide: estratégico para el directorio, táctico para la gerencia, operativo para el turno. Cada uno responde su pregunta en la primera página, sin hacer un clic.",
     grupoFiltro: "Filtrar los reportes por nivel",
     todos: "Todos",
     lista: "Reportes por área",
@@ -147,24 +137,24 @@ export const TEXTOS_CARRUSEL = {
 // Los textos de la ficha de un reporte que no dependen del reporte.
 export const TEXTOS_FICHA = {
   en: {
-    volver: "Reports by area",
+    volver: "Projects",
     meta: { nivel: "Level", area: "Area", sector: "Sector" },
     ejecutivoTitulo: "Executive summary",
     tecnicoTitulo: "Technical summary",
     ingenieriaTitulo: "Engineering",
     stack: "Stack",
     repo: "Code and decisions on GitHub",
-    todos: "All reports by area",
+    todos: "All projects",
   },
   es: {
-    volver: "Reportes por área",
+    volver: "Proyectos",
     meta: { nivel: "Nivel", area: "Área", sector: "Sector" },
     ejecutivoTitulo: "Resumen ejecutivo",
     tecnicoTitulo: "Resumen técnico",
     ingenieriaTitulo: "Ingeniería",
     stack: "Stack",
     repo: "Código y decisiones en GitHub",
-    todos: "Todos los reportes por área",
+    todos: "Todos los proyectos",
   },
 };
 
@@ -183,6 +173,7 @@ export const TEXTOS = {
     navCv: "CV",
     pdfCv: "CV in PDF",
     navArticulos: "Writing",
+    menu: "Menu",
     contactar: "Get in touch",
     modoClaro: "Light mode",
     licencia: "Site code under the MIT license. Content and brand: all rights reserved.",
@@ -206,6 +197,7 @@ export const TEXTOS = {
     navCv: "CV",
     pdfCv: "CV en PDF",
     navArticulos: "Artículos",
+    menu: "Menú",
     contactar: "Escríbeme",
     modoClaro: "Modo claro",
     licencia: "Código del sitio con licencia MIT. Contenido y marca: todos los derechos reservados.",
