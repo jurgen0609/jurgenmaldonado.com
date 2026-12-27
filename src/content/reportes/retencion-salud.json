@@ -6,6 +6,10 @@
     "orden": 2,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZTY5ODdjYmEtNjFlNy00M2VmLThkMzAtMjM4ODMxOGIyOGUzIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/vitrina/retencion-salud-p1.png",
+    "recortes": [
+      { "x": 112, "y": 128, "ancho": 360, "alto": 520 },
+      { "x": 1188, "y": 190, "ancho": 340, "alto": 240 }
+    ],
     "respuesta": {
       "estado": "frena"
     },

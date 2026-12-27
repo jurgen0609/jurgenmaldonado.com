@@ -76,7 +76,14 @@ const { chat } = caso.vitrina;
 
   {comun.reporte && (
     <div class="bloque">
-      <Demo ancla={ANCLAS_CASO.reporte} enlace={comun.reporte} portada={comun.portada} textos={caso.demo}>
+      <Demo
+        ancla={ANCLAS_CASO.reporte}
+        enlace={comun.reporte}
+        portada={comun.portada}
+        recortes={comun.recortes}
+        textos={caso.demo}
+        abrirEnCelular={textos.abrirEnCelular}
+      >
         <Atribucion slot="pie" idioma={idioma} id={id} />
       </Demo>
       <CifrasProyecto etiqueta={textos.cifras} cifras={cifras} />

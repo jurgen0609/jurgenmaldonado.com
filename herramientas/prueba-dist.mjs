@@ -247,7 +247,10 @@ for (const [idioma, archivo] of Object.entries(CASOS)) {
     assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
     const inicioDemo = html.indexOf("data-demo");
     assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
-    assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${PROYECTO.comun.reporte}"`));
+    const enlace = html.slice(inicioDemo, html.indexOf("</a>", inicioDemo));
+    assert.ok(enlace.includes(`href="${PROYECTO.comun.reporte}"`));
+    assert.equal(enlace.split('class="recorte"').length - 1, 2, `la demo de ${archivo} necesita 2 recortes`);
+    assert.ok(textoVisible(enlace).includes("Power BI"), `falta el botón para celular en ${archivo}`);
   });
 }
 
@@ -1412,7 +1415,10 @@ for (const { slug, comun, ...textos } of REPORTES) {
       assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
       const inicioDemo = html.indexOf("data-demo");
       assert.ok(inicioDemo >= 0, `falta la demo en ${archivo}`);
-      assert.ok(html.slice(inicioDemo, html.indexOf("</a>", inicioDemo)).includes(`href="${comun.reporte}"`));
+      const enlace = html.slice(inicioDemo, html.indexOf("</a>", inicioDemo));
+      assert.ok(enlace.includes(`href="${comun.reporte}"`));
+      assert.equal(enlace.split('class="recorte"').length - 1, 2, `la demo de ${archivo} necesita 2 recortes`);
+      assert.ok(textoVisible(enlace).includes("Power BI"), `falta el botón para celular en ${archivo}`);
     });
 
     test(`${archivo} publica las cifras de la vitrina, sin marcadores sin resolver`, () => {

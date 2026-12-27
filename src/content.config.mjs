@@ -22,7 +22,7 @@ import { problemasDelCv, SECCIONES_DE_RESPALDO } from "./i18n/cv.mjs";
 import { NOMBRES_DE_ICONOS } from "./i18n/iconos.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
 import { ORIGEN_DE_DATOS, VITRINA_COMUN, VITRINA_TEXTOS } from "./i18n/muro.mjs";
-import { ESQUEMAS_DE_BLOQUES, esquemaDeReporte } from "./i18n/reportes.mjs";
+import { ESQUEMA_RECORTES, ESQUEMAS_DE_BLOQUES, esquemaDeReporte } from "./i18n/reportes.mjs";
 import { NIVELES } from "./i18n/textos.mjs";
 
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
@@ -230,6 +230,7 @@ function esquemaDeProyecto({ image }) {
     nivel: z.enum(Object.keys(NIVELES.es)).optional(),
     reporte: z.url().optional(),
     portada: image(),
+    recortes: ESQUEMA_RECORTES.optional(),
     atribucion: z.object({ datos: z.url(), licencia: z.url() }),
     evidencias: z.array(esquemaEvidencia(image)).min(1),
   });
@@ -240,6 +241,9 @@ function esquemaDeProyecto({ image }) {
     atribucion: z.object({ prefijo: texto, titulo: texto, autoria: texto, licencia: texto, cambios: texto }),
   });
   return z.object({ comun, en: textos, es: textos }).superRefine((datos, contexto) => {
+    if (datos.comun.reporte && !datos.comun.recortes) {
+      contexto.addIssue({ code: "custom", message: "Proyecto inválido: un reporte necesita sus recortes" });
+    }
     for (const mensaje of problemasDelCaso(datos)) {
       contexto.addIssue({ code: "custom", message: mensaje });
     }

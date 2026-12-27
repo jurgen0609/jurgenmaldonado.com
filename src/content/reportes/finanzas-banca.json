@@ -6,6 +6,10 @@
     "orden": 1,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZDkzNzkxMDItNTc1Yi00YThlLTgwNTgtZjE3NjE3ODI5ZWYyIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/vitrina/finanzas-banca-p1.png",
+    "recortes": [
+      { "x": 1297, "y": 138, "ancho": 590, "alto": 482 },
+      { "x": 1297, "y": 645, "ancho": 590, "alto": 375 }
+    ],
     "respuesta": {
       "estado": "pasa"
     },

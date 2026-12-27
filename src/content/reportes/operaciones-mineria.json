@@ -6,6 +6,10 @@
     "orden": 1,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZTBkYWU3MGEtZGIzOS00NjQ3LWFlZmUtODA0MzNlMzgzNjVhIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/vitrina/operaciones-mineria-p1.png",
+    "recortes": [
+      { "x": 137, "y": 129, "ancho": 450, "alto": 200 },
+      { "x": 1283, "y": 718, "ancho": 592, "alto": 316 }
+    ],
     "respuesta": {
       "estado": "frena"
     },

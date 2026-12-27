@@ -56,7 +56,14 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
   </dl>
 
   <div class="bloque">
-    <Demo ancla={ANCLAS_CASO.reporte} enlace={comun.reporte} portada={comun.portada} textos={propios.demo}>
+    <Demo
+      ancla={ANCLAS_CASO.reporte}
+      enlace={comun.reporte}
+      portada={comun.portada}
+      recortes={comun.recortes}
+      textos={propios.demo}
+      abrirEnCelular={textos.abrirEnCelular}
+    >
       <Fragment slot="pie">{propios.demo.pie}</Fragment>
     </Demo>
     <CifrasProyecto etiqueta={textos.cifras} cifras={ficha.cifras} />

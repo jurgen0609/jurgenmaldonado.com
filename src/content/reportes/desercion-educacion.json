@@ -6,6 +6,10 @@
     "orden": 2,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiMjc0M2JiY2UtZGIyOS00ODgxLWJkZDMtZDhmNjU5ZjU3ZjZlIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/vitrina/desercion-educacion-p1.png",
+    "recortes": [
+      { "x": 125, "y": 355, "ancho": 365, "alto": 445 },
+      { "x": 525, "y": 355, "ancho": 325, "alto": 430 }
+    ],
     "respuesta": {
       "estado": "pasa"
     },

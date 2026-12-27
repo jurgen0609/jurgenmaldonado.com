@@ -6,6 +6,10 @@
     "orden": 1,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiY2VkNGE0NGEtYjUwYy00YzQ5LTgwMGMtM2YwZTJmZGZmMmQwIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/vitrina/comercial-banca-p1.png",
+    "recortes": [
+      { "x": 272, "y": 121, "ancho": 398, "alto": 172 },
+      { "x": 285, "y": 605, "ancho": 570, "alto": 295 }
+    ],
     "respuesta": {
       "estado": "frena"
     },

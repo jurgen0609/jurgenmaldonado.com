@@ -2,7 +2,7 @@
 //             la vitrina y el enlace al repo, y sus datos estructurados (ADR 0020).
 // Entradas  : un reporte de src/content/reportes/, como lo entrega la colección o como se lee del disco; la taxonomía de
 //             src/content/capacidades.json; las cifras de src/datos/vitrina.json; los textos de src/i18n/textos.mjs.
-// Salidas   : ESQUEMAS_DE_BLOQUES y las funciones armarBloques, esquemaDeReporte, armarFicha y datosEstructuradosDeReporte.
+// Salidas   : ESQUEMAS_DE_BLOQUES, ESQUEMA_RECORTES y las funciones estilosDeRecortes, armarBloques, esquemaDeReporte, armarFicha y datosEstructuradosDeReporte.
 
 import { z } from "astro/zod";
 
@@ -80,6 +80,7 @@ function esquemaComun(image) {
       orden: z.number().int().positive(),
       reporte: z.url(),
       portada: image(),
+      recortes: ESQUEMA_RECORTES,
       respuesta: z.object({ estado }).strict(),
       cifras: z
         .array(z.object({ id: texto, estado: estado.optional() }).strict())
@@ -102,6 +103,30 @@ function esquemaComun(image) {
         .min(1),
     })
     .strict();
+}
+
+const zonaDeCaptura = z
+  .object({
+    x: z.number().int().nonnegative(),
+    y: z.number().int().nonnegative(),
+    ancho: z.number().int().positive(),
+    alto: z.number().int().positive(),
+  })
+  .strict();
+
+// Las dos zonas de la portada que se leen en celular, en píxeles de la imagen.
+export const ESQUEMA_RECORTES = z.array(zonaDeCaptura).length(2);
+
+/**
+ * Arma el estilo de cada recorte de una captura: su zona y el ancho de la imagen completa, como propiedades CSS.
+ * @param {{ x: number, y: number, ancho: number, alto: number }[]} recortes - las zonas, en píxeles de la imagen.
+ * @param {number} total - el ancho de la imagen.
+ * @returns {string[]} el valor del atributo style de cada recorte.
+ */
+export function estilosDeRecortes(recortes, total) {
+  return recortes.map(
+    ({ x, y, ancho, alto }) => `--x: ${x}; --y: ${y}; --ancho: ${ancho}; --alto: ${alto}; --total: ${total}`,
+  );
 }
 
 const textosDelReporte = z
