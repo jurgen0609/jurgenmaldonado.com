@@ -64,6 +64,7 @@ const [antes, entre, despues] = contador;
     {diapositivas.map((diapositiva) => (
       <li data-diapositiva={diapositiva.id}>
         <DiapositivaCapacidad
+          idioma={idioma}
           diapositiva={diapositiva}
           capacidad={destacados?.capacidad}
           verEn={destacados?.verEn}
