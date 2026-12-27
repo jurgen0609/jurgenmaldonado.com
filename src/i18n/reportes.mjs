@@ -2,7 +2,7 @@
 //             la vitrina y el enlace al repo, y sus datos estructurados (ADR 0020).
 // Entradas  : un reporte de src/content/reportes/, como lo entrega la colección o como se lee del disco; la taxonomía de
 //             src/content/capacidades.json; las cifras de src/datos/vitrina.json; los textos de src/i18n/textos.mjs.
-// Salidas   : las funciones esquemaDeReporte, armarFicha y datosEstructuradosDeReporte.
+// Salidas   : ESQUEMAS_DE_BLOQUES y las funciones armarBloques, esquemaDeReporte, armarFicha y datosEstructuradosDeReporte.
 
 import { z } from "astro/zod";
 
@@ -27,6 +27,44 @@ const PUNTOS_DE_AYUDA = 3;
 
 const texto = z.string().min(1);
 const estado = z.enum(["pasa", "frena"]);
+
+// Los bloques que explican un proyecto, iguales en las fichas de reportes y en las páginas de proyecto.
+export const ESQUEMAS_DE_BLOQUES = {
+  problema: z.object({ titulo: texto, parrafos: z.array(texto).min(1) }).strict(),
+  ayuda: z
+    .object({
+      titulo: texto,
+      puntos: z.array(z.object({ titulo: texto, texto }).strict()).length(PUNTOS_DE_AYUDA),
+    })
+    .strict(),
+  hice: z.object({ parrafos: z.array(texto).min(1), herramientas: texto }).strict(),
+  practicas: z.array(z.object({ parte: texto, texto }).strict()).min(1),
+};
+
+/**
+ * Arma los bloques que explican un proyecto, con sus cifras resueltas.
+ * @param {{ problema: { titulo: string, parrafos: string[] },
+ *   ayuda: { titulo: string, puntos: { titulo: string, texto: string }[] },
+ *   hice: { parrafos: string[], herramientas: string }, practicas?: { parte: string, texto: string }[] }} propios - los
+ *   textos del idioma.
+ * @param {"en" | "es"} idioma - el idioma de la página.
+ * @returns {{ problema: { titulo: string, parrafos: string[] },
+ *   ayuda: { titulo: string, puntos: { titulo: string, texto: string }[] },
+ *   hice: { parrafos: string[], herramientas: string },
+ *   practicas: { parte: string, texto: string }[] }} los bloques; practicas va vacía si el proyecto no las declara.
+ */
+export function armarBloques(propios, idioma) {
+  const completar = (valor) => rellenar(valor, idioma);
+  return {
+    problema: { titulo: propios.problema.titulo, parrafos: propios.problema.parrafos.map(completar) },
+    ayuda: {
+      titulo: propios.ayuda.titulo,
+      puntos: propios.ayuda.puntos.map((punto) => ({ titulo: punto.titulo, texto: completar(punto.texto) })),
+    },
+    hice: { parrafos: propios.hice.parrafos.map(completar), herramientas: propios.hice.herramientas },
+    practicas: (propios.practicas ?? []).map(({ parte, texto: valor }) => ({ parte, texto: completar(valor) })),
+  };
+}
 
 /**
  * Arma el esquema de lo que no cambia con el idioma en un reporte.
@@ -93,19 +131,11 @@ const textosDelReporte = z
       .strict(),
     // El contexto de una cifra puede ir vacío.
     cifras: z.array(z.object({ etiqueta: texto, contexto: z.string() }).strict()),
-    problema: z.object({ titulo: texto, parrafos: z.array(texto).min(1) }).strict(),
-    ayuda: z
-      .object({
-        titulo: texto,
-        puntos: z.array(z.object({ titulo: texto, texto }).strict()).length(PUNTOS_DE_AYUDA),
-      })
-      .strict(),
-    hice: z.object({ parrafos: z.array(texto).min(1), herramientas: texto }).strict(),
+    problema: ESQUEMAS_DE_BLOQUES.problema,
+    ayuda: ESQUEMAS_DE_BLOQUES.ayuda,
+    hice: ESQUEMAS_DE_BLOQUES.hice,
     // Solo las llevan los proyectos en su versión final.
-    practicas: z
-      .array(z.object({ parte: texto, texto }).strict())
-      .min(1)
-      .optional(),
+    practicas: ESQUEMAS_DE_BLOQUES.practicas.optional(),
     atribucion: texto,
     evidencias: z.array(
       z
@@ -215,7 +245,6 @@ export function armarFicha(reporte, idioma, slug) {
   const { comun } = reporte;
   const propios = reporte[idioma];
   const textos = TEXTOS_FICHA[idioma];
-  const completar = (valor) => rellenar(valor, idioma);
   return {
     textos,
     respuesta: rellenar(propios.respuesta, idioma),
@@ -231,13 +260,7 @@ export function armarFicha(reporte, idioma, slug) {
       valor: formatearCifraVitrina(cifra.id, idioma),
       contexto: rellenar(propios.cifras[posicion].contexto, idioma),
     })),
-    problema: { titulo: propios.problema.titulo, parrafos: propios.problema.parrafos.map(completar) },
-    ayuda: {
-      titulo: propios.ayuda.titulo,
-      puntos: propios.ayuda.puntos.map((punto) => ({ titulo: punto.titulo, texto: completar(punto.texto) })),
-    },
-    hice: { parrafos: propios.hice.parrafos.map(completar), herramientas: propios.hice.herramientas },
-    practicas: (propios.practicas ?? []).map(({ parte, texto: valor }) => ({ parte, texto: completar(valor) })),
+    ...armarBloques(propios, idioma),
     capturas: comun.evidencias.flatMap(({ captura }, posicion) =>
       captura ? [{ imagen: captura, texto: propios.evidencias[posicion].altCaptura }] : [],
     ),

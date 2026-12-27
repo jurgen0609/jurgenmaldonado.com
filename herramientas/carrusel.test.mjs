@@ -94,7 +94,7 @@ test("los destacados van con el proyecto primero y después los reportes en orde
   assert.deepEqual(
     diapositivas.map((diapositiva) => [diapositiva.fuente, diapositiva.url, diapositiva.grafico]),
     [
-      ["Analítica ITSM, Área", "/proyectos/itsm-analytics-e2e/#data-modeling", "barras"],
+      ["Analítica ITSM, Área", "/proyectos/itsm-analytics-e2e/#buenas-practicas", "barras"],
       ["Finanzas: banca", "/proyectos/finanzas-banca/", "captura"],
       ["Operaciones: minería", "/proyectos/operaciones-mineria/", "captura"],
     ],

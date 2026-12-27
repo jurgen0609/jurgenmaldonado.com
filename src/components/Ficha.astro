@@ -8,11 +8,15 @@
 
 import { Picture } from "astro:assets";
 
+import BloquesProyecto from "./BloquesProyecto.astro";
+import CierreProyecto from "./CierreProyecto.astro";
+import CifrasProyecto from "./CifrasProyecto.astro";
 import Demo from "./Demo.astro";
+import PortadaProyecto from "./PortadaProyecto.astro";
 import { siguienteTarjeta } from "../i18n/carrusel.mjs";
 import { reporteDe, tarjetasDeReportes } from "../i18n/contenido.mjs";
 import { armarFicha } from "../i18n/reportes.mjs";
-import { ANCLAS, ANCLAS_CASO, ENLACES, RUTAS_INICIO } from "../i18n/textos.mjs";
+import { ANCLAS, ANCLAS_CASO, RUTAS_INICIO } from "../i18n/textos.mjs";
 
 /** @type {{ idioma: "en" | "es", id: string }} */
 const { idioma, id } = Astro.props;
@@ -27,26 +31,20 @@ const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
 const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
 ---
 
-<article class="ficha-reporte" aria-labelledby="titulo-reporte">
-  <header class="portada" style={`--color-portada: ${comun.vitrina.color}`}>
-    <a class="volver" href={rutaVolver}>
-      <span aria-hidden="true">←</span>
-      {textos.volver}
-    </a>
-    <div class="dos-mitades">
-      <div>
-        <h1 id="titulo-reporte">{propios.nombre}</h1>
-        <p class="lema">{propios.lema}</p>
-      </div>
-      <div class="pregunta-clave">
-        <p class="pregunta">{propios.pregunta}</p>
-        <p class="respuesta">
-          <strong class={comun.respuesta.estado}>{propios.si}</strong> {ficha.respuesta}
-        </p>
-        <p class="corte">{propios.corte}</p>
-      </div>
-    </div>
-  </header>
+<article class="ficha-reporte" aria-labelledby="titulo-proyecto">
+  <PortadaProyecto
+    color={comun.vitrina.color}
+    volver={{ url: rutaVolver, texto: textos.volver }}
+    nombre={propios.nombre}
+    lema={propios.lema}
+    respuesta={{
+      pregunta: propios.pregunta,
+      si: propios.si,
+      estado: comun.respuesta.estado,
+      texto: ficha.respuesta,
+      corte: propios.corte,
+    }}
+  />
 
   <dl class="meta">
     {ficha.meta.map((dato) => (
@@ -61,81 +59,26 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     <Demo ancla={ANCLAS_CASO.reporte} enlace={comun.reporte} portada={comun.portada} textos={propios.demo}>
       <Fragment slot="pie">{propios.demo.pie}</Fragment>
     </Demo>
-    <ul class="cifras" aria-label={textos.cifras}>
-      {ficha.cifras.map((cifra) => (
-        <li data-cifra={cifra.id}>
-          <span class="etiqueta">{cifra.etiqueta}</span>
-          <span class="valor">{cifra.valor}</span>
-          <span class:list={["contexto", cifra.estado]}>{cifra.contexto}</span>
-        </li>
-      ))}
-    </ul>
+    <CifrasProyecto etiqueta={textos.cifras} cifras={ficha.cifras} />
   </div>
 
-  <section class="bloque separado dos-columnas" aria-labelledby="titulo-problema">
-    <h2 id="titulo-problema">{ficha.problema.titulo}</h2>
-    <div>
-      {ficha.problema.parrafos.map((parrafo) => (
-        <p class="parrafo">{parrafo}</p>
-      ))}
-    </div>
-  </section>
-
-  <section class="bloque separado" aria-labelledby="titulo-ayuda">
-    <h2 id="titulo-ayuda">{ficha.ayuda.titulo}</h2>
-    <ul class="puntos">
-      {ficha.ayuda.puntos.map((punto) => (
-        <li>
-          <h3>{punto.titulo}</h3>
-          <p>{punto.texto}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="bloque separado dos-columnas" aria-labelledby="titulo-hice">
-    <h2 id="titulo-hice">{textos.hice}</h2>
-    <div>
-      {ficha.hice.parrafos.map((parrafo) => (
-        <p class="parrafo">{parrafo}</p>
-      ))}
-      <p class="parrafo tenue">{ficha.hice.herramientas}</p>
-      <p class="acciones">
-        <a class="boton-secundario" href={ficha.repo}>
-          {textos.repo}
-        </a>
-      </p>
-    </div>
-  </section>
-
-  {ficha.practicas.length > 0 && (
-    <section class="bloque separado" id="buenas-practicas" aria-labelledby="titulo-practicas">
-      <h2 id="titulo-practicas">{textos.practicas}</h2>
-      <dl class="practicas">
-        {ficha.practicas.map((practica) => (
-          <div>
-            <dt>{practica.parte}</dt>
-            <dd>{practica.texto}</dd>
-          </div>
-        ))}
-      </dl>
-      {ficha.capturas.map((captura) => (
-        <figure class="captura">
-          <div class="marco">
-            <Picture
-              src={captura.imagen}
-              alt={captura.texto}
-              widths={ANCHOS_CAPTURA}
-              sizes={TAMANOS_CAPTURA}
-              formats={["webp"]}
-              fallbackFormat="png"
-            />
-          </div>
-          <figcaption>{captura.texto}</figcaption>
-        </figure>
-      ))}
-    </section>
-  )}
+  <BloquesProyecto propios={propios} idioma={idioma} textos={textos} repo={ficha.repo}>
+    {ficha.capturas.map((captura) => (
+      <figure class="captura">
+        <div class="marco">
+          <Picture
+            src={captura.imagen}
+            alt={captura.texto}
+            widths={ANCHOS_CAPTURA}
+            sizes={TAMANOS_CAPTURA}
+            formats={["webp"]}
+            fallbackFormat="png"
+          />
+        </div>
+        <figcaption>{captura.texto}</figcaption>
+      </figure>
+    ))}
+  </BloquesProyecto>
 
   <p class="atribucion">
     {atribucion.antes}
@@ -143,105 +86,12 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     {atribucion.despues}
   </p>
 
-  <div class="cierre">
-    <p class="invitacion">{textos.contacto}</p>
-    <a class="boton" href={`mailto:${ENLACES.correo}`}>
-      {textos.escribir}
-    </a>
-    <p class="siguiente">
-      {textos.siguiente}: <a href={siguiente.url}>{siguiente.nombre}</a>
-    </p>
-    <a class="boton-secundario" href={rutaVolver}>
-      {textos.todos}
-    </a>
-  </div>
+  <CierreProyecto invitacion={textos.contacto} textos={textos} volver={rutaVolver} siguiente={siguiente} />
 </article>
 
 <style>
   .ficha-reporte {
     padding: 0 0 var(--espacio-24);
-  }
-
-  .volver {
-    display: inline-flex;
-    gap: var(--espacio-2);
-    color: inherit;
-    font-size: var(--texto-sm);
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  h1 {
-    margin: var(--espacio-4) 0 0;
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    font-weight: 600;
-    letter-spacing: var(--tracking-display);
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-
-  /* El color del proyecto llega de borde a borde sin sumar scroll horizontal. */
-  .portada {
-    padding: var(--espacio-8) 0 var(--espacio-16);
-    background: var(--color-portada);
-    box-shadow: 0 0 0 100vmax var(--color-portada);
-    clip-path: inset(0 -100vmax);
-    color: #fff;
-  }
-
-  .portada a:focus-visible {
-    outline-color: #fff;
-  }
-
-  .dos-mitades {
-    margin-top: var(--espacio-8);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--espacio-12);
-    align-items: center;
-  }
-
-  .lema {
-    margin: var(--espacio-4) 0 0;
-    max-width: 34em;
-    font-size: var(--texto-lg);
-    line-height: 1.55;
-  }
-
-  .pregunta-clave {
-    padding: var(--espacio-6) 1.75rem;
-    border-radius: var(--radio-marco);
-    background: var(--color-superficie);
-    color: var(--color-tinta);
-  }
-
-  .corte {
-    margin: var(--espacio-4) 0 0;
-    color: var(--color-tinta-tenue);
-    font-size: var(--texto-sm);
-    line-height: 1.5;
-  }
-
-  .pregunta {
-    margin: 0;
-    font-size: 1.625rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-  }
-
-  .respuesta {
-    margin: var(--espacio-3) 0 0;
-    font-size: var(--texto-lg);
-    line-height: 1.5;
-  }
-
-  .pasa {
-    color: var(--color-pasa);
-  }
-
-  .frena {
-    color: var(--color-frena);
   }
 
   .meta {
@@ -267,163 +117,6 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
 
   .bloque {
     margin-top: var(--espacio-16);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--texto-2xl);
-    font-weight: 600;
-    letter-spacing: var(--tracking-titulo);
-    line-height: 1.15;
-  }
-
-  .separado {
-    padding-top: var(--espacio-12);
-    border-top: 1px solid var(--color-linea);
-  }
-
-  .dos-columnas {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--espacio-6) var(--espacio-12);
-    align-items: start;
-  }
-
-  .dos-columnas .parrafo:first-child {
-    margin-top: 0;
-  }
-
-  .tenue {
-    color: var(--color-tinta-tenue);
-  }
-
-  .puntos {
-    margin: var(--espacio-8) 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--espacio-8);
-  }
-
-  h3 {
-    margin: 0;
-    font-size: var(--texto-lg);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.3;
-  }
-
-  .puntos p {
-    margin: var(--espacio-2) 0 0;
-    color: var(--color-tinta-suave);
-    line-height: 1.6;
-  }
-
-  .practicas {
-    margin: var(--espacio-6) 0 0;
-  }
-
-  .practicas div {
-    padding: var(--espacio-4) 0;
-    border-bottom: 1px solid var(--color-linea);
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--espacio-2) var(--espacio-12);
-  }
-
-  .practicas dt {
-    font-weight: 600;
-  }
-
-  .practicas dd {
-    margin: 0;
-    max-width: 68ch;
-    color: var(--color-tinta-suave);
-    line-height: 1.6;
-  }
-
-  .cierre {
-    margin-top: var(--espacio-12);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--espacio-4) var(--espacio-6);
-  }
-
-  .invitacion {
-    margin: 0;
-    font-size: var(--texto-xl);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .siguiente {
-    flex-basis: 100%;
-    margin: var(--espacio-6) 0 0;
-    padding-top: var(--espacio-6);
-    border-top: 1px solid var(--color-linea);
-  }
-
-  .siguiente a {
-    color: var(--color-acento);
-    font-weight: 600;
-  }
-
-  .parrafo {
-    margin: var(--espacio-4) 0 0;
-    max-width: 68ch;
-    color: var(--color-tinta-suave);
-    line-height: 1.6;
-  }
-
-  .cifras {
-    margin: var(--espacio-8) 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--color-linea);
-  }
-
-  .cifras li {
-    padding: var(--espacio-6) var(--espacio-4) var(--espacio-6) var(--espacio-6);
-    border-bottom: 1px solid var(--color-linea);
-    border-left: 1px solid var(--color-linea);
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .cifras li:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .etiqueta {
-    color: var(--color-tinta-suave);
-    font-size: var(--texto-sm);
-    line-height: 1.4;
-  }
-
-  .valor {
-    margin-top: var(--espacio-3);
-    font-size: var(--texto-2xl);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .contexto {
-    margin-top: var(--espacio-1);
-    min-height: 1.25rem;
-    font-size: var(--texto-sm);
-    line-height: 1.4;
-  }
-
-  .contexto:not(.pasa, .frena) {
-    color: var(--color-tinta-tenue);
   }
 
   .captura {
@@ -466,77 +159,9 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     line-height: 1.6;
   }
 
-  .acciones {
-    margin: var(--espacio-6) 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espacio-3);
-    font-size: 0.9375rem;
-  }
-
-  .boton-secundario {
-    display: inline-flex;
-    align-items: center;
-    height: 2.75rem;
-    padding: 0 var(--espacio-4);
-    border: 1px solid var(--color-linea-control);
-    border-radius: var(--radio-control);
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 960px) {
-    .dos-mitades,
-    .dos-columnas,
-    .puntos,
-    .practicas div {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dos-mitades {
-      gap: var(--espacio-8);
-    }
-
-    .cifras {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .cifras li:nth-child(2n + 1) {
-      padding-left: 0;
-      border-left: 0;
-    }
-  }
-
   @media (max-width: 760px) {
-    h2,
     .ficha-reporte :global(h2) {
       font-size: 1.625rem;
-    }
-
-    .lema {
-      font-size: var(--texto-base);
-    }
-
-    .pregunta-clave {
-      padding: var(--espacio-4);
-    }
-
-    .pregunta {
-      font-size: 1.3125rem;
-    }
-
-    .respuesta {
-      font-size: var(--texto-base);
-    }
-
-    .cifras li {
-      padding-right: var(--espacio-2);
-      padding-left: var(--espacio-3);
-    }
-
-    .valor {
-      font-size: var(--texto-xl);
     }
   }
 </style>

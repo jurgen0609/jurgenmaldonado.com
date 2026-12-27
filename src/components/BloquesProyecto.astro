@@ -1,0 +1,179 @@
+---
+// Propósito : los bloques que explican un proyecto: el problema, cómo ayuda, qué se hizo y sus buenas prácticas.
+// Entradas  : las props propios (los textos del idioma), idioma, textos (los títulos fijos) y repo (la URL del código); el slot por
+//             defecto, que va bajo las buenas prácticas.
+// Salidas   : las secciones de la página; las buenas prácticas llevan el ancla de ANCLAS_CASO.practicas.
+
+import { armarBloques } from "../i18n/reportes.mjs";
+import { ANCLAS_CASO } from "../i18n/textos.mjs";
+
+/** @type {{ propios: Parameters<typeof armarBloques>[0], idioma: "en" | "es",
+ *   textos: { hice: string, practicas: string, repo: string }, repo: string }} */
+const { propios, idioma, textos, repo } = Astro.props;
+const bloques = armarBloques(propios, idioma);
+---
+
+<section class="bloque dos-columnas" aria-labelledby="titulo-problema">
+  <h2 id="titulo-problema">{bloques.problema.titulo}</h2>
+  <div>
+    {bloques.problema.parrafos.map((parrafo) => (
+      <p class="parrafo">{parrafo}</p>
+    ))}
+  </div>
+</section>
+
+<section class="bloque" aria-labelledby="titulo-ayuda">
+  <h2 id="titulo-ayuda">{bloques.ayuda.titulo}</h2>
+  <ul class="puntos">
+    {bloques.ayuda.puntos.map((punto) => (
+      <li>
+        <h3>{punto.titulo}</h3>
+        <p>{punto.texto}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section class="bloque dos-columnas" aria-labelledby="titulo-hice">
+  <h2 id="titulo-hice">{textos.hice}</h2>
+  <div>
+    {bloques.hice.parrafos.map((parrafo) => (
+      <p class="parrafo">{parrafo}</p>
+    ))}
+    <p class="parrafo tenue">{bloques.hice.herramientas}</p>
+    <p class="acciones">
+      <a class="boton-repo" href={repo}>
+        {textos.repo}
+      </a>
+    </p>
+  </div>
+</section>
+
+{bloques.practicas.length > 0 && (
+  <section class="bloque" id={ANCLAS_CASO.practicas} aria-labelledby="titulo-practicas">
+    <h2 id="titulo-practicas">{textos.practicas}</h2>
+    <dl class="practicas">
+      {bloques.practicas.map((practica) => (
+        <div>
+          <dt>{practica.parte}</dt>
+          <dd>{practica.texto}</dd>
+        </div>
+      ))}
+    </dl>
+    <slot />
+  </section>
+)}
+
+<style>
+  .bloque {
+    margin-top: var(--espacio-16);
+    padding-top: var(--espacio-12);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-titulo);
+    line-height: 1.15;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .dos-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--espacio-6) var(--espacio-12);
+    align-items: start;
+  }
+
+  .parrafo {
+    margin: var(--espacio-4) 0 0;
+    max-width: 68ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.6;
+  }
+
+  .parrafo:first-child {
+    margin-top: 0;
+  }
+
+  .tenue {
+    color: var(--color-tinta-tenue);
+  }
+
+  .acciones {
+    margin: var(--espacio-6) 0 0;
+    font-size: 0.9375rem;
+  }
+
+  .boton-repo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--espacio-4);
+    border: 1px solid var(--color-linea-control);
+    border-radius: var(--radio-control);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .puntos {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espacio-8);
+  }
+
+  .puntos p {
+    margin: var(--espacio-2) 0 0;
+    color: var(--color-tinta-suave);
+    line-height: 1.6;
+  }
+
+  .practicas {
+    margin: var(--espacio-6) 0 0;
+  }
+
+  .practicas div {
+    padding: var(--espacio-4) 0;
+    border-bottom: 1px solid var(--color-linea);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--espacio-2) var(--espacio-12);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .dos-columnas,
+    .puntos,
+    .practicas div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    h2 {
+      font-size: 1.625rem;
+    }
+  }
+</style>

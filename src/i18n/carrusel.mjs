@@ -7,7 +7,15 @@
 // Salidas   : las funciones armarTarjetas, siguienteTarjeta, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
 
 import { rellenar } from "./cifras.mjs";
-import { IDIOMAS, NIVELES, ORIGENES_DE_DATOS, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } from "./textos.mjs";
+import {
+  ANCLAS_CASO,
+  IDIOMAS,
+  NIVELES,
+  ORIGENES_DE_DATOS,
+  rutasDeProyecto,
+  rutasDeReporte,
+  TEXTOS_CARRUSEL,
+} from "./textos.mjs";
 
 /**
  * @typedef {object} TarjetaDeReporte lo que muestra la tarjeta de un reporte en un idioma.
@@ -174,7 +182,7 @@ export function armarDiapositivas(capacidad, reportes, idioma) {
     proyecto: evidencia.nombreCorto,
     fuente: `${evidencia.nombreCorto}, ${evidencia.area}`,
     desarrollos: evidencia.textos.desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
-    url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`,
+    url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${ANCLAS_CASO.practicas}`,
     grafico: evidencia.grafico,
     etiquetaGrafico: evidencia.textos.etiquetaGrafico && rellenar(evidencia.textos.etiquetaGrafico, idioma),
   }));

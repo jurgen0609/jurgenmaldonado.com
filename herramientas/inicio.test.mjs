@@ -9,8 +9,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { armarBarras } from "../src/i18n/barras.mjs";
-import { cifraDeProyecto, formatearCifra, rellenar, sufijoDeUnidad, vistaDeCifra } from "../src/i18n/cifras.mjs";
+import { cifraDeProyecto, formatearCifra, rellenar, vistaDeCifra } from "../src/i18n/cifras.mjs";
 import { COMMIT_P1, COMMIT_R8, RUTA_DATOS_P1, numeroDeMuestra } from "./datos-p1.mjs";
 import { RUTA_DATOS_P3 } from "./datos-p3.mjs";
 
@@ -173,27 +172,12 @@ test("cada texto lleva los mismos marcadores en los dos idiomas, y cada marcador
   }
 });
 
-test("cada cifra, cada total y cada barra de un proyecto es una cifra de un proyecto", () => {
+test("cada cifra y cada total de un proyecto es una cifra de un proyecto", () => {
   for (const { nombre, comun } of PROYECTOS) {
-    const barras = comun.hallazgos?.filas.flatMap((hallazgo) => hallazgo.barras) ?? [];
-    const ids = [...comun.cifras, ...barras].flatMap((cifra) => [cifra.id, ...(cifra.total ? [cifra.total] : [])]);
+    const ids = (comun.cifras ?? []).flatMap((cifra) => [cifra.id, ...(cifra.total ? [cifra.total] : [])]);
     for (const id of ids) {
       assert.ok(IDS_DE_PROYECTO.includes(id), `${id} no es una cifra de un proyecto, en ${nombre}`);
     }
-  }
-});
-
-test("cada hallazgo de un proyecto tiene una etiqueta por barra en los dos idiomas", () => {
-  for (const { nombre, comun, en, es } of PROYECTOS) {
-    comun.hallazgos?.filas.forEach((hallazgo, posicion) => {
-      for (const textos of [en, es]) {
-        assert.equal(
-          textos.hallazgos.filas[posicion].etiquetas.length,
-          hallazgo.barras.length,
-          `${nombre}, ${posicion}`,
-        );
-      }
-    });
   }
 });
 
@@ -253,19 +237,4 @@ test("las cifras salen con el estándar en los dos idiomas", () => {
   assert.equal(formatearCifra(-2350, "es"), "\u22122,350");
   assert.equal(rellenar("{eventos} eventos", "es"), "141,712 eventos");
   assert.throws(() => formatearCifra(1, "pt"), /Idioma inválido/);
-});
-
-test("las barras de un hallazgo se miden sobre su escala", () => {
-  const porcentaje = armarBarras({ tipo: "barras", escala: "porcentaje", barras: [{ id: "pctSla" }] }, ["a"], "en");
-  assert.equal(porcentaje[0].ancho, `${DATOS_P1.cifras.pctSla.valor.toFixed(2)}%`);
-  const maximo = armarBarras(
-    { tipo: "barras", escala: "maximo", barras: [{ id: "medianaHoras", unidad: "horas" }, { id: "mediaHoras" }] },
-    ["a", "b"],
-    "es",
-  );
-  assert.equal(maximo[1].ancho, "100.00%");
-  assert.equal(
-    maximo[0].texto,
-    `${formatearCifra(DATOS_P1.cifras.medianaHoras.valor, "es")}${sufijoDeUnidad("horas", "es")}`,
-  );
 });

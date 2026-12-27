@@ -1,168 +1,85 @@
 ---
-// Propósito : arma la página de un proyecto en un idioma: el encabezado con la pregunta de negocio y sus cifras, el
-//             problema, las preguntas que responde, los bloques de su tipo (ADR 0022: hallazgos y reporte en vivo, o
-//             evaluación, respuesta anotada y video), la arquitectura, la evidencia capacidad por capacidad
-//             (ADR 0010), el stack, la documentación y el contacto.
+// Propósito : arma la página de un proyecto en un idioma, con la misma forma que las fichas de reportes: la portada, el
+//             reporte en vivo con sus cifras o el video del asistente, los bloques que lo explican, la atribución de sus
+//             datos y el cierre (ADR 0025).
 // Entradas  : las props idioma (en o es) e id (el proyecto en la colección proyectos); sus cifras salen de
 //             src/datos/p1.json y src/datos/p3.json.
-// Salidas   : el contenido de la página del caso, sin la cabecera ni el pie, que pone Base.astro.
+// Salidas   : el contenido de la página del proyecto, sin la cabecera ni el pie, que pone Base.astro.
 
-import { Picture } from "astro:assets";
-
-import Arquitectura from "./Arquitectura.astro";
 import Atribucion from "./Atribucion.astro";
-import Cifra from "./Cifra.astro";
-import Contacto from "./Contacto.astro";
-import CapacidadesCaso from "./CapacidadesCaso.astro";
+import BloquesProyecto from "./BloquesProyecto.astro";
+import CierreProyecto from "./CierreProyecto.astro";
+import CifrasProyecto from "./CifrasProyecto.astro";
 import Demo from "./Demo.astro";
-import EvaluacionCaso from "./EvaluacionCaso.astro";
-import StackCaso from "./StackCaso.astro";
+import PortadaProyecto from "./PortadaProyecto.astro";
 import VideoCaso from "./VideoCaso.astro";
-import BarrasCaso from "./graficos/BarrasCaso.astro";
 import { cifrasDelCaso } from "../i18n/caso.mjs";
 import { rellenar } from "../i18n/cifras.mjs";
-import { proyectoDe } from "../i18n/contenido.mjs";
-import { ANCLAS, ANCLAS_CASO, RUTAS_INICIO } from "../i18n/textos.mjs";
-import "../styles/movimiento.css";
-import "../styles/tabla.css";
-
-// Anchos que se publican de una captura del reporte y el ancho que ocupa en cada pantalla.
-const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
-const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+import { siguienteTarjeta } from "../i18n/carrusel.mjs";
+import { proyectoDe, tarjetasDeReportes } from "../i18n/contenido.mjs";
+import { formatearCifra } from "../i18n/formato.mjs";
+import { ANCLAS, ANCLAS_CASO, RUTAS_INICIO, TEXTOS_FICHA } from "../i18n/textos.mjs";
 
 /** @type {{ idioma: "en" | "es", id: string }} */
 const { idioma, id } = Astro.props;
 const proyecto = await proyectoDe(id);
 const { comun } = proyecto;
 const caso = idioma === "es" ? proyecto.es : proyecto.en;
-const rutaProyectos = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
-const cifras = cifrasDelCaso(comun.cifras, caso.cifras, idioma);
-const documentos = comun.documentos.map((ruta, posicion) => ({
-  nombre: caso.documentacion.enlaces[posicion],
-  url: `${comun.repo}/blob/main/${ruta}`,
-}));
-// El bloque existe si el proyecto declara hallazgos y los textos del idioma los traen; el esquema los exige juntos.
-const bloqueHallazgos = comun.hallazgos &&
-  caso.hallazgos && {
-    ...caso.hallazgos,
-    captura: comun.hallazgos.captura,
-    filas: caso.hallazgos.filas.map((fila, posicion) => ({ ...fila, hallazgo: comun.hallazgos?.filas[posicion] })),
-  };
+const textos = TEXTOS_FICHA[idioma === "es" ? "es" : "en"];
+const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
+const cifras = comun.cifras
+  ? cifrasDelCaso(comun.cifras, caso.cifras ?? [], idioma).map((cifra, posicion) => ({
+      id: comun.cifras?.[posicion].id ?? "",
+      etiqueta: cifra.detalle,
+      valor: `${formatearCifra(cifra.valor, idioma, cifra.decimales)}${cifra.sufijo}`,
+    }))
+  : [];
+const siguiente = comun.nivel ? siguienteTarjeta(await tarjetasDeReportes(idioma), id) : undefined;
+const { chat } = caso.vitrina;
 ---
 
-<article class="caso" aria-labelledby="titulo-caso">
-  <header class="encabezado">
-    <a class="volver enlace-nav" href={rutaProyectos}>
-      <span aria-hidden="true">←</span>
-      {caso.volver}
-    </a>
-    <h1 id="titulo-caso" class="entra transicion" style={`--orden: 1; --transicion: titulo-${id}`}>
-      {caso.nombre}
-    </h1>
-    <p class="pregunta entra" style="--orden: 2">
-      {caso.pregunta}
-    </p>
-    <p class="resumen entra" style="--orden: 3">
-      {rellenar(caso.resumen, idioma)}
-    </p>
-    <dl class="cifras entra" style="--orden: 4">
-      {cifras.map((cifra) => (
-        <div>
-          <dt>
-            <Cifra valor={cifra.valor} idioma={idioma} decimales={cifra.decimales} />
-            {cifra.sufijo}
-          </dt>
-          <dd>{cifra.detalle}</dd>
-        </div>
-      ))}
-    </dl>
-    <p class="acciones entra" style="--orden: 5">
-      {comun.reporte && (
-        <a class="boton" href={`#${ANCLAS_CASO.reporte}`}>
-          {caso.acciones.reporte}
-        </a>
-      )}
-      {comun.video && (
-        <a class="boton" href={`#${ANCLAS_CASO.video}`}>
+<article class="caso" aria-labelledby="titulo-proyecto">
+  <PortadaProyecto
+    color={comun.vitrina.color}
+    volver={{ url: rutaVolver, texto: caso.volver }}
+    nombre={caso.nombre}
+    lema={caso.lema}
+    respuesta={
+      caso.pregunta && caso.si && caso.respuesta && comun.estado
+        ? { pregunta: caso.pregunta, si: caso.si, estado: comun.estado, texto: rellenar(caso.respuesta, idioma) }
+        : undefined
+    }
+  >
+    {caso.acciones && (
+      <p class="acciones" slot="acciones">
+        <a class="principal" href={`#${ANCLAS_CASO.video}`}>
           {caso.acciones.video}
         </a>
-      )}
-      <a class="subraya" href={comun.repo}>
-        {caso.acciones.codigo}
-      </a>
-    </p>
-  </header>
-
-  <section class="bloque problema" id="problema" aria-labelledby="titulo-problema" data-revelar>
-    <div class="sube">
-      <h2 id="titulo-problema">{caso.problema.titulo}</h2>
-      <p class="texto">{caso.problema.texto}</p>
-    </div>
-    <div class="sube" style="--orden: 1">
-      <h2 id="titulo-preguntas">{caso.preguntas.titulo}</h2>
-      <table aria-labelledby="titulo-preguntas">
-        <thead>
-          <tr>
-            <th scope="col">{caso.preguntas.columnas.pregunta}</th>
-            <th scope="col">{caso.preguntas.columnas.pagina}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {caso.preguntas.filas.map((fila) => (
-            <tr>
-              <td>{fila.pregunta}</td>
-              {/* El nombre de la página es el del reporte de P1: un nombre propio, que el glosario no traduce. */}
-              <td class="pagina" translate="no">
-                {fila.pagina}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  {bloqueHallazgos && (
-    <section class="bloque" id="hallazgos" aria-labelledby="titulo-hallazgos">
-      <h2 id="titulo-hallazgos">{bloqueHallazgos.titulo}</h2>
-      <p class="introduccion">{rellenar(bloqueHallazgos.introduccion, idioma)}</p>
-      <ol class="hallazgos" data-revelar>
-        {bloqueHallazgos.filas.map((fila, orden) => (
-          <li class="hallazgo sube" style={`--orden: ${orden}`}>
-            <h3>{rellenar(fila.titulo, idioma)}</h3>
-            <p>{rellenar(fila.texto, idioma)}</p>
-            <BarrasCaso
-              hallazgo={fila.hallazgo}
-              etiquetas={fila.etiquetas}
-              etiquetaResto={bloqueHallazgos.etiquetaResto}
-              idioma={idioma}
-            />
-          </li>
-        ))}
-      </ol>
-      <figure class="captura">
-        <div class="marco">
-          <Picture
-            src={bloqueHallazgos.captura}
-            alt={bloqueHallazgos.altFlujo}
-            widths={ANCHOS_CAPTURA}
-            sizes={TAMANOS_CAPTURA}
-            formats={["webp"]}
-            fallbackFormat="png"
-          />
+        <a class="secundaria" href={comun.repo}>
+          {caso.acciones.codigo}
+        </a>
+      </p>
+    )}
+    {chat && caso.sinDato && (
+      <div class="chat">
+        <p class="yo">{chat.pregunta}</p>
+        <div class="el">
+          <b>{rellenar(chat.respuesta, idioma)}</b>
+          {rellenar(chat.detalle, idioma)}
+          <small>{chat.comprueba}</small>
         </div>
-        <figcaption>{bloqueHallazgos.pieFlujo}</figcaption>
-      </figure>
-    </section>
-  )}
-
-  <EvaluacionCaso idioma={idioma} id={id} />
+        <p class="yo">{caso.sinDato.pregunta}</p>
+        <p class="el">{caso.sinDato.respuesta}</p>
+      </div>
+    )}
+  </PortadaProyecto>
 
   {comun.reporte && (
     <div class="bloque">
       <Demo ancla={ANCLAS_CASO.reporte} enlace={comun.reporte} portada={comun.portada} textos={caso.demo}>
         <Atribucion slot="pie" idioma={idioma} id={id} />
       </Demo>
+      <CifrasProyecto etiqueta={textos.cifras} cifras={cifras} />
     </div>
   )}
 
@@ -172,98 +89,23 @@ const bloqueHallazgos = comun.hallazgos &&
     </div>
   )}
 
-  <div class="bloque">
-    <Arquitectura idioma={idioma} id={id} />
-  </div>
+  <BloquesProyecto propios={caso} idioma={idioma} textos={textos} repo={comun.repo} />
 
-  <div class="bloque">
-    <CapacidadesCaso idioma={idioma} id={id} ancla={ANCLAS_CASO.capacidades} />
-  </div>
-
-  <div class="bloque">
-    <StackCaso idioma={idioma} textos={caso.stack} propio={comun.stack} />
-  </div>
-
-  <section class="bloque" aria-labelledby="titulo-documentacion">
-    <h2 id="titulo-documentacion">{caso.documentacion.titulo}</h2>
-    <p class="introduccion">{caso.documentacion.nota}</p>
-    <ul class="documentos">
-      {documentos.map((documento) => (
-        <li>
-          <a class="subraya" href={documento.url}>
-            {documento.nombre}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <CierreProyecto
+    invitacion={caso.invitacion ?? textos.contacto}
+    textos={textos}
+    volver={rutaVolver}
+    siguiente={siguiente}
+  />
 </article>
-
-<Contacto idioma={idioma} />
-
-<script>
-  import "../scripts/movimiento.mjs";
-</script>
 
 <style>
   .caso {
-    padding: var(--espacio-12) 0 0;
+    padding: 0 0 var(--espacio-24);
   }
 
-  .volver {
-    display: inline-flex;
-    gap: var(--espacio-2);
-    font-size: var(--texto-sm);
-  }
-
-  h1 {
-    margin: 6px 0 0;
-    max-width: 18ch;
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1.04;
-    text-wrap: balance;
-  }
-
-  .pregunta {
-    margin: var(--espacio-6) 0 0;
-    max-width: 40ch;
-    font-size: var(--texto-xl);
-    line-height: 1.4;
-    text-wrap: balance;
-  }
-
-  .resumen {
-    margin: var(--espacio-4) 0 0;
-    max-width: 68ch;
-    color: var(--color-tinta-suave);
-    line-height: 1.65;
-  }
-
-  .cifras {
-    margin: var(--espacio-8) 0 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--espacio-6);
-  }
-
-  .cifras div {
-    padding-top: 10px;
-    border-top: 1px solid var(--color-linea-marco);
-  }
-
-  .cifras dt {
-    font-size: 1.75rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .cifras dd {
-    margin: 0;
-    color: var(--color-tinta-suave);
-    font-size: 0.8125rem;
-    line-height: 1.45;
+  .bloque {
+    margin-top: var(--espacio-16);
   }
 
   .acciones {
@@ -272,127 +114,78 @@ const bloqueHallazgos = comun.hallazgos &&
     flex-wrap: wrap;
     align-items: center;
     gap: var(--espacio-4) var(--espacio-6);
-    font-weight: 500;
-  }
-
-  .caso :global(.bloque) {
-    margin-top: var(--espacio-16);
-    padding-top: var(--espacio-12);
-    border-top: 1px solid var(--color-linea);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--texto-2xl);
     font-weight: 600;
-    letter-spacing: var(--tracking-titulo);
+  }
+
+  .principal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--espacio-4);
+    border-radius: var(--radio-control);
+    background: #fff;
+    color: #1d3f96;
+    text-decoration: none;
+  }
+
+  .secundaria {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .chat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+  }
+
+  .chat p,
+  .chat .el {
+    margin: 0;
+    max-width: 88%;
+    padding: var(--espacio-3) var(--espacio-4);
+    border-radius: 1rem;
+    line-height: 1.45;
+  }
+
+  .chat .yo {
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    background: #fff;
+    color: #13254f;
+  }
+
+  .chat .el {
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    background: #0d1f4d;
+    color: #fff;
+  }
+
+  .el b {
+    display: block;
+    font-size: 1.875rem;
+    letter-spacing: -0.03em;
     line-height: 1.15;
   }
 
-  .problema {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: var(--espacio-12);
-  }
-
-  .texto,
-  .introduccion {
-    margin: var(--espacio-4) 0 0;
-    max-width: 62ch;
-    color: var(--color-tinta-suave);
-    line-height: 1.65;
-  }
-
-  .pagina {
-    color: var(--color-tinta-suave);
-  }
-
-  .hallazgos {
-    margin: var(--espacio-8) 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--espacio-6);
-  }
-
-  .hallazgo {
-    padding: var(--espacio-6);
-    border: 1px solid var(--color-linea-marco);
-    border-radius: var(--radio-marco);
-    background: var(--color-superficie);
-    display: flex;
-    flex-direction: column;
-  }
-
-  h3 {
-    margin: 0;
-    font-size: var(--texto-lg);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.3;
-  }
-
-  .hallazgo p {
-    margin: var(--espacio-2) 0 var(--espacio-6);
-    color: var(--color-tinta-suave);
-    font-size: var(--texto-sm);
-    line-height: 1.6;
-  }
-
-  .hallazgo :global(.barras),
-  .hallazgo :global(.apilada) {
-    margin-top: auto;
-  }
-
-  .captura {
-    margin: var(--espacio-8) 0 0;
-  }
-
-  .marco {
-    overflow: hidden;
-    border: 1px solid var(--color-linea-marco);
-    border-radius: var(--radio-marco);
-    background: var(--color-superficie);
-  }
-
-  .captura :global(img) {
+  .el small {
     display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  figcaption {
     margin-top: var(--espacio-2);
-    color: var(--color-tinta-tenue);
-    font-size: var(--texto-xs);
-    line-height: 1.5;
+    font-size: var(--texto-sm);
   }
 
-  .documentos {
-    margin: var(--espacio-6) 0 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espacio-3) var(--espacio-6);
-    font-weight: 500;
-  }
-
-  @media (max-width: 1000px) {
-    .cifras {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 760px) {
+    .caso :global(h2) {
+      font-size: 1.625rem;
     }
 
-    .problema,
-    .hallazgos {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .hallazgo {
-      padding: var(--espacio-4);
+    .chat p,
+    .chat .el {
+      max-width: 94%;
     }
   }
 </style>

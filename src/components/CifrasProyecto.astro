@@ -1,0 +1,97 @@
+---
+// Propósito : la fila de cifras que acompaña al reporte en vivo de un proyecto.
+// Entradas  : las props etiqueta (el nombre accesible de la lista) y cifras.
+// Salidas   : una lista con una cifra por elemento, marcada con data-cifra.
+
+import { filaDeCifras } from "../i18n/caso.mjs";
+
+const { etiqueta } = Astro.props;
+const cifras = filaDeCifras(Astro.props.cifras);
+---
+
+<ul class="cifras" aria-label={etiqueta}>
+  {cifras.map((cifra) => (
+    <li data-cifra={cifra.id}>
+      <span class="etiqueta">{cifra.etiqueta}</span>
+      <span class="valor">{cifra.valor}</span>
+      {cifra.contexto && <span class:list={["contexto", cifra.estado]}>{cifra.contexto}</span>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cifras {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--color-linea);
+  }
+
+  li {
+    padding: var(--espacio-6) var(--espacio-4) var(--espacio-6) var(--espacio-6);
+    border-bottom: 1px solid var(--color-linea);
+    border-left: 1px solid var(--color-linea);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .etiqueta {
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-sm);
+    line-height: 1.4;
+  }
+
+  .valor {
+    margin-top: var(--espacio-3);
+    font-size: var(--texto-2xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .contexto {
+    margin-top: var(--espacio-1);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+    line-height: 1.4;
+  }
+
+  .pasa {
+    color: var(--color-pasa);
+  }
+
+  .frena {
+    color: var(--color-frena);
+  }
+
+  @media (max-width: 960px) {
+    .cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    li:nth-child(2n + 1) {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  @media (max-width: 760px) {
+    li {
+      padding-right: var(--espacio-2);
+      padding-left: var(--espacio-3);
+    }
+
+    .valor {
+      font-size: var(--texto-xl);
+    }
+  }
+</style>

@@ -234,11 +234,9 @@ function archivoDeUrl(url) {
 }
 
 for (const [idioma, archivo] of Object.entries(CASOS)) {
-  test(`${archivo} trae las cifras y las barras finales del caso en el HTML`, () => {
+  test(`${archivo} trae las cifras finales del caso en el HTML`, () => {
     const html = leerPagina(archivo);
-    const barras = PROYECTO.comun.hallazgos.filas.flatMap((hallazgo) => hallazgo.barras);
-    const ids = [...PROYECTO.comun.cifras, ...barras];
-    for (const { id } of ids) {
+    for (const { id } of PROYECTO.comun.cifras) {
       const texto = formatearCifra(DATOS_P1.cifras[id].valor, idioma);
       assert.ok(html.includes(texto), `falta ${id} (${texto}) en ${archivo}`);
     }
@@ -256,7 +254,7 @@ for (const [idioma, archivo] of Object.entries(CASOS)) {
 for (const [idioma, archivo] of Object.entries(CASOS_P3)) {
   test(`${archivo} trae las cifras del agente con los decimales de su fuente`, () => {
     const html = leerPagina(archivo);
-    for (const { id } of PROYECTO_P3.comun.cifras) {
+    for (const id of ["p3SlaPct", "p3Metricas", "p3Aciertos", "p3Preguntas"]) {
       const { valor, decimales } = cifraDeProyecto(id);
       const texto = formatearCifra(valor, idioma, decimales);
       assert.ok(html.includes(texto), `falta ${id} (${texto}) en ${archivo}`);
@@ -355,15 +353,10 @@ for (const [idioma, archivo] of Object.entries(PAGINAS)) {
   });
 }
 
-for (const [idioma, archivo] of Object.entries(CASOS)) {
-  test(`${archivo} trae la arquitectura una sola vez y un bloque por capacidad, con su id, en orden`, () => {
+for (const archivo of [...Object.values(CASOS), ...Object.values(CASOS_P3)]) {
+  test(`${archivo} trae sus buenas prácticas en el bloque al que llegan las capacidades`, () => {
     const html = leerPagina(archivo);
-    assert.equal(html.match(/class="arquitectura[\s"]/g)?.length ?? 0, 1);
-    const seccion = seccionDe(html, "capacidades");
-    const ids = [...seccion.matchAll(/<li class="capacidad[^"]*"[^>]*id="([\w-]+)"/g)].map(([, id]) => id);
-    const esperados = agruparPorCapacidad(CAPACIDADES, [PROYECTO], idioma).map((capacidad) => capacidad.id);
-    assert.deepEqual(ids, esperados);
-    assert.doesNotMatch(seccion, PATRON_AUTOCALIFICACION);
+    assert.equal(html.match(/id="buenas-practicas"/g)?.length ?? 0, 1, `falta el ancla en ${archivo}`);
   });
 }
 
@@ -493,18 +486,6 @@ for (const archivo of Object.values(COMO_TRABAJO)) {
     }
   });
 }
-
-test("el caso enlaza a How I work desde el bloque de DataOps", () => {
-  for (const [idioma, archivo] of Object.entries(CASOS)) {
-    const html = leerPagina(archivo);
-    const inicio = html.indexOf('<li class="capacidad" id="dataops"');
-    assert.ok(inicio >= 0, `falta el bloque de DataOps en ${archivo}`);
-    // El bloque termina donde empieza la capacidad siguiente o la lista.
-    const siguiente = html.indexOf('<li class="capacidad"', inicio + 1);
-    const bloque = html.slice(inicio, siguiente > 0 ? siguiente : html.indexOf("</ol>", inicio));
-    assert.ok(bloque.includes(`href="${RUTAS_COMO_TRABAJO[idioma]}"`), `falta How I work en DataOps de ${archivo}`);
-  }
-});
 
 test("ninguna página enlaza a un repo que no sea público", () => {
   for (const archivo of paginasDeDist()) {
@@ -767,19 +748,6 @@ function vistaEsperada(idioma) {
   return agruparPorCapacidad(CAPACIDADES, PROYECTOS, idioma, articulos, REPORTES);
 }
 
-/**
- * Corta el bloque de una capacidad en el caso: desde su id hasta el bloque siguiente o el fin de la lista.
- * @param {string} html - el HTML del caso.
- * @param {string} id - el id de la capacidad.
- * @returns {string} el HTML del bloque.
- */
-function bloqueDelCaso(html, id) {
-  const inicio = html.indexOf(`id="${id}"`);
-  assert.ok(inicio >= 0, `falta el bloque ${id} en el caso`);
-  const siguiente = html.indexOf('<li class="capacidad', inicio + 1);
-  return html.slice(inicio, siguiente >= 0 ? siguiente : html.indexOf("</ol>", inicio));
-}
-
 for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
   const vista = vistaEsperada(idioma);
   const conPagina = vista.filter((capacidad) => capacidad.pagina);
@@ -827,9 +795,9 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
       );
       for (const proyecto of proyectos) {
         const ruta = rutasDeProyecto(proyecto)[idioma];
-        assert.ok(html.includes(`href="${ruta}#${capacidad.id}"`), `no enlaza ${ruta}#${capacidad.id}`);
+        assert.ok(html.includes(`href="${ruta}#buenas-practicas"`), `no enlaza ${ruta}#buenas-practicas`);
         const caso = leerPagina(path.join(...ruta.split("/").filter(Boolean), "index.html"));
-        assert.ok(caso.includes(`id="${capacidad.id}"`), `falta el ancla ${capacidad.id} en ${ruta}`);
+        assert.ok(caso.includes(`id="buenas-practicas"`), `falta el ancla en ${ruta}`);
       }
     });
 
@@ -866,7 +834,7 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
       assert.equal(new URL(datos.url).pathname, capacidad.pagina?.[idioma]);
       const fichas = tarjetasEsperadas(idioma);
       const esperadas = [
-        ...capacidad.evidencias.map((evidencia) => `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`),
+        ...capacidad.evidencias.map((evidencia) => `${rutasDeProyecto(evidencia.proyecto)[idioma]}#buenas-practicas`),
         ...fichas.filter((ficha) => capacidad.reportes.includes(ficha.id)).map((ficha) => ficha.url),
         ...capacidad.articulos.map((articulo) => articulo.url),
       ];
@@ -890,16 +858,6 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
       );
       assert.deepEqual(enlaces, capacidad.pagina ? [capacidad.pagina[idioma]] : [], `tarjeta ${capacidad.id}`);
     });
-  });
-
-  test(`${CASOS[idioma]} enlaza desde cada bloque la página de su capacidad, si la tiene`, () => {
-    const html = leerPagina(CASOS[idioma]);
-    for (const capacidad of vista.filter((una) => una.evidencias.some((e) => e.proyecto === PROYECTO_P1))) {
-      const enlaces = [...bloqueDelCaso(html, capacidad.id).matchAll(/href="([^"]+)" data-pagina-capacidad/g)].map(
-        (coincidencia) => coincidencia[1],
-      );
-      assert.deepEqual(enlaces, capacidad.pagina ? [capacidad.pagina[idioma]] : [], `bloque ${capacidad.id}`);
-    }
   });
 
   test(`cada artículo en ${idioma} enlaza la página de su capacidad, si la tiene`, () => {
