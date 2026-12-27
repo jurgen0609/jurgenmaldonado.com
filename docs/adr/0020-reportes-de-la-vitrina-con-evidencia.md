@@ -20,7 +20,7 @@ arquitectura, hallazgos ni artículos, así que no cabe en la colección `proyec
   `es` y `en` y esquema estricto (`src/i18n/reportes.mjs`). El slug es la carpeta del reporte en la vitrina. El build
   falla si falta un idioma o un campo, o si una lista de un idioma no tiene el largo de la común.
 - **Una copia fijada con evidencia.** `herramientas/vitrina.mjs` lee la vitrina con `git show` en un commit fijado
-  (`COMMIT_VITRINA`, hoy `2157e10`) y escribe `src/datos/vitrina.json`: por cifra, su valor, su unidad y la línea
+  (`COMMIT_VITRINA`) y escribe `src/datos/vitrina.json`: por cifra, su valor, su unidad y la línea
   entera del `README.md` que la dice; por captura, su huella sha256. Copia las capturas a `src/assets/vitrina/`.
 - **Dos comprobaciones.**
   - `npm run vitrina:comprobar`, en la capa `datos vitrina` del gate local: la copia es igual a la vitrina y cada
@@ -66,3 +66,5 @@ gráfico de la tarjeta del inicio pasa a un carrusel. Es el mismo de los reporte
 - El inicio muestra desde ahora cifras de la vitrina junto a las de P1, con un solo formato
   ([ADR 0021](0021-un-solo-formato-de-cifras.md)).
 - Las páginas de capacidad conservan el gráfico del proyecto.
+- Una evidencia puede llevar su propia captura, con su texto alternativo: Data Engineering muestra la corrida del pipeline
+  de Retención de enfermería y no su portada. Se copia de la vitrina con su huella, como las portadas.

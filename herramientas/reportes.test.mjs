@@ -68,6 +68,18 @@ test("el esquema falla si falta un idioma, un campo o un elemento de una lista",
   }
 });
 
+test("el esquema falla si una captura va sin su texto alternativo, o el texto sin la captura", () => {
+  const { datos } = CONTENIDOS.find(({ slug }) => slug === "retencion-salud");
+  const posicion = datos.comun.evidencias.findIndex(({ captura }) => captura);
+  const sinTexto = structuredClone(datos);
+  delete sinTexto.en.evidencias[posicion].altCaptura;
+  const sinCaptura = structuredClone(datos);
+  delete sinCaptura.comun.evidencias[posicion].captura;
+  for (const alterado of [sinTexto, sinCaptura]) {
+    assert.match(ESQUEMA.safeParse(alterado).error?.message ?? "", /captura y altCaptura van juntas/);
+  }
+});
+
 test("cada marcador es una cifra de la vitrina y es el mismo en los dos idiomas", () => {
   for (const { slug, datos } of CONTENIDOS) {
     const textosEs = new Map(listarTextos(datos.es));

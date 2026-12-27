@@ -21,7 +21,7 @@
         },
         {
           "nombre": "Microsoft Fabric",
-          "detalle": { "en": "Lakehouse, Warehouse, medallion", "es": "Lakehouse, Warehouse, medallion" },
+          "detalle": { "en": "Lakehouse, Warehouse, PySpark", "es": "Lakehouse, Warehouse, PySpark" },
           "logo": "fabric",
           "p1": false
         },

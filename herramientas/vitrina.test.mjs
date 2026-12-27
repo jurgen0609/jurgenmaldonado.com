@@ -10,6 +10,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import {
+  CAPTURAS_DE_EVIDENCIA,
   COMMIT_VITRINA,
   numeroDeMuestra,
   problemasDeCopia,
@@ -43,7 +44,7 @@ test("vitrina.json sale del commit fijado de bi-report-gallery", () => {
 
 test("cada cifra coincide con su muestra y cada captura con su huella", () => {
   assert.ok(Object.keys(DATOS.cifras).length > 0, "vitrina.json no tiene cifras");
-  assert.deepEqual(Object.keys(DATOS.capturas), Object.keys(REPORTES));
+  assert.deepEqual(Object.keys(DATOS.capturas), [...Object.keys(REPORTES), ...Object.keys(CAPTURAS_DE_EVIDENCIA)]);
   assert.deepEqual(problemasDeCopia(DATOS, leerCopia), []);
 });
 

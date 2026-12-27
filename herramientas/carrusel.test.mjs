@@ -37,6 +37,7 @@ test("el carrusel va del nivel estratégico al operativo, y P1 lleva a su caso",
       ["estrategico", "/reportes/finanzas-banca/", "Ver la ficha"],
       ["tactico", "/proyectos/itsm-analytics-e2e/", "Ver el caso"],
       ["tactico", "/reportes/comercial-banca/", "Ver la ficha"],
+      ["tactico", "/reportes/retencion-salud/", "Ver la ficha"],
       ["operativo", "/reportes/operaciones-mineria/", "Ver la ficha"],
       ["operativo", "/reportes/desercion-educacion/", "Ver la ficha"],
     ],
@@ -47,6 +48,7 @@ test("el carrusel va del nivel estratégico al operativo, y P1 lleva a su caso",
       "/en/reports/finanzas-banca/",
       "/en/projects/itsm-analytics-e2e/",
       "/en/reports/comercial-banca/",
+      "/en/reports/retencion-salud/",
       "/en/reports/operaciones-mineria/",
       "/en/reports/desercion-educacion/",
     ],
@@ -97,6 +99,18 @@ test("los destacados van con el proyecto primero y después los reportes en orde
     assert.equal(diapositiva.portada, comun.portada);
     assert.equal(diapositiva.etiquetaGrafico, es.demo.altCaptura);
   }
+});
+
+test("una evidencia con captura propia muestra esa captura y su texto, y las demás la portada del reporte", () => {
+  const retencion = REPORTES.find((reporte) => reporte.slug === "retencion-salud");
+  const destacadoDe = (id) =>
+    armarDiapositivas({ id, evidencias: [], reportes: ["retencion-salud"] }, REPORTES, "es")[0];
+  const pipeline = destacadoDe("data-engineering");
+  assert.match(pipeline.portada, /retencion-salud-pipeline\.png$/);
+  assert.match(pipeline.etiquetaGrafico, /^Corrida del pipeline/);
+  const modelo = destacadoDe("data-modeling");
+  assert.equal(modelo.portada, retencion.comun.portada);
+  assert.equal(modelo.etiquetaGrafico, retencion.es.demo.altCaptura);
 });
 
 test("el enlace de un destacado se nombra por capacidad en un proyecto y por área en un reporte", () => {

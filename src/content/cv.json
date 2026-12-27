@@ -85,7 +85,7 @@
       },
       {
         "grupo": "Cloud & Architecture",
-        "detalle": "Microsoft Fabric (Silver and Gold Lakehouse), Azure (ADF, Logic Apps, Functions), GCP (BigQuery); Medallion architecture, dimensional data warehouse, data marts; CI/CD in Azure DevOps."
+        "detalle": "Microsoft Fabric (Lakehouse, Warehouse, PySpark notebooks, Data Pipelines), Azure (ADF, Logic Apps, Functions), GCP (BigQuery); Medallion architecture, dimensional data warehouse, data marts; CI/CD in Azure DevOps."
       }
     ],
     "experiencia": [
@@ -225,7 +225,7 @@
       },
       {
         "grupo": "Cloud & Arquitectura",
-        "detalle": "Microsoft Fabric (Lakehouse Silver y Gold), Azure (ADF, Logic Apps, Functions), GCP (BigQuery); arquitectura Medallion, Data Warehouse dimensional, datamarts; CI/CD en Azure DevOps."
+        "detalle": "Microsoft Fabric (Lakehouse, Warehouse, notebooks PySpark, Data Pipelines), Azure (ADF, Logic Apps, Functions), GCP (BigQuery); arquitectura Medallion, Data Warehouse dimensional, datamarts; CI/CD en Azure DevOps."
       }
     ],
     "experiencia": [

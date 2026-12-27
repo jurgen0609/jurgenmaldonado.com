@@ -108,7 +108,7 @@ export function armarTarjetas(proyectos, reportes, idioma) {
  * @property {string} url - el bloque de la capacidad en el caso, o la ficha del reporte.
  * @property {string} [grafico] - el mini gráfico que la acompaña; un reporte lleva su captura.
  * @property {string} [etiquetaGrafico] - la etiqueta del gráfico de un proyecto o el texto alternativo de la captura.
- * @property {import("astro").ImageMetadata} [portada] - la captura de un reporte.
+ * @property {import("astro").ImageMetadata} [portada] - la captura de un reporte: la de su evidencia o su portada.
  */
 
 /**
@@ -124,17 +124,18 @@ function diapositivaDeReporte(reporte, capacidad, idioma) {
   if (posicion < 0) {
     throw new Error(`Reporte inválido en armarDiapositivas: ${reporte.slug} no prueba ${capacidad}`);
   }
-  const { evidencias, portada } = reporte.comun;
+  const evidencia = reporte.comun.evidencias[posicion];
   const propios = reporte[idioma];
+  const { desarrollos, altCaptura } = propios.evidencias[posicion];
   return {
     id: reporte.slug,
     clave: null,
     fuente: propios.area,
-    desarrollos: propios.evidencias[posicion].desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
+    desarrollos: desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
     url: rutasDeReporte(reporte.slug)[idioma],
-    grafico: evidencias[posicion].grafico,
-    etiquetaGrafico: propios.demo.altCaptura,
-    portada,
+    grafico: evidencia.grafico,
+    etiquetaGrafico: altCaptura ?? propios.demo.altCaptura,
+    portada: evidencia.captura ?? reporte.comun.portada,
   };
 }
 
