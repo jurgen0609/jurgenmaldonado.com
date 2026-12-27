@@ -21,7 +21,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "05dd0c9267a45975aacb8d3d9496a434bf043202";
+export const COMMIT_VITRINA = "e5d6805c8990dd86276c38d5f1692f660893f965";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
