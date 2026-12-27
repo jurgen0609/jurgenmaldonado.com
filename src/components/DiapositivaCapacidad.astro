@@ -2,7 +2,7 @@
 // Propósito : presenta un destacado de una capacidad en la tarjeta del inicio (ADR 0020): de qué proyecto o reporte
 //             sale, lo que se desarrolló, su gráfico o su captura y el enlace a su caso o a su ficha.
 // Entradas  : las props diapositiva (la de armarDiapositivas), capacidad (su nombre), verEn (el texto del enlace a un
-//             proyecto) y verFicha (el del enlace a un reporte).
+//             proyecto) y verProyecto (el del enlace a los que no llevan nombre corto).
 // Salidas   : el bloque de la diapositiva; el gráfico y el enlace van al pie, para quedar alineados entre diapositivas.
 
 import { Image } from "astro:assets";
@@ -14,9 +14,10 @@ import { vistaDeDiapositiva } from "../i18n/carrusel.mjs";
 const ANCHOS_CAPTURA = [320, 640];
 const TAMANOS_CAPTURA = "(max-width: 760px) 24rem, 20rem";
 
-/** @type {{ diapositiva: import("../i18n/carrusel.mjs").Diapositiva, capacidad: string, verEn: string, verFicha: string }} */
-const { diapositiva, capacidad, verEn, verFicha } = Astro.props;
-const vista = vistaDeDiapositiva(diapositiva, { capacidad, verEn, verFicha });
+/** @type {{ diapositiva: import("../i18n/carrusel.mjs").Diapositiva, capacidad: string, verEn: string,
+ *   verProyecto: string }} */
+const { diapositiva, capacidad, verEn, verProyecto } = Astro.props;
+const vista = vistaDeDiapositiva(diapositiva, { capacidad, verEn, verProyecto });
 ---
 
 <div class="diapositiva">

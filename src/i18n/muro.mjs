@@ -51,7 +51,7 @@ function armarPieza(id, fuente, idioma) {
     area,
     hallazgo: rellenar(hallazgo, idioma),
     nombre,
-    chat: chat && { ...chat, respuesta: rellenar(chat.respuesta, idioma) },
+    chat: chat && { ...chat, respuesta: rellenar(chat.respuesta, idioma), detalle: rellenar(chat.detalle, idioma) },
     portada: comun.portada,
     alt: fuente[idioma].demo?.altCaptura ?? nombre,
   };

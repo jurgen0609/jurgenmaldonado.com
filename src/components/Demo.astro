@@ -1,23 +1,29 @@
 ---
 // Propósito : presenta un reporte en vivo sin cargar nada de Microsoft hasta que se pide: su portada dentro de un enlace
 //             al reporte, que src/scripts/demo.mjs cambia por el reporte embebido al hacer clic.
-// Entradas  : las props ancla (el id de la sección), enlace (la URL del reporte), portada (su captura), textos (los del
-//             bloque demo en el idioma de la página) e idTitulo (el id del título, si la página no usa el de siempre);
-//             el slot pie, con lo que va bajo la captura.
+// Entradas  : las props ancla (el id de la sección), enlace (la URL del reporte), portada (su captura), recortes (las
+//             dos zonas de la captura que se leen en celular), textos (los del bloque demo en el idioma de la página),
+//             abrirEnCelular (el texto del botón en celular) e idTitulo (el id del título, si la página no usa el de
+//             siempre); el slot pie, con lo que va bajo la captura.
 // Salidas   : la sección del reporte, con el ancla que usan el botón del encabezado y los artículos.
 
 import { Picture } from "astro:assets";
 
+import { estilosDeRecortes } from "../i18n/reportes.mjs";
+
 // Anchos que se publican de la captura y el ancho que ocupa en cada pantalla.
-const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
-const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520, 1920];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), (max-width: 1440px) 74rem, min(80vw, 120rem)";
+// Un recorte amplía la captura varias veces el ancho de la pantalla.
+const TAMANOS_RECORTE = "300vw";
 
 /**
  * @type {{ ancla: string, enlace: string, portada: import("astro").ImageMetadata, idTitulo?: string,
  *   textos: { titulo: string, texto: string, aviso: string, boton: string, cargando: string, tituloReporte: string,
- *   altCaptura: string } }}
+ *   altCaptura: string }, recortes: { x: number, y: number, ancho: number, alto: number }[],
+ *   abrirEnCelular: string }}
  */
-const { ancla, enlace, portada, textos, idTitulo = "titulo-demo" } = Astro.props;
+const { ancla, enlace, portada, recortes, textos, abrirEnCelular, idTitulo = "titulo-demo" } = Astro.props;
 ---
 
 <section class="demo" id={ancla} aria-labelledby={idTitulo}>
@@ -28,15 +34,32 @@ const { ancla, enlace, portada, textos, idTitulo = "titulo-demo" } = Astro.props
   <figure class="captura">
     <div class="marco" data-demo data-titulo={textos.tituloReporte} data-cargando={textos.cargando}>
       <a class="enlace-demo" href={enlace}>
-        <Picture
-          src={portada}
-          alt={textos.altCaptura}
-          widths={ANCHOS_CAPTURA}
-          sizes={TAMANOS_CAPTURA}
-          formats={["webp"]}
-          fallbackFormat="png"
-        />
-        <span class="boton">{textos.boton}</span>
+        <span class="completa">
+          <Picture
+            src={portada}
+            alt={textos.altCaptura}
+            widths={ANCHOS_CAPTURA}
+            sizes={TAMANOS_CAPTURA}
+            formats={["webp"]}
+            fallbackFormat="png"
+          />
+        </span>
+        {estilosDeRecortes(recortes, portada.width).map((estilo) => (
+          <span class="recorte" style={estilo}>
+            <Picture
+              src={portada}
+              alt=""
+              widths={ANCHOS_CAPTURA}
+              sizes={TAMANOS_RECORTE}
+              formats={["webp"]}
+              fallbackFormat="png"
+            />
+          </span>
+        ))}
+        <span class="boton">
+          <span class="en-pantalla-grande">{textos.boton}</span>
+          <span class="en-celular">{abrirEnCelular}</span>
+        </span>
       </a>
       <p class="estado" role="status"></p>
     </div>
@@ -85,7 +108,12 @@ const { ancla, enlace, portada, textos, idTitulo = "titulo-demo" } = Astro.props
     height: 100%;
   }
 
-  .enlace-demo :global(img) {
+  .completa,
+  .completa :global(picture) {
+    display: contents;
+  }
+
+  .completa :global(img) {
     display: block;
     width: 100%;
     height: 100%;
@@ -95,7 +123,7 @@ const { ancla, enlace, portada, textos, idTitulo = "titulo-demo" } = Astro.props
       filter var(--duracion-media) var(--curva-salida);
   }
 
-  .enlace-demo:hover :global(img) {
+  .enlace-demo:hover .completa :global(img) {
     transform: scale(1.015);
   }
 
@@ -127,6 +155,66 @@ const { ancla, enlace, portada, textos, idTitulo = "titulo-demo" } = Astro.props
 
   .marco[data-estado="cargando"] .boton {
     display: none;
+  }
+
+  .recorte,
+  .en-celular {
+    display: none;
+  }
+
+  /* Bajo el ancho de demo.mjs el reporte completo no se lee: dos zonas ampliadas y el botón debajo. */
+  @media (max-width: 759.98px) {
+    .marco {
+      aspect-ratio: auto;
+    }
+
+    .enlace-demo {
+      display: flex;
+      flex-direction: column;
+      gap: var(--espacio-2);
+      text-decoration: none;
+    }
+
+    .completa,
+    .completa :global(picture),
+    .en-pantalla-grande {
+      display: none;
+    }
+
+    .en-celular {
+      display: inline;
+    }
+
+    .recorte {
+      display: block;
+      overflow: hidden;
+      aspect-ratio: var(--ancho) / var(--alto);
+    }
+
+    .recorte :global(picture) {
+      display: contents;
+    }
+
+    .recorte :global(img) {
+      display: block;
+      width: calc(var(--total) / var(--ancho) * 100%);
+      max-width: none;
+      height: auto;
+      margin-left: calc(var(--x) / var(--ancho) * -100%);
+      margin-top: calc(var(--y) / var(--ancho) * -100%);
+    }
+
+    .enlace-demo .boton {
+      position: static;
+      translate: none;
+      align-self: center;
+      height: auto;
+      min-height: 2.75rem;
+      margin: var(--espacio-2) var(--espacio-4) var(--espacio-4);
+      padding-block: var(--espacio-2);
+      text-align: center;
+      white-space: normal;
+    }
   }
 
   .estado {

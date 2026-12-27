@@ -2,7 +2,7 @@
 //             la vitrina y el enlace al repo, y sus datos estructurados (ADR 0020).
 // Entradas  : un reporte de src/content/reportes/, como lo entrega la colección o como se lee del disco; la taxonomía de
 //             src/content/capacidades.json; las cifras de src/datos/vitrina.json; los textos de src/i18n/textos.mjs.
-// Salidas   : las funciones esquemaDeReporte, armarFicha y datosEstructuradosDeReporte.
+// Salidas   : ESQUEMAS_DE_BLOQUES, ESQUEMA_RECORTES y las funciones estilosDeRecortes, armarBloques, esquemaDeReporte, armarFicha y datosEstructuradosDeReporte.
 
 import { z } from "astro/zod";
 
@@ -22,9 +22,49 @@ const MAXIMO_DESARROLLOS = 4;
 const MENCION_DE_LA_FUENTE = "BCRPData";
 // Las listas que cada idioma escribe en el mismo orden y con el mismo largo que lo común.
 const LISTAS_PARALELAS = ["cifras", "evidencias"];
+// La ficha explica en tres puntos cómo ayuda el reporte.
+const PUNTOS_DE_AYUDA = 3;
 
 const texto = z.string().min(1);
 const estado = z.enum(["pasa", "frena"]);
+
+// Los bloques que explican un proyecto, iguales en las fichas de reportes y en las páginas de proyecto.
+export const ESQUEMAS_DE_BLOQUES = {
+  problema: z.object({ titulo: texto, parrafos: z.array(texto).min(1) }).strict(),
+  ayuda: z
+    .object({
+      titulo: texto,
+      puntos: z.array(z.object({ titulo: texto, texto }).strict()).length(PUNTOS_DE_AYUDA),
+    })
+    .strict(),
+  hice: z.object({ parrafos: z.array(texto).min(1), herramientas: texto }).strict(),
+  practicas: z.array(z.object({ parte: texto, texto }).strict()).min(1),
+};
+
+/**
+ * Arma los bloques que explican un proyecto, con sus cifras resueltas.
+ * @param {{ problema: { titulo: string, parrafos: string[] },
+ *   ayuda: { titulo: string, puntos: { titulo: string, texto: string }[] },
+ *   hice: { parrafos: string[], herramientas: string }, practicas?: { parte: string, texto: string }[] }} propios - los
+ *   textos del idioma.
+ * @param {"en" | "es"} idioma - el idioma de la página.
+ * @returns {{ problema: { titulo: string, parrafos: string[] },
+ *   ayuda: { titulo: string, puntos: { titulo: string, texto: string }[] },
+ *   hice: { parrafos: string[], herramientas: string },
+ *   practicas: { parte: string, texto: string }[] }} los bloques; practicas va vacía si el proyecto no las declara.
+ */
+export function armarBloques(propios, idioma) {
+  const completar = (valor) => rellenar(valor, idioma);
+  return {
+    problema: { titulo: propios.problema.titulo, parrafos: propios.problema.parrafos.map(completar) },
+    ayuda: {
+      titulo: propios.ayuda.titulo,
+      puntos: propios.ayuda.puntos.map((punto) => ({ titulo: punto.titulo, texto: completar(punto.texto) })),
+    },
+    hice: { parrafos: propios.hice.parrafos.map(completar), herramientas: propios.hice.herramientas },
+    practicas: (propios.practicas ?? []).map(({ parte, texto: valor }) => ({ parte, texto: completar(valor) })),
+  };
+}
 
 /**
  * Arma el esquema de lo que no cambia con el idioma en un reporte.
@@ -40,6 +80,7 @@ function esquemaComun(image) {
       orden: z.number().int().positive(),
       reporte: z.url(),
       portada: image(),
+      recortes: ESQUEMA_RECORTES,
       respuesta: z.object({ estado }).strict(),
       cifras: z
         .array(z.object({ id: texto, estado: estado.optional() }).strict())
@@ -64,6 +105,30 @@ function esquemaComun(image) {
     .strict();
 }
 
+const zonaDeCaptura = z
+  .object({
+    x: z.number().int().nonnegative(),
+    y: z.number().int().nonnegative(),
+    ancho: z.number().int().positive(),
+    alto: z.number().int().positive(),
+  })
+  .strict();
+
+// Las dos zonas de la portada que se leen en celular, en píxeles de la imagen.
+export const ESQUEMA_RECORTES = z.array(zonaDeCaptura).length(2);
+
+/**
+ * Arma el estilo de cada recorte de una captura: su zona y el ancho de la imagen completa, como propiedades CSS.
+ * @param {{ x: number, y: number, ancho: number, alto: number }[]} recortes - las zonas, en píxeles de la imagen.
+ * @param {number} total - el ancho de la imagen.
+ * @returns {string[]} el valor del atributo style de cada recorte.
+ */
+export function estilosDeRecortes(recortes, total) {
+  return recortes.map(
+    ({ x, y, ancho, alto }) => `--x: ${x}; --y: ${y}; --ancho: ${ancho}; --alto: ${alto}; --total: ${total}`,
+  );
+}
+
 const textosDelReporte = z
   .object({
     tituloPagina: texto,
@@ -71,7 +136,7 @@ const textosDelReporte = z
     vitrina: VITRINA_TEXTOS,
     nombre: texto,
     area: texto,
-    paraQuien: texto,
+    lema: texto,
     pregunta: texto,
     si: texto,
     respuesta: texto,
@@ -89,12 +154,13 @@ const textosDelReporte = z
         pie: texto,
       })
       .strict(),
-    ejecutivo: texto,
     // El contexto de una cifra puede ir vacío.
     cifras: z.array(z.object({ etiqueta: texto, contexto: z.string() }).strict()),
-    tecnico: z
-      .object({ construccion: texto, decisiones: texto, garantia: texto, stack: z.array(texto).min(1) })
-      .strict(),
+    problema: ESQUEMAS_DE_BLOQUES.problema,
+    ayuda: ESQUEMAS_DE_BLOQUES.ayuda,
+    hice: ESQUEMAS_DE_BLOQUES.hice,
+    // Solo las llevan los proyectos en su versión final.
+    practicas: ESQUEMAS_DE_BLOQUES.practicas.optional(),
     atribucion: texto,
     evidencias: z.array(
       z
@@ -124,6 +190,10 @@ export function esquemaDeReporte(image) {
             const message = `Lista inválida en ${idioma}.${lista}: no tiene el largo de comun.${lista}`;
             contexto.addIssue({ code: "custom", message });
           }
+        }
+        if (datos[idioma].practicas?.length !== datos.es.practicas?.length) {
+          const message = `Lista inválida en ${idioma}.practicas: no tiene el largo de es.practicas`;
+          contexto.addIssue({ code: "custom", message });
         }
         datos.comun.evidencias.forEach(({ capacidad, captura }, posicion) => {
           const altCaptura = datos[idioma].evidencias[posicion]?.altCaptura;
@@ -175,29 +245,31 @@ function partirAtribucion(atribucion, fuente, mencion = MENCION_DE_LA_FUENTE) {
  * @property {typeof TEXTOS_FICHA.es} textos - los textos que no dependen del reporte.
  * @property {string} respuesta - la respuesta a la pregunta, con sus cifras.
  * @property {{ etiqueta: string, valor: string }[]} meta - el nivel, el área y el sector.
- * @property {string} ejecutivo - el resumen ejecutivo, con sus cifras.
- * @property {CifraDeFicha[]} cifras - las cifras del resumen ejecutivo.
- * @property {{ parrafos: string[], stack: string[] }} tecnico - el resumen técnico y su pila de herramientas.
+ * @property {CifraDeFicha[]} cifras - las cifras que acompañan al reporte.
+ * @property {{ titulo: string, parrafos: string[] }} problema - qué problema resuelve.
+ * @property {{ titulo: string, puntos: { titulo: string, texto: string }[] }} ayuda - cómo ayuda a decidir.
+ * @property {{ parrafos: string[], herramientas: string }} hice - qué se hizo y con qué.
+ * @property {{ parte: string, texto: string }[]} practicas - las buenas prácticas; vacía si el proyecto no las declara.
  * @property {{ imagen: import("astro").ImageMetadata, texto: string }[]} capturas - las capturas propias de las evidencias, en su orden.
  * @property {{ antes: string, mencion: string, despues: string, url: string | undefined }} atribucion - la atribución.
- * @property {string} repo - el repo de los reportes.
+ * @property {string} repo - la carpeta del reporte en su repo.
  */
 
 /**
  * Arma lo que muestra la ficha de un reporte en un idioma, en el orden de la página.
  * @param {{ comun: object, en: object, es: object }} reporte - el reporte validado por esquemaDeReporte.
  * @param {"en" | "es"} idioma - el idioma de la ficha.
+ * @param {string} slug - el slug del reporte, que es el nombre de su carpeta en el repo.
  * @returns {VistaDeFicha} la ficha.
  * @throws {Error} si el idioma no está en IDIOMAS o una cifra no existe en vitrina.json.
  */
-export function armarFicha(reporte, idioma) {
+export function armarFicha(reporte, idioma, slug) {
   if (!IDIOMAS.includes(idioma)) {
     throw new Error(`Idioma inválido en armarFicha: ${idioma}`);
   }
   const { comun } = reporte;
   const propios = reporte[idioma];
   const textos = TEXTOS_FICHA[idioma];
-  const { construccion, decisiones, garantia, stack } = propios.tecnico;
   return {
     textos,
     respuesta: rellenar(propios.respuesta, idioma),
@@ -206,7 +278,6 @@ export function armarFicha(reporte, idioma) {
       { etiqueta: textos.meta.area, valor: propios.meta.area },
       { etiqueta: textos.meta.sector, valor: propios.meta.sector },
     ],
-    ejecutivo: rellenar(propios.ejecutivo, idioma),
     cifras: comun.cifras.map((cifra, posicion) => ({
       id: cifra.id,
       estado: cifra.estado,
@@ -214,12 +285,12 @@ export function armarFicha(reporte, idioma) {
       valor: formatearCifraVitrina(cifra.id, idioma),
       contexto: rellenar(propios.cifras[posicion].contexto, idioma),
     })),
-    tecnico: { parrafos: [construccion, decisiones, garantia], stack },
+    ...armarBloques(propios, idioma),
     capturas: comun.evidencias.flatMap(({ captura }, posicion) =>
       captura ? [{ imagen: captura, texto: propios.evidencias[posicion].altCaptura }] : [],
     ),
     atribucion: partirAtribucion(propios.atribucion, comun.atribucion.fuente, comun.atribucion.mencion),
-    repo: DATOS_VITRINA.origen.repo,
+    repo: `${DATOS_VITRINA.origen.repo}/tree/main/reportes/${slug}`,
   };
 }
 

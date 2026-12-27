@@ -11,7 +11,7 @@ import STACK from "../datos/stack.json" with { type: "json" };
  * @typedef {{ id: string, nombre: string, herramientas: Herramienta[] }} Grupo
  * @typedef {{ nombre: string, detalle: string, p1: boolean }} Practica
  * @typedef {{ id: string, nombre: string, total: number }} Pestana
- * @typedef {{ nombre: string, imagenes: Imagen[] }} Destacada
+ * @typedef {{ nombre: string, imagenes: Imagen[], soloAncha: boolean }} Destacada
  */
 
 /**
@@ -139,16 +139,21 @@ export function armarStackDelCaso(idioma, textos, logos, propio) {
  * Arma las herramientas destacadas del hero, en el orden de stack.json, con su nombre y su logo.
  * @param {"en" | "es"} idioma - el idioma de la página.
  * @param {Record<string, unknown>} logos - los logos publicados, por ruta.
- * @returns {Destacada[]} una ficha por herramienta destacada.
+ * @returns {Destacada[]} una ficha por herramienta destacada, con las que solo caben en pantalla ancha al final.
  * @throws {Error} si una destacada no es el logo de una herramienta del stack.
  */
 export function armarDestacadas(idioma, logos) {
   const herramientas = STACK.grupos.flatMap((grupo) => grupo.herramientas);
-  return STACK.destacadas.map((logo) => {
+  const destacadas = [...STACK.destacadas, ...STACK.destacadasEnPantallaAncha];
+  return destacadas.map((logo, posicion) => {
     const herramienta = herramientas.find((candidata) => candidata.logo === logo);
     if (!herramienta) {
       throw new Error(`Destacada inválida en stack.json: ${logo} no es el logo de una herramienta`);
     }
-    return { nombre: nombreEnIdioma(herramienta, idioma), imagenes: imagenesDelLogo(logos, logo) };
+    return {
+      nombre: nombreEnIdioma(herramienta, idioma),
+      imagenes: imagenesDelLogo(logos, logo),
+      soloAncha: posicion >= STACK.destacadas.length,
+    };
   });
 }

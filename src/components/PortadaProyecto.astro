@@ -1,0 +1,142 @@
+---
+// Propósito : la portada de un proyecto, con su color de borde a borde: el nombre y el lema, y al lado la pregunta con
+//             su respuesta o lo que ponga cada página.
+// Entradas  : las props color, volver, nombre, lema y respuesta (opcional); el slot por defecto, que va a la derecha, y
+//             el slot acciones, bajo el lema.
+// Salidas   : el header de la página, con el h1 que tiene id titulo-proyecto.
+
+/** @type {{ color: string, volver: { url: string, texto: string }, nombre: string, lema: string,
+ *   respuesta?: { pregunta: string, si: string, estado: string, texto: string, corte?: string } }} */
+const { color, volver, nombre, lema, respuesta } = Astro.props;
+---
+
+<header class="portada" style={`--color-portada: ${color}`}>
+  <a class="volver" href={volver.url}>
+    <span aria-hidden="true">←</span>
+    {volver.texto}
+  </a>
+  <div class="dos-mitades">
+    <div>
+      <h1 id="titulo-proyecto">{nombre}</h1>
+      <p class="lema">{lema}</p>
+      <slot name="acciones" />
+    </div>
+    {respuesta ? (
+      <div class="pregunta-clave">
+        <p class="pregunta">{respuesta.pregunta}</p>
+        <p class="respuesta">
+          <strong class={respuesta.estado}>{respuesta.si}</strong> {respuesta.texto}
+        </p>
+        {respuesta.corte && <p class="corte">{respuesta.corte}</p>}
+      </div>
+    ) : (
+      <slot />
+    )}
+  </div>
+</header>
+
+<style>
+  /* El color del proyecto llega de borde a borde sin sumar scroll horizontal. */
+  .portada {
+    padding: var(--espacio-8) 0 var(--espacio-16);
+    background: var(--color-portada);
+    box-shadow: 0 0 0 100vmax var(--color-portada);
+    clip-path: inset(0 -100vmax);
+    color: #fff;
+  }
+
+  .portada :global(a:focus-visible) {
+    outline-color: #fff;
+  }
+
+  .volver {
+    display: inline-flex;
+    gap: var(--espacio-2);
+    color: inherit;
+    font-size: var(--texto-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .dos-mitades {
+    margin-top: var(--espacio-8);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-12);
+    align-items: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .lema {
+    margin: var(--espacio-4) 0 0;
+    max-width: 34em;
+    font-size: var(--texto-lg);
+    line-height: 1.55;
+  }
+
+  .pregunta-clave {
+    padding: var(--espacio-6) 1.75rem;
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+    color: var(--color-tinta);
+  }
+
+  .pregunta {
+    margin: 0;
+    font-size: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .respuesta {
+    margin: var(--espacio-3) 0 0;
+    font-size: var(--texto-lg);
+    line-height: 1.5;
+  }
+
+  .pasa {
+    color: var(--color-pasa);
+  }
+
+  .frena {
+    color: var(--color-frena);
+  }
+
+  .corte {
+    margin: var(--espacio-4) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-sm);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 960px) {
+    .dos-mitades {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--espacio-8);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .lema,
+    .respuesta {
+      font-size: var(--texto-base);
+    }
+
+    .pregunta-clave {
+      padding: var(--espacio-4);
+    }
+
+    .pregunta {
+      font-size: 1.3125rem;
+    }
+  }
+</style>

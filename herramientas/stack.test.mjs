@@ -27,10 +27,10 @@ const MODOS = ["oscuro", "claro"];
 const FONDOS_DEL_LOGO = ["fondo", "superficie"];
 // WCAG 1.4.11: una marca gráfica que identifica algo pide 3:1 contra lo que la rodea.
 const MINIMO_LOGO = 3;
-const TOTAL_HERRAMIENTAS = 40;
+const TOTAL_HERRAMIENTAS = 42;
 const TOTAL_PRACTICAS = 9;
-// Las fichas de herramientas del hero, en el canvas de S6.
-const TOTAL_DESTACADAS = 7;
+// Las fichas de herramientas del hero: las de siempre y las que se suman en pantalla ancha.
+const TOTAL_DESTACADAS = 12;
 
 /**
  * Lista los archivos de un logo: uno para los dos modos, o uno por modo.
@@ -49,11 +49,12 @@ test("el stack tiene las herramientas y prácticas del canvas", () => {
   assert.equal(STACK.practicas.length, TOTAL_PRACTICAS);
 });
 
-test("las destacadas del hero son 7 herramientas distintas del stack, cada una con logo", () => {
+test("las destacadas del hero son 12 herramientas distintas del stack, cada una con logo", () => {
   const logosDelStack = HERRAMIENTAS.map((herramienta) => herramienta.logo).filter(Boolean);
-  assert.equal(STACK.destacadas.length, TOTAL_DESTACADAS);
-  assert.equal(new Set(STACK.destacadas).size, TOTAL_DESTACADAS);
-  for (const logo of STACK.destacadas) {
+  const destacadas = [...STACK.destacadas, ...STACK.destacadasEnPantallaAncha];
+  assert.equal(destacadas.length, TOTAL_DESTACADAS);
+  assert.equal(new Set(destacadas).size, TOTAL_DESTACADAS);
+  for (const logo of destacadas) {
     assert.ok(logosDelStack.includes(logo), `${logo} no es el logo de una herramienta del stack`);
   }
 });

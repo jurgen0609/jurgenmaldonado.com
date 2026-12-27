@@ -6,6 +6,10 @@
     "orden": 1,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZTBkYWU3MGEtZGIzOS00NjQ3LWFlZmUtODA0MzNlMzgzNjVhIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/vitrina/operaciones-mineria-p1.png",
+    "recortes": [
+      { "x": 137, "y": 129, "ancho": 450, "alto": 200 },
+      { "x": 1283, "y": 718, "ancho": 592, "alto": 316 }
+    ],
     "respuesta": {
       "estado": "frena"
     },
@@ -29,7 +33,7 @@
       {
         "capacidad": "bi-visualization",
         "adrs": ["docs/adr/0015-selector-en-panel-y-navegacion-propia.md"],
-        "codigo": ["reportes/operaciones-mineria/pbip/"],
+        "codigo": [],
         "grafico": "captura"
       },
       {
@@ -58,10 +62,10 @@
     "descripcion": "Dos páginas de nivel operativo para el supervisor de turno de mina de Minera Cuprandes, una minera ficticia con un tajo abierto de cobre. Se lee cada hora: toneladas reales contra el plan al corte, el ritmo que hace falta para cerrar el turno en plan y qué equipo atender primero. Los datos se cargan en Databricks.",
     "nombre": "Producción de mina",
     "area": "Operaciones: minería",
-    "paraQuien": "Para el supervisor de turno de mina de Minera Cuprandes, que lo lee cada hora. Empresa y datos de ejemplo.",
+    "lema": "Un reporte que el supervisor de turno lee cada hora. Dice si el turno va a cerrar en plan, qué equipo lo frena y qué ritmo hace falta para recuperarlo.",
     "pregunta": "¿Vamos al ritmo del plan del turno?",
     "si": "No.",
-    "respuesta": "Al corte de las 14:00 van {opeToneladasReal}, {opeDesvio} contra el plan ({opeDesvioPct}). Para cerrar en plan hace falta {opeRitmo}.",
+    "respuesta": "A las 14:00 van {opeToneladasReal}, {opeFaltan} menos que el plan. Para cerrar en plan hace falta un ritmo de {opeRitmo} en las {opeHorasRestantes} horas que quedan.",
     "corte": "Turno 30/09 A, con corte a las 14:00.",
     "meta": {
       "audiencia": "Supervisor de turno de mina",
@@ -78,7 +82,30 @@
       "altCaptura": "Página 1 del reporte, Turno en curso: titular con lo que falta y la pala que más pierde, toneladas vs plan, variación por pala, avisos por prioridad y camiones produciendo",
       "pie": "Página 1, Turno en curso: titular con lo que falta y la pala que más pierde, toneladas vs plan, variación por pala, avisos por prioridad y camiones produciendo."
     },
-    "ejecutivo": "El supervisor necesita saber cada hora si el turno va a cerrar en plan, mientras todavía hay tiempo de corregir. El reporte compara las toneladas movidas con el plan a la hora del corte, calcula el ritmo que hace falta para cerrar el turno en plan y ordena los equipos por lo que hay que atender primero: uno detenido, uno lento o una pala con cola. El supervisor lo usa para pedir apoyo, mover camiones o avisar temprano que el plan no se cumple.",
+    "problema": {
+      "titulo": "Al cierre del turno ya no hay nada que corregir",
+      "parrafos": [
+        "El resultado de un turno suele conocerse cuando termina. A esa hora, lo que se perdió con una pala lenta o un camión detenido ya no vuelve.",
+        "El reporte lo adelanta: compara cada hora con el plan y muestra qué equipo explica la diferencia. En este turno, una sola pala perdió {opePalaDesvio}."
+      ]
+    },
+    "ayuda": {
+      "titulo": "Cómo ayuda a decidir",
+      "puntos": [
+        {
+          "titulo": "Dice qué atender primero.",
+          "texto": "Ordena los avisos por prioridad: un equipo detenido, uno lento o una pala con cola."
+        },
+        {
+          "titulo": "Dice si todavía se puede.",
+          "texto": "Calcula el ritmo que falta para cerrar en plan. Si no alcanza, el supervisor avisa temprano."
+        },
+        {
+          "titulo": "Usa el idioma de la mina.",
+          "texto": "La disponibilidad y el uso de los equipos siguen la guía pública del Global Mining Guidelines Group."
+        }
+      ]
+    },
     "cifras": [
       {
         "etiqueta": "Toneladas al corte",
@@ -97,12 +124,35 @@
         "contexto": "uso de la disponibilidad: {opeUso}"
       }
     ],
-    "tecnico": {
-      "construccion": "Los datos son de ejemplo: una simulación de la flota que envía una lectura por equipo cada pocos segundos, con errores sembrados. Un pipeline en Databricks limpia las lecturas, reconstruye los estados y ciclos de cada camión y arma un star schema. El reporte público lee una copia exportada de ese resultado.",
-      "decisiones": "El turno y la hora de corte son una tabla sin relación, para que un solo control mueva todas las cifras de la página. La disponibilidad, el uso y la eficiencia siguen la guía pública del Global Mining Guidelines Group, para que un supervisor de mina las reconozca.",
-      "garantia": "Si la carga no concilia, sigue publicado el gold anterior. Antes de publicar, cada cifra se calcula por tres caminos independientes y se comparan.",
-      "stack": ["Databricks", "PySpark", "SQL", "Python", "Power BI", "DAX", "Deneb"]
+    "hice": {
+      "parrafos": [
+        "Simulé una flota que envía lecturas cada pocos segundos, con errores puestos a propósito, para trabajar con datos como los de una mina. Después construí la carga en Databricks que los limpia, el modelo y las dos páginas.",
+        "Si una carga no cuadra, el reporte se queda con la última buena. Las {opeCuadreCuadran} cifras del modelo coinciden con las calculadas aparte."
+      ],
+      "herramientas": "Hecho con Databricks, PySpark, SQL, Python y Power BI. La arquitectura y las decisiones técnicas están en el repositorio."
     },
+    "practicas": [
+      {
+        "parte": "Ingesta",
+        "texto": "Solo se leen los archivos nuevos, y uno repetido no duplica datos."
+      },
+      {
+        "parte": "Calidad",
+        "texto": "Lo que no pasa las reglas va a quarantine con su motivo. Si la carga no concilia, sigue vigente la anterior."
+      },
+      {
+        "parte": "Data modeling",
+        "texto": "Star schema con sus tablas y claves descritas en Unity Catalog, y el lineage de cada dato a la vista."
+      },
+      {
+        "parte": "Reporte",
+        "texto": "Cada página abre con el hallazgo y la acción. Los colores cumplen el contraste AA."
+      },
+      {
+        "parte": "Publicación",
+        "texto": "Desarrollo y producción separados, desplegados como código, con pruebas en cada cambio."
+      }
+    ],
     "atribucion": "Datos de ejemplo, de una simulación de flota; Minera Cuprandes es una minera ficticia. Las definiciones de tiempo (disponibilidad, uso y eficiencia) siguen la guía del Global Mining Guidelines Group (GMG), «Marco normalizado de clasificación del tiempo para equipos móviles en la minería a cielo abierto» (2020).",
     "evidencias": [
       {
@@ -140,10 +190,10 @@
     "descripcion": "Two operational pages for the mine shift supervisor at Minera Cuprandes, a fictional open-pit copper mine. It is read every hour: actual tonnes against plan at the cut-off, the rate needed to close the shift on plan, and which equipment to attend first. The data is loaded in Databricks.",
     "nombre": "Mine production",
     "area": "Operations: mining",
-    "paraQuien": "For the mine shift supervisor at Minera Cuprandes, who reads it every hour. Sample company and data.",
+    "lema": "A report the shift supervisor reads every hour. It says whether the shift will close on plan, which equipment is holding it back and what pace it takes to recover.",
     "pregunta": "Are we on pace with the shift plan?",
     "si": "No.",
-    "respuesta": "As of 14:00 the shift has moved {opeToneladasReal}, {opeDesvio} against plan ({opeDesvioPct}). Closing on plan takes {opeRitmo}.",
+    "respuesta": "As of 14:00 the shift has moved {opeToneladasReal}, {opeFaltan} less than planned. Closing on plan takes a pace of {opeRitmo} over the {opeHorasRestantes} hours left.",
     "corte": "Shift 09/30 A, as of 14:00.",
     "meta": {
       "audiencia": "Mine shift supervisor",
@@ -160,7 +210,30 @@
       "altCaptura": "Page 1 of the report, Shift in progress: a headline with the tonnes still needed and the shovel losing the most, tonnes vs plan, variance by shovel, alerts by priority and producing trucks",
       "pie": "Page 1, Shift in progress: a headline with the tonnes still needed and the shovel losing the most, tonnes vs plan, variance by shovel, alerts by priority and producing trucks."
     },
-    "ejecutivo": "Every hour, the supervisor needs to know whether the shift will close on plan, while there is still time to correct it. The report compares tonnes moved with the plan at the cut-off hour, computes the pace needed to close the shift on plan and ranks equipment by what needs attention first: one stopped, one slow or a shovel with a queue. The supervisor uses it to ask for support, move trucks or warn early that the plan won't be met.",
+    "problema": {
+      "titulo": "Once the shift closes, there is nothing left to correct",
+      "parrafos": [
+        "A shift's result is usually known when it ends. By then, whatever a slow shovel or a stopped truck cost is gone.",
+        "The report gets ahead of that: it compares each hour with the plan and shows which equipment explains the gap. In this shift, a single shovel lost {opePalaDesvio}."
+      ]
+    },
+    "ayuda": {
+      "titulo": "How it helps decide",
+      "puntos": [
+        {
+          "titulo": "It says what to handle first.",
+          "texto": "It ranks alerts by priority: a stopped machine, a slow one or a shovel with a queue."
+        },
+        {
+          "titulo": "It says whether there is still time.",
+          "texto": "It computes the pace needed to close on plan. If that is out of reach, the supervisor can warn early."
+        },
+        {
+          "titulo": "It speaks the mine's language.",
+          "texto": "Equipment availability and use follow the public guideline of the Global Mining Guidelines Group."
+        }
+      ]
+    },
     "cifras": [
       {
         "etiqueta": "Tonnes at cut-off",
@@ -179,12 +252,35 @@
         "contexto": "use of availability: {opeUso}"
       }
     ],
-    "tecnico": {
-      "construccion": "The data is sample data: a fleet simulation that sends one reading per piece of equipment every few seconds, with errors planted on purpose. A Databricks pipeline cleans the readings, rebuilds each truck's states and cycles and builds a star schema. The public report reads an exported copy of that result.",
-      "decisiones": "The shift and the cut-off hour are a disconnected table, so a single control moves every figure on the page. Availability, use and efficiency follow the public guideline of the Global Mining Guidelines Group, so a mine supervisor recognizes them.",
-      "garantia": "If a load doesn't reconcile, the previous gold stays published. Before publishing, every figure is computed three independent ways and the results are compared.",
-      "stack": ["Databricks", "PySpark", "SQL", "Python", "Power BI", "DAX", "Deneb"]
+    "hice": {
+      "parrafos": [
+        "I simulated a fleet that sends readings every few seconds, with errors planted on purpose, to work with data like a real mine's. Then I built the Databricks load that cleans them, the model and the two pages.",
+        "If a load doesn't reconcile, the report keeps the last good one. All {opeCuadreCuadran} figures in the model match the ones computed separately."
+      ],
+      "herramientas": "Built with Databricks, PySpark, SQL, Python and Power BI. The architecture and the technical decisions are in the repository."
     },
+    "practicas": [
+      {
+        "parte": "Ingestion",
+        "texto": "Only new files are read, and a repeated one doesn't duplicate data."
+      },
+      {
+        "parte": "Quality",
+        "texto": "Rows that break a rule go to quarantine with their reason. If the load doesn't reconcile, the previous one stays live."
+      },
+      {
+        "parte": "Modeling",
+        "texto": "Star schema with tables and keys described in Unity Catalog, and the lineage of every field in view."
+      },
+      {
+        "parte": "Report",
+        "texto": "Every page opens with the finding and the action. Colors meet AA contrast."
+      },
+      {
+        "parte": "Release",
+        "texto": "Separate development and production, deployed as code, with tests on every change."
+      }
+    ],
     "atribucion": "Sample data, from a fleet simulation; Minera Cuprandes is a fictitious mining company. Time definitions (availability, use and efficiency) follow the Global Mining Guidelines Group (GMG) guideline, «Time Usage Model for Surface Mobile Mining Equipment» (2020).",
     "evidencias": [
       {

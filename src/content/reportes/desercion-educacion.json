@@ -6,6 +6,10 @@
     "orden": 2,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiMjc0M2JiY2UtZGIyOS00ODgxLWJkZDMtZDhmNjU5ZjU3ZjZlIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/vitrina/desercion-educacion-p1.png",
+    "recortes": [
+      { "x": 125, "y": 355, "ancho": 365, "alto": 445 },
+      { "x": 525, "y": 355, "ancho": 325, "alto": 430 }
+    ],
     "respuesta": {
       "estado": "pasa"
     },
@@ -32,7 +36,7 @@
       {
         "capacidad": "bi-visualization",
         "adrs": ["docs/adr/0025-lo-que-filtra-va-en-deneb.md", "docs/adr/0027-superficie-plana-y-riel-compacto.md"],
-        "codigo": ["reportes/desercion-educacion/pbip/"],
+        "codigo": [],
         "grafico": "captura"
       },
       {
@@ -53,10 +57,10 @@
     "descripcion": "Una lista de alumnos ordenada por riesgo de abandono para el tutor de un instituto politécnico ficticio, con las razones de cada uno, y una página con el desempeño del modelo: cuántos abandonos encuentra y en qué grupos falla.",
     "nombre": "Deserción estudiantil",
     "area": "Retención: educación superior",
-    "paraQuien": "Para el tutor o coordinador de bienestar estudiantil de un instituto politécnico. La institución es ficticia; los alumnos son reales y anónimos.",
+    "lema": "Una lista para el tutor de un instituto: a qué alumnos llamar esta semana, en qué orden y de qué hablar con cada uno.",
     "pregunta": "¿A qué alumnos llamo primero y por qué?",
     "si": "A estos.",
-    "respuesta": "Son {desLlamar} de {desAlumnos} alumnos, en orden de riesgo y con sus razones. Con esas llamadas, la lista encuentra {desEncontrados} de los {desAbandonos} abandonos; una regla simple de dos condiciones encuentra {desRegla}.",
+    "respuesta": "Son {desLlamar} de {desAlumnos} alumnos, en orden de riesgo. Con esas llamadas, la lista encuentra {desEncontrados} de los {desAbandonos} que abandonaron; una regla simple encuentra {desRegla}.",
     "corte": "Cierre del primer semestre.",
     "meta": {
       "audiencia": "Tutor o coordinador de bienestar estudiantil",
@@ -73,7 +77,30 @@
       "altCaptura": "Página 1, Lista de acción: titular con a cuántos alumnos llamar, un punto por alumno, carreras con foto, temas de la llamada y lista de alumnos con sus razones",
       "pie": "Página 1, Lista de acción: titular con a cuántos alumnos llamar, un punto por alumno, carreras con foto, temas de la llamada y lista de alumnos con sus razones."
     },
-    "ejecutivo": "Un tutor no puede llamar a todos sus alumnos cada semana. El reporte ordena a los {desAlumnos} alumnos por su riesgo de abandonar al cierre del primer semestre, marca a los que caben en la semana y da las razones de cada uno. La segunda página muestra cuánto creerle al modelo y si encuentra igual de bien a cada grupo. El tutor lo usa para ordenar sus llamadas y elegir qué ofrecer en cada una: tutoría, bienestar o apoyo económico.",
+    "problema": {
+      "titulo": "Un tutor no puede llamar a todos",
+      "parrafos": [
+        "Tiene tiempo para unas cuantas llamadas por semana, y quien está por dejar la carrera no siempre avisa.",
+        "La lista ordena a los alumnos por su riesgo al cierre del primer semestre y da las razones de cada uno. El tutor decide qué ofrecer: tutoría, bienestar o apoyo económico."
+      ]
+    },
+    "ayuda": {
+      "titulo": "Por qué se le puede creer",
+      "puntos": [
+        {
+          "titulo": "Explica cada caso.",
+          "texto": "Cada alumno aparece con sus razones, para que la llamada empiece por algo concreto."
+        },
+        {
+          "titulo": "Se mide vs lo simple.",
+          "texto": "El reporte pone al lado lo que encontraría una regla de dos condiciones. La ventaja se ve, y también su tamaño."
+        },
+        {
+          "titulo": "Muestra dónde falla.",
+          "texto": "La segunda página dice si encuentra igual de bien a cada grupo de alumnos."
+        }
+      ]
+    },
     "cifras": [
       {
         "etiqueta": "Alumnos a llamar esta semana",
@@ -92,12 +119,35 @@
         "contexto": "con dos condiciones y las mismas llamadas"
       }
     ],
-    "tecnico": {
-      "construccion": "Los datos son públicos: alumnos reales y anónimos de una institución de Portugal. Una regresión logística en scikit-learn calcula el riesgo de cada alumno, un pipeline en dbt sobre DuckDB arma el star schema, y Power BI solo lee las predicciones.",
-      "decisiones": "Lo más delicado fue la prueba. Los datos de prueba se abrieron una sola vez, al final, y el corte es el cierre del primer semestre: el modelo solo usa lo que se sabe en ese momento. La regresión logística se quedó porque un modelo más complejo no la superó en la validación, y sus razones se pueden leer.",
-      "garantia": "Antes de publicar, cada cifra se calcula por tres caminos independientes y se comparan. La ficha del modelo publica sus límites y su desempeño por grupo.",
-      "stack": ["Python", "scikit-learn", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
+    "hice": {
+      "parrafos": [
+        "Entrené el modelo de riesgo con datos públicos de alumnos reales y anónimos, y construí la lista y la página que dice cuánto creerle.",
+        "Lo probé una sola vez, al final, con alumnos que el modelo no había visto. Me quedé con el más fácil de explicar, porque uno más complejo no dio mejor resultado."
+      ],
+      "herramientas": "Hecho con Python, scikit-learn, dbt, DuckDB y Power BI. La arquitectura y las decisiones técnicas están en el repositorio."
     },
+    "practicas": [
+      {
+        "parte": "Datos",
+        "texto": "El modelo usa solo lo que se sabe al cierre del primer semestre: nada del futuro."
+      },
+      {
+        "parte": "Modelo",
+        "texto": "Elegido con validación cruzada, comparado con una regla simple y probado una sola vez."
+      },
+      {
+        "parte": "Uso responsable",
+        "texto": "Género y nacionalidad no entran al modelo; sirven para revisar si falla más con algún grupo. Sus límites están escritos."
+      },
+      {
+        "parte": "Calidad",
+        "texto": "Las {desCuadreCuadran} cifras del reporte coinciden con las calculadas aparte."
+      },
+      {
+        "parte": "Reporte",
+        "texto": "La lista y sus razones se leen sin hacer un clic. Los colores cumplen el contraste AA."
+      }
+    ],
     "atribucion": "Datos: alumnos reales y anónimos de «Predict Students' Dropout and Academic Success» (Realinho et al., 2021), UCI Machine Learning Repository, con licencia Creative Commons Atribución (CC BY). El Instituto Politécnico Brezania es ficticio: es solo la etiqueta del reporte.",
     "evidencias": [
       {
@@ -126,10 +176,10 @@
     "descripcion": "A list of students ranked by dropout risk for the tutor of a fictional polytechnic institute, with the reasons for each one, and a page on how the model performs: how many dropouts it finds and in which groups it falls short.",
     "nombre": "Student dropout",
     "area": "Retention: higher education",
-    "paraQuien": "For the tutor or student wellbeing coordinator at a polytechnic institute. The institution is fictitious; the students are real and anonymous.",
+    "lema": "A list for a school tutor: which students to call this week, in what order and what to talk about with each one.",
     "pregunta": "Which students do I call first, and why?",
     "si": "These ones.",
-    "respuesta": "They are {desLlamar} of {desAlumnos} students, in order of risk and with their reasons. With those calls, the list finds {desEncontrados} of the {desAbandonos} dropouts; a simple two-condition rule finds {desRegla}.",
+    "respuesta": "They are {desLlamar} of {desAlumnos} students, in order of risk. With those calls, the list finds {desEncontrados} of the {desAbandonos} who dropped out; a simple rule finds {desRegla}.",
     "corte": "End of the first semester.",
     "meta": {
       "audiencia": "Tutor or student welfare coordinator",
@@ -146,7 +196,30 @@
       "altCaptura": "Page 1, Action list: a headline with how many students to call, one dot per student, majors with a photo, call topics and a list of students with their reasons",
       "pie": "Page 1, Action list: a headline with how many students to call, one dot per student, majors with a photo, call topics and a list of students with their reasons."
     },
-    "ejecutivo": "A tutor can't call every student every week. The report ranks the {desAlumnos} students by their risk of dropping out at the end of the first semester, marks the ones that fit in the week and gives the reasons for each. The second page shows how far to trust the model and whether it finds dropouts equally well in every group. The tutor uses it to order the calls and pick what to offer in each one: tutoring, wellbeing support or financial aid.",
+    "problema": {
+      "titulo": "A tutor can't call everyone",
+      "parrafos": [
+        "There is time for a handful of calls a week, and a student about to drop out doesn't always say so.",
+        "The list ranks students by their risk at the end of the first semester and gives the reasons for each one. The tutor decides what to offer: tutoring, wellbeing support or financial aid."
+      ]
+    },
+    "ayuda": {
+      "titulo": "Why you can trust it",
+      "puntos": [
+        {
+          "titulo": "It explains each case.",
+          "texto": "Every student appears with their reasons, so the call starts with something concrete."
+        },
+        {
+          "titulo": "It is measured vs something simple.",
+          "texto": "The report sets it next to what a two-condition rule would find. The advantage is visible, and so is its size."
+        },
+        {
+          "titulo": "It shows where it fails.",
+          "texto": "The second page says whether it finds dropouts equally well in every group of students."
+        }
+      ]
+    },
     "cifras": [
       {
         "etiqueta": "Students to call this week",
@@ -165,12 +238,35 @@
         "contexto": "with two conditions and the same calls"
       }
     ],
-    "tecnico": {
-      "construccion": "The data is public: real, anonymous students from an institution in Portugal. A logistic regression in scikit-learn scores each student's risk, a dbt pipeline on DuckDB builds the star schema, and Power BI only reads the predictions.",
-      "decisiones": "The hardest part was the test. The test data was opened once, at the end, and the cut-off is the end of the first semester: the model only uses what is known at that point. The logistic regression stayed because a more complex model didn't beat it in validation, and its reasons can be read.",
-      "garantia": "Before publishing, every figure is computed three independent ways and the results are compared. The model card publishes its limits and its performance by group.",
-      "stack": ["Python", "scikit-learn", "dbt", "DuckDB", "Power BI", "DAX", "Deneb"]
+    "hice": {
+      "parrafos": [
+        "I trained the risk model on public data from real, anonymous students, and built the list and the page that says how far to trust it.",
+        "I tested it once, at the end, on students the model had never seen. I kept the easiest one to explain, because a more complex one did no better."
+      ],
+      "herramientas": "Built with Python, scikit-learn, dbt, DuckDB and Power BI. The architecture and the technical decisions are in the repository."
     },
+    "practicas": [
+      {
+        "parte": "Data",
+        "texto": "The model uses only what is known at the end of the first semester: nothing from the future."
+      },
+      {
+        "parte": "Model",
+        "texto": "Chosen with cross-validation, compared with a simple rule and tested once."
+      },
+      {
+        "parte": "Responsible use",
+        "texto": "Gender and nationality stay out of the model; they are used to check whether it fails more with any group. Its limits are written down."
+      },
+      {
+        "parte": "Quality",
+        "texto": "All {desCuadreCuadran} figures in the report match the ones computed separately."
+      },
+      {
+        "parte": "Report",
+        "texto": "The list and its reasons can be read without a click. Colors meet AA contrast."
+      }
+    ],
     "atribucion": "Data: real, anonymous students from «Predict Students' Dropout and Academic Success» (Realinho et al., 2021), UCI Machine Learning Repository, under a Creative Commons Attribution (CC BY) license. Brezania Polytechnic Institute is fictitious: it is only the report's label.",
     "evidencias": [
       {

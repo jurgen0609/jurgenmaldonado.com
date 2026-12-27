@@ -22,7 +22,7 @@ import { problemasDelCv, SECCIONES_DE_RESPALDO } from "./i18n/cv.mjs";
 import { NOMBRES_DE_ICONOS } from "./i18n/iconos.mjs";
 import { problemasDelMetodo } from "./i18n/metodo.mjs";
 import { ORIGEN_DE_DATOS, VITRINA_COMUN, VITRINA_TEXTOS } from "./i18n/muro.mjs";
-import { esquemaDeReporte } from "./i18n/reportes.mjs";
+import { ESQUEMA_RECORTES, ESQUEMAS_DE_BLOQUES, esquemaDeReporte } from "./i18n/reportes.mjs";
 import { NIVELES } from "./i18n/textos.mjs";
 
 // Los pasos del método en la tarjeta del hero, las cifras de la franja de trayectoria y los datos de About.
@@ -37,8 +37,6 @@ const MAXIMO_DESARROLLOS = 4;
 const GRAFICOS = ["barras", "reglas", "estrella", "captura", "gate"];
 
 const texto = z.string().min(1);
-
-const capa = z.object({ etapa: texto, nombre: texto, tecnologia: texto, descripcion: texto });
 
 const icono = z.enum(NOMBRES_DE_ICONOS);
 // Un dato de About cita la entrada del CV que lo respalda; herramientas/cv.test.mjs comprueba que la cita esté ahí.
@@ -114,45 +112,24 @@ const inicio = defineCollection({
   }),
 });
 
-// La página de un proyecto: cuatro cifras en el encabezado, seis preguntas, cinco documentos enlazados y los
-// bloques de su tipo (ADR 0022): los hallazgos de un reporte con su demo, o la evaluación, la respuesta anotada y el
-// video de un agente.
+// Un proyecto con reporte muestra cuatro cifras bajo el reporte.
 const CIFRAS_DEL_CASO = 4;
-const PREGUNTAS_DEL_REPORTE = 6;
-const HALLAZGOS = 4;
-const DOCUMENTOS = 4;
 const UNIDADES = ["porcentaje", "horas", "usd"];
-// Los gráficos de un hallazgo: barras sueltas sobre una escala, o una barra apilada con el resto de la escala.
-const TIPOS_DE_HALLAZGO = ["barras", "apilada"];
-const ESCALAS = ["porcentaje", "maximo"];
 
 // Con total, la cifra se escribe «60 de 60».
 const cifraDelCaso = z.object({ id: texto, unidad: z.enum(UNIDADES).optional(), total: texto.optional() });
-// El conjunto de datos que alimenta la evaluación y la respuesta anotada: hoy solo P3 las tiene.
-const FUENTE_DEL_BLOQUE = z.literal("p3");
-// Una herramienta del stack del inicio, por su nombre, o una propia del caso con su sigla.
-const herramientaDelCaso = z.union([texto, z.object({ nombre: texto, sigla: texto }).strict()]);
 
-// Lo que no cambia con el idioma: qué cifras, qué bloques y qué archivos del repo se enlazan.
+// Lo que no cambia con el idioma.
 const comunDelCaso = z.object({
   clave: texto,
   origenDatos: ORIGEN_DE_DATOS,
   vitrina: VITRINA_COMUN,
   repo: z.url(),
-  cifras: z.array(cifraDelCaso).length(CIFRAS_DEL_CASO),
-  evaluacion: FUENTE_DEL_BLOQUE.optional(),
-  respuesta: FUENTE_DEL_BLOQUE.optional(),
+  cifras: z.array(cifraDelCaso).length(CIFRAS_DEL_CASO).optional(),
+  // El color de la respuesta a la pregunta.
+  estado: z.enum(["pasa", "frena"]).optional(),
   // La ruta del video dentro del sitio, servido por el mismo origen.
   video: z.string().startsWith("/").optional(),
-  // Sin stack propio, el caso muestra las herramientas del inicio que marcan P1.
-  stack: z.object({ herramientas: z.array(herramientaDelCaso).min(1), practicas: z.array(texto).min(1) }).optional(),
-  documentos: z.array(texto).length(DOCUMENTOS),
-});
-
-const hallazgoDelCaso = z.object({
-  tipo: z.enum(TIPOS_DE_HALLAZGO),
-  escala: z.enum(ESCALAS),
-  barras: z.array(cifraDelCaso).min(1),
 });
 
 const textosDelCaso = z.object({
@@ -163,26 +140,18 @@ const textosDelCaso = z.object({
   descripcion: texto,
   volver: texto,
   nombre: texto,
-  pregunta: texto,
-  resumen: texto,
-  cifras: z.array(texto).length(CIFRAS_DEL_CASO),
-  acciones: z.object({ reporte: texto.optional(), video: texto.optional(), codigo: texto }),
-  problema: z.object({ titulo: texto, texto }),
-  preguntas: z.object({
-    titulo: texto,
-    columnas: z.object({ pregunta: texto, pagina: texto }),
-    filas: z.array(z.object({ pregunta: texto, pagina: texto })).length(PREGUNTAS_DEL_REPORTE),
-  }),
-  hallazgos: z
-    .object({
-      titulo: texto,
-      introduccion: texto,
-      filas: z.array(z.object({ titulo: texto, texto, etiquetas: z.array(texto).min(1) })).length(HALLAZGOS),
-      etiquetaResto: texto,
-      altFlujo: texto,
-      pieFlujo: texto,
-    })
-    .optional(),
+  lema: texto,
+  // La pregunta con su respuesta, en un proyecto con reporte.
+  pregunta: texto.optional(),
+  si: texto.optional(),
+  respuesta: texto.optional(),
+  cifras: z.array(texto).length(CIFRAS_DEL_CASO).optional(),
+  acciones: z.object({ video: texto, codigo: texto }).optional(),
+  ...ESQUEMAS_DE_BLOQUES,
+  // Sin ella, el cierre usa la invitación de las fichas.
+  invitacion: texto.optional(),
+  // La pregunta que el asistente no puede responder, con su respuesta.
+  sinDato: z.object({ pregunta: texto, respuesta: texto }).optional(),
   demo: z
     .object({
       titulo: texto,
@@ -194,30 +163,7 @@ const textosDelCaso = z.object({
       altCaptura: texto,
     })
     .optional(),
-  evaluacion: z
-    .object({
-      titulo: texto,
-      introduccion: texto,
-      // Con [fecha], [modelo] y [esfuerzo], que salen de la corrida en p3.json.
-      corrida: texto,
-      columnas: z.object({ grupo: texto, aciertos: texto, umbral: texto }),
-      grupos: z.array(texto).min(1),
-      informe: texto,
-    })
-    .optional(),
-  respuesta: z
-    .object({
-      titulo: texto,
-      introduccion: texto,
-      nota: texto,
-      etiqueta: texto,
-      columnas: z.object({ linea: texto, quien: texto }),
-      filas: z.array(z.object({ linea: texto, quien: texto })).min(1),
-    })
-    .optional(),
   video: z.object({ titulo: texto, texto, alt: texto, descarga: texto }).optional(),
-  stack: z.object({ titulo: texto, practicas: texto }),
-  documentacion: z.object({ titulo: texto, nota: texto, enlaces: z.array(texto).length(DOCUMENTOS) }),
 });
 
 // La taxonomía de capacidades (ADR 0010): el nombre es el mismo en los dos idiomas; la descripción, no.
@@ -280,27 +226,24 @@ const textosDeEvidencia = z
  */
 function esquemaDeProyecto({ image }) {
   const comun = comunDelCaso.extend({
-    // Con nivel, el proyecto entra al carrusel de reportes por área (ADR 0020).
+    // Con nivel, el proyecto entra al carrusel de proyectos (ADR 0020).
     nivel: z.enum(Object.keys(NIVELES.es)).optional(),
     reporte: z.url().optional(),
     portada: image(),
-    hallazgos: z.object({ captura: image(), filas: z.array(hallazgoDelCaso).length(HALLAZGOS) }).optional(),
+    recortes: ESQUEMA_RECORTES.optional(),
     atribucion: z.object({ datos: z.url(), licencia: z.url() }),
     evidencias: z.array(esquemaEvidencia(image)).min(1),
   });
   const textos = textosDelCaso.extend({
     // El área y el tema del proyecto, que encabezan su bloque en la tarjeta de cada capacidad.
     area: texto,
-    arquitectura: z.object({ titulo: texto, capas: z.array(capa).min(1) }),
-    capacidades: z.object({
-      titulo: texto,
-      introduccion: texto,
-      etiquetas: z.object({ decision: texto, alternativa: texto, prueba: texto, adrs: texto, codigo: texto }),
-    }),
     evidencias: z.array(textosDeEvidencia).min(1),
     atribucion: z.object({ prefijo: texto, titulo: texto, autoria: texto, licencia: texto, cambios: texto }),
   });
   return z.object({ comun, en: textos, es: textos }).superRefine((datos, contexto) => {
+    if (datos.comun.reporte && !datos.comun.recortes) {
+      contexto.addIssue({ code: "custom", message: "Proyecto inválido: un reporte necesita sus recortes" });
+    }
     for (const mensaje of problemasDelCaso(datos)) {
       contexto.addIssue({ code: "custom", message: mensaje });
     }

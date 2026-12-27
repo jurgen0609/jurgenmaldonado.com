@@ -302,11 +302,8 @@ test("las fuentes de una capacidad se escriben con su cantidad, en singular o pl
     "Evidencia de 1 proyecto y 2 artículos",
   );
   const conReportes = { evidencias: [{}], reportes: ["a", "b"], articulos: [] };
-  assert.equal(resumirFuentes(conReportes, "es"), "Evidencia de 1 proyecto y 2 reportes");
-  assert.equal(
-    resumirFuentes({ ...conReportes, articulos: [{}] }, "en"),
-    "Evidence from 1 project, 2 reports and 1 article",
-  );
+  assert.equal(resumirFuentes(conReportes, "es"), "Evidencia de 3 proyectos");
+  assert.equal(resumirFuentes({ ...conReportes, articulos: [{}] }, "en"), "Evidence from 3 projects and 1 article");
   assert.throws(() => resumirFuentes(unaYUna, "pt"), /Idioma inválido/);
 });
 

@@ -1,12 +1,20 @@
 {
   "comun": {
     "origenDatos": "publico",
-    "vitrina": { "orden": 7, "color": "#334a8e", "tamano": "c" },
+    "vitrina": {
+      "orden": 7,
+      "color": "#334a8e",
+      "tamano": "c"
+    },
     "clave": "P1",
     "nivel": "tactico",
     "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiNTU5M2M2MTYtOWZmZC00OTIyLWJiMWEtNTY3OGRlNWQ5YWRiIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
     "portada": "../../assets/p1/resumen.png",
+    "recortes": [
+      { "x": 1275, "y": 150, "ancho": 300, "alto": 370 },
+      { "x": 1092, "y": 560, "ancho": 490, "alto": 300 }
+    ],
     "cifras": [
       {
         "id": "pctSla",
@@ -23,68 +31,6 @@
         "id": "cifrasControl"
       }
     ],
-    "hallazgos": {
-      "captura": "../../assets/p1/traspasos.png",
-      "filas": [
-        {
-          "tipo": "barras",
-          "escala": "porcentaje",
-          "barras": [
-            {
-              "id": "pctSla",
-              "unidad": "porcentaje"
-            },
-            {
-              "id": "pctSlaMinimo",
-              "unidad": "porcentaje"
-            }
-          ]
-        },
-        {
-          "tipo": "barras",
-          "escala": "maximo",
-          "barras": [
-            {
-              "id": "medianaHoras",
-              "unidad": "horas"
-            },
-            {
-              "id": "mediaHoras",
-              "unidad": "horas"
-            }
-          ]
-        },
-        {
-          "tipo": "apilada",
-          "escala": "porcentaje",
-          "barras": [
-            {
-              "id": "pctCola",
-              "unidad": "porcentaje"
-            },
-            {
-              "id": "pctEspera",
-              "unidad": "porcentaje"
-            }
-          ]
-        },
-        {
-          "tipo": "barras",
-          "escala": "porcentaje",
-          "barras": [
-            {
-              "id": "pctSlaSinCambio",
-              "unidad": "porcentaje"
-            },
-            {
-              "id": "pctSlaConCambio",
-              "unidad": "porcentaje"
-            }
-          ]
-        }
-      ]
-    },
-    "documentos": ["docs/arquitectura.md", "docs/diccionario-datos.md", "docs/spec.md", "docs/adr/README.md"],
     "atribucion": {
       "datos": "https://doi.org/10.24432/C57S4H",
       "licencia": "https://creativecommons.org/licenses/by/4.0/"
@@ -119,7 +65,7 @@
       {
         "capacidad": "bi-visualization",
         "adrs": ["docs/adr/0004-snapshot-en-import-para-publish-to-web.md", "docs/adr/0019-un-solo-modo-claro.md"],
-        "codigo": ["reporte/pbip/"],
+        "codigo": [],
         "grafico": "captura"
       },
       {
@@ -128,7 +74,8 @@
         "codigo": ["herramientas/gate_qa.py", ".github/workflows/ci.yml"],
         "grafico": "gate"
       }
-    ]
+    ],
+    "estado": "frena"
   },
   "en": {
     "nombreCorto": "ITSM analytics",
@@ -138,88 +85,73 @@
       "nombre": "ITSM analytics, with SQL Server"
     },
     "tituloPagina": "ITSM analytics, end to end: a case study by Jurgen Maldonado",
-    "descripcion": "How an IT service desk's incident log becomes a report you can trust: a simulated ITSM API, incremental ingestion, declarative data quality, a star schema and a public Power BI report.",
+    "descripcion": "A report for IT management: whether the service desk meets its SLA, where work gets stuck and how reliable the figure is.",
     "volver": "All projects",
     "nombre": "ITSM analytics, end to end",
     "area": "IT management: service desk",
-    "pregunta": "Is the IT service desk meeting its SLAs, where does work get stuck, and can we trust the number?",
-    "resumen": "An end-to-end build over a real, anonymized ServiceNow audit log of {incidentes} incidents: a mock ITSM API, incremental ingestion, a SQL Server warehouse with declarative data quality, and a {paginas}-page Power BI report that opens without an account.",
+    "lema": "A report for IT management. It says whether the service desk is meeting its targets, where work gets stuck and how reliable the figure is.",
+    "pregunta": "Is the service desk meeting its SLA?",
+    "si": "Not in one of every three cases.",
+    "respuesta": "From March to May 2016, {pctSla}% of resolved incidents met the SLA. One week in March fell to {pctSlaMinimo}%, and by May it had reached {pctSlaMayo}%.",
     "cifras": [
       "of resolved incidents within SLA, March to May 2016",
       "median time to resolution",
       "events ingested from the source log",
       "key figures checked two ways before publishing"
     ],
-    "acciones": {
-      "reporte": "Open the live report",
-      "codigo": "Code on GitHub"
-    },
     "problema": {
-      "titulo": "The problem",
-      "texto": "A service desk handles thousands of incidents, and management cannot say for sure whether it meets its service levels, where tickets wait, or which teams pass them around. The data exists in the ITSM tool, but it is read one ticket at a time. This project turns that event log into a trusted, refreshable view, and proves every published number against agreed control figures."
+      "titulo": "The data exists, but it is read ticket by ticket",
+      "parrafos": [
+        "A service desk handles thousands of incidents, and management can't say whether it meets its targets, where tickets wait or which teams pass them back and forth.",
+        "This project takes the full log of a real service desk, anonymized, and turns it into {paginas} pages that answer those questions."
+      ]
     },
-    "preguntas": {
-      "titulo": "What the report answers",
-      "columnas": {
-        "pregunta": "Question",
-        "pagina": "Report page"
-      },
-      "filas": [
+    "ayuda": {
+      "titulo": "What it found",
+      "puntos": [
         {
-          "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
-          "pagina": "Service summary; SLA compliance"
+          "titulo": "Passing a case to another group is costly.",
+          "texto": "With no group change the SLA is met {pctSlaSinCambio}% of the time; with at least one, {pctSlaConCambio}%."
         },
         {
-          "pregunta": "How long does resolution take, and how does it trend month by month?",
-          "pagina": "Service summary"
+          "titulo": "More than half the time is waiting.",
+          "texto": "For about {pctNoTrabajo}% of the time to resolution, the case is in a queue or waiting for an answer."
         },
         {
-          "pregunta": "Where does the backlog pile up, and since when?",
-          "pagina": "Backlog"
-        },
-        {
-          "pregunta": "Between which groups do incidents bounce, and how many get reopened?",
-          "pagina": "Group handoffs"
-        },
-        {
-          "pregunta": "How much of a ticket's life is waiting rather than work?",
-          "pagina": "Waiting time"
-        },
-        {
-          "pregunta": "Can I trust the data?",
-          "pagina": "Data confidence"
+          "titulo": "The average misleads.",
+          "texto": "Half the cases are resolved in {medianaHoras} hours or less, but the average is {mediaHoras}: a few very long cases pull it up."
         }
       ]
     },
-    "hallazgos": {
-      "titulo": "What the data shows",
-      "introduccion": "Figures measured in the report's model, for March to May 2016, when {pctPeriodo}% of the incidents were opened.",
-      "filas": [
-        {
-          "titulo": "{pctSla}% of resolved incidents met the SLA",
-          "texto": "It collapsed to {pctSlaMinimo}% in the week of 7 to 13 March, when more incidents came in than were resolved, and reached {pctSlaMayo}% in May. The backlog came down from its peak of {picoBacklog} open incidents to {backlogCierre} at the end of May.",
-          "etiquetas": ["March to May 2016", "Week of 7 to 13 March"]
-        },
-        {
-          "titulo": "A median of {medianaHoras} h, a mean of {mediaHoras} h",
-          "texto": "A long tail of incidents drives the average, so the report shows each month's median next to it.",
-          "etiquetas": ["Median", "Mean"]
-        },
-        {
-          "titulo": "{pctNoTrabajo}% of the time to resolution is not work",
-          "texto": "From opening to resolution, an incident spends {pctCola}% of its time in a queue and {pctEspera}% waiting. {pctEsperaUsuario}% of that wait is for the user to reply. Times by phase are approximate.",
-          "etiquetas": ["In queue", "Waiting"]
-        },
-        {
-          "titulo": "On time: {pctSlaSinCambio}% with no group change, {pctSlaConCambio}% with at least one",
-          "texto": "{pctConCambio}% of resolved incidents changed groups. The report shows which pairs of groups hand over the most cases, so they can agree on who handles what.",
-          "etiquetas": ["No group change", "At least one change"]
-        }
+    "hice": {
+      "parrafos": [
+        "I built the whole path: an API that mimics the ticketing tool, outages and limits included, the incremental load, the database, the model and the report.",
+        "I set up {reglas} rules that check every load: if a critical one fails, the report keeps the last good load. And {cifrasControl} figures agreed before building must match in the database and in the report, or nothing is published."
       ],
-      "etiquetaResto": "Work",
-      "altFlujo": "Group handoffs page of the report: SLA compliance by number of group changes, the pairs of groups with the most handoffs, and the reopened incidents",
-      "pieFlujo": "The Group handoffs page, in Spanish: SLA compliance by how many times the incident changed groups."
+      "herramientas": "Built with Python, FastAPI, SQL Server, Docker, Power BI and GitHub Actions. The architecture and the technical decisions are in the repository."
     },
+    "practicas": [
+      {
+        "parte": "Ingestion",
+        "texto": "It brings only what changed, retries after a failure, and reloading doesn't duplicate."
+      },
+      {
+        "parte": "Quality",
+        "texto": "{reglas} rules with a severity. Bad data goes to quarantine with its reason, it isn't deleted."
+      },
+      {
+        "parte": "Modeling",
+        "texto": "Star schema with {hechos} fact tables with a documented grain and {dimensiones} dimensions. Each measure is defined only once."
+      },
+      {
+        "parte": "Report",
+        "texto": "Every page is titled with its finding, and one explains how complete the data is."
+      },
+      {
+        "parte": "Release",
+        "texto": "{capasGate} checks before publishing: CI runs 9 and the other 2 run on my machine."
+      }
+    ],
     "demo": {
       "titulo": "The live report",
       "texto": "Published with Publish to Web, it opens without an account. Nothing loads from Microsoft until you ask for it.",
@@ -228,58 +160,6 @@
       "cargando": "Loading the report",
       "tituloReporte": "Project 1 report, live in Power BI",
       "altCaptura": "Service summary page of the report: weekly SLA compliance, daily backlog, mean time to resolution, time waiting on users and SLA misses by group, March to May 2016"
-    },
-    "arquitectura": {
-      "titulo": "How it's built",
-      "capas": [
-        {
-          "etapa": "Source",
-          "nombre": "Mock ITSM API",
-          "tecnologia": "FastAPI, Docker",
-          "descripcion": "Serves the public incident log as a live API, failures included."
-        },
-        {
-          "etapa": "Ingestion",
-          "nombre": "Incremental load",
-          "tecnologia": "Python",
-          "descripcion": "Pulls only what changed, retries, audits every batch."
-        },
-        {
-          "etapa": "Bronze",
-          "nombre": "RAW layer",
-          "tecnologia": "SQL Server",
-          "descripcion": "Keeps every version of a row, keyed by hash."
-        },
-        {
-          "etapa": "Silver",
-          "nombre": "Clean and rules",
-          "tecnologia": "T-SQL",
-          "descripcion": "{reglas} rules decide: stop the batch or publish and warn."
-        },
-        {
-          "etapa": "Gold",
-          "nombre": "Star schema",
-          "tecnologia": "SQL Server",
-          "descripcion": "{hechos} facts, {dimensiones} dimensions, checked against control figures."
-        },
-        {
-          "etapa": "Report",
-          "nombre": "Power BI",
-          "tecnologia": "PBIP, DAX, Deneb",
-          "descripcion": "{paginas} pages, published with a public link."
-        }
-      ]
-    },
-    "capacidades": {
-      "titulo": "Capability by capability",
-      "introduccion": "What each capability took in this project: the decision, the alternative it ruled out and where to check it.",
-      "etiquetas": {
-        "decision": "Decision",
-        "alternativa": "Ruled out",
-        "prueba": "Proof",
-        "adrs": "Decision records:",
-        "codigo": "Code:"
-      }
     },
     "evidencias": [
       {
@@ -362,15 +242,6 @@
         "etiquetaGrafico": "Layers of the QA gate in OK"
       }
     ],
-    "stack": {
-      "titulo": "Built with",
-      "practicas": "Practices"
-    },
-    "documentacion": {
-      "titulo": "Documentation",
-      "nota": "The technical documentation is in Spanish.",
-      "enlaces": ["Architecture", "Data dictionary", "Specification", "Decision records"]
-    },
     "atribucion": {
       "prefijo": "Data:",
       "titulo": "Incident management process enriched event log",
@@ -387,88 +258,73 @@
       "nombre": "Analítica ITSM, con SQL Server"
     },
     "tituloPagina": "Analítica ITSM de punta a punta: un caso de Jurgen Maldonado",
-    "descripcion": "Cómo el registro de incidentes de una mesa de servicio de TI se vuelve un reporte confiable: una API ITSM simulada, ingesta incremental, calidad declarativa, un modelo estrella y un reporte público de Power BI.",
+    "descripcion": "Un reporte para la gerencia de TI: si la mesa de servicio cumple sus SLA, dónde se traba el trabajo y qué tan confiable es la cifra.",
     "volver": "Todos los proyectos",
     "nombre": "Analítica ITSM, de punta a punta",
     "area": "Gerencia TI: mesa de servicio",
-    "pregunta": "¿La mesa de servicio de TI cumple sus SLA, dónde se atasca el trabajo y podemos confiar en la cifra?",
-    "resumen": "Un desarrollo de punta a punta sobre un registro de auditoría real y anonimizado de ServiceNow, con {incidentes} incidentes: una API ITSM simulada, ingesta incremental, un warehouse en SQL Server con calidad declarativa y un reporte de Power BI de {paginas} páginas que abre sin cuenta.",
+    "lema": "Un reporte para la gerencia de TI. Dice si la mesa de servicio cumple, dónde se traba el trabajo y qué tan confiable es la cifra.",
+    "pregunta": "¿La mesa de servicio cumple sus SLA?",
+    "si": "No en uno de cada tres casos.",
+    "respuesta": "De marzo a mayo de 2016 cumplió el SLA el {pctSla} % de los incidentes resueltos. En marzo tuvo una semana en {pctSlaMinimo} %, y en mayo ya llegó a {pctSlaMayo} %.",
     "cifras": [
       "de los incidentes resueltos dentro del SLA, de marzo a mayo de 2016",
       "mediana del tiempo a resolución",
       "eventos ingeridos del registro de origen",
       "cifras clave revisadas por dos caminos antes de publicar"
     ],
-    "acciones": {
-      "reporte": "Abrir el reporte en vivo",
-      "codigo": "Código en GitHub"
-    },
     "problema": {
-      "titulo": "El problema",
-      "texto": "Una mesa de servicio atiende miles de incidentes, y la gerencia no puede afirmar si cumple sus niveles de servicio, dónde esperan los tickets ni qué equipos se los pasan. El dato existe en la herramienta ITSM, pero se lee ticket por ticket. Este proyecto convierte ese registro de eventos en una vista confiable y refrescable, y prueba cada cifra publicada contra cifras de control acordadas."
+      "titulo": "El dato existe, pero se lee ticket por ticket",
+      "parrafos": [
+        "Una mesa de servicio atiende miles de incidentes, y la gerencia no puede decir si cumple, dónde esperan los tickets ni qué equipos se los pasan entre sí.",
+        "Este proyecto toma el registro completo de una mesa real, anonimizado, y lo convierte en {paginas} páginas que responden esas preguntas."
+      ]
     },
-    "preguntas": {
-      "titulo": "Qué responde el reporte",
-      "columnas": {
-        "pregunta": "Pregunta",
-        "pagina": "Página del reporte"
-      },
-      "filas": [
+    "ayuda": {
+      "titulo": "Qué se descubrió",
+      "puntos": [
         {
-          "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?",
-          "pagina": "Resumen del servicio; Cumplimiento de SLA"
+          "titulo": "Pasar un caso de grupo cuesta.",
+          "texto": "Sin cambio de grupo se cumple el {pctSlaSinCambio} % de las veces; con al menos uno, el {pctSlaConCambio} %."
         },
         {
-          "pregunta": "¿Cuánto tarda la resolución y cómo evoluciona mes a mes?",
-          "pagina": "Resumen del servicio"
+          "titulo": "Más de la mitad del tiempo es espera.",
+          "texto": "Cerca del {pctNoTrabajo} % del tiempo hasta la solución el caso está en cola o esperando una respuesta."
         },
         {
-          "pregunta": "¿Dónde se acumula el backlog y desde cuándo?",
-          "pagina": "Backlog"
-        },
-        {
-          "pregunta": "¿Entre qué grupos rebotan los incidentes y cuántos se reabren?",
-          "pagina": "Traspasos entre grupos"
-        },
-        {
-          "pregunta": "¿Cuánto de la vida de un ticket es espera y no trabajo?",
-          "pagina": "Tiempo de espera"
-        },
-        {
-          "pregunta": "¿Puedo confiar en el dato?",
-          "pagina": "Confianza de la información"
+          "titulo": "El promedio engaña.",
+          "texto": "La mitad de los casos se resuelve en {medianaHoras} horas o menos, pero el promedio es {mediaHoras}: pocos casos muy largos lo arrastran."
         }
       ]
     },
-    "hallazgos": {
-      "titulo": "Qué muestran los datos",
-      "introduccion": "Cifras medidas en el modelo del reporte, de marzo a mayo de 2016, cuando se abrió el {pctPeriodo} % de los incidentes.",
-      "filas": [
-        {
-          "titulo": "El {pctSla} % de los incidentes resueltos cumplió el SLA",
-          "texto": "Cayó a {pctSlaMinimo} % en la semana del 7 al 13 de marzo, cuando entraron más incidentes de los que se resolvieron, y en mayo llegó a {pctSlaMayo} %. El backlog bajó de su pico de {picoBacklog} incidentes abiertos a {backlogCierre} al cierre de mayo.",
-          "etiquetas": ["Marzo a mayo de 2016", "Semana del 7 al 13 de marzo"]
-        },
-        {
-          "titulo": "Una mediana de {medianaHoras} h y una media de {mediaHoras} h",
-          "texto": "Una cola larga de incidentes arrastra el promedio, así que el reporte muestra al lado la mediana de cada mes.",
-          "etiquetas": ["Mediana", "Media"]
-        },
-        {
-          "titulo": "El {pctNoTrabajo} % del tiempo a resolución no es trabajo",
-          "texto": "De la apertura a la resolución, un incidente pasa el {pctCola} % de su tiempo en cola y el {pctEspera} % en espera. El {pctEsperaUsuario} % de esa espera es por respuesta del usuario. Los tiempos por fase son aproximados.",
-          "etiquetas": ["En cola", "En espera"]
-        },
-        {
-          "titulo": "A tiempo: {pctSlaSinCambio} % sin cambio de grupo, {pctSlaConCambio} % con cambio",
-          "texto": "El {pctConCambio} % de los incidentes resueltos cambió de grupo. El reporte muestra qué pares de grupos se pasan más casos, para acordar qué atiende cada uno.",
-          "etiquetas": ["Sin cambios de grupo", "Con al menos un cambio"]
-        }
+    "hice": {
+      "parrafos": [
+        "Construí todo el recorrido: una API que imita a la herramienta de tickets, con caídas y límites incluidos, la carga incremental, la base de datos, el modelo y el reporte.",
+        "Puse {reglas} reglas que revisan cada carga: si una grave falla, el reporte se queda con la última buena. Y {cifrasControl} cifras acordadas antes de construir tienen que coincidir en la base y en el reporte, o no se publica."
       ],
-      "etiquetaResto": "Trabajo",
-      "altFlujo": "Página Traspasos entre grupos del reporte: el cumplimiento de SLA según los cambios de grupo, los pares de grupos con más traspasos y los incidentes reabiertos",
-      "pieFlujo": "La página Traspasos entre grupos: el cumplimiento de SLA según cuántas veces cambió de grupo el incidente."
+      "herramientas": "Hecho con Python, FastAPI, SQL Server, Docker, Power BI y GitHub Actions. La arquitectura y las decisiones técnicas están en el repositorio."
     },
+    "practicas": [
+      {
+        "parte": "Ingesta",
+        "texto": "Trae solo lo que cambió, reintenta ante una falla y volver a cargar no duplica."
+      },
+      {
+        "parte": "Calidad",
+        "texto": "{reglas} reglas con severidad. Los datos malos van a quarantine con su motivo, no se borran."
+      },
+      {
+        "parte": "Data modeling",
+        "texto": "Star schema con {hechos} tablas de hechos y {dimensiones} dimensiones. Cada medida se define una sola vez."
+      },
+      {
+        "parte": "Reporte",
+        "texto": "Cada página se titula con su hallazgo, y una explica qué parte del dato está completa."
+      },
+      {
+        "parte": "Publicación",
+        "texto": "{capasGate} revisiones antes de publicar: el CI corre 9 y las otras 2 corren en mi máquina."
+      }
+    ],
     "demo": {
       "titulo": "El reporte en vivo",
       "texto": "Publicado con Publish to Web, abre sin cuenta. No se carga nada de Microsoft hasta que lo pides.",
@@ -477,58 +333,6 @@
       "cargando": "Cargando el reporte",
       "tituloReporte": "Reporte de Analítica ITSM, en vivo en Power BI",
       "altCaptura": "Página Resumen del servicio del reporte: cumplimiento de SLA por semana, backlog por día, tiempo medio de resolución, espera por respuesta de usuarios e incumplimientos por grupo, de marzo a mayo de 2016"
-    },
-    "arquitectura": {
-      "titulo": "Cómo está hecho",
-      "capas": [
-        {
-          "etapa": "Fuente",
-          "nombre": "API ITSM simulada",
-          "tecnologia": "FastAPI, Docker",
-          "descripcion": "Sirve el registro público de incidentes como una API viva, con fallas incluidas."
-        },
-        {
-          "etapa": "Ingesta",
-          "nombre": "Carga incremental",
-          "tecnologia": "Python",
-          "descripcion": "Trae solo lo que cambió, reintenta y audita cada batch."
-        },
-        {
-          "etapa": "Bronze",
-          "nombre": "Capa RAW",
-          "tecnologia": "SQL Server",
-          "descripcion": "Guarda cada versión de una fila, con su hash como clave."
-        },
-        {
-          "etapa": "Silver",
-          "nombre": "Limpieza y reglas",
-          "tecnologia": "T-SQL",
-          "descripcion": "{reglas} reglas deciden: frenar el batch o publicar y avisar."
-        },
-        {
-          "etapa": "Gold",
-          "nombre": "Modelo estrella",
-          "tecnologia": "SQL Server",
-          "descripcion": "{hechos} hechos y {dimensiones} dimensiones, cuadrados contra cifras de control."
-        },
-        {
-          "etapa": "Reporte",
-          "nombre": "Power BI",
-          "tecnologia": "PBIP, DAX, Deneb",
-          "descripcion": "{paginas} páginas, publicadas con un enlace público."
-        }
-      ]
-    },
-    "capacidades": {
-      "titulo": "Capacidad por capacidad",
-      "introduccion": "Lo que pidió cada capacidad en este proyecto: la decisión, la alternativa que descartó y dónde revisarlo.",
-      "etiquetas": {
-        "decision": "Decisión",
-        "alternativa": "Descartado",
-        "prueba": "Prueba",
-        "adrs": "Registros de decisión:",
-        "codigo": "Código:"
-      }
     },
     "evidencias": [
       {
@@ -611,15 +415,6 @@
         "etiquetaGrafico": "Capas del gate de QA en OK"
       }
     ],
-    "stack": {
-      "titulo": "Hecho con",
-      "practicas": "Prácticas"
-    },
-    "documentacion": {
-      "titulo": "Documentación",
-      "nota": "La documentación técnica está en español.",
-      "enlaces": ["Arquitectura", "Diccionario de datos", "Especificación", "Registros de decisión"]
-    },
     "atribucion": {
       "prefijo": "Datos:",
       "titulo": "Incident management process enriched event log",

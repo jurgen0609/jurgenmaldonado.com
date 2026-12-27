@@ -18,7 +18,7 @@ import {
 } from "./capacidades.mjs";
 import { armarTarjetas } from "./carrusel.mjs";
 import { rellenar } from "./cifras.mjs";
-import { rutasDeProyecto, rutasDeReporte } from "./textos.mjs";
+import { ANCLAS_CASO, rutasDeProyecto, rutasDeReporte } from "./textos.mjs";
 
 /**
  * Lee el contenido del inicio en un idioma.
@@ -197,7 +197,7 @@ export async function paginaDeCapacidad(id, idioma) {
       return {
         evidencia,
         nombre: proyecto[idioma].nombre,
-        rutaCaso: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${id}`,
+        rutaCaso: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${ANCLAS_CASO.practicas}`,
         ...enlacesDeEvidencia(evidencia, proyecto.comun.repo),
       };
     }),

@@ -1,0 +1,68 @@
+---
+// Propósito : el final de la página de un proyecto: la invitación a escribir, el proyecto que sigue y la vuelta a la
+//             vitrina.
+// Entradas  : las props invitacion, textos (escribir, siguiente y todos), volver (la URL de la vitrina) y siguiente
+//             (opcional: nombre y url).
+// Salidas   : el bloque de cierre.
+
+import { ENLACES } from "../i18n/textos.mjs";
+
+/** @type {{ invitacion: string, textos: { escribir: string, siguiente: string, todos: string }, volver: string,
+ *   siguiente?: { nombre: string, url: string } }} */
+const { invitacion, textos, volver, siguiente } = Astro.props;
+---
+
+<div class="cierre">
+  <p class="invitacion">{invitacion}</p>
+  <a class="boton" href={`mailto:${ENLACES.correo}`}>
+    {textos.escribir}
+  </a>
+  {siguiente && (
+    <p class="siguiente">
+      {textos.siguiente}: <a href={siguiente.url}>{siguiente.nombre}</a>
+    </p>
+  )}
+  <a class="todos" href={volver}>
+    {textos.todos}
+  </a>
+</div>
+
+<style>
+  .cierre {
+    margin-top: var(--espacio-12);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-4) var(--espacio-6);
+  }
+
+  .invitacion {
+    margin: 0;
+    font-size: var(--texto-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .siguiente {
+    flex-basis: 100%;
+    margin: var(--espacio-6) 0 0;
+    padding-top: var(--espacio-6);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .siguiente a {
+    color: var(--color-acento);
+    font-weight: 600;
+  }
+
+  .todos {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--espacio-4);
+    border: 1px solid var(--color-linea-control);
+    border-radius: var(--radio-control);
+    font-weight: 500;
+    text-decoration: none;
+  }
+</style>

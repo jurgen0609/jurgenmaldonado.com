@@ -4,10 +4,18 @@
 // Entradas  : los proyectos, cada uno con su id, y los reportes, cada uno con su slug, como los entrega
 //             src/i18n/contenido.mjs; la capacidad de la vista de agruparPorCapacidad; el idioma; los textos y las rutas de
 //             src/i18n/textos.mjs; las cifras, por marcador.
-// Salidas   : las funciones armarTarjetas, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
+// Salidas   : las funciones armarTarjetas, siguienteTarjeta, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
 
 import { rellenar } from "./cifras.mjs";
-import { IDIOMAS, NIVELES, ORIGENES_DE_DATOS, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } from "./textos.mjs";
+import {
+  ANCLAS_CASO,
+  IDIOMAS,
+  NIVELES,
+  ORIGENES_DE_DATOS,
+  rutasDeProyecto,
+  rutasDeReporte,
+  TEXTOS_CARRUSEL,
+} from "./textos.mjs";
 
 /**
  * @typedef {object} TarjetaDeReporte lo que muestra la tarjeta de un reporte en un idioma.
@@ -73,7 +81,7 @@ export function armarTarjetas(proyectos, reportes, idioma) {
   if (!IDIOMAS.includes(idioma)) {
     throw new Error(`Idioma inválido en armarTarjetas: ${idioma}`);
   }
-  const { verCaso, verFicha } = TEXTOS_CARRUSEL[idioma];
+  const { verProyecto } = TEXTOS_CARRUSEL[idioma];
   const casos = proyectos
     .filter((proyecto) => proyecto.comun.nivel)
     .map((proyecto) =>
@@ -81,7 +89,7 @@ export function armarTarjetas(proyectos, reportes, idioma) {
         id: proyecto.id,
         orden: 0,
         url: rutasDeProyecto(proyecto.id)[idioma],
-        accion: verCaso,
+        accion: verProyecto,
         idioma,
         comun: proyecto.comun,
         propios: proyecto[idioma],
@@ -92,13 +100,28 @@ export function armarTarjetas(proyectos, reportes, idioma) {
       id: reporte.slug,
       orden: reporte.comun.orden,
       url: rutasDeReporte(reporte.slug)[idioma],
-      accion: verFicha,
+      accion: verProyecto,
       idioma,
       comun: reporte.comun,
       propios: reporte[idioma],
     }),
   );
   return [...casos, ...fichas].sort(porLectura);
+}
+
+/**
+ * Devuelve el proyecto que sigue a otro en el orden de lectura; después del último va el primero.
+ * @param {TarjetaDeReporte[]} tarjetas - las de armarTarjetas.
+ * @param {string} id - el id del proyecto o el slug del reporte que se está leyendo.
+ * @returns {TarjetaDeReporte} la tarjeta siguiente.
+ * @throws {Error} si el id no está entre las tarjetas.
+ */
+export function siguienteTarjeta(tarjetas, id) {
+  const posicion = tarjetas.findIndex((tarjeta) => tarjeta.id === id);
+  if (posicion < 0) {
+    throw new Error(`Proyecto inválido en siguienteTarjeta: ${id}`);
+  }
+  return tarjetas[(posicion + 1) % tarjetas.length];
 }
 
 /**
@@ -159,7 +182,7 @@ export function armarDiapositivas(capacidad, reportes, idioma) {
     proyecto: evidencia.nombreCorto,
     fuente: `${evidencia.nombreCorto}, ${evidencia.area}`,
     desarrollos: evidencia.textos.desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
-    url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`,
+    url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${ANCLAS_CASO.practicas}`,
     grafico: evidencia.grafico,
     etiquetaGrafico: evidencia.textos.etiquetaGrafico && rellenar(evidencia.textos.etiquetaGrafico, idioma),
   }));
@@ -178,12 +201,12 @@ export function armarDiapositivas(capacidad, reportes, idioma) {
  * Agrega a una diapositiva el texto de su enlace y su nombre accesible, que distingue los enlaces de igual texto: por
  * capacidad en un proyecto y por área en un reporte.
  * @param {Diapositiva} diapositiva - la de armarDiapositivas.
- * @param {{ capacidad: string, verEn: string, verFicha: string }} rotulos - el nombre de la capacidad, el texto del
- *   enlace a un proyecto, sin su nombre, y el del enlace a un reporte.
+ * @param {{ capacidad: string, verEn: string, verProyecto: string }} rotulos - el nombre de la capacidad, el texto del
+ *   enlace a un proyecto con nombre, sin ese nombre, y el del enlace a los demás.
  * @returns {Diapositiva & { enlace: string, nombreEnlace: string }} la diapositiva con su enlace.
  */
-export function vistaDeDiapositiva(diapositiva, { capacidad, verEn, verFicha }) {
-  const enlace = diapositiva.proyecto ? `${verEn} ${diapositiva.proyecto}` : verFicha;
+export function vistaDeDiapositiva(diapositiva, { capacidad, verEn, verProyecto }) {
+  const enlace = diapositiva.proyecto ? `${verEn} ${diapositiva.proyecto}` : verProyecto;
   const detalle = diapositiva.proyecto ? capacidad : diapositiva.fuente;
   return { ...diapositiva, enlace, nombreEnlace: `${enlace}: ${detalle}` };
 }

@@ -146,22 +146,35 @@ test("las cifras de P1 y las de la vitrina salen del mismo formato (ADR 0021)", 
   }
 });
 
-test("la ficha trae sus cifras con valor, el resumen ejecutivo relleno y el resumen técnico con su pila", () => {
+test("la ficha trae sus cifras con valor, sus textos rellenos y el enlace a su carpeta del repo", () => {
   for (const { slug, datos } of CONTENIDOS) {
     for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
-      const ficha = armarFicha(datos, idioma);
-      const { construccion, decisiones, garantia, stack } = datos[idioma].tecnico;
+      const ficha = armarFicha(datos, idioma, slug);
       assert.deepEqual(
         ficha.cifras.map(({ id, valor }) => [id, valor]),
         datos.comun.cifras.map(({ id }) => [id, formatearCifraVitrina(id, idioma)]),
       );
-      assert.equal(ficha.ejecutivo, rellenar(datos[idioma].ejecutivo, idioma), slug);
-      assert.doesNotMatch(ficha.ejecutivo, /\{\w+\}/, slug);
-      assert.deepEqual(ficha.tecnico, { parrafos: [construccion, decisiones, garantia], stack });
+      assert.deepEqual(
+        ficha.problema.parrafos,
+        datos[idioma].problema.parrafos.map((parrafo) => rellenar(parrafo, idioma)),
+      );
+      for (const [ruta, texto] of listarTextos([ficha.problema, ficha.ayuda, ficha.hice, ficha.practicas])) {
+        assert.doesNotMatch(texto, /\{\w+\}/, `${slug}${ruta}`);
+      }
+      assert.equal(ficha.ayuda.puntos.length, 3, slug);
       assert.equal(ficha.meta.length, 3);
-      assert.equal(ficha.repo, VITRINA.origen.repo);
+      assert.equal(ficha.repo, `${VITRINA.origen.repo}/tree/main/reportes/${slug}`);
     }
   }
+});
+
+test("Finanzas y Comercial todavía no declaran buenas prácticas; los otros tres, sí", () => {
+  const sinPracticas = CONTENIDOS.filter(({ datos }) => !datos.es.practicas).map(({ slug }) => slug);
+  assert.deepEqual(sinPracticas, ["comercial-banca", "finanzas-banca"]);
+  const { datos } = CONTENIDOS.find(({ slug }) => slug === "retencion-salud");
+  const listaCorta = structuredClone(datos);
+  listaCorta.en.practicas.pop();
+  assert.match(ESQUEMA.safeParse(listaCorta).error?.message ?? "", /no tiene el largo de es\.practicas/);
 });
 
 test("la ficha muestra las capturas propias de sus evidencias, en su orden y con su texto", () => {

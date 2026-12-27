@@ -220,7 +220,6 @@ const TEXTOS_CAPACIDAD = {
     volver: "All capabilities",
     fuentes: "Evidence from {lista}",
     proyecto: ["project", "projects"],
-    reporte: ["report", "reports"],
     articulo: ["article", "articles"],
     conjuncion: "and",
     enProyectos: "In the projects",
@@ -234,7 +233,7 @@ const TEXTOS_CAPACIDAD = {
       adrs: "Decision records:",
       codigo: "Code:",
     },
-    verCaso: "The {capacidad} block in the {proyecto} case study",
+    verCaso: "Good practices in {proyecto}",
     todaLaEvidencia: "All evidence",
     todaLaEvidenciaDe: "All {capacidad} evidence",
   },
@@ -245,7 +244,6 @@ const TEXTOS_CAPACIDAD = {
     volver: "Todas las capacidades",
     fuentes: "Evidencia de {lista}",
     proyecto: ["proyecto", "proyectos"],
-    reporte: ["reporte", "reportes"],
     articulo: ["artículo", "artículos"],
     conjuncion: "y",
     enProyectos: "En los proyectos",
@@ -259,7 +257,7 @@ const TEXTOS_CAPACIDAD = {
       adrs: "Registros de decisión:",
       codigo: "Código:",
     },
-    verCaso: "El bloque {capacidad} en el caso {proyecto}",
+    verCaso: "Buenas prácticas en {proyecto}",
     todaLaEvidencia: "Toda la evidencia",
     todaLaEvidenciaDe: "Toda la evidencia de {capacidad}",
   },
@@ -279,7 +277,8 @@ export function textosDeCapacidad(idioma) {
 }
 
 /**
- * Escribe de qué fuentes sale la evidencia de una capacidad, como «Evidence from 1 project and 1 article».
+ * Escribe de qué fuentes sale la evidencia de una capacidad, como «Evidence from 1 project and 1 article»; los reportes
+ * cuentan como proyectos.
  * @param {{ evidencias: unknown[], articulos: unknown[], reportes?: unknown[] }} capacidad - la capacidad de la vista:
  *   una evidencia por proyecto, sus reportes y sus artículos.
  * @param {string} idioma - en o es.
@@ -289,8 +288,8 @@ export function textosDeCapacidad(idioma) {
 export function resumirFuentes(capacidad, idioma) {
   const textos = textosDeCapacidad(idioma);
   const partes = [
-    [capacidad.evidencias.length, textos.proyecto],
-    [(capacidad.reportes ?? []).length, textos.reporte],
+    // Un reporte también es un proyecto: se cuentan juntos.
+    [capacidad.evidencias.length + (capacidad.reportes ?? []).length, textos.proyecto],
     [capacidad.articulos.length, textos.articulo],
   ]
     .filter(([cantidad]) => cantidad > 0)

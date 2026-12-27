@@ -1,34 +1,15 @@
 {
   "comun": {
     "origenDatos": "publico",
-    "vitrina": { "orden": 2, "color": "#2952b8", "tamano": "b" },
+    "vitrina": {
+      "orden": 2,
+      "color": "#2952b8",
+      "tamano": "b"
+    },
     "clave": "P3",
     "repo": "https://github.com/jurgen0609/itsm-data-agent",
     "portada": "../../assets/p3/demo-poster.png",
-    "cifras": [
-      { "id": "p3Aciertos", "total": "p3Preguntas" },
-      { "id": "p3Metricas" },
-      { "id": "p3CostoPregunta", "unidad": "usd" },
-      { "id": "p3Racha" }
-    ],
-    "evaluacion": "p3",
-    "respuesta": "p3",
     "video": "/p3/demo.mp4",
-    "stack": {
-      "herramientas": [
-        "Python",
-        { "nombre": "Claude API", "sigla": "AI" },
-        { "nombre": "DuckDB", "sigla": "Db" },
-        "GitHub",
-        "GitHub Actions",
-        "pytest",
-        "Ruff",
-        "SQLFluff",
-        "gitleaks"
-      ],
-      "practicas": ["Control figures", "CI/CD and QA gates", "Spec-driven delivery"]
-    },
-    "documentos": ["docs/arquitectura.md", "docs/metricas.md", "docs/spec.md", "docs/adr/README.md"],
     "atribucion": {
       "datos": "https://doi.org/10.24432/C57S4H",
       "licencia": "https://creativecommons.org/licenses/by/4.0/"
@@ -63,144 +44,81 @@
       "hallazgo": "An assistant that answers with the same figure as the report",
       "nombre": "Ask your data, with the Claude API",
       "chat": {
-        "pregunta": "What was the backlog on May 31, 2016?",
-        "respuesta": "{backlogCierre} incidents",
-        "detalle": "still open at the close of that day",
-        "comprueba": "Check it in the report: Backlog"
+        "pregunta": "What percentage of incidents met the SLA from March to May 2016?",
+        "respuesta": "{p3SlaPct}%",
+        "detalle": "{enSlaPeriodo} of the {resueltosPeriodo} resolved incidents",
+        "comprueba": "Check it in the report: SLA compliance"
       }
     },
-    "tituloPagina": "Ask your data: a case study by Jurgen Maldonado",
-    "descripcion": "An AI agent that answers IT service desk questions with the same figures as the report: a closed semantic catalog, a number guard, a golden set and a CI that replays the API.",
+    "tituloPagina": "Ask your data: Jurgen Maldonado",
+    "descripcion": "An AI assistant for IT management: it answers with the same figure as the report and, if it doesn't have the data, it says so.",
     "volver": "All projects",
     "nombre": "Ask your data",
     "area": "IT management: service desk",
-    "pregunta": "Can an AI agent answer questions about the service desk with the same figure as the report, or say it cannot?",
-    "resumen": "An AI agent that answers questions about an IT service desk, in Spanish or English, with the figures of the ITSM analytics report. The model picks the metric and the filters from a closed catalog; the code writes the SQL, puts every number in the answer and links the report page where you can check it.",
-    "cifras": [
-      "golden set questions answered right in the latest full run",
-      "metrics in a closed semantic catalog",
-      "per question on average, with the Claude API",
-      "golden set runs in a row at the threshold set beforehand"
-    ],
-    "acciones": { "video": "Watch the video", "codigo": "Code on GitHub" },
-    "problema": {
-      "titulo": "The problem",
-      "texto": "An IT service desk manager has a report, but questions arrive loose, over chat: how much backlog did we have at the end of May, and only the critical priority? An AI assistant that answers from memory, or that writes free SQL over the data warehouse, gives a figure that differs from the report, and nobody knows which one to believe. Here the model chooses what to query and the code computes the figure: every number comes from a query compiled from the report's own definitions, and if the question does not fit them, the agent says so."
+    "lema": "An assistant for IT management. You write to it like in a chat and it answers with the same figure as the report. If it doesn't have the data, it tells you.",
+    "acciones": {
+      "video": "See it at work, 1 minute",
+      "codigo": "View the code"
     },
-    "preguntas": {
-      "titulo": "What the agent answers",
-      "columnas": { "pregunta": "Question", "pagina": "Page of the ITSM analytics report" },
-      "filas": [
-        {
-          "pregunta": "Are we meeting the SLA? In which priorities and groups do we fail?",
-          "pagina": "SLA compliance"
-        },
-        { "pregunta": "How long does resolution take?", "pagina": "SLA compliance and Service summary" },
-        { "pregunta": "How much backlog was there on a date, and how old was it?", "pagina": "Backlog" },
-        { "pregunta": "Which tickets bounce between groups, and which get reopened?", "pagina": "Group handoffs" },
-        { "pregunta": "How much of a ticket's life is waiting?", "pagina": "Waiting time" },
-        { "pregunta": "How many incidents came in?", "pagina": "Service summary" }
+    "problema": {
+      "titulo": "The report already exists. The questions come from somewhere else.",
+      "parrafos": [
+        "In a meeting someone asks how much was still open at the end of May, and nobody wants to open six pages to answer.",
+        "A general AI assistant answers fast, but it can give a number that differs from the report. From then on nobody knows which one is right. This project solves that."
       ]
     },
-    "evaluacion": {
-      "titulo": "How often it is right, and what it costs",
-      "introduccion": "A golden set of {p3Preguntas} questions in {p3Grupos} groups, each with its expected result computed by SQL, never by a model. A deterministic grader compares the cited query and its value, and the threshold of each group was set before the agent was written.",
-      "corrida": "Latest full run, on [fecha], with [modelo] at [esfuerzo] effort: {p3CostoTotal} USD in total, {p3CostoPregunta} USD per question on average and {p3CostoP90} USD at the p90.",
-      "columnas": { "grupo": "Group", "aciertos": "Right answers", "umbral": "Threshold" },
-      "grupos": [
-        "Control figures",
-        "Business questions",
-        "Follow-ups",
-        "Ambiguous",
-        "Out of scope",
-        "Prompt injection"
-      ],
-      "informe": "Report of that run"
-    },
-    "respuesta": {
-      "titulo": "One answer, annotated",
-      "introduccion": "This is how the console prints the answer to the question about the median hours to resolution. Every line has an owner.",
-      "nota": "The answer is shown as the console prints it, in Spanish.",
-      "etiqueta": "Answer of the agent in the console",
-      "columnas": { "linea": "Line", "quien": "Who writes it" },
-      "filas": [
+    "ayuda": {
+      "titulo": "Why you can trust it",
+      "puntos": [
         {
-          "linea": "The opening paragraph and the assumptions",
-          "quien": "the model, checked by a guard that rejects any number that does not come from a query"
-        },
-        { "linea": "The figure and the p90", "quien": "the code, from the rows of the query" },
-        {
-          "linea": "The metric, its definition and the population",
-          "quien": "the catalog, with the definitions of the ITSM analytics spec"
+          "titulo": "It doesn't make up numbers",
+          "texto": "The AI understands the question. The database computes the figure, with the same definitions as the report."
         },
         {
-          "linea": "Filters, period and warnings",
-          "quien": "the model picks them among closed values; the code validates and writes them"
+          "titulo": "Everything can be checked",
+          "texto": "Each answer says what it counted, over which dates, and links to the report page where it is."
         },
-        { "linea": "The SQL", "quien": "the compiler, on DuckDB in read-only mode" },
         {
-          "linea": "The link",
-          "quien": "the catalog: the page of the ITSM analytics report that holds the metric, with the same figure from March to May 2016"
+          "titulo": "It knows how to say no",
+          "texto": "If the data doesn't exist, it says so and offers what it can answer."
         }
       ]
+    },
+    "hice": {
+      "parrafos": [
+        "I defined the {p3Metricas} metrics it can query, built the assistant and connected it to the same data the report uses.",
+        "Before publishing it I tested it with {p3Preguntas} questions: business, ambiguous, impossible to answer and trick ones. In the latest full test it answered all {p3Aciertos} correctly."
+      ],
+      "herramientas": "Built with Python, the Claude API, DuckDB and GitHub Actions. The architecture and the technical decisions are in the repository."
+    },
+    "practicas": [
+      {
+        "parte": "Definitions",
+        "texto": "{p3Metricas} metrics in a closed catalog, with the same definition as the report."
+      },
+      {
+        "parte": "Security",
+        "texto": "The AI doesn't write SQL: it picks from valid options, and the database is read-only."
+      },
+      {
+        "parte": "Quality",
+        "texto": "{p3Preguntas} test questions, with the passing mark set before running them. No number goes out unless it comes from a query."
+      },
+      {
+        "parte": "Release",
+        "texto": "Every change replays recorded API answers, so testing costs nothing."
+      }
+    ],
+    "invitacion": "Want something like this for your team?",
+    "sinDato": {
+      "pregunta": "Which technician resolved the most tickets?",
+      "respuesta": "I have no information about technicians or people. I can give you incident volume, resolution time or SLA compliance by group."
     },
     "video": {
       "titulo": "The agent at work",
       "texto": "A live session of the command line: the backlog on a date, the follow-up by priority and a question in English. {p3VideoSegundos} s, no sound; the session is in Spanish.",
       "alt": "Command line session: the backlog at the end of May 2016, the follow-up by priority and a question in English",
       "descarga": "Download the video"
-    },
-    "arquitectura": {
-      "titulo": "How it's built",
-      "capas": [
-        {
-          "etapa": "Source",
-          "nombre": "Gold product of ITSM analytics",
-          "tecnologia": "Parquet, manifest",
-          "descripcion": "The gold layer as a versioned release, with its sha256 and {p3CifrasControl} control figures."
-        },
-        {
-          "etapa": "Engine",
-          "nombre": "Read-only database",
-          "tecnologia": "DuckDB",
-          "descripcion": "Before answering, it recomputes the {p3CifrasControl} figures; if they differ, it does not start."
-        },
-        {
-          "etapa": "Semantics",
-          "nombre": "Closed catalog",
-          "tecnologia": "YAML, Python",
-          "descripcion": "{p3Metricas} metrics with their grain, population and report page, and no free SQL."
-        },
-        {
-          "etapa": "Agent",
-          "nombre": "Own loop",
-          "tecnologia": "Claude API",
-          "descripcion": "{p3Herramientas} strict tools, prompt caching and caps on calls and cost."
-        },
-        {
-          "etapa": "Answer",
-          "nombre": "Assembly and guard",
-          "tecnologia": "Python",
-          "descripcion": "The code writes each figure and rejects a number that does not come from a query."
-        },
-        {
-          "etapa": "Evaluation",
-          "nombre": "Golden set and CI",
-          "tecnologia": "pytest, GitHub Actions",
-          "descripcion": "{p3Preguntas} questions graded by code, and recorded replays that never call the API."
-        }
-      ]
-    },
-    "capacidades": {
-      "titulo": "Capability by capability",
-      "introduccion": "What each capability took in this project: the decision, the alternative it ruled out and where to check it.",
-      "etiquetas": {
-        "decision": "Decision",
-        "alternativa": "Ruled out",
-        "prueba": "Proof",
-        "adrs": "Decision records:",
-        "codigo": "Code:"
-      }
     },
     "evidencias": [
       {
@@ -235,7 +153,7 @@
           "CI with a quality gate by layer",
           "Regression on recorded answers, without calling the API",
           "Documentation generated and tested by the gate",
-          "{p3Adrs} architecture decision records"
+          "Architecture decisions recorded as ADRs"
         ],
         "construido": "A CI that replays the recorded API responses over the real gold data, under a quality gate, at no cost per pull request.",
         "decision": "Every pull request replays the recorded responses; the live evaluation is launched by hand and is the only workflow with the secret.",
@@ -245,12 +163,6 @@
         "pruebaTexto": "replayed on every change"
       }
     ],
-    "stack": { "titulo": "Built with", "practicas": "Practices" },
-    "documentacion": {
-      "titulo": "Documentation",
-      "nota": "The technical documentation is in Spanish.",
-      "enlaces": ["Architecture", "Metric dictionary", "Specification", "Decision records"]
-    },
     "atribucion": {
       "prefijo": "Data:",
       "titulo": "Incident management process enriched event log",
@@ -266,141 +178,81 @@
       "hallazgo": "Un asistente que responde con la misma cifra del reporte",
       "nombre": "Pregunta a tus datos, con la API de Claude",
       "chat": {
-        "pregunta": "¿Cuál era el backlog al 31 de mayo de 2016?",
-        "respuesta": "{backlogCierre} incidentes",
-        "detalle": "pendientes de resolver al cierre de ese día",
-        "comprueba": "Compruébalo en el reporte: Backlog"
+        "pregunta": "¿Qué porcentaje de incidentes cumplió el SLA entre marzo y mayo de 2016?",
+        "respuesta": "{p3SlaPct} %",
+        "detalle": "{enSlaPeriodo} de los {resueltosPeriodo} incidentes resueltos",
+        "comprueba": "Compruébalo en el reporte: Cumplimiento de SLA"
       }
     },
-    "tituloPagina": "Pregunta a tus datos: un caso de Jurgen Maldonado",
-    "descripcion": "Un agente de IA que responde sobre la mesa de servicio de TI con las mismas cifras del reporte: catálogo semántico cerrado, guardia de números, set dorado y un CI que repite la API.",
+    "tituloPagina": "Pregunta a tus datos: Jurgen Maldonado",
+    "descripcion": "Un asistente de IA para la gerencia de TI: responde con la misma cifra del reporte y, si no tiene el dato, lo dice.",
     "volver": "Todos los proyectos",
     "nombre": "Pregunta a tus datos",
     "area": "Gerencia TI: mesa de servicio",
-    "pregunta": "¿Puede un agente de IA responder sobre la mesa de servicio con la misma cifra que el reporte, o decir que no puede?",
-    "resumen": "Un agente de IA que responde, en español o en inglés, preguntas sobre una mesa de servicio de TI con las cifras del reporte de Analítica ITSM. El modelo elige la métrica y los filtros de un catálogo cerrado; el código escribe el SQL, pone cada número en la respuesta y deja el enlace a la página del reporte donde comprobarlo.",
-    "cifras": [
-      "preguntas del set dorado bien respondidas en la última corrida completa",
-      "métricas en un catálogo semántico cerrado",
-      "por pregunta en promedio, con la API de Claude",
-      "corridas seguidas del set dorado en el umbral fijado de antemano"
-    ],
-    "acciones": { "video": "Ver el video", "codigo": "Código en GitHub" },
-    "problema": {
-      "titulo": "El problema",
-      "texto": "Una gerencia de servicio de TI tiene su reporte, pero las preguntas llegan sueltas y por chat: ¿cuánto backlog teníamos a fin de mayo?, ¿y solo la prioridad crítica? Un asistente de IA que responde de memoria, o que escribe SQL libre sobre el data warehouse, da una cifra distinta a la del reporte y nadie sabe cuál creer. Aquí el modelo elige qué consultar y el código calcula la cifra: cada número sale de una query compilada desde las mismas definiciones del reporte, y si la pregunta no cabe en ellas, el agente lo dice."
+    "lema": "Un asistente para la gerencia de TI. Le escribes como en un chat y te responde con la misma cifra del reporte. Si no tiene el dato, te lo dice.",
+    "acciones": {
+      "video": "Verlo en uso, 1 minuto",
+      "codigo": "Ver el código"
     },
-    "preguntas": {
-      "titulo": "Qué responde el agente",
-      "columnas": { "pregunta": "Pregunta", "pagina": "Página del reporte de Analítica ITSM" },
-      "filas": [
-        { "pregunta": "¿Cumplimos el SLA? ¿En qué prioridades y grupos fallamos?", "pagina": "Cumplimiento de SLA" },
-        { "pregunta": "¿Cuánto tarda la resolución?", "pagina": "Cumplimiento de SLA y Resumen del servicio" },
-        { "pregunta": "¿Cuánto backlog había a una fecha y qué antigüedad tenía?", "pagina": "Backlog" },
-        { "pregunta": "¿Qué tickets rebotan entre grupos y cuáles se reabren?", "pagina": "Traspasos entre grupos" },
-        { "pregunta": "¿Cuánto de la vida de un ticket es espera?", "pagina": "Tiempo de espera" },
-        { "pregunta": "¿Cuántos incidentes entraron?", "pagina": "Resumen del servicio" }
+    "problema": {
+      "titulo": "El reporte ya existe. Las preguntas llegan por otro lado.",
+      "parrafos": [
+        "En una reunión alguien pregunta cuánto quedó pendiente a fin de mayo, y nadie quiere abrir seis páginas para contestar.",
+        "Un asistente de IA común contesta rápido, pero puede dar un número distinto al del reporte. A partir de ahí nadie sabe cuál es el correcto. Este proyecto resuelve eso."
       ]
     },
-    "evaluacion": {
-      "titulo": "Cuánto acierta y cuánto cuesta",
-      "introduccion": "Un set dorado de {p3Preguntas} preguntas en {p3Grupos} grupos, cada una con su resultado esperado calculado por SQL, nunca por un modelo. Un calificador determinista compara la query citada y su valor, y el umbral de cada grupo se fijó antes de escribir el agente.",
-      "corrida": "Última corrida completa, el [fecha], con [modelo] en esfuerzo [esfuerzo]: {p3CostoTotal} USD en total, {p3CostoPregunta} USD por pregunta en promedio y {p3CostoP90} USD en el p90.",
-      "columnas": { "grupo": "Grupo", "aciertos": "Aciertos", "umbral": "Umbral" },
-      "grupos": [
-        "Cifras de control",
-        "Preguntas de negocio",
-        "Repreguntas",
-        "Ambiguas",
-        "Fuera de alcance",
-        "Inyección de instrucciones"
-      ],
-      "informe": "Informe de la corrida"
-    },
-    "respuesta": {
-      "titulo": "Una respuesta, anotada",
-      "introduccion": "Así imprime la consola la respuesta a la pregunta por la mediana de horas a resolución. Cada línea tiene un responsable.",
-      "nota": "La respuesta se muestra tal como la imprime la consola.",
-      "etiqueta": "Respuesta del agente en la consola",
-      "columnas": { "linea": "Línea", "quien": "Quién la pone" },
-      "filas": [
+    "ayuda": {
+      "titulo": "Por qué se le puede creer",
+      "puntos": [
         {
-          "linea": "El párrafo inicial y los supuestos",
-          "quien": "el modelo, revisado por una guardia que rechaza cualquier número que no salga de una query"
-        },
-        { "linea": "La cifra y el p90", "quien": "el código, desde las filas de la query" },
-        {
-          "linea": "La métrica, su definición y la población",
-          "quien": "el catálogo, con las definiciones de la spec de Analítica ITSM"
+          "titulo": "No inventa números",
+          "texto": "La IA entiende la pregunta. La cifra la calcula la base de datos, con las mismas definiciones del reporte."
         },
         {
-          "linea": "Filtros, período y avisos",
-          "quien": "el modelo los elige entre valores cerrados; el código los valida y los escribe"
+          "titulo": "Todo se puede comprobar",
+          "texto": "Cada respuesta dice qué contó, de qué fechas, y enlaza a la página del reporte donde está."
         },
-        { "linea": "El SQL", "quien": "el compilador, sobre DuckDB en solo lectura" },
         {
-          "linea": "El enlace",
-          "quien": "el catálogo: la página del reporte de Analítica ITSM donde está la métrica, con la misma cifra de marzo a mayo de 2016"
+          "titulo": "Sabe decir que no",
+          "texto": "Si el dato no existe, lo explica y ofrece lo que sí puede responder."
         }
       ]
+    },
+    "hice": {
+      "parrafos": [
+        "Definí las {p3Metricas} métricas que puede consultar, construí el asistente y lo conecté al mismo dato que usa el reporte.",
+        "Antes de publicarlo lo puse a prueba con {p3Preguntas} preguntas: de negocio, ambiguas, sin respuesta posible y con trampa. En la última prueba completa respondió bien las {p3Aciertos}."
+      ],
+      "herramientas": "Hecho con Python, la API de Claude, DuckDB y GitHub Actions. La arquitectura y las decisiones técnicas están en el repositorio."
+    },
+    "practicas": [
+      {
+        "parte": "Definiciones",
+        "texto": "{p3Metricas} métricas en un catálogo cerrado, con la misma definición del reporte."
+      },
+      {
+        "parte": "Seguridad",
+        "texto": "La IA no escribe SQL: elige entre opciones válidas, y la base es de solo lectura."
+      },
+      {
+        "parte": "Calidad",
+        "texto": "{p3Preguntas} preguntas de prueba con la nota mínima fijada antes de correrlas. Ningún número sale si no viene de una consulta."
+      },
+      {
+        "parte": "Publicación",
+        "texto": "Cada cambio repite respuestas grabadas de la API, así se prueba sin gastar."
+      }
+    ],
+    "invitacion": "¿Quieres algo así para tu área?",
+    "sinDato": {
+      "pregunta": "¿Qué técnico resolvió más tickets?",
+      "respuesta": "No tengo información sobre técnicos ni personas. Sí puedo darte el volumen de incidentes, el tiempo de resolución o el cumplimiento de SLA por grupo."
     },
     "video": {
       "titulo": "El agente en uso",
       "texto": "Una sesión en vivo de la línea de comandos: el backlog a una fecha, la repregunta por prioridad y una pregunta en inglés. {p3VideoSegundos} s, sin audio.",
       "alt": "Sesión de la línea de comandos: el backlog a fines de mayo de 2016, la repregunta por prioridad y una pregunta en inglés",
       "descarga": "Descargar el video"
-    },
-    "arquitectura": {
-      "titulo": "Cómo está hecho",
-      "capas": [
-        {
-          "etapa": "Fuente",
-          "nombre": "Producto gold de Analítica ITSM",
-          "tecnologia": "Parquet, manifiesto",
-          "descripcion": "La capa gold como release versionado, con su sha256 y {p3CifrasControl} cifras de control."
-        },
-        {
-          "etapa": "Motor",
-          "nombre": "Base en solo lectura",
-          "tecnologia": "DuckDB",
-          "descripcion": "Antes de responder recalcula las {p3CifrasControl} cifras; si no cuadran, no arranca."
-        },
-        {
-          "etapa": "Semántica",
-          "nombre": "Catálogo cerrado",
-          "tecnologia": "YAML, Python",
-          "descripcion": "{p3Metricas} métricas con su grano, población y página del reporte, y sin SQL libre."
-        },
-        {
-          "etapa": "Agente",
-          "nombre": "Bucle propio",
-          "tecnologia": "Claude API",
-          "descripcion": "{p3Herramientas} herramientas estrictas, caché del prompt y topes de llamadas y costo."
-        },
-        {
-          "etapa": "Respuesta",
-          "nombre": "Armado y guardia",
-          "tecnologia": "Python",
-          "descripcion": "El código escribe cada cifra y rechaza un número que no salga de una query."
-        },
-        {
-          "etapa": "Evaluación",
-          "nombre": "Set dorado y CI",
-          "tecnologia": "pytest, GitHub Actions",
-          "descripcion": "{p3Preguntas} preguntas calificadas por código y regresión grabada que no llama a la API."
-        }
-      ]
-    },
-    "capacidades": {
-      "titulo": "Capacidad por capacidad",
-      "introduccion": "Lo que pidió cada capacidad en este proyecto: la decisión, la alternativa que descartó y dónde revisarlo.",
-      "etiquetas": {
-        "decision": "Decisión",
-        "alternativa": "Descartado",
-        "prueba": "Prueba",
-        "adrs": "Registros de decisión:",
-        "codigo": "Código:"
-      }
     },
     "evidencias": [
       {
@@ -435,7 +287,7 @@
           "CI con un quality gate por capa",
           "Regresión con respuestas grabadas, sin llamar a la API",
           "Documentación generada y probada por el gate",
-          "{p3Adrs} registros de decisión de arquitectura"
+          "Decisiones de arquitectura registradas como ADR"
         ],
         "construido": "Un CI que repite las respuestas grabadas de la API sobre el gold real, bajo un quality gate, sin costo por pull request.",
         "decision": "Cada pull request repite las respuestas grabadas; la evaluación en vivo se lanza a mano y es el único flujo con el secreto.",
@@ -445,12 +297,6 @@
         "pruebaTexto": "repetidas en cada cambio"
       }
     ],
-    "stack": { "titulo": "Hecho con", "practicas": "Prácticas" },
-    "documentacion": {
-      "titulo": "Documentación",
-      "nota": "La documentación técnica está en español.",
-      "enlaces": ["Arquitectura", "Diccionario de métricas", "Especificación", "Registros de decisión"]
-    },
     "atribucion": {
       "prefijo": "Datos:",
       "titulo": "Incident management process enriched event log",
