@@ -10,6 +10,8 @@ import { contenidoDe } from "../i18n/contenido.mjs";
 /** @type {{ idioma: "en" | "es" }} */
 const { idioma } = Astro.props;
 const { trayectoria } = await contenidoDe(idioma);
+// El español escribe «+7 años» y el inglés «7+ years».
+const masDelante = idioma === "es";
 ---
 
 <section class="trayectoria" aria-label={trayectoria.etiqueta} data-revelar>
@@ -17,14 +19,16 @@ const { trayectoria } = await contenidoDe(idioma);
     {trayectoria.cifras.map((cifra, orden) => (
       <div class="sube" style={`--orden: ${orden}`}>
         <dt>
-          {cifra.prefijo}
+          {masDelante && cifra.prefijo}
           <Cifra valor={cifra.valor} idioma={idioma} />
+          {!masDelante && cifra.prefijo}
           {cifra.unidad && ` ${cifra.unidad}`}
         </dt>
         <dd>{cifra.detalle}</dd>
       </div>
     ))}
   </dl>
+  <p class="nota">{trayectoria.nota}</p>
 </section>
 
 <style>
@@ -47,6 +51,12 @@ const { trayectoria } = await contenidoDe(idioma);
   dl div {
     padding: 1.625rem 1.75rem;
     background: var(--color-superficie);
+  }
+
+  .nota {
+    margin: var(--espacio-2) 0 0;
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
   }
 
   dt {

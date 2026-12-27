@@ -7,7 +7,7 @@
 // Salidas   : las funciones armarTarjetas, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
 
 import { rellenar } from "./cifras.mjs";
-import { IDIOMAS, NIVELES, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } from "./textos.mjs";
+import { IDIOMAS, NIVELES, ORIGENES_DE_DATOS, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } from "./textos.mjs";
 
 /**
  * @typedef {object} TarjetaDeReporte lo que muestra la tarjeta de un reporte en un idioma.
@@ -17,6 +17,7 @@ import { IDIOMAS, NIVELES, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } fr
  * @property {string} url - el caso del proyecto o la ficha del reporte.
  * @property {string} accion - el texto de la acción de la tarjeta.
  * @property {string} etiquetaNivel - el nivel, escrito.
+ * @property {string} etiquetaDatos - el origen de sus datos, escrito.
  * @property {string} area - el área y el sector.
  * @property {string} nombre - el nombre del reporte.
  * @property {string} pregunta - la pregunta que responde.
@@ -39,6 +40,7 @@ function armarTarjeta({ id, orden, url, accion, idioma, comun, propios }) {
     url,
     accion,
     etiquetaNivel: TEXTOS_CARRUSEL[idioma].nivelTarjeta[comun.nivel],
+    etiquetaDatos: ORIGENES_DE_DATOS[idioma][comun.origenDatos],
     area: propios.area,
     nombre: propios.nombre,
     pregunta: propios.pregunta,
@@ -102,8 +104,8 @@ export function armarTarjetas(proyectos, reportes, idioma) {
 /**
  * @typedef {object} Diapositiva lo que muestra un destacado de una capacidad: un proyecto o un reporte que la prueba.
  * @property {string} id - el id del proyecto o el slug del reporte.
- * @property {string | null} clave - la clave del proyecto (P1); null en un reporte.
- * @property {string} fuente - de dónde sale: la clave y el área del proyecto, o el área del reporte.
+ * @property {string | null} proyecto - el nombre corto del proyecto; null en un reporte.
+ * @property {string} fuente - de dónde sale: el nombre corto y el área del proyecto, o el área del reporte.
  * @property {string[]} desarrollos - lo que se desarrolló, con sus cifras.
  * @property {string} url - el bloque de la capacidad en el caso, o la ficha del reporte.
  * @property {string} [grafico] - el mini gráfico que la acompaña; un reporte lleva su captura.
@@ -129,7 +131,7 @@ function diapositivaDeReporte(reporte, capacidad, idioma) {
   const { desarrollos, altCaptura } = propios.evidencias[posicion];
   return {
     id: reporte.slug,
-    clave: null,
+    proyecto: null,
     fuente: propios.area,
     desarrollos: desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
     url: rutasDeReporte(reporte.slug)[idioma],
@@ -154,8 +156,8 @@ export function armarDiapositivas(capacidad, reportes, idioma) {
   }
   const deProyectos = capacidad.evidencias.map((evidencia) => ({
     id: evidencia.proyecto,
-    clave: evidencia.clave,
-    fuente: `${evidencia.clave}, ${evidencia.area}`,
+    proyecto: evidencia.nombreCorto,
+    fuente: `${evidencia.nombreCorto}, ${evidencia.area}`,
     desarrollos: evidencia.textos.desarrollos.map((desarrollo) => rellenar(desarrollo, idioma)),
     url: `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`,
     grafico: evidencia.grafico,
@@ -177,12 +179,13 @@ export function armarDiapositivas(capacidad, reportes, idioma) {
  * capacidad en un proyecto y por área en un reporte.
  * @param {Diapositiva} diapositiva - la de armarDiapositivas.
  * @param {{ capacidad: string, verEn: string, verFicha: string }} rotulos - el nombre de la capacidad, el texto del
- *   enlace a un proyecto, sin su clave, y el del enlace a un reporte.
+ *   enlace a un proyecto, sin su nombre, y el del enlace a un reporte.
  * @returns {Diapositiva & { enlace: string, nombreEnlace: string }} la diapositiva con su enlace.
  */
 export function vistaDeDiapositiva(diapositiva, { capacidad, verEn, verFicha }) {
-  const enlace = diapositiva.clave ? `${verEn} ${diapositiva.clave}` : verFicha;
-  return { ...diapositiva, enlace, nombreEnlace: `${enlace}: ${diapositiva.clave ? capacidad : diapositiva.fuente}` };
+  const enlace = diapositiva.proyecto ? `${verEn} ${diapositiva.proyecto}` : verFicha;
+  const detalle = diapositiva.proyecto ? capacidad : diapositiva.fuente;
+  return { ...diapositiva, enlace, nombreEnlace: `${enlace}: ${detalle}` };
 }
 
 /**
@@ -204,7 +207,7 @@ const TRAZOS_FLECHA = { anterior: "M15 6l-6 6 6 6", siguiente: "M9 6l6 6-6 6" };
 /**
  * @typedef {object} Destacados lo que recorre el carrusel compacto de una capacidad.
  * @property {string} capacidad - el nombre de la capacidad.
- * @property {string} verEn - el texto del enlace a un proyecto, sin su clave.
+ * @property {string} verEn - el texto del enlace a un proyecto, sin su nombre.
  * @property {Diapositiva[]} diapositivas - las de armarDiapositivas.
  */
 

@@ -1,5 +1,7 @@
 {
   "comun": {
+    "origenDatos": "ejemplo",
+    "vitrina": { "orden": 4, "color": "#6b2a4b", "tamano": "a" },
     "nivel": "tactico",
     "orden": 2,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZTY5ODdjYmEtNjFlNy00M2VmLThkMzAtMjM4ODMxOGIyOGUzIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
@@ -52,6 +54,11 @@
     ]
   },
   "es": {
+    "vitrina": {
+      "area": "Recursos humanos, salud",
+      "hallazgo": "Se fueron {retSalidasMas} personas más que el año pasado, y donde más subió fue en Medicina",
+      "nombre": "Retención de enfermería, con Microsoft Fabric"
+    },
     "tituloPagina": "Retención de enfermería: Jurgen Maldonado",
     "descripcion": "Dos páginas de nivel táctico para RRHH y la dirección de enfermería del Hospital Arvenia, un hospital ficticio: en qué servicios subieron las salidas, por qué motivo y quién actúa, cuántos ingresos siguen al año, cuánto tarda cubrir una plaza y qué contratos vencen. Los datos se cargan en Microsoft Fabric.",
     "nombre": "Retención de enfermería",
@@ -128,6 +135,11 @@
     ]
   },
   "en": {
+    "vitrina": {
+      "area": "Human resources, healthcare",
+      "hallazgo": "{retSalidasMas} more people left than last year, and the steepest rise was in Internal Medicine",
+      "nombre": "Nursing retention, with Microsoft Fabric"
+    },
     "tituloPagina": "Nursing retention: Jurgen Maldonado",
     "descripcion": "Two tactical pages for HR and the nursing management of Hospital Arvenia, a fictional hospital: which wards lost more staff, why and who acts, how many new hires are still there after a year, how long a vacancy takes to fill and which contracts are expiring. The data is loaded in Microsoft Fabric.",
     "nombre": "Nursing retention",

@@ -85,27 +85,31 @@
       {
         "titulo": "Definir el problema y la cifra que tiene que dar",
         "texto": "Antes de construir escribo la especificación: las preguntas del negocio, qué representa cada fila, las reglas de calidad y las cifras clave con las que tiene que coincidir el modelo terminado. Si al final no coinciden, el proyecto no está terminado.",
-        "evidencias": ["Especificación del proyecto 1"]
+        "evidencias": ["Especificación de Analítica ITSM"]
       },
       {
         "titulo": "Decidir la arquitectura antes de escribir código",
         "texto": "Defino los componentes, el flujo de datos y cómo puede crecer la solución. Cada decisión queda escrita, con la alternativa que descarté y por qué.",
-        "evidencias": ["Decisiones del proyecto 1", "Decisiones de este sitio"]
+        "evidencias": ["Decisiones de Analítica ITSM", "Decisiones de este sitio"]
       },
       {
         "titulo": "Planificar por tramos",
         "texto": "Parto el trabajo en tramos que se pueden usar y revisar por separado. Cada uno dice desde el inicio qué tiene que cumplir para darse por cerrado.",
-        "evidencias": ["Criterio de hecho del proyecto 1"]
+        "evidencias": ["Criterio de hecho de Analítica ITSM"]
       },
       {
         "titulo": "Construir con estándares propios",
         "texto": "Uso un mismo estándar para SQL, Python, PowerShell y JavaScript: nombres, cabeceras y comentarios. La meta es que otra persona pueda leer el código y mantenerlo.",
-        "evidencias": ["Decisión del proyecto 1 sobre los linters", "Revisión de calidad del proyecto 1"]
+        "evidencias": ["Decisión de Analítica ITSM sobre los linters", "Revisión de calidad de Analítica ITSM"]
       },
       {
         "titulo": "Verificar antes de publicar",
         "texto": "Cada cambio pasa por linters y pruebas, y las cifras se comparan con su fuente. La decisión de publicar es mía.",
-        "evidencias": ["Código de la revisión del proyecto 1", "CI del proyecto 1", "Revisión de calidad de este sitio"]
+        "evidencias": [
+          "Código de la revisión de Analítica ITSM",
+          "CI de Analítica ITSM",
+          "Revisión de calidad de este sitio"
+        ]
       }
     ],
     "herramientas": {

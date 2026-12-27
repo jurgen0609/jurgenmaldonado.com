@@ -197,10 +197,10 @@ test("la ficha de Deserción enlaza su fuente pública en la mención que declar
   }
 });
 
-test("la ficha vive en /reportes/ y en /en/reports/, y sus datos estructurados escapan «<»", () => {
+test("la ficha vive en /proyectos/ y en /en/projects/, y sus datos estructurados escapan «<»", () => {
   assert.deepEqual(rutasDeReporte("finanzas-banca"), {
-    es: "/reportes/finanzas-banca/",
-    en: "/en/reports/finanzas-banca/",
+    es: "/proyectos/finanzas-banca/",
+    en: "/en/projects/finanzas-banca/",
   });
   const json = datosEstructuradosDeReporte({
     nombre: "Reporte",

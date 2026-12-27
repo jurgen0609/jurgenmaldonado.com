@@ -89,6 +89,7 @@ const CIFRAS = [
   { id: "finBrechaPct", unidad: "porcentaje", conSigno: true, fila: "| Brecha contra el plan |", muestra: "+4.0" },
   // La misma brecha, citada sin signo: la frase de la ficha ya dice «sobre el plan».
   { id: "finSobrePlan", unidad: "millones", fila: "**La historia del dato:** el banco gana", muestra: "47.6" },
+  { id: "finSinTasa", unidad: "millones", fila: "**La historia del dato:** el banco gana", muestra: "79.2" },
   { id: "finForecast", unidad: "millones", fila: "| Proyección de cierre del año", muestra: "1,677" },
   { id: "finPlanAnual", unidad: "millones", fila: "| Proyección de cierre del año", muestra: "1,620" },
   { id: "finCuadreCuadran", unidad: "conteo", fila: "[3,336 de 3,336 cifras]", muestra: "3,336" },
@@ -98,6 +99,9 @@ const CIFRAS = [
   { id: "opePlanTurno", unidad: "toneladas", fila: "| Plan al corte,", muestra: "76,800" },
   { id: "opeDesvio", unidad: "toneladas", conSigno: true, fila: "| Desvío vs el plan,", muestra: "−2,350" },
   { id: "opeDesvioPct", unidad: "porcentaje", conSigno: true, fila: "| Desvío vs el plan,", muestra: "−5.2" },
+  // El mismo desvío citado sin signo, y lo que pierde la pala que más resta: el título ya dice «faltan».
+  { id: "opeFaltan", unidad: "toneladas", fila: "| Desvío vs el plan,", muestra: "2,350" },
+  { id: "opePalaDesvio", unidad: "toneladas", fila: "| Desvío vs el plan,", muestra: "1,435" },
   { id: "opeRitmo", unidad: "toneladasHora", fila: "| Ritmo requerido para cerrar en plan", muestra: "6,870" },
   { id: "opeHorasRestantes", unidad: "conteo", fila: "| Ritmo requerido para cerrar en plan", muestra: "5" },
   { id: "opeDisponibilidad", unidad: "porcentaje", fila: "| Disponibilidad física", muestra: "95.8" },

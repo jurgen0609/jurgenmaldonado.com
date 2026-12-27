@@ -28,7 +28,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
     <p>
       {resumenStack}{" "}
       <span class="marca-p1" title={stack.tituloP1}>
-        P1
+        ITSM
       </span>{" "}
       {stack.leyendaP1}
     </p>
@@ -103,7 +103,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
               </span>
               {herramienta.p1 && (
                 <span class="marca-p1" title={stack.tituloP1}>
-                  P1
+                  ITSM
                 </span>
               )}
             </li>
@@ -129,7 +129,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
             </span>
             {practica.p1 && (
               <span class="marca-p1" title={stack.tituloP1}>
-                P1
+                ITSM
               </span>
             )}
           </li>
@@ -201,7 +201,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
     border-radius: 4px;
     color: var(--color-tinta-suave);
     font-family: var(--fuente-tecnica);
-    font-size: 0.65625rem;
+    font-size: var(--texto-xs);
   }
 
   .pestanas {
@@ -246,7 +246,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
   .total {
     color: var(--color-tinta-tenue);
     font-family: var(--fuente-tecnica);
-    font-size: 0.65625rem;
+    font-size: var(--texto-xs);
   }
 
   .indicador {
@@ -345,7 +345,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
     background: var(--color-realce);
     color: var(--color-tinta-suave);
     font-family: var(--fuente-tecnica);
-    font-size: 0.46875rem;
+    font-size: var(--texto-xs);
     font-weight: 500;
     letter-spacing: -0.03em;
   }
@@ -353,7 +353,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
   .sigla-grande {
     width: 24px;
     height: 24px;
-    font-size: 0.5625rem;
+    font-size: var(--texto-xs);
   }
 
   .lista {
@@ -402,7 +402,7 @@ const resumenStack = `${totalHerramientas} ${stack.herramientas}, ${practicas.le
     position: relative;
     margin: var(--espacio-3) 0 0;
     color: var(--color-tinta-tenue);
-    font-size: 0.6875rem;
+    font-size: var(--texto-xs);
     line-height: 1.5;
   }
 

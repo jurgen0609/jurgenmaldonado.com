@@ -9,6 +9,7 @@ import { z } from "astro/zod";
 import CAPACIDADES from "../content/capacidades.json" with { type: "json" };
 import DATOS_VITRINA from "../datos/vitrina.json" with { type: "json" };
 import { formatearCifraVitrina, rellenar } from "./cifras.mjs";
+import { ORIGEN_DE_DATOS, VITRINA_COMUN, VITRINA_TEXTOS } from "./muro.mjs";
 import { referenciaPersona } from "./persona.mjs";
 import { IDIOMAS, NIVELES, TEXTOS_FICHA } from "./textos.mjs";
 
@@ -34,6 +35,8 @@ function esquemaComun(image) {
   return z
     .object({
       nivel: z.enum(Object.keys(NIVELES.es)),
+      origenDatos: ORIGEN_DE_DATOS,
+      vitrina: VITRINA_COMUN,
       orden: z.number().int().positive(),
       reporte: z.url(),
       portada: image(),
@@ -65,6 +68,7 @@ const textosDelReporte = z
   .object({
     tituloPagina: texto,
     descripcion: texto,
+    vitrina: VITRINA_TEXTOS,
     nombre: texto,
     area: texto,
     paraQuien: texto,

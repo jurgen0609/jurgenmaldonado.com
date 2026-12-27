@@ -25,7 +25,10 @@ const { tarjeta } = Astro.props;
     fallbackFormat="png"
   />
   <div class="cuerpo">
-    <p class="area">{tarjeta.area}</p>
+    <p class="area">
+      {tarjeta.area}
+      <span class="datos">{tarjeta.etiquetaDatos}</span>
+    </p>
     <h3>
       <a href={tarjeta.url}>{tarjeta.nombre}</a>
     </h3>
@@ -75,9 +78,18 @@ const { tarjeta } = Astro.props;
 
   .area {
     margin: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-3);
     color: var(--color-acento);
     font-size: 0.8125rem;
     font-weight: 600;
+  }
+
+  .datos {
+    color: var(--color-tinta-tenue);
+    font-weight: 400;
+    text-align: right;
   }
 
   h3 {

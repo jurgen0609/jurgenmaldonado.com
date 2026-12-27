@@ -1,5 +1,7 @@
 {
   "comun": {
+    "origenDatos": "publico",
+    "vitrina": { "orden": 6, "color": "#1d5560", "tamano": "c" },
     "nivel": "operativo",
     "orden": 2,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiMjc0M2JiY2UtZGIyOS00ODgxLWJkZDMtZDhmNjU5ZjU3ZjZlIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
@@ -42,6 +44,11 @@
     ]
   },
   "es": {
+    "vitrina": {
+      "area": "Retención, educación",
+      "hallazgo": "A qué {desLlamar} alumnos llamar primero para que no dejen la carrera",
+      "nombre": "Deserción estudiantil, con Python"
+    },
     "tituloPagina": "Deserción estudiantil: Jurgen Maldonado",
     "descripcion": "Una lista de alumnos ordenada por riesgo de abandono para el tutor de un instituto politécnico ficticio, con las razones de cada uno, y una página con el desempeño del modelo: cuántos abandonos encuentra y en qué grupos falla.",
     "nombre": "Deserción estudiantil",
@@ -110,6 +117,11 @@
     ]
   },
   "en": {
+    "vitrina": {
+      "area": "Retention, education",
+      "hallazgo": "Which {desLlamar} students to call first so they don't drop out",
+      "nombre": "Student dropout, with Python"
+    },
     "tituloPagina": "Student dropout: Jurgen Maldonado",
     "descripcion": "A list of students ranked by dropout risk for the tutor of a fictional polytechnic institute, with the reasons for each one, and a page on how the model performs: how many dropouts it finds and in which groups it falls short.",
     "nombre": "Student dropout",

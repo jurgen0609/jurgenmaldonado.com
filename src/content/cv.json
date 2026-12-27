@@ -73,7 +73,7 @@
     "habilidades": [
       {
         "grupo": "Databases & SQL",
-        "detalle": "SQL Server (window functions, recursive CTEs, stored procedures, indexing, partitioning, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular and multidimensional); SSIS; SSRS."
+        "detalle": "SQL Server (window functions, recursive CTEs, stored procedures, indexing, partitioning, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular and multidimensional); SSIS; SSRS; dbt and DuckDB (personal project)."
       },
       {
         "grupo": "ETL, Automation & AI",
@@ -100,12 +100,12 @@
         ]
       },
       {
-        "rol": "Senior Business Intelligence",
+        "rol": "Senior BI Consultant",
         "contexto": "Data & Analytics consultancy",
         "logros": [
           "Designed Lakehouse architectures in Microsoft Fabric (Silver and Gold layers) to consolidate financial, treasury and operational data for clients in mining, banking and healthcare.",
           "Built the Azure Data Factory pipelines that integrate the core banking sources of a trade finance bank, with Azure SQL as the intermediate layer, cutting the consolidation time of financial reporting by 25%.",
-          "Rewrote the critical DAX measures of a consumer goods company's model and restructured it following modeling best practices: the refresh went from 30 minutes to 2, and the .pbix shrank to less than half.",
+          "Redesigned the Power BI model of a consumer goods company into facts and dimensions, removed calculated columns and moved filters and transformations to SQL, with incremental load: the refresh went from 30 minutes to 2, and the .pbix shrank to less than half. I also rewrote its critical DAX measures.",
           "Extracted the data of a mining company's fleet management systems from their databases and integrated it into the Operations analytical model.",
           "Delivered the fixed-format financial reporting in Report Builder (Paginated Reports), which Power BI Desktop does not cover well: periodic closings for the Finance and Commercial vice presidencies.",
           "Built in SQL Server the medical analytics warehouse of a corporate medical services company, with its dashboards for patient care, coverage and NPS."
@@ -113,6 +113,7 @@
       },
       {
         "rol": "Data Enabler",
+        "contexto": "temporary contract",
         "logros": [
           "Held the Data Steward role on assignment from the Data Governance Lead: managed each domain's CDEs with the Data Owners and the Data Custodian.",
           "Designed the data models of the RAW, Master and Business layers in BigQuery, under the holding's Data Governance guidelines, processing tens of GB periodically.",
@@ -131,6 +132,7 @@
       },
       {
         "rol": "Senior BI Analyst",
+        "contexto": "temporary contract",
         "logros": [
           "Designed and implemented the Azure Data Warehouse that consolidated millions of records from several ERPs, including sources with SAP data, coordinating with the teams in Colombia, Uruguay and Europe.",
           "Automated the manual load with Power Automate and custom REST connectors, cutting it in half.",
@@ -213,7 +215,7 @@
     "habilidades": [
       {
         "grupo": "Bases de Datos & SQL",
-        "detalle": "SQL Server (window functions, CTEs recursivas, stored procedures, indexación, particionamiento, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular y multidimensional); SSIS; SSRS."
+        "detalle": "SQL Server (window functions, CTEs recursivas, stored procedures, indexación, particionamiento, tuning); BigQuery; Azure SQL; PostgreSQL; SSAS (tabular y multidimensional); SSIS; SSRS; dbt y DuckDB (proyecto propio)."
       },
       {
         "grupo": "ETL, Automatización & IA",
@@ -245,7 +247,7 @@
         "logros": [
           "Diseñé arquitecturas Lakehouse en Microsoft Fabric (capas Silver y Gold) para consolidar datos financieros, de tesorería y operacionales de clientes en minería, banca y salud.",
           "Construí los pipelines en Azure Data Factory que integran las fuentes del core bancario de un banco de comercio exterior con Azure SQL como capa intermedia, bajando el tiempo de consolidación del reporting financiero en 25%.",
-          "Reescribí las DAX measures críticas del modelo de una empresa de consumo masivo y lo reestructuré según buenas prácticas de data modeling: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad.",
+          "Rediseñé el modelo de Power BI de una empresa de consumo masivo en hechos y dimensiones, eliminé columnas calculadas y pasé filtros y transformaciones a SQL, con carga incremental: la actualización pasó de 30 minutos a 2, y el .pbix se redujo a menos de la mitad. También reescribí sus DAX measures críticas.",
           "Levanté los datos de los sistemas de gestión de flota de una empresa minera vía base de datos y los integré al modelo analítico de Operaciones.",
           "Entregué el reporting financiero de formato fijo en Report Builder (Paginated Reports), que Power BI Desktop no cubre bien: cierres periódicos para las vicepresidencias de Finanzas y Comercial.",
           "Construí en SQL Server el warehouse de analítica médica de una empresa de servicios médicos corporativos y sus dashboards de atención, coberturas y NPS."
@@ -253,6 +255,7 @@
       },
       {
         "rol": "Data Enabler",
+        "contexto": "contrato temporal",
         "logros": [
           "Ejercí la función de Data Steward por encargo del Data Governance Lead: gestioné los CDEs de cada dominio con los Data Owners y el Data Custodian.",
           "Diseñé los modelos de datos de las capas RAW, Master y Business en BigQuery, bajo los lineamientos de Data Governance del holding, procesando decenas de GB periódicamente.",
@@ -271,6 +274,7 @@
       },
       {
         "rol": "Analista BI Senior",
+        "contexto": "contrato temporal",
         "logros": [
           "Diseñé e implementé el Data Warehouse en Azure que consolidó millones de registros de varios ERPs, incluyendo fuentes con datos de SAP, coordinando con los equipos de Colombia, Uruguay y Europa.",
           "Automaticé la carga manual con Power Automate y conectores REST propios, reduciéndola a la mitad.",

@@ -89,6 +89,12 @@ test("cada dato de About cita su respaldo en el CV, en los dos idiomas", () => {
   }
 });
 
+test("cada resultado en empresas cita su respaldo en el CV, en los dos idiomas", () => {
+  for (const idioma of ["en", "es"]) {
+    assert.deepEqual(problemasDeRespaldo(INICIO[idioma].resultados.datos, CV, idioma), []);
+  }
+});
+
 test("problemasDeRespaldo detecta una entrada que no existe, una cita ausente y un número que la cita no tiene", () => {
   const respaldo = { seccion: "experiencia", id: "ferreyros", cita: "Lideré como Tech Lead a 4 analistas" };
   const datos = [

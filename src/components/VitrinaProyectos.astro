@@ -1,0 +1,332 @@
+---
+// Propósito : muestra en el inicio la sección «Proyectos»: una tarjeta por proyecto o reporte, con su color, su área,
+//             el origen de sus datos, el hallazgo como título y su captura o, sin ella, una pregunta con su respuesta.
+// Entradas  : la prop idioma; los textos de la sección en la colección inicio; las tarjetas de armarMuro.
+// Salidas   : la sección con el ancla proyectos; cada tarjeta enlaza entera a su página.
+
+import { Picture } from "astro:assets";
+
+import Atribucion from "./Atribucion.astro";
+
+import { contenidoDe, proyectosDelSitio, reportesDelSitio } from "../i18n/contenido.mjs";
+import { armarMuro } from "../i18n/muro.mjs";
+import { ANCLAS, ORIGENES_DE_DATOS, PROYECTO_P1 } from "../i18n/textos.mjs";
+
+/** @type {{ idioma: "en" | "es" }} */
+const { idioma } = Astro.props;
+const { proyectos: textos } = await contenidoDe(idioma);
+const origenes = idioma === "es" ? ORIGENES_DE_DATOS.es : ORIGENES_DE_DATOS.en;
+const piezas = armarMuro(await proyectosDelSitio(), await reportesDelSitio(), idioma);
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
+const TAMANOS_CAPTURA = "(max-width: 900px) 100vw, 44rem";
+---
+
+<section class="proyectos" id={ANCLAS.proyectos} aria-labelledby="titulo-proyectos">
+  <h2 id="titulo-proyectos">{textos.titulo}</h2>
+  <p class="introduccion">{textos.introduccion}</p>
+  <div class="muro">
+    {piezas.map((pieza) => (
+      <article class={`pieza pieza-${pieza.tamano}`} style={`--color-pieza: ${pieza.color}`} data-pieza={pieza.id}>
+        <div class="texto">
+          <p class="area">
+            <span>{pieza.area}</span>
+            <span>{pieza.origen === "ejemplo" ? origenes.ejemplo : origenes.publico}</span>
+          </p>
+          <h3>
+            <a href={pieza.url}>{pieza.hallazgo}</a>
+          </h3>
+          <p class="nombre">{pieza.nombre}</p>
+          <p class="ver" aria-hidden="true">
+            {textos.verProyecto}
+          </p>
+        </div>
+        {pieza.chat ? (
+          <div class="chat">
+            <p class="pregunta">{pieza.chat.pregunta}</p>
+            <div class="respuesta">
+              <b>{pieza.chat.respuesta}</b>
+              {pieza.chat.detalle}
+              <small>{pieza.chat.comprueba}</small>
+            </div>
+          </div>
+        ) : (
+          <div class="foto">
+            <Picture
+              src={pieza.portada}
+              alt={pieza.alt}
+              widths={ANCHOS_CAPTURA}
+              sizes={TAMANOS_CAPTURA}
+              formats={["webp"]}
+              fallbackFormat="png"
+            />
+          </div>
+        )}
+      </article>
+    ))}
+  </div>
+  {/* La licencia de los datos pide citarlos donde se publica la captura de su reporte. */}
+  <p class="atribucion">
+    <Atribucion idioma={idioma} id={PROYECTO_P1} />
+  </p>
+</section>
+
+<style>
+  .proyectos {
+    padding: 4.5rem 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(2.125rem, 5vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  .introduccion {
+    margin: var(--espacio-4) 0 0;
+    max-width: 62ch;
+    color: var(--color-tinta-suave);
+    font-size: var(--texto-lg);
+    line-height: 1.55;
+  }
+
+  .muro {
+    margin-top: var(--espacio-8);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .atribucion {
+    margin-top: var(--espacio-4);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
+  }
+
+  /* El color es propio de cada proyecto y no cambia con el modo: el texto encima es siempre blanco. */
+  .pieza {
+    position: relative;
+    overflow: hidden;
+    min-height: 32.5rem;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    background: var(--color-pieza);
+    color: #fff;
+  }
+
+  .pieza-a {
+    grid-column: span 7;
+  }
+
+  .pieza-b {
+    grid-column: span 5;
+  }
+
+  .pieza-c {
+    grid-column: span 4;
+    min-height: 30rem;
+  }
+
+  .texto {
+    padding: 1.75rem 1.75rem 1.5rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .area {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-3);
+    font-size: 0.9375rem;
+    opacity: 0.9;
+  }
+
+  .area span + span {
+    text-align: right;
+  }
+
+  h3 {
+    margin: var(--espacio-3) 0 0;
+    font-size: clamp(1.5625rem, 2.7vw, 2.1875rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .pieza-c h3 {
+    font-size: 1.5625rem;
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* El enlace cubre la tarjeta; su foco se dibuja por dentro, porque la tarjeta recorta lo que sale. */
+  h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 16px;
+  }
+
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  h3 a:focus-visible::after {
+    outline: 3px solid #fff;
+    outline-offset: -5px;
+  }
+
+  .nombre {
+    margin-top: var(--espacio-3);
+    font-size: 1rem;
+  }
+
+  .ver {
+    margin-top: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .foto {
+    height: 18.75rem;
+    margin: auto 0 0 1.75rem;
+    overflow: hidden;
+    border-radius: 10px 0 0 0;
+    box-shadow: 0 -8px 40px rgb(0 0 0 / 0.4);
+  }
+
+  .pieza-c .foto {
+    height: 14rem;
+  }
+
+  .foto :global(img) {
+    display: block;
+    width: 128%;
+    max-width: none;
+    height: auto;
+    transition: transform 500ms var(--curva-salida);
+  }
+
+  .pieza-c .foto :global(img) {
+    width: 190%;
+  }
+
+  .pieza:hover .foto :global(img) {
+    transform: translate(-2%, -2%) scale(1.03);
+  }
+
+  .chat {
+    margin-top: auto;
+    padding: var(--espacio-1) 1.75rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+  }
+
+  .pregunta,
+  .respuesta {
+    max-width: 88%;
+    padding: var(--espacio-3) var(--espacio-4);
+    border-radius: 16px;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .pregunta {
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    background: #fff;
+    color: #13254f;
+  }
+
+  .respuesta {
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    background: #0d1f4d;
+  }
+
+  .respuesta b {
+    display: block;
+    font-size: 1.875rem;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .respuesta small {
+    display: block;
+    margin-top: var(--espacio-2);
+    font-size: var(--texto-sm);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .pieza {
+      grid-column: 1 / -1;
+      min-height: 0;
+    }
+
+    .muro {
+      gap: var(--espacio-4);
+    }
+
+    .foto,
+    .pieza-c .foto {
+      height: 16.25rem;
+      margin-top: var(--espacio-1);
+    }
+
+    .foto :global(img),
+    .pieza-c .foto :global(img) {
+      width: 150%;
+    }
+
+    .chat {
+      margin-top: var(--espacio-1);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .texto {
+      padding: 1.375rem 1.25rem 1.125rem;
+    }
+
+    .foto,
+    .pieza-c .foto {
+      height: 13.5rem;
+      margin-left: 1.25rem;
+    }
+
+    .foto :global(img),
+    .pieza-c .foto :global(img) {
+      width: 205%;
+    }
+
+    .chat {
+      padding: 0 1.25rem 1.375rem;
+    }
+
+    .pregunta,
+    .respuesta {
+      max-width: 94%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foto :global(img) {
+      transition: none;
+    }
+  }
+</style>

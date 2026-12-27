@@ -1,5 +1,7 @@
 {
   "comun": {
+    "origenDatos": "ejemplo",
+    "vitrina": { "orden": 1, "color": "#003f50", "tamano": "a" },
     "nivel": "estrategico",
     "orden": 1,
     "reporte": "https://app.powerbi.com/view?r=eyJrIjoiZDkzNzkxMDItNTc1Yi00YThlLTgwNTgtZjE3NjE3ODI5ZWYyIiwidCI6IjcwMTVkNGQxLTA2YmMtNDg0MS04NmM3LTBhOWQxMmZiYTgyZiIsImMiOjR9",
@@ -44,6 +46,11 @@
     ]
   },
   "es": {
+    "vitrina": {
+      "area": "Finanzas, banca",
+      "hallazgo": "El banco ganó {finSobrePlan} más de lo planeado, pero sin una mejor tasa iría {finSinTasa} por debajo",
+      "nombre": "Planeamiento financiero, con dbt y Power BI"
+    },
     "tituloPagina": "Planeamiento financiero: Jurgen Maldonado",
     "descripcion": "Dos páginas de nivel estratégico para la Gerencia de Finanzas y el directorio de Plenabank, un banco ficticio: por qué la utilidad se aparta del plan, quién debe actuar y cómo cerrará el año.",
     "nombre": "Planeamiento financiero",
@@ -112,6 +119,11 @@
     ]
   },
   "en": {
+    "vitrina": {
+      "area": "Finance, banking",
+      "hallazgo": "The bank earned {finSobrePlan} more than planned, but without a better rate it would be {finSinTasa} below",
+      "nombre": "Financial planning, with dbt and Power BI"
+    },
     "tituloPagina": "Financial planning: Jurgen Maldonado",
     "descripcion": "Two strategic pages for the finance management and the board of Plenabank, a fictional bank: why net income departs from plan, who needs to act and how the year will close.",
     "nombre": "Financial planning",
