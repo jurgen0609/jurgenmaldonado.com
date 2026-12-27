@@ -93,41 +93,39 @@ export const ORIGENES_DE_DATOS = {
   es: { ejemplo: "Datos de ejemplo", publico: "Datos públicos reales" },
 };
 
-// Los textos del carrusel de reportes por área, de su tarjeta y de los destacados de cada capacidad; {n} y {total} los
+// Los textos del carrusel «Más proyectos», de su tarjeta y de los destacados de cada capacidad; {n} y {total} los
 // escribe el contador.
 export const TEXTOS_CARRUSEL = {
   en: {
-    seccion: "Reports by area",
-    grupoFiltro: "Filter the reports by level",
+    seccion: "More projects",
+    grupoFiltro: "Filter the projects by level",
     todos: "All",
-    lista: "Reports by area",
-    anterior: "Previous report",
-    siguiente: "Next report",
+    lista: "More projects",
+    anterior: "Previous project",
+    siguiente: "Next project",
     contador: "{n} of {total}",
-    repo: "Code and data for the reports by area on GitHub",
+    repo: "Project code on GitHub",
     nivelTarjeta: { estrategico: "Strategic level", tactico: "Tactical level", operativo: "Operational level" },
-    verFicha: "See the details",
-    verCaso: "See the case study",
+    verProyecto: "View the project",
     destacados: {
-      lista: "Projects and reports that prove {capacidad}",
+      lista: "Projects that prove {capacidad}",
       anterior: "Previous in {capacidad}",
       siguiente: "Next in {capacidad}",
     },
   },
   es: {
-    seccion: "Reportes por área",
-    grupoFiltro: "Filtrar los reportes por nivel",
+    seccion: "Más proyectos",
+    grupoFiltro: "Filtrar los proyectos por nivel",
     todos: "Todos",
-    lista: "Reportes por área",
-    anterior: "Reporte anterior",
-    siguiente: "Reporte siguiente",
+    lista: "Más proyectos",
+    anterior: "Proyecto anterior",
+    siguiente: "Proyecto siguiente",
     contador: "{n} de {total}",
-    repo: "Código y datos de los reportes por área en GitHub",
+    repo: "Código de los proyectos en GitHub",
     nivelTarjeta: { estrategico: "Nivel estratégico", tactico: "Nivel táctico", operativo: "Nivel operativo" },
-    verFicha: "Ver la ficha",
-    verCaso: "Ver el caso",
+    verProyecto: "Ver el proyecto",
     destacados: {
-      lista: "Proyectos y reportes que prueban {capacidad}",
+      lista: "Proyectos que prueban {capacidad}",
       anterior: "Anterior en {capacidad}",
       siguiente: "Siguiente en {capacidad}",
     },

@@ -34,12 +34,12 @@ test("el carrusel va del nivel estratégico al operativo, y P1 lleva a su caso",
   assert.deepEqual(
     armarTarjetas(PROYECTOS, REPORTES, "es").map((tarjeta) => [tarjeta.nivel, tarjeta.url, tarjeta.accion]),
     [
-      ["estrategico", "/proyectos/finanzas-banca/", "Ver la ficha"],
-      ["tactico", "/proyectos/itsm-analytics-e2e/", "Ver el caso"],
-      ["tactico", "/proyectos/comercial-banca/", "Ver la ficha"],
-      ["tactico", "/proyectos/retencion-salud/", "Ver la ficha"],
-      ["operativo", "/proyectos/operaciones-mineria/", "Ver la ficha"],
-      ["operativo", "/proyectos/desercion-educacion/", "Ver la ficha"],
+      ["estrategico", "/proyectos/finanzas-banca/", "Ver el proyecto"],
+      ["tactico", "/proyectos/itsm-analytics-e2e/", "Ver el proyecto"],
+      ["tactico", "/proyectos/comercial-banca/", "Ver el proyecto"],
+      ["tactico", "/proyectos/retencion-salud/", "Ver el proyecto"],
+      ["operativo", "/proyectos/operaciones-mineria/", "Ver el proyecto"],
+      ["operativo", "/proyectos/desercion-educacion/", "Ver el proyecto"],
     ],
   );
   assert.deepEqual(
@@ -122,14 +122,14 @@ test("una evidencia con captura propia muestra esa captura y su texto, y las dem
 });
 
 test("el enlace de un destacado se nombra por capacidad en un proyecto y por área en un reporte", () => {
-  const rotulos = { capacidad: "Data Modeling", verEn: "Verlo en", verFicha: "Ver la ficha" };
+  const rotulos = { capacidad: "Data Modeling", verEn: "Verlo en", verProyecto: "Ver el proyecto" };
   assert.deepEqual(
     armarDiapositivas(capacidadDePrueba(["finanzas-banca"]), REPORTES, "es")
       .map((diapositiva) => vistaDeDiapositiva(diapositiva, rotulos))
       .map(({ enlace, nombreEnlace }) => [enlace, nombreEnlace]),
     [
       ["Verlo en Analítica ITSM", "Verlo en Analítica ITSM: Data Modeling"],
-      ["Ver la ficha", "Ver la ficha: Finanzas: banca"],
+      ["Ver el proyecto", "Ver el proyecto: Finanzas: banca"],
     ],
   );
 });
