@@ -4,7 +4,7 @@
 // Entradas  : los proyectos, cada uno con su id, y los reportes, cada uno con su slug, como los entrega
 //             src/i18n/contenido.mjs; la capacidad de la vista de agruparPorCapacidad; el idioma; los textos y las rutas de
 //             src/i18n/textos.mjs; las cifras, por marcador.
-// Salidas   : las funciones armarTarjetas, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
+// Salidas   : las funciones armarTarjetas, siguienteTarjeta, armarDiapositivas, vistaDeDiapositiva, textosDeCarrusel y vistaDelCarrusel.
 
 import { rellenar } from "./cifras.mjs";
 import { IDIOMAS, NIVELES, ORIGENES_DE_DATOS, rutasDeProyecto, rutasDeReporte, TEXTOS_CARRUSEL } from "./textos.mjs";
@@ -99,6 +99,21 @@ export function armarTarjetas(proyectos, reportes, idioma) {
     }),
   );
   return [...casos, ...fichas].sort(porLectura);
+}
+
+/**
+ * Devuelve el proyecto que sigue a otro en el orden de lectura; después del último va el primero.
+ * @param {TarjetaDeReporte[]} tarjetas - las de armarTarjetas.
+ * @param {string} id - el id del proyecto o el slug del reporte que se está leyendo.
+ * @returns {TarjetaDeReporte} la tarjeta siguiente.
+ * @throws {Error} si el id no está entre las tarjetas.
+ */
+export function siguienteTarjeta(tarjetas, id) {
+  const posicion = tarjetas.findIndex((tarjeta) => tarjeta.id === id);
+  if (posicion < 0) {
+    throw new Error(`Proyecto inválido en siguienteTarjeta: ${id}`);
+  }
+  return tarjetas[(posicion + 1) % tarjetas.length];
 }
 
 /**

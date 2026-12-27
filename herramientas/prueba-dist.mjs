@@ -1448,9 +1448,8 @@ for (const { slug, comun, ...textos } of REPORTES) {
     test(`${archivo} trae a la vista la pregunta y la demo como enlace al reporte, sin iframe`, () => {
       const html = leerPagina(archivo);
       assert.ok(textoVisible(html).includes(propios.pregunta), "falta la pregunta");
-      assert.ok(textoVisible(html).includes(propios.paraQuien), "falta para quién es el reporte");
-      for (const parrafo of [propios.tecnico.construccion, propios.tecnico.decisiones, propios.tecnico.garantia]) {
-        assert.ok(textoVisible(html).includes(parrafo), `falta en el resumen técnico: ${parrafo}`);
+      for (const bloque of [propios.lema, propios.problema.titulo, propios.ayuda.titulo, propios.hice.herramientas]) {
+        assert.ok(textoVisible(html).includes(bloque), `falta en la ficha: ${bloque}`);
       }
       assert.ok(!html.includes("<iframe"), `hay un iframe en el HTML de ${archivo}`);
       const inicioDemo = html.indexOf("data-demo");

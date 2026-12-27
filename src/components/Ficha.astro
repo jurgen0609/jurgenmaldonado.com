@@ -1,7 +1,7 @@
 ---
-// Propósito : arma la ficha de un reporte por área en un idioma (ADR 0020): para quién es, la pregunta con su respuesta a
-//             la vista, el reporte en vivo, el resumen ejecutivo con sus cifras, el resumen técnico con el enlace al repo,
-//             las capturas de ingeniería si sus evidencias las traen y la atribución de sus datos.
+// Propósito : arma la ficha de un reporte por área en un idioma (ADR 0020): la pregunta con su respuesta a la vista, el
+//             reporte en vivo y sus cifras, el problema que resuelve, cómo ayuda a decidir, qué se hizo, las buenas
+//             prácticas si las declara, la atribución de sus datos, el contacto y el siguiente proyecto.
 // Entradas  : las props idioma (en o es) e id (el slug en la colección reportes); la vista de armarFicha, con las cifras
 //             de src/datos/vitrina.json.
 // Salidas   : el contenido de /proyectos/<slug>/ o /en/projects/<slug>/, sin la cabecera ni el pie, que pone Base.astro.
@@ -9,91 +9,116 @@
 import { Picture } from "astro:assets";
 
 import Demo from "./Demo.astro";
-import { reporteDe } from "../i18n/contenido.mjs";
+import { siguienteTarjeta } from "../i18n/carrusel.mjs";
+import { reporteDe, tarjetasDeReportes } from "../i18n/contenido.mjs";
 import { armarFicha } from "../i18n/reportes.mjs";
-import { ANCLAS, ANCLAS_CASO, RUTAS_INICIO } from "../i18n/textos.mjs";
+import { ANCLAS, ANCLAS_CASO, ENLACES, RUTAS_INICIO } from "../i18n/textos.mjs";
 
 /** @type {{ idioma: "en" | "es", id: string }} */
 const { idioma, id } = Astro.props;
 const reporte = await reporteDe(id);
 const { comun } = reporte;
 const propios = idioma === "es" ? reporte.es : reporte.en;
-const ficha = armarFicha(reporte, idioma);
+const ficha = armarFicha(reporte, idioma, id);
 const { textos, atribucion } = ficha;
+const siguiente = siguienteTarjeta(await tarjetasDeReportes(idioma), id);
 const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.proyectos}`;
 const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
 const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
 ---
 
 <article class="ficha-reporte" aria-labelledby="titulo-reporte">
-  <header>
+  <header class="portada" style={`--color-portada: ${comun.vitrina.color}`}>
     <a class="volver" href={rutaVolver}>
       <span aria-hidden="true">←</span>
       {textos.volver}
     </a>
-    <h1 id="titulo-reporte">{propios.nombre}</h1>
-    <p class="para-quien">{propios.paraQuien}</p>
-
-    <div class="pregunta-clave">
-      <p class="pregunta">{propios.pregunta}</p>
-      <p class="respuesta">
-        <strong class={comun.respuesta.estado}>{propios.si}</strong> {ficha.respuesta}
-      </p>
+    <div class="dos-mitades">
+      <div>
+        <h1 id="titulo-reporte">{propios.nombre}</h1>
+        <p class="lema">{propios.lema}</p>
+      </div>
+      <div class="pregunta-clave">
+        <p class="pregunta">{propios.pregunta}</p>
+        <p class="respuesta">
+          <strong class={comun.respuesta.estado}>{propios.si}</strong> {ficha.respuesta}
+        </p>
+        <p class="corte">{propios.corte}</p>
+      </div>
     </div>
-
-    <p class="corte">{propios.corte}</p>
-    <dl class="meta">
-      {ficha.meta.map((dato) => (
-        <div>
-          <dt>{dato.etiqueta}</dt>
-          <dd>{dato.valor}</dd>
-        </div>
-      ))}
-    </dl>
   </header>
+
+  <dl class="meta">
+    {ficha.meta.map((dato) => (
+      <div>
+        <dt>{dato.etiqueta}</dt>
+        <dd>{dato.valor}</dd>
+      </div>
+    ))}
+  </dl>
 
   <div class="bloque">
     <Demo ancla={ANCLAS_CASO.reporte} enlace={comun.reporte} portada={comun.portada} textos={propios.demo}>
       <Fragment slot="pie">{propios.demo.pie}</Fragment>
     </Demo>
+    <ul class="cifras" aria-label={textos.cifras}>
+      {ficha.cifras.map((cifra) => (
+        <li data-cifra={cifra.id}>
+          <span class="etiqueta">{cifra.etiqueta}</span>
+          <span class="valor">{cifra.valor}</span>
+          <span class:list={["contexto", cifra.estado]}>{cifra.contexto}</span>
+        </li>
+      ))}
+    </ul>
   </div>
 
-  <div class="bloque resumenes">
-    <section aria-labelledby="titulo-ejecutivo">
-      <h2 id="titulo-ejecutivo">{textos.ejecutivoTitulo}</h2>
-      <p class="parrafo">{ficha.ejecutivo}</p>
-      <ul class="cifras">
-        {ficha.cifras.map((cifra) => (
-          <li data-cifra={cifra.id}>
-            <span class="etiqueta">{cifra.etiqueta}</span>
-            <span class="valor">{cifra.valor}</span>
-            <span class:list={["contexto", cifra.estado]}>{cifra.contexto}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-    <section aria-labelledby="titulo-tecnico">
-      <h2 id="titulo-tecnico">{textos.tecnicoTitulo}</h2>
-      {ficha.tecnico.parrafos.map((parrafo) => (
+  <section class="bloque separado dos-columnas" aria-labelledby="titulo-problema">
+    <h2 id="titulo-problema">{ficha.problema.titulo}</h2>
+    <div>
+      {ficha.problema.parrafos.map((parrafo) => (
         <p class="parrafo">{parrafo}</p>
       ))}
-      <h3 id="titulo-stack">{textos.stack}</h3>
-      <ul class="stack" aria-labelledby="titulo-stack">
-        {ficha.tecnico.stack.map((herramienta) => (
-          <li>{herramienta}</li>
-        ))}
-      </ul>
+    </div>
+  </section>
+
+  <section class="bloque separado" aria-labelledby="titulo-ayuda">
+    <h2 id="titulo-ayuda">{ficha.ayuda.titulo}</h2>
+    <ul class="puntos">
+      {ficha.ayuda.puntos.map((punto) => (
+        <li>
+          <h3>{punto.titulo}</h3>
+          <p>{punto.texto}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="bloque separado dos-columnas" aria-labelledby="titulo-hice">
+    <h2 id="titulo-hice">{textos.hice}</h2>
+    <div>
+      {ficha.hice.parrafos.map((parrafo) => (
+        <p class="parrafo">{parrafo}</p>
+      ))}
+      <p class="parrafo tenue">{ficha.hice.herramientas}</p>
       <p class="acciones">
-        <a class="boton" href={ficha.repo}>
+        <a class="boton-secundario" href={ficha.repo}>
           {textos.repo}
         </a>
       </p>
-    </section>
-  </div>
+    </div>
+  </section>
 
-  {ficha.capturas.length > 0 && (
-    <section class="bloque" aria-labelledby="titulo-ingenieria">
-      <h2 id="titulo-ingenieria">{textos.ingenieriaTitulo}</h2>
+  {ficha.practicas.length > 0 && (
+    <section class="bloque separado" id="buenas-practicas" aria-labelledby="titulo-practicas">
+      <h2 id="titulo-practicas">{textos.practicas}</h2>
+      <dl class="practicas">
+        {ficha.practicas.map((practica) => (
+          <div>
+            <dt>{practica.parte}</dt>
+            <dd>{practica.texto}</dd>
+          </div>
+        ))}
+      </dl>
       {ficha.capturas.map((captura) => (
         <figure class="captura">
           <div class="marco">
@@ -117,22 +142,30 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     {atribucion.url && <a href={atribucion.url}>{atribucion.mencion}</a>}
     {atribucion.despues}
   </p>
-  <p class="acciones">
+
+  <div class="cierre">
+    <p class="invitacion">{textos.contacto}</p>
+    <a class="boton" href={`mailto:${ENLACES.correo}`}>
+      {textos.escribir}
+    </a>
+    <p class="siguiente">
+      {textos.siguiente}: <a href={siguiente.url}>{siguiente.nombre}</a>
+    </p>
     <a class="boton-secundario" href={rutaVolver}>
       {textos.todos}
     </a>
-  </p>
+  </div>
 </article>
 
 <style>
   .ficha-reporte {
-    padding: var(--espacio-12) 0 var(--espacio-24);
+    padding: 0 0 var(--espacio-24);
   }
 
   .volver {
     display: inline-flex;
     gap: var(--espacio-2);
-    color: var(--color-acento);
+    color: inherit;
     font-size: var(--texto-sm);
     font-weight: 500;
     text-decoration: none;
@@ -147,25 +180,43 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     text-wrap: balance;
   }
 
-  .para-quien {
+  /* El color del proyecto llega de borde a borde sin sumar scroll horizontal. */
+  .portada {
+    padding: var(--espacio-8) 0 var(--espacio-16);
+    background: var(--color-portada);
+    box-shadow: 0 0 0 100vmax var(--color-portada);
+    clip-path: inset(0 -100vmax);
+    color: #fff;
+  }
+
+  .portada a:focus-visible {
+    outline-color: #fff;
+  }
+
+  .dos-mitades {
+    margin-top: var(--espacio-8);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-12);
+    align-items: center;
+  }
+
+  .lema {
     margin: var(--espacio-4) 0 0;
-    max-width: 68ch;
-    color: var(--color-tinta-suave);
+    max-width: 34em;
     font-size: var(--texto-lg);
-    line-height: 1.6;
+    line-height: 1.55;
   }
 
   .pregunta-clave {
-    margin-top: var(--espacio-8);
-    max-width: 47.5rem;
     padding: var(--espacio-6) 1.75rem;
-    border: 1px solid var(--color-linea-marco);
     border-radius: var(--radio-marco);
     background: var(--color-superficie);
+    color: var(--color-tinta);
   }
 
   .corte {
-    margin: var(--espacio-6) 0 0;
+    margin: var(--espacio-4) 0 0;
     color: var(--color-tinta-tenue);
     font-size: var(--texto-sm);
     line-height: 1.5;
@@ -194,10 +245,9 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
   }
 
   .meta {
-    margin: var(--espacio-3) 0 0;
-    max-width: 47.5rem;
+    margin: 0;
     padding: var(--espacio-4) 0;
-    border-block: 1px solid var(--color-linea);
+    border-bottom: 1px solid var(--color-linea);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--espacio-4) var(--espacio-6);
@@ -227,10 +277,97 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     line-height: 1.15;
   }
 
-  .resumenes {
+  .separado {
+    padding-top: var(--espacio-12);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .dos-columnas {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--espacio-12);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--espacio-6) var(--espacio-12);
+    align-items: start;
+  }
+
+  .dos-columnas .parrafo:first-child {
+    margin-top: 0;
+  }
+
+  .tenue {
+    color: var(--color-tinta-tenue);
+  }
+
+  .puntos {
+    margin: var(--espacio-8) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espacio-8);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--texto-lg);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  .puntos p {
+    margin: var(--espacio-2) 0 0;
+    color: var(--color-tinta-suave);
+    line-height: 1.6;
+  }
+
+  .practicas {
+    margin: var(--espacio-6) 0 0;
+  }
+
+  .practicas div {
+    padding: var(--espacio-4) 0;
+    border-bottom: 1px solid var(--color-linea);
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--espacio-2) var(--espacio-12);
+  }
+
+  .practicas dt {
+    font-weight: 600;
+  }
+
+  .practicas dd {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--color-tinta-suave);
+    line-height: 1.6;
+  }
+
+  .cierre {
+    margin-top: var(--espacio-12);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espacio-4) var(--espacio-6);
+  }
+
+  .invitacion {
+    margin: 0;
+    font-size: var(--texto-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .siguiente {
+    flex-basis: 100%;
+    margin: var(--espacio-6) 0 0;
+    padding-top: var(--espacio-6);
+    border-top: 1px solid var(--color-linea);
+  }
+
+  .siguiente a {
+    color: var(--color-acento);
+    font-weight: 600;
   }
 
   .parrafo {
@@ -240,35 +377,12 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     line-height: 1.6;
   }
 
-  h3 {
-    margin: var(--espacio-6) 0 0;
-    font-size: var(--texto-sm);
-    font-weight: 600;
-  }
-
-  .stack {
-    margin: var(--espacio-2) 0 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espacio-2);
-  }
-
-  .stack li {
-    padding: var(--espacio-1) var(--espacio-3);
-    border: 1px solid var(--color-linea);
-    border-radius: var(--radio-control);
-    background: var(--color-superficie);
-    font-size: var(--texto-sm);
-  }
-
   .cifras {
     margin: var(--espacio-8) 0 0;
     padding: 0;
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border-top: 1px solid var(--color-linea);
   }
 
@@ -281,7 +395,7 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     align-items: flex-start;
   }
 
-  .cifras li:nth-child(2n + 1) {
+  .cifras li:first-child {
     padding-left: 0;
     border-left: 0;
   }
@@ -373,8 +487,24 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
   }
 
   @media (max-width: 960px) {
-    .resumenes {
+    .dos-mitades,
+    .dos-columnas,
+    .puntos,
+    .practicas div {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dos-mitades {
+      gap: var(--espacio-8);
+    }
+
+    .cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cifras li:nth-child(2n + 1) {
+      padding-left: 0;
+      border-left: 0;
     }
   }
 
@@ -384,7 +514,7 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
       font-size: 1.625rem;
     }
 
-    .para-quien {
+    .lema {
       font-size: var(--texto-base);
     }
 
@@ -403,10 +533,6 @@ const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
     .cifras li {
       padding-right: var(--espacio-2);
       padding-left: var(--espacio-3);
-    }
-
-    .cifras li:nth-child(2n + 1) {
-      padding-left: 0;
     }
 
     .valor {
