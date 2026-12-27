@@ -73,6 +73,10 @@ Cómo se arma cada parte, de qué fuente sale y qué la comprueba. Las decisione
   `/en/projects/<id>/`, desde la colección [`src/content/reportes/`](../src/content/reportes/). Sus cifras y capturas
   salen de [`src/datos/vitrina.json`](../src/datos/vitrina.json), copiado desde un commit fijado
   ([ADR 0020](adr/0020-reportes-de-la-vitrina-con-evidencia.md)).
+- **Página de un proyecto:** fichas de reportes, el caso de P1 y el del asistente tienen la misma forma y comparten sus
+  componentes ([ADR 0025](adr/0025-una-sola-forma-de-pagina-de-proyecto.md)). En celular, el reporte se muestra con dos
+  zonas de su captura, declaradas en `comun.recortes`.
+- **Ancho:** el contenedor usa 72rem y, sobre 1440 px, el 80 % de la ventana hasta 120rem (`diseno/tokens.json`).
 - **DNS y correo:** [`docs/dns.md`](dns.md).
 
 ## Scripts
