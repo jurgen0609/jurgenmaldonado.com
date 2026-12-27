@@ -14,7 +14,7 @@
       },
       {
         "id": "plan",
-        "evidencias": ["https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/docs/plan.md"]
+        "evidencias": ["https://github.com/jurgen0609/itsm-analytics-e2e/blob/main/docs/spec.md#9-criterio-de-hecho"]
       },
       {
         "id": "construccion",
@@ -31,126 +31,90 @@
           "https://github.com/jurgen0609/jurgenmaldonado.com/blob/main/herramientas/gate-local.mjs"
         ]
       }
-    ],
-    "toolkits": [
-      { "id": "code-toolkit", "nombre": "code-toolkit" },
-      { "id": "pbi-toolkit", "nombre": "pbi-toolkit" },
-      { "id": "layout-toolkit", "nombre": "layout-toolkit" },
-      { "id": "sda", "nombre": "SDA (Spec-Driven Analytics)" }
     ]
   },
   "en": {
     "tituloPagina": "How I work: Jurgen Maldonado, senior BI and data consultant",
-    "descripcion": "The five steps Jurgen Maldonado follows in every data project, from the spec to the approved merge, each with its proof in a public repo.",
+    "descripcion": "The five steps Jurgen Maldonado follows in every data project, from the problem to publication, each with its proof in a public repo.",
     "titulo": "How I work",
-    "introduccion": "Five steps, the same in every project. Each one leaves a document or a check in a public repo, linked below, so you can see the step instead of reading about it.",
+    "introduccion": "How I take a data project from the problem to publication. Each step links to its result in a public repo.",
     "etiquetaEvidencia": "Proof",
     "pasos": [
       {
-        "titulo": "Pin down the problem and the figures it must match",
-        "texto": "Before building I write the spec: the business questions, what each row represents, the quality rules and the key figures the finished model must match. If they don't match at the end, the project isn't done.",
-        "evidencias": ["Project 1 spec"]
+        "titulo": "Define the problem and the figure it must give",
+        "texto": "Before building I write the specification: the business questions, what each row represents, the quality rules and the key figures the finished model must match. If they don't match at the end, the project isn't finished.",
+        "evidencias": ["Project 1 specification"]
       },
       {
-        "titulo": "Present the architecture and wait for approval",
-        "texto": "Before writing code I present the architecture and an implementation guide, and nothing gets built until they are approved. Every decision is written down, with the alternative I discarded and why.",
+        "titulo": "Decide the architecture before writing code",
+        "texto": "I define the components, the data flow and how the solution can grow. Every decision is written down, with the alternative I discarded and why.",
         "evidencias": ["Project 1 decisions", "This site's decisions"]
       },
       {
-        "titulo": "Plan in stages, each with its closing check",
-        "texto": "The plan splits the work into stages. Each stage closes with a written check that passes or fails.",
-        "evidencias": ["Project 1 plan"]
+        "titulo": "Plan in stages",
+        "texto": "I split the work into stages that can be used and reviewed on their own. Each one states from the start what it has to meet to be considered closed.",
+        "evidencias": ["Project 1 definition of done"]
       },
       {
-        "titulo": "Build with an agent, inside my own standards",
-        "texto": "I build with Claude Code, an AI coding agent, inside standards I wrote: names, headers, comments and automated reviews for SQL, Python, PowerShell and JavaScript. The agent speeds up the work; the standards decide what gets accepted.",
+        "titulo": "Build with my own standards",
+        "texto": "I use one standard for SQL, Python, PowerShell and JavaScript: names, headers and comments. The goal is that someone else can read the code and maintain it.",
         "evidencias": ["Project 1 decision on linters", "Project 1 quality review"]
       },
       {
-        "titulo": "Verify automatically, approve as a person",
-        "texto": "Before every change, an automated review runs linters and tests and says whether the change passes, and GitHub runs it again. The final approval belongs to a person: nothing reaches the main branch without it.",
+        "titulo": "Verify before publishing",
+        "texto": "Every change goes through linters and tests, and the figures are compared with their source. The decision to publish is mine.",
         "evidencias": ["Project 1 review code", "Project 1 CI", "This site's quality review"]
       }
     ],
-    "toolkits": {
-      "titulo": "My own toolkits",
-      "introduccion": "The standards of step 4 live in four toolkits I built for Claude Code. Their code is private; what they produce is public.",
-      "nota": "No link to their code: they are the base of my practice. Their output is in the repos linked above.",
-      "filas": [
-        {
-          "descripcion": "Code standard for SQL, Python, PowerShell, JavaScript, Power Query M and DAX, with one checker that runs the linters and reviews headers and comments.",
-          "produce": "The style review of each project: pass or fail, file by file."
-        },
-        {
-          "descripcion": "Power BI reports as code (PBIP, PBIR and TMDL): DAX measures, report pages and a static linter for the report.",
-          "produce": "The pbir-lint result in the Project 1 quality review."
-        },
-        {
-          "descripcion": "Generates the header, filter row and footer of a dashboard as SVG from a theme and a spec, plus the grid for the visuals.",
-          "produce": "The page chrome of the Project 1 report."
-        },
-        {
-          "descripcion": "My framework for BI and data projects: the cycle of spec, plan, build and validation, with what to ask and check in each domain.",
-          "produce": "Specs, plans and validation checklists for each increment."
-        }
-      ]
+    "herramientas": {
+      "titulo": "My tools",
+      "texto": "I keep my standards in four tools of my own. Their code is private because it is the base of my practice; what they produce is in the repos linked above."
+    },
+    "ia": {
+      "titulo": "Applied AI",
+      "texto": "I use AI in two places. As part of the solution, when the problem calls for it: the data agent answers questions about the service desk with the same figures as the report. And as a tool, to speed up programming. The design, the definitions and the review are mine."
     }
   },
   "es": {
     "tituloPagina": "Cómo trabajo: Jurgen Maldonado, consultor senior de BI y datos",
-    "descripcion": "Los cinco pasos que sigue Jurgen Maldonado en cada proyecto de datos, de la spec al merge aprobado, cada uno con su prueba en un repo público.",
+    "descripcion": "Los cinco pasos que sigue Jurgen Maldonado en cada proyecto de datos, del problema a la publicación, cada uno con su prueba en un repo público.",
     "titulo": "Cómo trabajo",
-    "introduccion": "Cinco pasos, los mismos en cada proyecto. Cada uno deja un documento o una comprobación en un repo público, enlazado abajo, para que veas el paso en vez de leer sobre él.",
+    "introduccion": "Mi forma de llevar un proyecto de datos, del problema a la publicación. Cada paso enlaza a su resultado en un repo público.",
     "etiquetaEvidencia": "Prueba",
     "pasos": [
       {
-        "titulo": "Fijar el problema y la cifra que tiene que dar",
-        "texto": "Antes de construir escribo la spec: las preguntas del negocio, qué representa cada fila, las reglas de calidad y las cifras clave con las que tiene que coincidir el modelo terminado. Si al final no coinciden, el proyecto no está terminado.",
-        "evidencias": ["Spec del proyecto 1"]
+        "titulo": "Definir el problema y la cifra que tiene que dar",
+        "texto": "Antes de construir escribo la especificación: las preguntas del negocio, qué representa cada fila, las reglas de calidad y las cifras clave con las que tiene que coincidir el modelo terminado. Si al final no coinciden, el proyecto no está terminado.",
+        "evidencias": ["Especificación del proyecto 1"]
       },
       {
-        "titulo": "Presentar la arquitectura y esperar la aprobación",
-        "texto": "Antes de escribir código presento la arquitectura y una guía de implementación, y nada se construye hasta que se aprueban. Cada decisión queda escrita, con la alternativa que descarté y por qué.",
+        "titulo": "Decidir la arquitectura antes de escribir código",
+        "texto": "Defino los componentes, el flujo de datos y cómo puede crecer la solución. Cada decisión queda escrita, con la alternativa que descarté y por qué.",
         "evidencias": ["Decisiones del proyecto 1", "Decisiones de este sitio"]
       },
       {
-        "titulo": "Planificar por tramos, cada uno con su prueba de cierre",
-        "texto": "El plan parte el trabajo en tramos. Cada tramo cierra con una comprobación escrita que pasa o falla.",
-        "evidencias": ["Plan del proyecto 1"]
+        "titulo": "Planificar por tramos",
+        "texto": "Parto el trabajo en tramos que se pueden usar y revisar por separado. Cada uno dice desde el inicio qué tiene que cumplir para darse por cerrado.",
+        "evidencias": ["Criterio de hecho del proyecto 1"]
       },
       {
-        "titulo": "Construir con un agente, dentro de estándares propios",
-        "texto": "Construyo con Claude Code, un agente de IA para programar, dentro de estándares que escribí: nombres, cabeceras, comentarios y revisiones automáticas para SQL, Python, PowerShell y JavaScript. El agente acelera el trabajo; los estándares deciden qué se acepta.",
+        "titulo": "Construir con estándares propios",
+        "texto": "Uso un mismo estándar para SQL, Python, PowerShell y JavaScript: nombres, cabeceras y comentarios. La meta es que otra persona pueda leer el código y mantenerlo.",
         "evidencias": ["Decisión del proyecto 1 sobre los linters", "Revisión de calidad del proyecto 1"]
       },
       {
-        "titulo": "Verificar en automático, aprobar como persona",
-        "texto": "Antes de cada cambio, una revisión automática corre linters y pruebas y dice si el cambio pasa, y GitHub la repite. La aprobación final es de una persona: nada llega a la rama principal sin ella.",
+        "titulo": "Verificar antes de publicar",
+        "texto": "Cada cambio pasa por linters y pruebas, y las cifras se comparan con su fuente. La decisión de publicar es mía.",
         "evidencias": ["Código de la revisión del proyecto 1", "CI del proyecto 1", "Revisión de calidad de este sitio"]
       }
     ],
-    "toolkits": {
-      "titulo": "Mis toolkits",
-      "introduccion": "Los estándares del paso 4 viven en cuatro toolkits que construí para Claude Code. Su código es privado; lo que producen es público.",
-      "nota": "Sin enlace a su código: son la base de mi práctica. Su resultado está en los repos enlazados arriba.",
-      "filas": [
-        {
-          "descripcion": "Estándar de código para SQL, Python, PowerShell, JavaScript, Power Query M y DAX, con un verificador que corre los linters y revisa cabeceras y comentarios.",
-          "produce": "La revisión de estilo de cada proyecto: pasa o falla, archivo por archivo."
-        },
-        {
-          "descripcion": "Reportes de Power BI como código (PBIP, PBIR y TMDL): DAX measures, páginas del reporte y un linter estático del reporte.",
-          "produce": "El resultado de pbir-lint en la revisión de calidad del proyecto 1."
-        },
-        {
-          "descripcion": "Genera como SVG la cabecera, la fila de filtros y el pie de un dashboard desde un tema y un spec, más la grilla para los visuales.",
-          "produce": "El marco de las páginas del reporte del proyecto 1."
-        },
-        {
-          "descripcion": "Mi marco para proyectos de BI y datos: el ciclo de spec, plan, construcción y validación, con qué preguntar y comprobar en cada dominio.",
-          "produce": "Specs, planes y listas de validación para cada incremento."
-        }
-      ]
+    "herramientas": {
+      "titulo": "Mis herramientas",
+      "texto": "Reúno mis estándares en cuatro herramientas propias. Su código es privado porque es la base de mi práctica; su resultado está en los repos enlazados arriba."
+    },
+    "ia": {
+      "titulo": "IA aplicada",
+      "texto": "Uso IA en dos lugares. Como parte de la solución, cuando el problema lo pide: el agente de datos responde sobre la mesa de servicio con las mismas cifras del reporte. Y como herramienta, para agilizar la programación. El diseño, las definiciones y la revisión son míos."
     }
   }
 }

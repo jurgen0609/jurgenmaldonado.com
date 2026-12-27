@@ -36,8 +36,8 @@
     "orden": 5,
     "nombre": "DataOps",
     "icono": "rama",
-    "en": { "descripcion": "Shipping changes without breaking what works, with a verdict on each one." },
-    "es": { "descripcion": "Publicar cambios sin romper lo que funciona, con un veredicto en cada uno." }
+    "en": { "descripcion": "Shipping changes without breaking what works, with a check on each one." },
+    "es": { "descripcion": "Publicar cambios sin romper lo que funciona, con una revisión en cada uno." }
   },
   {
     "id": "governance",

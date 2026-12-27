@@ -4,7 +4,7 @@
 // Entradas  : dist/ ya construido (dist/cv/index.html, dist/en/cv/index.html y su CSS); .env con NAVEGADOR_HEADLESS,
 //             la ruta de Edge o Chrome (ver .env.example), solo para generar.
 // Salidas   : public/cv/jurgen-maldonado-cv.pdf, public/en/cv/jurgen-maldonado-cv.pdf y herramientas/cv.huella; con
-//             --comprobar, una línea con el veredicto. Código 0 si todo está al día, 1 si no.
+//             --comprobar, una línea con el resultado. Código 0 si todo está al día, 1 si no.
 // Ejecución : npm run cv-pdf (construye y genera; con la huella igual y los PDF presentes no reescribe nada, salvo
 //             con --forzar); npm run cv-pdf:comprobar en el gate y el CI, después del build. Se puede repetir.
 
@@ -69,7 +69,7 @@ function huellaGuardada() {
 
 /**
  * Revisa que el PDF esté al día: la huella actual es la guardada y los dos PDF existen.
- * @returns {{ esValido: boolean, mensaje: string }} el veredicto.
+ * @returns {{ esValido: boolean, mensaje: string }} el resultado.
  */
 function comprobar() {
   const actual = calcularHuellaCv();

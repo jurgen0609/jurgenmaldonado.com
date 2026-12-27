@@ -177,7 +177,7 @@ export async function vistaDeCapacidades(idioma) {
 /**
  * Arma lo que muestra la página de una capacidad en un idioma (ADR 0013): la capacidad con su evidencia y sus
  * artículos, cada proyecto con su nombre, sus enlaces al repo y el ancla de la capacidad en su caso, las tarjetas
- * del carrusel si la página lo muestra, las otras capacidades con página, el título y la descripción de la página, y sus fuentes en orden para los datos
+ * del carrusel si la página lo muestra, las fichas de sus reportes, las otras capacidades con página, el título y la descripción de la página, y sus fuentes en orden para los datos
  * estructurados.
  * @param {string} id - el id de la capacidad en la taxonomía.
  * @param {"en" | "es"} idioma - el idioma de la página.
@@ -203,13 +203,17 @@ export async function paginaDeCapacidad(id, idioma) {
     }),
   );
   const fuentes = resumirFuentes(capacidad, idioma);
-  const tarjetas = id === CAPACIDAD_CON_CARRUSEL ? await tarjetasDeReportes(idioma) : [];
+  const todas = await tarjetasDeReportes(idioma);
   // Las fichas que la página lista son fuentes suyas; el proyecto del carrusel ya está en su bloque.
-  const fichas = tarjetas.filter((tarjeta) => capacidad.reportes.includes(tarjeta.id));
+  const fichas = todas
+    .filter((tarjeta) => capacidad.reportes.includes(tarjeta.id))
+    .map((ficha) => ({ ...ficha, url: rutasDeReporte(ficha.id)[idioma] }));
+  const tarjetas = id === CAPACIDAD_CON_CARRUSEL ? todas : [];
   return {
     capacidad,
     proyectos,
     tarjetas,
+    fichas,
     fuentes,
     otras: vista
       .filter((otra) => otra.pagina && otra.id !== id)
@@ -218,7 +222,7 @@ export async function paginaDeCapacidad(id, idioma) {
     descripcion: textos.descripcion.replace("{descripcion}", capacidad.descripcion).replace("{fuentes}", fuentes),
     partes: [
       ...proyectos.map((proyecto) => ({ nombre: proyecto.nombre, url: proyecto.rutaCaso })),
-      ...fichas.map((ficha) => ({ nombre: ficha.nombre, url: rutasDeReporte(ficha.id)[idioma] })),
+      ...fichas.map((ficha) => ({ nombre: ficha.nombre, url: ficha.url })),
       ...capacidad.articulos.map((articulo) => ({ nombre: articulo.titulo, url: articulo.url })),
     ],
   };

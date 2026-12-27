@@ -285,7 +285,7 @@
     },
     {
       "nombre": { "en": "CI/CD and QA gates", "es": "CI/CD y gates de QA" },
-      "detalle": { "en": "a GO or NO-GO verdict on every change", "es": "un veredicto GO o NO-GO en cada cambio" },
+      "detalle": { "en": "automated checks on every change", "es": "revisión automática en cada cambio" },
       "p1": true
     },
     {

@@ -131,20 +131,11 @@ test("el método del repo no tiene problemas de paridad", () => {
   assert.deepEqual(problemasDelMetodo(METODO), []);
 });
 
-test("problemasDelMetodo detecta una evidencia sin etiqueta y un toolkit de más", () => {
+test("problemasDelMetodo detecta una evidencia sin etiqueta", () => {
   const metodo = copiar(METODO);
   metodo.comun.pasos[0].evidencias.push("https://example.com/");
-  metodo.comun.toolkits.push({ id: "otro", nombre: "otro" });
   const mensajes = problemasDelMetodo(metodo).join("\n");
   assert.match(mensajes, /paso problema: 1 etiquetas para 2 enlaces/);
-  assert.match(mensajes, /toolkits: \d+ filas para \d+ toolkits/);
-});
-
-test("el método no enlaza al código de los toolkits", () => {
-  const enlaces = METODO.comun.pasos.flatMap((paso) => paso.evidencias);
-  for (const toolkit of METODO.comun.toolkits) {
-    assert.ok(!enlaces.some((enlace) => enlace.includes(toolkit.id)), `enlace al código de ${toolkit.id}`);
-  }
 });
 
 test("una certificación con nombre en español muestra en inglés la traducción y el nombre oficial", () => {

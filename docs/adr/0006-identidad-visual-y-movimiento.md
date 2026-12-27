@@ -6,7 +6,7 @@
 
 ## Contexto
 
-El sistema visual B (paleta, tipografía, favicon, modo y reglas de movimiento) se firmó el 2026-12-04. Tiene que
+El sistema visual B (paleta, tipografía, favicon, modo y reglas de movimiento) se definió el 2026-12-04. Tiene que
 entrar al sitio como una sola fuente de verdad, verificable en el CI, sin pedir nada a terceros al cargar la
 página y sin perder los presupuestos de Lighthouse cuando en S2 lleguen las animaciones del inicio.
 
@@ -35,9 +35,9 @@ página y sin perder los presupuestos de Lighthouse cuando en S2 lleguen las ani
 | Style Dictionary para generar el CSS                 | Una dependencia y su configuración para un solo archivo de salida; el generador son 140 líneas |
 | Variables CSS escritas a mano                        | Sin fuente única, el contraste no se puede medir en el CI contra lo que se publica             |
 | Google Fonts por CDN                                 | Una petición a terceros en cada visita, y una excepción más en la CSP de S3                    |
-| Seguir `prefers-color-scheme` al entrar              | El sistema firmado es oscuro por defecto; el claro queda a un clic y se recuerda               |
+| Seguir `prefers-color-scheme` al entrar              | El sistema es oscuro por defecto; el claro queda a un clic y se recuerda                       |
 | GSAP para el movimiento                              | Más peso del que admite el presupuesto de 30 kB para lo que el inicio necesita                 |
-| Animaciones en bucle (el paquete de la arquitectura) | Choca con la regla firmada: el paquete da dos pasadas al entrar en pantalla y se detiene       |
+| Animaciones en bucle (el paquete de la arquitectura) | Choca con la regla del sistema: el paquete da dos pasadas al entrar en pantalla y se detiene   |
 
 ## Consecuencias
 

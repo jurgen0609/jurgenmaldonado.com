@@ -676,47 +676,47 @@
     "capasGate": [
       {
         "nombre": "estilo",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "unitarias",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "integracion",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "reglas_frena",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "cifra_control",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "cuadre_modelo",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "reporte",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "seguridad",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "documentacion",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "propios",
-        "veredicto": "OK"
+        "resultado": "OK"
       },
       {
         "nombre": "bpa",
-        "veredicto": "OK"
+        "resultado": "OK"
       }
     ]
   }

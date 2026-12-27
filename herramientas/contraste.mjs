@@ -89,9 +89,9 @@ function main() {
   try {
     const medidas = medirPares(JSON.parse(readFileSync(RUTA_TOKENS, "utf8")));
     for (const medida of medidas) {
-      const veredicto = medida.esValida ? "OK" : "FALLA";
+      const resultado = medida.esValida ? "OK" : "FALLA";
       console.log(
-        `${medida.par.padEnd(28)} ${medida.modo.padEnd(7)} ${medida.razon.toFixed(2).padStart(5)}  min ${medida.minimo}  ${veredicto}`,
+        `${medida.par.padEnd(28)} ${medida.modo.padEnd(7)} ${medida.razon.toFixed(2).padStart(5)}  min ${medida.minimo}  ${resultado}`,
       );
     }
     const fallas = medidas.filter((medida) => !medida.esValida).length;

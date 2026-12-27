@@ -25,8 +25,8 @@ apenas cambia una fecha, y no se puede revisar en un diff.
   no se publica hasta obtenerla. Los logros con cifra conservan su redacción; la versión en inglés traduce sin
   agregar logros. La lista negra del cuartel cubre a los clientes y el gate la corre sobre la fuente y `dist/`.
 - **El método en su propia fuente.** `src/content/metodo.json` (colección `metodo`) trae los 5 pasos de How I work,
-  cada uno con su evidencia enlazada en un repo público, y los toolkits propios nombrados como producto: una línea
-  por toolkit, lo que produce y sin enlace a su código, que es privado.
+  cada uno con su evidencia enlazada en un repo público, y dos apartados sin enlaces: las herramientas propias, cuyo
+  código es privado, y la IA aplicada.
 - **Rutas.** `/about/`, `/how-i-work/` y `/cv/`; en español, `/es/sobre-mi/`, `/es/como-trabajo/` y `/es/cv/`. En una
   página suelta la carpeta es el slug, y se traduce como en el ADR 0009. La cabecera suma About y CV; How I work se
   alcanza desde el inicio, Sobre mí y el caso, para que la cabecera no pase de 4 enlaces.

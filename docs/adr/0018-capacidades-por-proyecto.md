@@ -9,9 +9,9 @@
 ## Contexto
 
 La tarjeta de cada capacidad mostraba lo construido, la decisión, la alternativa descartada, el artículo y la prueba
-del primer proyecto. Jurgen revisó el inicio en producción: el título «Nivel demostrado, no declarado» sonaba a texto
+del primer proyecto. Al revisar el inicio en producción, el título «Nivel demostrado, no declarado» sonaba a texto
 generado, la tarjeta pedía leer tres párrafos para saber qué se había hecho y no tenía lugar para un segundo proyecto.
-El sitio va a sumar reportes por área, así que una capacidad va a tener varias fuentes. El canvas de S7 se firmó el
+El sitio va a sumar reportes por área, así que una capacidad va a tener varias fuentes. El canvas de S7 es del
 2026-12-07.
 
 ## Decisión

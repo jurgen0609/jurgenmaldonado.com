@@ -1,6 +1,6 @@
 ---
 // Propósito : arma la página How I work en un idioma: los 5 pasos del método, cada uno con su prueba enlazada en un
-//             repo público, y los toolkits propios nombrados como producto, sin enlace a su código.
+//             repo público, y dos apartados: las herramientas propias y la IA aplicada.
 // Entradas  : la prop idioma (en o es); la colección metodo (ADR 0011).
 // Salidas   : el contenido de /como-trabajo/ o /en/how-i-work/, sin la cabecera ni el pie, que pone Base.astro.
 
@@ -19,12 +19,10 @@ const pasos = comun.pasos.map((paso, posicion) => ({
   texto: textos.pasos[posicion].texto,
   evidencias: paso.evidencias.map((url, indice) => ({ url, texto: textos.pasos[posicion].evidencias[indice] })),
 }));
-const toolkits = comun.toolkits.map((toolkit, posicion) => ({
-  id: toolkit.id,
-  nombre: toolkit.nombre,
-  descripcion: textos.toolkits.filas[posicion].descripcion,
-  produce: textos.toolkits.filas[posicion].produce,
-}));
+const apartados = [
+  { id: "herramientas", ...textos.herramientas },
+  { id: "ia", ...textos.ia },
+];
 ---
 
 <article class="como-trabajo" aria-labelledby="titulo-como-trabajo">
@@ -50,20 +48,12 @@ const toolkits = comun.toolkits.map((toolkit, posicion) => ({
     ))}
   </ol>
 
-  <section class="toolkits" aria-labelledby="como-trabajo-toolkits">
-    <h2 id="como-trabajo-toolkits">{textos.toolkits.titulo}</h2>
-    <p class="introduccion-toolkits">{textos.toolkits.introduccion}</p>
-    <ul class="filas">
-      {toolkits.map((toolkit) => (
-        <li data-toolkit={toolkit.id}>
-          <h3>{toolkit.nombre}</h3>
-          <p>{toolkit.descripcion}</p>
-          <p class="produce">{toolkit.produce}</p>
-        </li>
-      ))}
-    </ul>
-    <p class="nota">{textos.toolkits.nota}</p>
-  </section>
+  {apartados.map((apartado) => (
+    <section class="apartado" aria-labelledby={`como-trabajo-${apartado.id}`}>
+      <h2 id={`como-trabajo-${apartado.id}`}>{apartado.titulo}</h2>
+      <p>{apartado.texto}</p>
+    </section>
+  ))}
 </article>
 
 <style>
@@ -132,7 +122,7 @@ const toolkits = comun.toolkits.map((toolkit, posicion) => ({
   }
 
   .etiqueta,
-  .toolkits > h2 {
+  .apartado h2 {
     font-size: var(--texto-sm);
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -140,58 +130,20 @@ const toolkits = comun.toolkits.map((toolkit, posicion) => ({
     color: var(--color-tinta-tenue);
   }
 
-  .toolkits {
+  .apartado {
     margin-top: var(--espacio-12);
     padding-top: var(--espacio-12);
     border-top: 1px solid var(--color-linea);
   }
 
-  .toolkits > h2 {
+  .apartado h2 {
     margin: 0 0 var(--espacio-4);
   }
 
-  .introduccion-toolkits,
-  .nota {
+  .apartado p {
     margin: 0;
     max-width: var(--ancho-lectura);
     color: var(--color-tinta-suave);
-  }
-
-  .filas {
-    margin: var(--espacio-8) 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--espacio-6);
-  }
-
-  .filas li {
-    padding: var(--espacio-6);
-    border: 1px solid var(--color-linea-marco);
-    border-radius: var(--radio-marco);
-    background: var(--color-superficie);
-  }
-
-  .filas h3 {
-    margin: 0 0 var(--espacio-2);
-    font-size: var(--texto-lg);
-    font-weight: 600;
-  }
-
-  .filas p {
-    margin: 0;
-    color: var(--color-tinta-suave);
-  }
-
-  .filas .produce {
-    margin-top: var(--espacio-3);
-    font-size: var(--texto-sm);
-    color: var(--color-tinta-tenue);
-  }
-
-  .nota {
-    font-size: var(--texto-sm);
   }
 
   @media (max-width: 720px) {
@@ -207,10 +159,6 @@ const toolkits = comun.toolkits.map((toolkit, posicion) => ({
       position: static;
       display: block;
       margin-bottom: var(--espacio-2);
-    }
-
-    .filas {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

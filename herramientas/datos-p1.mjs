@@ -44,7 +44,7 @@ const ADR_CUADRE = "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md";
 const FORMATO_ES = "es";
 // Una fila del informe del gate en verde: «| capa | OK | ...».
 const PATRON_CAPA_OK = /^\| [a-z_]+ \| OK \|/gm;
-// Cualquier fila de capa del informe, con su nombre y su veredicto.
+// Cualquier fila de capa del informe, con su nombre y su resultado.
 const PATRON_CAPA = /^\| ([a-z_]+) \| ([A-Z]+) \|/gm;
 // Una fila del índice de los ADR: «| [0001](0001-python-para-la-ingesta.md) | ...».
 const PATRON_ADR = /^\| \[\d{4}\]\(/gm;
@@ -263,7 +263,7 @@ const CIFRAS = [
     ruta: ["periodos", "representativo", "tarjetas", "conResolucion"],
   },
   { id: "enSlaPeriodo", tipo: "json", archivo: DATOS, ruta: ["periodos", "representativo", "tarjetas", "enSla"] },
-  // Artículo «veredicto GO/NO-GO».
+  // Artículo del gate (one-go-no-go-verdict).
   { id: "pruebasUnitarias", tipo: "linea", archivo: GATE, cita: "291 passed", muestra: "291" },
   { id: "pruebasIntegracion", tipo: "linea", archivo: GATE, cita: "66 passed", muestra: "66" },
   { id: "lotesSemanales", tipo: "linea", archivo: GATE, cita: "52 lotes publicados, 0 FRENA", muestra: "52" },
@@ -407,9 +407,9 @@ export function generarDatos(archivos) {
   const series = {
     abiertosPorMes: datos.porMes.map(({ mes, abiertos }) => ({ mes, abiertos })),
     reglas: datos.calidad.reglas.map(({ regla, resultado }) => ({ codigo: regla, avisa: resultado === "AVISA" })),
-    capasGate: [...archivos[claveDe({ archivo: GATE })].matchAll(PATRON_CAPA)].map(([, nombre, veredicto]) => ({
+    capasGate: [...archivos[claveDe({ archivo: GATE })].matchAll(PATRON_CAPA)].map(([, nombre, resultado]) => ({
       nombre,
-      veredicto,
+      resultado,
     })),
   };
   const contenido = { origen: { repo: REPO_P1, commit: COMMIT_P1, archivoSeries: DATOS }, cifras, series };

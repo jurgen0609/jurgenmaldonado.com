@@ -26,7 +26,7 @@
       ],
       "practicas": ["Control figures", "CI/CD and QA gates", "Spec-driven delivery"]
     },
-    "documentos": ["docs/arquitectura.md", "docs/metricas.md", "docs/spec.md", "docs/plan.md", "docs/adr/README.md"],
+    "documentos": ["docs/arquitectura.md", "docs/metricas.md", "docs/spec.md", "docs/adr/README.md"],
     "atribucion": {
       "datos": "https://doi.org/10.24432/C57S4H",
       "licencia": "https://creativecommons.org/licenses/by/4.0/"
@@ -66,7 +66,7 @@
       "golden set questions answered right in the latest full run",
       "metrics in a closed semantic catalog",
       "per question on average, with the Claude API",
-      "golden set runs in a row at the threshold signed beforehand"
+      "golden set runs in a row at the threshold set beforehand"
     ],
     "acciones": { "video": "Watch the video", "codigo": "Code on GitHub" },
     "problema": {
@@ -90,9 +90,9 @@
     },
     "evaluacion": {
       "titulo": "How often it is right, and what it costs",
-      "introduccion": "A golden set of {p3Preguntas} questions in {p3Grupos} groups, each with its expected result computed by SQL, never by a model. A deterministic grader compares the cited query and its value, and the threshold of each group was signed before the agent was written.",
+      "introduccion": "A golden set of {p3Preguntas} questions in {p3Grupos} groups, each with its expected result computed by SQL, never by a model. A deterministic grader compares the cited query and its value, and the threshold of each group was set before the agent was written.",
       "corrida": "Latest full run, on [fecha], with [modelo] at [esfuerzo] effort: {p3CostoTotal} USD in total, {p3CostoPregunta} USD per question on average and {p3CostoP90} USD at the p90.",
-      "columnas": { "grupo": "Group", "aciertos": "Right answers", "umbral": "Signed threshold" },
+      "columnas": { "grupo": "Group", "aciertos": "Right answers", "umbral": "Threshold" },
       "grupos": [
         "Control figures",
         "Business questions",
@@ -218,7 +218,7 @@
       },
       {
         "desarrollos": [
-          "CI with a GO or NO-GO quality gate by layer",
+          "CI with a quality gate by layer",
           "Regression on recorded answers, without calling the API",
           "Documentation generated and tested by the gate",
           "{p3Adrs} architecture decision records"
@@ -235,7 +235,7 @@
     "documentacion": {
       "titulo": "Documentation",
       "nota": "The technical documentation is in Spanish.",
-      "enlaces": ["Architecture", "Metric dictionary", "Specification", "Build plan", "Decision records"]
+      "enlaces": ["Architecture", "Metric dictionary", "Specification", "Decision records"]
     },
     "atribucion": {
       "prefijo": "Data:",
@@ -257,7 +257,7 @@
       "preguntas del set dorado bien respondidas en la última corrida completa",
       "métricas en un catálogo semántico cerrado",
       "por pregunta en promedio, con la API de Claude",
-      "corridas seguidas del set dorado en el umbral firmado de antemano"
+      "corridas seguidas del set dorado en el umbral fijado de antemano"
     ],
     "acciones": { "video": "Ver el video", "codigo": "Código en GitHub" },
     "problema": {
@@ -278,9 +278,9 @@
     },
     "evaluacion": {
       "titulo": "Cuánto acierta y cuánto cuesta",
-      "introduccion": "Un set dorado de {p3Preguntas} preguntas en {p3Grupos} grupos, cada una con su resultado esperado calculado por SQL, nunca por un modelo. Un calificador determinista compara la query citada y su valor, y el umbral de cada grupo se firmó antes de escribir el agente.",
+      "introduccion": "Un set dorado de {p3Preguntas} preguntas en {p3Grupos} grupos, cada una con su resultado esperado calculado por SQL, nunca por un modelo. Un calificador determinista compara la query citada y su valor, y el umbral de cada grupo se fijó antes de escribir el agente.",
       "corrida": "Última corrida completa, el [fecha], con [modelo] en esfuerzo [esfuerzo]: {p3CostoTotal} USD en total, {p3CostoPregunta} USD por pregunta en promedio y {p3CostoP90} USD en el p90.",
-      "columnas": { "grupo": "Grupo", "aciertos": "Aciertos", "umbral": "Umbral firmado" },
+      "columnas": { "grupo": "Grupo", "aciertos": "Aciertos", "umbral": "Umbral" },
       "grupos": [
         "Cifras de control",
         "Preguntas de negocio",
@@ -406,7 +406,7 @@
       },
       {
         "desarrollos": [
-          "CI con un quality gate GO o NO-GO por capa",
+          "CI con un quality gate por capa",
           "Regresión con respuestas grabadas, sin llamar a la API",
           "Documentación generada y probada por el gate",
           "{p3Adrs} registros de decisión de arquitectura"
@@ -423,13 +423,7 @@
     "documentacion": {
       "titulo": "Documentación",
       "nota": "La documentación técnica está en español.",
-      "enlaces": [
-        "Arquitectura",
-        "Diccionario de métricas",
-        "Especificación",
-        "Plan de construcción",
-        "Registros de decisión"
-      ]
+      "enlaces": ["Arquitectura", "Diccionario de métricas", "Especificación", "Registros de decisión"]
     },
     "atribucion": {
       "prefijo": "Datos:",

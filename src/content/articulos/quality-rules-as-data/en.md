@@ -81,7 +81,7 @@ The integration suite drives each rule with a case built to trigger it, and chec
 
 The test I like most changes the configuration, not the code. It sets the GR01 stop threshold to zero and runs a batch. The batch stops, publication is skipped and the watermark does not move. A second run stops again, because the quarantine is still counting. Then the test restores the threshold, and the next batch publishes with one row in quarantine.
 
-The calibration itself is on record. The first stop threshold for GR01 and ES01 was a percentage of the batch. In the daily simulation, a single spare event stopped {lotesFrenadosCalibracion} batches that were otherwise fine. The fix was an amendment to the spec, E6, and a change in the seed: stop above {umbralFreno} events in a batch.
+The calibration itself is on record. The first stop threshold for GR01 and ES01 was a percentage of the batch. In the daily simulation, a single spare event stopped {lotesFrenadosCalibracion} batches that were otherwise fine. The fix was a clarification in the spec, E6, and a change in the seed: stop above {umbralFreno} events in a batch.
 
 With the full log, {cuarentena} events end up in quarantine and {eventosTransicion} reach gold as transitions. The published run has {lotes} batches, {lotesFrenados} of them stopped, and the last batch closes with {reglasAvisa} rules in warning, each one visible with its value on the data quality page.
 

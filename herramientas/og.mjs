@@ -4,7 +4,7 @@
 // Entradas  : src/styles/tokens.css, los woff2 latinos de @fontsource-variable, src/content/inicio.json, el nombre
 //             de src/i18n/persona.mjs y el site de astro.config.mjs; .env con NAVEGADOR_HEADLESS, solo para generar.
 // Salidas   : public/og/en.png, public/og/es.png y herramientas/og.huella; con --comprobar, una línea con el
-//             veredicto. Código 0 si todo está al día, 1 si no.
+//             resultado. Código 0 si todo está al día, 1 si no.
 // Ejecución : npm run og (con la huella igual y las imágenes presentes no reescribe nada, salvo con --forzar);
 //             npm run og:comprobar en el gate y el CI. Se puede repetir.
 
@@ -126,7 +126,7 @@ export function huellaDe(tarjetas) {
 /**
  * Revisa que las imágenes estén al día: las dos existen y la huella guardada es la de las tarjetas actuales.
  * @param {Record<string, string>} tarjetas - el HTML de cada tarjeta, por idioma.
- * @returns {{ esValido: boolean, mensaje: string }} el veredicto.
+ * @returns {{ esValido: boolean, mensaje: string }} el resultado.
  */
 function comprobar(tarjetas) {
   const actual = huellaDe(tarjetas);
@@ -183,9 +183,9 @@ async function dibujar(cliente, html) {
  */
 async function generar(esForzado) {
   const tarjetas = tarjetasDelSitio();
-  const veredicto = comprobar(tarjetas);
-  if (!esForzado && veredicto.esValido) {
-    return `${veredicto.mensaje}: no se dibujan`;
+  const revision = comprobar(tarjetas);
+  if (!esForzado && revision.esValido) {
+    return `${revision.mensaje}: no se dibujan`;
   }
   const { cliente, cerrar } = await abrirNavegador(navegadorDelEntorno(), "og");
   try {

@@ -1,6 +1,6 @@
 # Marca y sistema de diseño
 
-Guía de uso del sistema C, firmado el 2026-12-07. La paleta y el favicon salen del
+Guía de uso del sistema C, del 2026-12-07. La paleta y el favicon salen del
 [ADR 0017](adr/0017-sistema-c.md); tipografía, movimiento y logos siguen el
 [ADR 0006](adr/0006-identidad-visual-y-movimiento.md). La fuente única es
 [`diseno/tokens.json`](../diseno/tokens.json); `src/styles/tokens.css` se genera desde ahí.
@@ -91,7 +91,7 @@ Sin JavaScript no hay `data-movimiento`, así que nada queda en pausa ni oculto:
 Con movimiento reducido, el script no pone la marca y la primera vista no anima. `npm run prueba:dist` comprueba
 que el HTML sin JavaScript trae las 38 herramientas, las 9 prácticas y las cifras finales.
 
-### Los efectos firmados
+### Los efectos
 
 | #   | Efecto                                                                                         | Cómo está hecho                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | --- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

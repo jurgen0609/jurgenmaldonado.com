@@ -5,7 +5,7 @@
 //             del caso, sin iframe ni enlace a Power BI, y sin la arquitectura; que cada caso traiga
 //             sus cifras, sus barras, la arquitectura una vez, un bloque por capacidad, la demo como enlace, sin
 //             iframe, y el enlace a How I work desde DataOps; que Sobre mí y el CV traigan los empleos de cv.json en
-//             orden, y How I work sus 5 pasos con sus pruebas y los toolkits sin enlaces; que ninguna página enlace
+//             orden, y How I work sus 5 pasos con sus pruebas y sus dos apartados; que ninguna página enlace
 //             a un repo que no sea público; que toda página atribuya los datos de P1 y quepa en el presupuesto de
 //             JavaScript, que traiga en la cabecera Sobre mí y el CV, en su pie el correo, los perfiles y el CV en
 //             PDF, y en línea el opt-in de la transición entre páginas, y que cada página tenga su par en el otro
@@ -470,14 +470,14 @@ for (const archivo of Object.values(PAGINAS_CV)) {
   });
 }
 
-// How I work (ADR 0011): los 5 pasos con su prueba, y los toolkits como producto, sin enlace a su código.
+// How I work (ADR 0011): los 5 pasos con su prueba, y los apartados de herramientas e IA aplicada, sin enlaces.
 const METODO = JSON.parse(readFileSync(path.join(RAIZ, "src", "content", "metodo.json"), "utf8"));
 const COMO_TRABAJO = { en: path.join("en", "how-i-work", "index.html"), es: path.join("como-trabajo", "index.html") };
-// Los únicos repos públicos que el sitio puede enlazar; cualquier otro, como los de sistema/, es privado.
+// Los únicos repos públicos que el sitio puede enlazar; cualquier otro es privado.
 const REPOS_PUBLICOS = new Set([PROYECTO_P1, "itsm-data-agent", "jurgenmaldonado.com", "bi-report-gallery"]);
 
 for (const archivo of Object.values(COMO_TRABAJO)) {
-  test(`${archivo} trae los 5 pasos en orden, cada uno con sus pruebas, y los toolkits sin enlaces`, () => {
+  test(`${archivo} trae los 5 pasos en orden, cada uno con sus pruebas, y los apartados sin enlaces`, () => {
     const html = leerPagina(archivo);
     const ids = [...html.matchAll(/data-paso="([\w-]+)"/g)].map(([, id]) => id);
     assert.deepEqual(
@@ -487,9 +487,13 @@ for (const archivo of Object.values(COMO_TRABAJO)) {
     for (const url of METODO.comun.pasos.flatMap((paso) => paso.evidencias)) {
       assert.ok(html.includes(`href="${url}"`), `falta la prueba ${url} en ${archivo}`);
     }
-    const toolkits = seccionDe(html, "como-trabajo-toolkits");
-    assert.equal(toolkits.match(/data-toolkit=/g)?.length, METODO.comun.toolkits.length);
-    assert.doesNotMatch(toolkits, /<a\s/, `un toolkit trae un enlace en ${archivo}`);
+    for (const apartado of ["herramientas", "ia"]) {
+      assert.doesNotMatch(
+        seccionDe(html, `como-trabajo-${apartado}`),
+        /<a\s/,
+        `${apartado} trae un enlace en ${archivo}`,
+      );
+    }
   });
 }
 
@@ -505,7 +509,7 @@ test("el caso enlaza a How I work desde el bloque de DataOps", () => {
   }
 });
 
-test("ninguna página enlaza a un repo que no sea público, como los de sistema/", () => {
+test("ninguna página enlaza a un repo que no sea público", () => {
   for (const archivo of paginasDeDist()) {
     const repos = [...leerPagina(archivo).matchAll(/href="https:\/\/github\.com\/jurgen0609\/([\w.-]+)/g)];
     const privados = repos.map(([, repo]) => repo).filter((repo) => !REPOS_PUBLICOS.has(repo));
@@ -846,6 +850,14 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
       );
     });
 
+    test(`${archivo} enlaza las fichas de sus reportes`, () => {
+      const html = leerPagina(archivo);
+      const propias = tarjetasEsperadas(idioma).filter((ficha) => capacidad.reportes.includes(ficha.id));
+      for (const ficha of propias) {
+        assert.ok(html.includes(`href="${ficha.url}"`), `falta la ficha ${ficha.url} en ${archivo}`);
+      }
+    });
+
     test(`${archivo} trae los datos estructurados de una CollectionPage con sus fuentes en orden`, () => {
       const html = leerPagina(archivo);
       const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
@@ -855,7 +867,7 @@ for (const idioma of /** @type {("en" | "es")[]} */ (["en", "es"])) {
       assert.equal(datos.inLanguage, idioma);
       assert.equal(datos.about.name, capacidad.nombre);
       assert.equal(new URL(datos.url).pathname, capacidad.pagina?.[idioma]);
-      const fichas = capacidad.id === CAPACIDAD_CON_CARRUSEL ? tarjetasEsperadas(idioma) : [];
+      const fichas = tarjetasEsperadas(idioma);
       const esperadas = [
         ...capacidad.evidencias.map((evidencia) => `${rutasDeProyecto(evidencia.proyecto)[idioma]}#${capacidad.id}`),
         ...fichas.filter((ficha) => capacidad.reportes.includes(ficha.id)).map((ficha) => ficha.url),

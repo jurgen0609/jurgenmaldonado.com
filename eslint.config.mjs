@@ -1,5 +1,5 @@
 // Propósito : fija las reglas de ESLint del sitio para los .mjs y los componentes .astro.
-// Entradas  : ninguna; la leen ESLint (npm run lint) y verificar.py.
+// Entradas  : ninguna; la leen ESLint (npm run lint) y el gate.
 // Salidas   : la configuración plana que ESLint aplica al repo.
 
 import js from "@eslint/js";

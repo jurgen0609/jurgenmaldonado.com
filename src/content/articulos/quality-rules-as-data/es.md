@@ -81,7 +81,7 @@ La suite de integración dispara cada regla con un caso armado para ella, y comp
 
 La prueba que más me gusta cambia la configuración, no el código. Pone en cero el umbral de freno de GR01 y corre un batch. El batch frena, la publicación se omite y el watermark no se mueve. Una segunda corrida vuelve a frenar, porque la quarantine sigue contando. Después la prueba restaura el umbral, y el batch siguiente publica con una fila en quarantine.
 
-La calibración misma queda registrada. El primer umbral de freno de GR01 y ES01 era un porcentaje del batch. En la simulación diaria, un solo evento sobrante frenaba {lotesFrenadosCalibracion} batches que por lo demás estaban bien. La corrección fue una enmienda a la spec, E6, y un cambio en la semilla: frenar sobre {umbralFreno} eventos en un batch.
+La calibración misma queda registrada. El primer umbral de freno de GR01 y ES01 era un porcentaje del batch. En la simulación diaria, un solo evento sobrante frenaba {lotesFrenadosCalibracion} batches que por lo demás estaban bien. La corrección fue una precisión a la spec, E6, y un cambio en la semilla: frenar sobre {umbralFreno} eventos en un batch.
 
 Con el log completo, {cuarentena} eventos quedan en quarantine y {eventosTransicion} llegan a gold como transiciones. La corrida publicada tiene {lotes} batches, {lotesFrenados} de ellos frenados, y el último batch cierra con {reglasAvisa} reglas en aviso, cada una visible con su valor en la página de calidad.
 
