@@ -21,7 +21,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "d3448fcdb28cf0fa9c09e8bda64f9ed32e31c5d3";
+export const COMMIT_VITRINA = "e5d6805c8990dd86276c38d5f1692f660893f965";
 const README = "README.md";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
@@ -35,6 +35,8 @@ export const REPORTES = {
 };
 // Las capturas que acompañan una evidencia en lugar de la portada: el nombre de la copia y su archivo en la vitrina.
 export const CAPTURAS_DE_EVIDENCIA = {
+  "operaciones-mineria-linaje": "reportes/operaciones-mineria/qa/prod-linaje.png",
+  "operaciones-mineria-pipeline": "reportes/operaciones-mineria/qa/prod-pipeline.png",
   "retencion-salud-pipeline": "reportes/retencion-salud/qa/prod-pipeline.png",
 };
 

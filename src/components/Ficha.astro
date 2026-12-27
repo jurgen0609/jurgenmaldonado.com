@@ -1,10 +1,12 @@
 ---
 // Propósito : arma la ficha de un reporte por área en un idioma (ADR 0020): para quién es, la pregunta con su respuesta a
-//             la vista, el reporte en vivo, el resumen ejecutivo con sus cifras, el resumen técnico con el enlace al repo y
-//             la atribución de sus datos.
+//             la vista, el reporte en vivo, el resumen ejecutivo con sus cifras, el resumen técnico con el enlace al repo,
+//             las capturas de ingeniería si sus evidencias las traen y la atribución de sus datos.
 // Entradas  : las props idioma (en o es) e id (el slug en la colección reportes); la vista de armarFicha, con las cifras
 //             de src/datos/vitrina.json.
 // Salidas   : el contenido de /reportes/<slug>/ o /en/reports/<slug>/, sin la cabecera ni el pie, que pone Base.astro.
+
+import { Picture } from "astro:assets";
 
 import Demo from "./Demo.astro";
 import { reporteDe } from "../i18n/contenido.mjs";
@@ -19,6 +21,8 @@ const propios = idioma === "es" ? reporte.es : reporte.en;
 const ficha = armarFicha(reporte, idioma);
 const { textos, atribucion } = ficha;
 const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
+const ANCHOS_CAPTURA = [480, 760, 1120, 1520];
+const TAMANOS_CAPTURA = "(max-width: 1240px) calc(100vw - 3rem), 74rem";
 ---
 
 <article class="ficha-reporte" aria-labelledby="titulo-reporte">
@@ -86,6 +90,27 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
       </p>
     </section>
   </div>
+
+  {ficha.capturas.length > 0 && (
+    <section class="bloque" aria-labelledby="titulo-ingenieria">
+      <h2 id="titulo-ingenieria">{textos.ingenieriaTitulo}</h2>
+      {ficha.capturas.map((captura) => (
+        <figure class="captura">
+          <div class="marco">
+            <Picture
+              src={captura.imagen}
+              alt={captura.texto}
+              widths={ANCHOS_CAPTURA}
+              sizes={TAMANOS_CAPTURA}
+              formats={["webp"]}
+              fallbackFormat="png"
+            />
+          </div>
+          <figcaption>{captura.texto}</figcaption>
+        </figure>
+      ))}
+    </section>
+  )}
 
   <p class="atribucion">
     {atribucion.antes}
@@ -285,6 +310,30 @@ const rutaVolver = `${RUTAS_INICIO[idioma]}#${ANCLAS.reportes}`;
 
   .contexto:not(.pasa, .frena) {
     color: var(--color-tinta-tenue);
+  }
+
+  .captura {
+    margin: var(--espacio-6) 0 0;
+  }
+
+  .marco {
+    overflow: hidden;
+    border: 1px solid var(--color-linea-marco);
+    border-radius: var(--radio-marco);
+    background: var(--color-superficie);
+  }
+
+  .captura :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  figcaption {
+    margin-top: var(--espacio-2);
+    color: var(--color-tinta-tenue);
+    font-size: var(--texto-xs);
+    line-height: 1.5;
   }
 
   .atribucion a {

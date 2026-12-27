@@ -96,8 +96,9 @@ test("los destacados van con el proyecto primero y después los reportes en orde
   assert.equal(diapositivas[0].etiquetaGrafico, "Barras de 141,712");
   for (const diapositiva of diapositivas.slice(1)) {
     const { comun, es } = REPORTES.find((reporte) => reporte.slug === diapositiva.id);
-    assert.equal(diapositiva.portada, comun.portada);
-    assert.equal(diapositiva.etiquetaGrafico, es.demo.altCaptura);
+    const posicion = comun.evidencias.findIndex(({ capacidad }) => capacidad === "data-modeling");
+    assert.equal(diapositiva.portada, comun.evidencias[posicion].captura ?? comun.portada);
+    assert.equal(diapositiva.etiquetaGrafico, es.evidencias[posicion].altCaptura ?? es.demo.altCaptura);
   }
 });
 
