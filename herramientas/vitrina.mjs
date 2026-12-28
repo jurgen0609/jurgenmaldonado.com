@@ -1,10 +1,10 @@
 // Propósito : genera src/datos/vitrina.json con las cifras de los reportes por área, cada una con la línea del README de
-//             bi-report-gallery que la prueba, en un commit fijo, y copia la captura de cada reporte y las de sus
-//             evidencias; con --comprobar solo compara, y exige además que cada cuadre coincida con su
+//             su reporte en bi-report-gallery que la prueba, en un commit fijo, y copia la captura de cada reporte y
+//             las de sus evidencias; con --comprobar solo compara, y exige además que cada cuadre coincida con su
 //             cuadre-modelo.json (ADR 0020).
 // Entradas  : el clon de bi-report-gallery en GATE_VITRINA_RUTA (en .env) o en ../vitrina-reportes, leído con git show
-//             en COMMIT_VITRINA: el README, docs/img/<slug>-p1.png, las CAPTURAS_DE_EVIDENCIA y
-//             reportes/<slug>/qa/cuadre-modelo.json.
+//             en COMMIT_VITRINA: de cada reporte, reportes/<slug>/README.md y qa/cuadre-modelo.json; además,
+//             docs/img/<slug>-p1.png y las CAPTURAS_DE_EVIDENCIA.
 // Salidas   : src/datos/vitrina.json y las capturas de src/assets/vitrina/, o con --comprobar un mensaje por diferencia y
 //             código 1.
 // Ejecución : npm run vitrina (escribe) o npm run vitrina:comprobar (solo lee); se puede repetir.
@@ -21,8 +21,7 @@ export const RUTA_DATOS_VITRINA = path.join(RAIZ, "src", "datos", "vitrina.json"
 const RUTA_CLON_POR_DEFECTO = path.join("..", "vitrina-reportes");
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_VITRINA = "https://github.com/jurgen0609/bi-report-gallery";
-export const COMMIT_VITRINA = "e5d6805c8990dd86276c38d5f1692f660893f965";
-const README = "README.md";
+export const COMMIT_VITRINA = "351d2ec652cf68650923caba6c0e1f9e9d1457ee";
 // El PNG de una captura pesa más que el tope por defecto de spawnSync (1 MiB).
 const TOPE_DE_LECTURA_BYTES = 32 * 1024 * 1024;
 // Cada reporte con ficha y el prefijo de sus cifras.
@@ -149,18 +148,18 @@ export function huellaDe(bytes) {
 }
 
 /**
- * Arma una cifra con su evidencia a partir de las líneas del README.
+ * Arma una cifra con su evidencia a partir de las líneas del README de su reporte.
  * @param {object} definicion - una entrada de CIFRAS.
- * @param {string[]} lineas - las líneas del README.
+ * @param {{ archivo: string, lineas: string[] }} readme - el README del reporte: su ruta en la vitrina y sus líneas.
  * @returns {object} el valor, la unidad, el signo y la evidencia (archivo, línea, cita y muestra).
  * @throws {Error} si la fila o la muestra ya no están en el README.
  */
-function armarCifra({ id, unidad, conSigno, fila, muestra }, lineas) {
+function armarCifra({ id, unidad, conSigno, fila, muestra }, { archivo, lineas }) {
   const indice = lineas.findIndex((linea) => linea.includes(fila));
   if (indice < 0 || !lineas[indice].includes(muestra)) {
-    throw new Error(`Cita inválida en ${README} para ${id}: «${muestra}» ya no está en la fila «${fila}»`);
+    throw new Error(`Cita inválida en ${archivo} para ${id}: «${muestra}» ya no está en la fila «${fila}»`);
   }
-  const evidencia = { archivo: README, linea: indice + 1, cita: lineas[indice], muestra };
+  const evidencia = { archivo, linea: indice + 1, cita: lineas[indice], muestra };
   return { valor: numeroDeMuestra(muestra), unidad, ...(conSigno && { conSigno }), evidencia };
 }
 
@@ -171,7 +170,10 @@ function armarCifra({ id, unidad, conSigno, fila, muestra }, lineas) {
  * @returns {string} el JSON con dos espacios de sangría y salto de línea final.
  */
 export function generarDatos(leerTexto, leerBinario) {
-  const lineas = leerTexto(README).split("\n");
+  const readmes = Object.entries(REPORTES).map(([slug, prefijo]) => {
+    const archivo = `reportes/${slug}/README.md`;
+    return { prefijo, archivo, lineas: leerTexto(archivo).split("\n") };
+  });
   const copias = [
     ...Object.keys(REPORTES).map((slug) => [slug, `docs/img/${slug}-p1.png`, `${slug}-p1.png`]),
     ...Object.entries(CAPTURAS_DE_EVIDENCIA).map(([nombre, origen]) => [nombre, origen, `${nombre}.png`]),
@@ -182,7 +184,12 @@ export function generarDatos(leerTexto, leerBinario) {
       return [nombre, { origen, destino, sha256: huellaDe(leerBinario(origen)) }];
     }),
   );
-  const cifras = Object.fromEntries(CIFRAS.map((definicion) => [definicion.id, armarCifra(definicion, lineas)]));
+  const cifras = Object.fromEntries(
+    CIFRAS.map((definicion) => {
+      const readme = readmes.find(({ prefijo }) => definicion.id.startsWith(prefijo));
+      return [definicion.id, armarCifra(definicion, readme)];
+    }),
+  );
   const contenido = { origen: { repo: REPO_VITRINA, commit: COMMIT_VITRINA }, capturas, cifras };
   return `${JSON.stringify(contenido, null, 2)}\n`;
 }

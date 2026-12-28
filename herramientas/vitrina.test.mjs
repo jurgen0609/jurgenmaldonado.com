@@ -42,6 +42,15 @@ test("vitrina.json sale del commit fijado de bi-report-gallery", () => {
   assert.equal(DATOS.origen.commit, COMMIT_VITRINA);
 });
 
+test("cada cifra se cita del README de su reporte", () => {
+  for (const [slug, prefijo] of Object.entries(REPORTES)) {
+    const citadas = Object.entries(DATOS.cifras).filter(([id]) => id.startsWith(prefijo));
+    for (const [id, { evidencia }] of citadas) {
+      assert.equal(evidencia.archivo, `reportes/${slug}/README.md`, id);
+    }
+  }
+});
+
 test("cada cifra coincide con su muestra y cada captura con su huella", () => {
   assert.ok(Object.keys(DATOS.cifras).length > 0, "vitrina.json no tiene cifras");
   assert.deepEqual(Object.keys(DATOS.capturas), [...Object.keys(REPORTES), ...Object.keys(CAPTURAS_DE_EVIDENCIA)]);
