@@ -47,20 +47,20 @@ Hay un detalle ahí que me costó dejar bien. El resultado de CC01 se escribe de
 
 El warehouse fue la mitad fácil. El semantic model costó más, porque el reporte lee measures y no tablas, y solo Power BI Desktop o un servicio de pago evalúan DAX. El CI corre en Linux y no tiene ninguno de los dos. Así que la medición corre en local: un script de PowerShell encuentra Desktop con el proyecto abierto, corre una query DAX por ADOMD con las mismas measures que pinta el reporte, sin filtros, y le pasa el resultado a Python, que decide si cuadra. No hay más tolerancia que la precisión que imprime la spec.
 
-El resultado se escribe en `docs/qa/cuadre-modelo.json` y entra al repo, con el valor esperado según la spec y según `cfg`, el valor obtenido y una huella sha256 de la definición TMDL del modelo. El CI no puede medir, pero sí puede comprobar que la evidencia todavía describe el modelo que está en el repo:
+El resultado se escribe en `docs/qa/cuadre-modelo.json` y entra al repo, con el valor esperado según la spec y según `cfg`, el valor obtenido y una huella sha256 de la definición TMDL del modelo. El CI no puede medir, pero sí comprobar que la evidencia siga cuadrando con la spec y, donde está versionado el modelo, que todavía lo describa:
 
-```python fuente="herramientas/cuadre_modelo.py#L330-L337"
+```python fuente="herramientas/cuadre_modelo.py#L333-L340"
     if evidencia is None:
         raise CuadreInvalidoError(
             f"Falta {RUTA_EVIDENCIA_RELATIVA}: correr herramientas/cuadrar_modelo.ps1"
         )
-    if evidencia["huella"] != huella:
+    if huella is not None and evidencia["huella"] != huella:
         raise CuadreInvalidoError(
             "El TMDL cambió después de la medición: correr herramientas/cuadrar_modelo.ps1"
         )
 ```
 
-Si cambia una measure, una relación o una tabla, la huella se mueve. El gate da NO-GO, en local y en el CI, hasta que alguien vuelva a medir. La misma capa relee la sección 8 en cada corrida, así que una cifra editada en la spec que ya no cuadra, o una fila renombrada, también la rompe.
+Si cambia una measure, una relación o una tabla, la huella se mueve. El gate da NO-GO hasta que alguien vuelva a medir. El archivo de Power BI no se publica, así que en el repo público esta capa compara solo las cifras. La misma capa relee la sección 8 en cada corrida, así que una cifra editada en la spec que ya no cuadra, o una fila renombrada, también la rompe.
 
 Escribir las cifras temprano rindió de una forma que no esperaba. La spec imprime {pctSlaControl} % junto a {incidentesEnSlaLog} de {incidentes} incidentes, pero el KPI de SLA del modelo mide sobre los resueltos: {enSlaResueltosLog} de {incidentesResueltosLog}. Los dos redondean a {pctSlaControl} %, por coincidencia. El titular que muestra el sitio, {pctSla} %, es el mismo KPI sobre una tercera población, los {resueltosPeriodo} incidentes resueltos en el período representativo, {enSlaPeriodo} de ellos a tiempo. Tres números, una sola definición, y la población de cada uno escrita al lado. Sin las cifras de control habría tenido un porcentaje y una discusión.
 

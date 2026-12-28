@@ -47,20 +47,20 @@ There is one detail in there that took me a while to get right. The result of CC
 
 The warehouse was the easy half. The semantic model was harder, because the report reads measures, not tables, and only Power BI Desktop or a paid service can evaluate DAX. The CI runs on Linux and has neither. So the measurement runs locally: a PowerShell script finds Desktop with the project open, runs one DAX query through ADOMD with the same measures the report draws, no filters, and hands the result to Python, which decides whether it reconciles. There is no tolerance beyond the precision the spec prints.
 
-The result is written to `docs/qa/cuadre-modelo.json` and committed, with the expected value from the spec and from `cfg`, the value obtained, and a sha256 fingerprint of the model's TMDL definition. The CI cannot measure, but it can check that the evidence still describes the model in the repo:
+The result is written to `docs/qa/cuadre-modelo.json` and committed, with the expected value from the spec and from `cfg`, the value obtained, and a sha256 fingerprint of the model's TMDL definition. The CI cannot measure, but it can check that the evidence still matches the spec and, where the model is versioned, that it still describes it:
 
-```python fuente="herramientas/cuadre_modelo.py#L330-L337"
+```python fuente="herramientas/cuadre_modelo.py#L333-L340"
     if evidencia is None:
         raise CuadreInvalidoError(
             f"Falta {RUTA_EVIDENCIA_RELATIVA}: correr herramientas/cuadrar_modelo.ps1"
         )
-    if evidencia["huella"] != huella:
+    if huella is not None and evidencia["huella"] != huella:
         raise CuadreInvalidoError(
             "El TMDL cambió después de la medición: correr herramientas/cuadrar_modelo.ps1"
         )
 ```
 
-Change a measure, a relationship or a table and the fingerprint moves. The gate says NO-GO, locally and in CI, until someone measures again. The same layer rereads section 8 on every run, so a figure edited in the spec that no longer matches, or a renamed row, breaks it too.
+Change a measure, a relationship or a table and the fingerprint moves. The gate says NO-GO until someone measures again. The Power BI file is not published, so in the public repo this layer compares the figures only. The same layer rereads section 8 on every run, so a figure edited in the spec that no longer matches, or a renamed row, breaks it too.
 
 Writing the figures down early paid off in a way I did not expect. The spec prints {pctSlaControl} % next to {incidentesEnSlaLog} of {incidentes} incidents, but the SLA KPI in the model measures over resolved incidents: {enSlaResueltosLog} of {incidentesResueltosLog}. Both round to {pctSlaControl} %, by coincidence. The headline the site shows, {pctSla} %, is the same KPI over a third population, the {resueltosPeriodo} incidents resolved in the representative period, {enSlaPeriodo} of them on time. Three numbers, one definition, and the population of each one written next to it. Without the control figures I would have had one percentage and an argument.
 

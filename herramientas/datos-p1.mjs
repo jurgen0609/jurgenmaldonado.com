@@ -1,10 +1,9 @@
 // Propósito : genera src/datos/p1.json con las cifras y series de P1 que publican el inicio, el caso y los artículos,
 //             cada cifra con la evidencia que la prueba en el repo público de P1, en un commit fijo; con --comprobar solo
 //             compara. En los dos modos exige que cada fragmento de código de un artículo sea igual a sus líneas en P1.
-// Entradas  : el clon de P1 en GATE_P1_RUTA (en .env) o en ../p01-itsm-analytics-e2e, leído con git show en
-//             COMMIT_P1: el README, la spec, los ADR que citan los artículos, docs/qa/gate.md, el workflow del CI,
-//             reporte/diseno/prototipo/datos.json y los archivos que nombra cada fragmento; en COMMIT_R8, el índice
-//             de los ADR y las cifras del README que nacieron con el reporte reconstruido;
+// Entradas  : el clon del repo público de P1 en GATE_P1_RUTA (en .env) o en ../p01-publico, leído con git show en
+//             COMMIT_P1: el README, la spec, los ADR y su índice, docs/cifras.md, docs/qa/series.json,
+//             docs/qa/gate.md, el workflow del CI y los archivos que nombra cada fragmento;
 //             src/content/articulos/<slug>/{en,es}.md, con sus bloques fuente="ruta#Lx-Ly".
 // Salidas   : src/datos/p1.json, o con --comprobar un mensaje y código 1 si el archivo no coincide con P1; un mensaje
 //             por fragmento que no coincide, y código 1.
@@ -21,18 +20,16 @@ import { leerFuente } from "../src/markdown/resaltado.mjs";
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARCHIVO_ENTORNO = path.join(RAIZ, ".env");
 export const RUTA_DATOS_P1 = path.join(RAIZ, "src", "datos", "p1.json");
-const RUTA_P1_POR_DEFECTO = path.join("..", "p01-itsm-analytics-e2e");
+const RUTA_P1_POR_DEFECTO = path.join("..", "p01-publico");
 const CARPETA_ARTICULOS = path.join(RAIZ, "src", "content", "articulos");
 const IDIOMAS_ARTICULO = ["en", "es"];
 const ARGUMENTO_COMPROBAR = "--comprobar";
 export const REPO_P1 = "https://github.com/jurgen0609/itsm-analytics-e2e";
-export const COMMIT_P1 = "765d7a29ae87784c2966c3b91b7afa54ce25f3bb";
-// El README posterior a COMMIT_P1 se reescribió y ya no trae las citas de las demás cifras: solo el total de ADR y las
-// cifras del reporte reconstruido se leen en este commit.
-export const COMMIT_R8 = "297f81c10cec896bcd503549f55166b7fa710ba9";
+export const COMMIT_P1 = "8c3e3297b002e20a8f69c71b7149085094a44e5d";
 const README = "README.md";
 const GATE = "docs/qa/gate.md";
-const DATOS = "reporte/diseno/prototipo/datos.json";
+const DATOS = "docs/qa/series.json";
+const RESUMEN = "docs/cifras.md";
 const SPEC = "docs/spec.md";
 const CI = ".github/workflows/ci.yml";
 const INDICE_ADR = "docs/adr/README.md";
@@ -53,47 +50,100 @@ const PATRON_JOB_CI = /^ {4}runs-on: /gm;
 
 // La cita es el texto de P1 que prueba la cifra; la muestra, la parte de la cita que dice el número.
 const CIFRAS = [
-  { id: "pctSla", tipo: "linea", archivo: README, cita: "66.2 % of resolved incidents met the SLA", muestra: "66.2" },
-  { id: "medianaHoras", tipo: "linea", archivo: README, cita: "resolved in 6.7 hours", muestra: "6.7" },
-  { id: "eventos", tipo: "linea", archivo: README, cita: "141,712 events of 24,918", muestra: "141,712" },
-  { id: "reglas", tipo: "linea", archivo: README, cita: "16 rules live in a config table", muestra: "16" },
-  { id: "cuarentena", tipo: "linea", archivo: README, cita: "(10 of 141,712)", muestra: "10" },
-  { id: "cifrasControl", tipo: "linea", archivo: README, cita: "the 9 control figures agreed", muestra: "9" },
-  { id: "dimensiones", tipo: "linea", archivo: README, cita: "seven dimensions", muestra: "seven" },
+  {
+    id: "pctSla",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Incidentes resueltos que cumplieron el SLA | 66.2 %",
+    muestra: "66.2",
+  },
+  {
+    id: "medianaHoras",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Mediana de horas hasta la resolución | 6.7 |",
+    muestra: "6.7",
+  },
+  { id: "eventos", tipo: "linea", archivo: RESUMEN, cita: "| Eventos de la fuente | 141,712 |", muestra: "141,712" },
+  { id: "reglas", tipo: "linea", archivo: RESUMEN, cita: "| Reglas de calidad declaradas | 16 |", muestra: "16" },
+  { id: "cuarentena", tipo: "linea", archivo: RESUMEN, cita: "| Eventos en cuarentena | 10 |", muestra: "10" },
+  {
+    id: "cifrasControl",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Cifras de control que deben cuadrar para publicar | 9 |",
+    muestra: "9",
+  },
+  {
+    id: "dimensiones",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Dimensiones del modelo en estrella | 7 |",
+    muestra: "7",
+  },
   {
     id: "hechos",
     tipo: "linea",
-    archivo: README,
-    cita: "one row per incident and one per event",
-    muestra: "one row per incident and one per event",
+    archivo: RESUMEN,
+    cita: "| Tablas de hechos, una con una fila por incidente y otra por evento | 2 |",
+    muestra: "2",
   },
   { id: "paginas", tipo: "linea", archivo: README, cita: "de 6 páginas", muestra: "6" },
   {
     id: "pctPeriodo",
     tipo: "linea",
-    archivo: README,
-    cita: "where 98.1 % of the incidents were opened",
+    archivo: RESUMEN,
+    cita: "| Incidentes abiertos en el periodo, sobre el total | 98.1 %",
     muestra: "98.1",
   },
-  { id: "pctSlaMinimo", tipo: "linea", archivo: README, cita: "It collapsed to 5.5 % in the week", muestra: "5.5" },
-  { id: "picoBacklog", tipo: "linea", archivo: README, cita: "1,901 open incidents on 16 March", muestra: "1,901" },
-  { id: "mediaHoras", tipo: "linea", archivo: README, cita: "but the mean is 92.7 hours", muestra: "92.7" },
+  {
+    id: "pctSlaMinimo",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Semana de menor cumplimiento, del 7 al 13 de marzo | 5.5 % |",
+    muestra: "5.5",
+  },
+  {
+    id: "picoBacklog",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Máximo de incidentes abiertos, el 16 de marzo | 1,901 |",
+    muestra: "1,901",
+  },
+  {
+    id: "mediaHoras",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Promedio de horas hasta la resolución | 92.7 |",
+    muestra: "92.7",
+  },
   {
     id: "pctNoTrabajo",
     tipo: "linea",
-    archivo: README,
-    cita: "62.2 % of the time to resolution is not work",
+    archivo: RESUMEN,
+    cita: "| Tiempo hasta la resolución que no es trabajo, en cola o en espera | 62.2 % |",
     muestra: "62.2",
   },
-  { id: "pctCola", tipo: "linea", archivo: README, cita: "26.5 % in queue", muestra: "26.5" },
-  { id: "pctEspera", tipo: "linea", archivo: README, cita: "35.7 % waiting", muestra: "35.7" },
+  {
+    id: "pctCola",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Tiempo hasta la resolución en cola | 26.5 % |",
+    muestra: "26.5",
+  },
+  {
+    id: "pctEspera",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Tiempo hasta la resolución en espera | 35.7 % |",
+    muestra: "35.7",
+  },
   {
     id: "pctSlaMayo",
     tipo: "linea",
     archivo: README,
     cita: "en mayo llegó a 78.1 %",
     muestra: "78.1",
-    commit: COMMIT_R8,
   },
   {
     id: "backlogCierre",
@@ -101,7 +151,6 @@ const CIFRAS = [
     archivo: README,
     cita: "a 1,246 el 31 de mayo",
     muestra: "1,246",
-    commit: COMMIT_R8,
   },
   {
     id: "pctSlaSinCambio",
@@ -109,7 +158,6 @@ const CIFRAS = [
     archivo: README,
     cita: "80.0 % sin cambios de grupo",
     muestra: "80.0",
-    commit: COMMIT_R8,
   },
   {
     id: "pctSlaConCambio",
@@ -117,7 +165,6 @@ const CIFRAS = [
     archivo: README,
     cita: "48.8 % con al menos uno",
     muestra: "48.8",
-    commit: COMMIT_R8,
   },
   {
     id: "pctConCambio",
@@ -125,7 +172,6 @@ const CIFRAS = [
     archivo: README,
     cita: "El 44.1 % de los incidentes",
     muestra: "44.1",
-    commit: COMMIT_R8,
   },
   {
     id: "pctEsperaUsuario",
@@ -133,10 +179,15 @@ const CIFRAS = [
     archivo: README,
     cita: "El 94.3 % de la",
     muestra: "94.3",
-    commit: COMMIT_R8,
   },
-  { id: "incidentes", tipo: "linea", archivo: README, cita: "events of 24,918", muestra: "24,918" },
-  { id: "adrs", tipo: "conteo", archivo: INDICE_ADR, patron: PATRON_ADR.source, commit: COMMIT_R8 },
+  {
+    id: "incidentes",
+    tipo: "linea",
+    archivo: RESUMEN,
+    cita: "| Incidentes de la fuente | 24,918 |",
+    muestra: "24,918",
+  },
+  { id: "adrs", tipo: "conteo", archivo: INDICE_ADR, patron: PATRON_ADR.source },
   { id: "capasGate", tipo: "conteo", archivo: GATE, patron: PATRON_CAPA_OK.source },
   {
     id: "p90Horas",
@@ -264,56 +315,38 @@ const CIFRAS = [
   },
   { id: "enSlaPeriodo", tipo: "json", archivo: DATOS, ruta: ["periodos", "representativo", "tarjetas", "enSla"] },
   // Artículo del gate (one-go-no-go-verdict).
-  { id: "pruebasUnitarias", tipo: "linea", archivo: GATE, cita: "291 passed", muestra: "291" },
-  { id: "pruebasIntegracion", tipo: "linea", archivo: GATE, cita: "66 passed", muestra: "66" },
+  { id: "pruebasUnitarias", tipo: "linea", archivo: GATE, cita: "353 passed", muestra: "353" },
+  { id: "pruebasIntegracion", tipo: "linea", archivo: GATE, cita: "74 passed", muestra: "74" },
   { id: "lotesSemanales", tipo: "linea", archivo: GATE, cita: "52 lotes publicados, 0 FRENA", muestra: "52" },
   { id: "jobsCi", tipo: "conteo", archivo: CI, patron: PATRON_JOB_CI.source },
 ];
 
-/**
- * Arma la clave de un archivo de P1 en un commit: el README se lee en dos.
- * @param {{ archivo: string, commit?: string }} lectura - el archivo y su commit; por defecto, COMMIT_P1.
- * @returns {string} la clave, con la forma que git show recibe.
- */
-const claveDe = ({ archivo, commit = COMMIT_P1 }) => `${commit}:${archivo}`;
-// Cada archivo de P1 que el generador lee, con su commit: el de cada cifra, más los de las series.
-const LECTURAS_P1 = new Map(
-  [...CIFRAS, { archivo: GATE }, { archivo: DATOS }].map(({ archivo, commit }) => [
-    claveDe({ archivo, commit }),
-    { archivo, commit },
-  ]),
-);
-
-// Las cifras de tipo línea se escriben en palabras en el README; la muestra se traduce con este mapa.
-const NUMEROS_EN_PALABRAS = { seven: 7, "one row per incident and one per event": 2 };
+// Cada archivo de P1 que el generador lee: el de cada cifra, más los de las series.
+const LECTURAS_P1 = new Set([...CIFRAS.map(({ archivo }) => archivo), GATE, DATOS]);
 
 /**
  * Lee un archivo de P1 tal como está en un commit fijo, sin depender de la rama abierta en el clon.
  * @param {string} rutaP1 - la carpeta del clon de P1.
  * @param {string} archivo - la ruta del archivo dentro de P1, con "/".
- * @param {string} [commit] - el commit que se lee; por defecto, COMMIT_P1.
  * @returns {string} el contenido, con fin de línea LF.
  * @throws {Error} si git no encuentra el commit o el archivo.
  */
-function leerDeP1(rutaP1, archivo, commit = COMMIT_P1) {
-  const salida = spawnSync("git", ["-C", rutaP1, "show", `${commit}:${archivo}`], { encoding: "utf8" });
+function leerDeP1(rutaP1, archivo) {
+  const salida = spawnSync("git", ["-C", rutaP1, "show", `${COMMIT_P1}:${archivo}`], { encoding: "utf8" });
   if (salida.error || salida.status !== 0) {
-    throw new Error(`No se pudo leer ${archivo} de P1 en ${commit}: ${salida.stderr || salida.error?.message}`);
+    throw new Error(`No se pudo leer ${archivo} de P1 en ${COMMIT_P1}: ${salida.stderr || salida.error?.message}`);
   }
   return salida.stdout.replace(/\r\n/g, "\n");
 }
 
 /**
  * Convierte la muestra de una cita al número que dice.
- * @param {string} muestra - la parte de la cita con el número, en cifras o en palabras.
+ * @param {string} muestra - la parte de la cita con el número.
  * @param {string} [formato] - es si la muestra usa punto de miles y coma decimal; por defecto, el del inglés.
  * @returns {number} el número.
- * @throws {Error} si la muestra no es un número ni está en NUMEROS_EN_PALABRAS.
+ * @throws {Error} si la muestra no es un número.
  */
 export function numeroDeMuestra(muestra, formato) {
-  if (muestra in NUMEROS_EN_PALABRAS) {
-    return NUMEROS_EN_PALABRAS[muestra];
-  }
   const normalizada =
     formato === FORMATO_ES ? muestra.replaceAll(".", "").replace(",", ".") : muestra.replaceAll(",", "");
   const numero = Number(normalizada);
@@ -341,34 +374,33 @@ function leerRuta(objeto, ruta) {
 
 /**
  * Cuenta las líneas de un archivo que cumplen el patrón de una cifra.
- * @param {{ archivo: string, patron: string, commit?: string }} definicion - una entrada de CIFRAS de tipo conteo.
+ * @param {{ archivo: string, patron: string }} definicion - una entrada de CIFRAS de tipo conteo.
  * @param {string} texto - el contenido del archivo.
- * @returns {{ valor: number, evidencia: object }} la cifra con su evidencia, y su commit si no es COMMIT_P1.
+ * @returns {{ valor: number, evidencia: object }} la cifra con su evidencia.
  */
-function armarConteo({ archivo, patron, commit }, texto) {
+function armarConteo({ archivo, patron }, texto) {
   const conteo = [...texto.matchAll(new RegExp(patron, "gm"))].length;
-  return { valor: conteo, evidencia: { archivo, ...(commit && { commit }), patron, conteo } };
+  return { valor: conteo, evidencia: { archivo, patron, conteo } };
 }
 
 /**
  * Arma la evidencia y el valor de una cifra a partir de los archivos de P1.
  * @param {object} definicion - una entrada de CIFRAS.
- * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su clave (claveDe).
+ * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su ruta.
  * @returns {{ valor: number, evidencia: object }} la cifra con su evidencia.
  * @throws {Error} si la cita ya no está en P1 o el tipo no se reconoce.
  */
 function armarCifra(definicion, archivos) {
-  const texto = archivos[claveDe(definicion)];
+  const texto = archivos[definicion.archivo];
   if (definicion.tipo === "linea") {
     const lineas = texto.split("\n");
     const indice = lineas.findIndex((linea) => linea.includes(definicion.cita));
     if (indice < 0) {
       throw new Error(`Cita inválida en ${definicion.archivo}: «${definicion.cita}» ya no está en P1`);
     }
-    const { archivo, cita, muestra, formato, commit } = definicion;
+    const { archivo, cita, muestra, formato } = definicion;
     const evidencia = {
       archivo,
-      ...(commit && { commit }),
       linea: indice + 1,
       cita,
       muestra,
@@ -398,16 +430,16 @@ function armarCifra(definicion, archivos) {
 
 /**
  * Arma el contenido de p1.json: el origen, las cifras con su evidencia y las series de los gráficos.
- * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su clave (claveDe).
+ * @param {Record<string, string>} archivos - el texto de cada archivo de P1, por su ruta.
  * @returns {string} el JSON con dos espacios de sangría y salto de línea final.
  */
 export function generarDatos(archivos) {
   const cifras = Object.fromEntries(CIFRAS.map((definicion) => [definicion.id, armarCifra(definicion, archivos)]));
-  const datos = JSON.parse(archivos[claveDe({ archivo: DATOS })]);
+  const datos = JSON.parse(archivos[DATOS]);
   const series = {
     abiertosPorMes: datos.porMes.map(({ mes, abiertos }) => ({ mes, abiertos })),
     reglas: datos.calidad.reglas.map(({ regla, resultado }) => ({ codigo: regla, avisa: resultado === "AVISA" })),
-    capasGate: [...archivos[claveDe({ archivo: GATE })].matchAll(PATRON_CAPA)].map(([, nombre, resultado]) => ({
+    capasGate: [...archivos[GATE].matchAll(PATRON_CAPA)].map(([, nombre, resultado]) => ({
       nombre,
       resultado,
     })),
@@ -502,9 +534,7 @@ export function comprobarFragmentos() {
  */
 export function sincronizarDatosP1(esComprobacion) {
   const rutaP1 = rutaDelClonP1();
-  const archivos = Object.fromEntries(
-    [...LECTURAS_P1].map(([clave, { archivo, commit }]) => [clave, leerDeP1(rutaP1, archivo, commit)]),
-  );
+  const archivos = Object.fromEntries([...LECTURAS_P1].map((archivo) => [archivo, leerDeP1(rutaP1, archivo)]));
   const esperado = generarDatos(archivos);
   if (!esComprobacion) {
     writeFileSync(RUTA_DATOS_P1, esperado, "utf8");

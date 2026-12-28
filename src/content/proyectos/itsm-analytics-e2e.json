@@ -213,7 +213,7 @@
       },
       {
         "desarrollos": [
-          "A {paginas}-page Power BI report kept as code (PBIP)",
+          "A {paginas}-page Power BI report with a star schema and documented measures",
           "Each page titled with its finding, with a how-to-read layer",
           "Deneb and HTML visuals fed by measures, in a single light mode",
           "Published with a public link: opens without an account"
@@ -236,7 +236,7 @@
         "construido": "A QA gate that reports each layer, CI on every pull request, linters, tests and the warehouse in a container.",
         "decision": "The checks are defined once, in the gate: CI runs the public linters and the local gate adds the private ones.",
         "alternativa": "Writing the checks in the workflow YAML would leave two definitions, one for CI and one for the machine, that drift apart.",
-        "detalle": "CI on GitHub Actions runs the gate on every pull request. CI runs 9 layers; the private linters and the Best Practice Analyzer run on my machine. Unit and integration tests run with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog. SQL Server 2022 and the API run in Docker Compose, and the warehouse deploys from numbered scripts that can be rerun without changing anything. {adrs} architecture decision records keep the context, the decision, the rejected alternatives and the consequences.",
+        "detalle": "CI on GitHub Actions runs the gate on every pull request. CI runs 8 layers; the Power BI file check, the private linters and the Best Practice Analyzer run on my machine. Unit and integration tests run with pytest; the warehouse tests deploy to throwaway databases, and the data dictionary is tested against the deployed catalog. SQL Server 2022 and the API run in Docker Compose, and the warehouse deploys from numbered scripts that can be rerun without changing anything. {adrs} architecture decision records keep the context, the decision, the rejected alternatives and the consequences.",
         "pruebaCifra": "OK in {capasGate} layers",
         "pruebaTexto": "before publishing",
         "etiquetaGrafico": "Layers of the QA gate in OK"
@@ -386,7 +386,7 @@
       },
       {
         "desarrollos": [
-          "Reporte de {paginas} páginas en Power BI, versionado como código (PBIP)",
+          "Reporte de {paginas} páginas en Power BI, con modelo en estrella y medidas documentadas",
           "Cada página titulada con su hallazgo y con su «¿Cómo leer?»",
           "Visuales Deneb y HTML alimentados por measures, en un solo modo claro",
           "Publicado con enlace público: abre sin cuenta"
@@ -409,7 +409,7 @@
         "construido": "Un gate de QA que informa cada capa, CI en cada pull request, linters, pruebas y el warehouse en un contenedor.",
         "decision": "La revisión se define una sola vez, en el gate: el CI corre los linters públicos y el gate local suma los propios.",
         "alternativa": "Escribir las comprobaciones en el YAML del workflow dejaría dos definiciones, una para el CI y otra para la máquina, que divergen.",
-        "detalle": "El CI en GitHub Actions corre el gate en cada pull request. El CI corre 9; los linters propios y el Best Practice Analyzer corren en mi máquina. Las pruebas unitarias y de integración corren con pytest; las del warehouse despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado. SQL Server 2022 y la API corren en Docker Compose, y el warehouse se despliega con scripts numerados que se pueden volver a correr sin cambiar nada. {adrs} registros de decisión de arquitectura guardan el contexto, la decisión, las alternativas descartadas y las consecuencias.",
+        "detalle": "El CI en GitHub Actions corre el gate en cada pull request. El CI corre 8; las que revisan el archivo de Power BI, los linters propios y el Best Practice Analyzer corren en mi máquina. Las pruebas unitarias y de integración corren con pytest; las del warehouse despliegan en bases desechables, y el diccionario de datos se prueba contra el catálogo desplegado. SQL Server 2022 y la API corren en Docker Compose, y el warehouse se despliega con scripts numerados que se pueden volver a correr sin cambiar nada. {adrs} registros de decisión de arquitectura guardan el contexto, la decisión, las alternativas descartadas y las consecuencias.",
         "pruebaCifra": "OK en {capasGate} capas",
         "pruebaTexto": "antes de publicar",
         "etiquetaGrafico": "Capas del gate de QA en OK"

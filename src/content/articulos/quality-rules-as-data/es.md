@@ -28,7 +28,7 @@ Las filas salen de un archivo semilla que se aplica con un `MERGE` en cada despl
         'GR01', N'Clave de evento única'
         , N'La clave (number, sys_mod_count) es única; las filas sobrantes van a cuarentena.'
         , 'silver', 'FRENA', N'eventos del lote que sobran por clave repetida', 'eventos'
-        , 0, 10, 1, 1, N'Perfil, sección 4: 5 en el log; simulación diaria (T4): hasta 2 por lote'
+        , 0, 10, 1, 1, N'Perfil, sección 4: 5 en el log; simulación diaria: hasta 2 por lote'
     )
 ```
 
