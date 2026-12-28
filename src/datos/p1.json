@@ -1,87 +1,87 @@
 {
   "origen": {
     "repo": "https://github.com/jurgen0609/itsm-analytics-e2e",
-    "commit": "765d7a29ae87784c2966c3b91b7afa54ce25f3bb",
-    "archivoSeries": "reporte/diseno/prototipo/datos.json"
+    "commit": "8c3e3297b002e20a8f69c71b7149085094a44e5d",
+    "archivoSeries": "docs/qa/series.json"
   },
   "cifras": {
     "pctSla": {
       "valor": 66.2,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 35,
-        "cita": "66.2 % of resolved incidents met the SLA",
+        "archivo": "docs/cifras.md",
+        "linea": 14,
+        "cita": "| Incidentes resueltos que cumplieron el SLA | 66.2 %",
         "muestra": "66.2"
       }
     },
     "medianaHoras": {
       "valor": 6.7,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 38,
-        "cita": "resolved in 6.7 hours",
+        "archivo": "docs/cifras.md",
+        "linea": 17,
+        "cita": "| Mediana de horas hasta la resolución | 6.7 |",
         "muestra": "6.7"
       }
     },
     "eventos": {
       "valor": 141712,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 113,
-        "cita": "141,712 events of 24,918",
+        "archivo": "docs/cifras.md",
+        "linea": 27,
+        "cita": "| Eventos de la fuente | 141,712 |",
         "muestra": "141,712"
       }
     },
     "reglas": {
       "valor": 16,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 61,
-        "cita": "16 rules live in a config table",
+        "archivo": "docs/cifras.md",
+        "linea": 29,
+        "cita": "| Reglas de calidad declaradas | 16 |",
         "muestra": "16"
       }
     },
     "cuarentena": {
       "valor": 10,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 63,
-        "cita": "(10 of 141,712)",
+        "archivo": "docs/cifras.md",
+        "linea": 30,
+        "cita": "| Eventos en cuarentena | 10 |",
         "muestra": "10"
       }
     },
     "cifrasControl": {
       "valor": 9,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 65,
-        "cita": "the 9 control figures agreed",
+        "archivo": "docs/cifras.md",
+        "linea": 31,
+        "cita": "| Cifras de control que deben cuadrar para publicar | 9 |",
         "muestra": "9"
       }
     },
     "dimensiones": {
       "valor": 7,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 69,
-        "cita": "seven dimensions",
-        "muestra": "seven"
+        "archivo": "docs/cifras.md",
+        "linea": 32,
+        "cita": "| Dimensiones del modelo en estrella | 7 |",
+        "muestra": "7"
       }
     },
     "hechos": {
       "valor": 2,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 69,
-        "cita": "one row per incident and one per event",
-        "muestra": "one row per incident and one per event"
+        "archivo": "docs/cifras.md",
+        "linea": 33,
+        "cita": "| Tablas de hechos, una con una fila por incidente y otra por evento | 2 |",
+        "muestra": "2"
       }
     },
     "paginas": {
       "valor": 6,
       "evidencia": {
         "archivo": "README.md",
-        "linea": 132,
+        "linea": 6,
         "cita": "de 6 páginas",
         "muestra": "6"
       }
@@ -89,63 +89,63 @@
     "pctPeriodo": {
       "valor": 98.1,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 33,
-        "cita": "where 98.1 % of the incidents were opened",
+        "archivo": "docs/cifras.md",
+        "linea": 13,
+        "cita": "| Incidentes abiertos en el periodo, sobre el total | 98.1 %",
         "muestra": "98.1"
       }
     },
     "pctSlaMinimo": {
       "valor": 5.5,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 35,
-        "cita": "It collapsed to 5.5 % in the week",
+        "archivo": "docs/cifras.md",
+        "linea": 15,
+        "cita": "| Semana de menor cumplimiento, del 7 al 13 de marzo | 5.5 % |",
         "muestra": "5.5"
       }
     },
     "picoBacklog": {
       "valor": 1901,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 37,
-        "cita": "1,901 open incidents on 16 March",
+        "archivo": "docs/cifras.md",
+        "linea": 16,
+        "cita": "| Máximo de incidentes abiertos, el 16 de marzo | 1,901 |",
         "muestra": "1,901"
       }
     },
     "mediaHoras": {
       "valor": 92.7,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 38,
-        "cita": "but the mean is 92.7 hours",
+        "archivo": "docs/cifras.md",
+        "linea": 18,
+        "cita": "| Promedio de horas hasta la resolución | 92.7 |",
         "muestra": "92.7"
       }
     },
     "pctNoTrabajo": {
       "valor": 62.2,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 40,
-        "cita": "62.2 % of the time to resolution is not work",
+        "archivo": "docs/cifras.md",
+        "linea": 21,
+        "cita": "| Tiempo hasta la resolución que no es trabajo, en cola o en espera | 62.2 % |",
         "muestra": "62.2"
       }
     },
     "pctCola": {
       "valor": 26.5,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 40,
-        "cita": "26.5 % in queue",
+        "archivo": "docs/cifras.md",
+        "linea": 19,
+        "cita": "| Tiempo hasta la resolución en cola | 26.5 % |",
         "muestra": "26.5"
       }
     },
     "pctEspera": {
       "valor": 35.7,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 40,
-        "cita": "35.7 % waiting",
+        "archivo": "docs/cifras.md",
+        "linea": 20,
+        "cita": "| Tiempo hasta la resolución en espera | 35.7 % |",
         "muestra": "35.7"
       }
     },
@@ -153,8 +153,7 @@
       "valor": 78.1,
       "evidencia": {
         "archivo": "README.md",
-        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
-        "linea": 48,
+        "linea": 44,
         "cita": "en mayo llegó a 78.1 %",
         "muestra": "78.1"
       }
@@ -163,8 +162,7 @@
       "valor": 1246,
       "evidencia": {
         "archivo": "README.md",
-        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
-        "linea": 49,
+        "linea": 45,
         "cita": "a 1,246 el 31 de mayo",
         "muestra": "1,246"
       }
@@ -173,8 +171,7 @@
       "valor": 80,
       "evidencia": {
         "archivo": "README.md",
-        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
-        "linea": 50,
+        "linea": 46,
         "cita": "80.0 % sin cambios de grupo",
         "muestra": "80.0"
       }
@@ -183,8 +180,7 @@
       "valor": 48.8,
       "evidencia": {
         "archivo": "README.md",
-        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
-        "linea": 50,
+        "linea": 46,
         "cita": "48.8 % con al menos uno",
         "muestra": "48.8"
       }
@@ -193,8 +189,7 @@
       "valor": 44.1,
       "evidencia": {
         "archivo": "README.md",
-        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
-        "linea": 50,
+        "linea": 46,
         "cita": "El 44.1 % de los incidentes",
         "muestra": "44.1"
       }
@@ -203,8 +198,7 @@
       "valor": 94.3,
       "evidencia": {
         "archivo": "README.md",
-        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
-        "linea": 53,
+        "linea": 49,
         "cita": "El 94.3 % de la",
         "muestra": "94.3"
       }
@@ -212,9 +206,9 @@
     "incidentes": {
       "valor": 24918,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 113,
-        "cita": "events of 24,918",
+        "archivo": "docs/cifras.md",
+        "linea": 28,
+        "cita": "| Incidentes de la fuente | 24,918 |",
         "muestra": "24,918"
       }
     },
@@ -222,7 +216,6 @@
       "valor": 20,
       "evidencia": {
         "archivo": "docs/adr/README.md",
-        "commit": "297f81c10cec896bcd503549f55166b7fa710ba9",
         "patron": "^\\| \\[\\d{4}\\]\\(",
         "conteo": 20
       }
@@ -238,7 +231,7 @@
     "p90Horas": {
       "valor": 287,
       "evidencia": {
-        "archivo": "reporte/diseno/prototipo/datos.json",
+        "archivo": "docs/qa/series.json",
         "ruta": "periodos.representativo.tarjetas.p90Horas",
         "crudo": 287.90333000000004
       }
@@ -246,7 +239,7 @@
     "lotes": {
       "valor": 359,
       "evidencia": {
-        "archivo": "reporte/diseno/prototipo/datos.json",
+        "archivo": "docs/qa/series.json",
         "ruta": "calidad.ultimoLote.lotesPublicados",
         "crudo": 359
       }
@@ -254,7 +247,7 @@
     "reglasAvisa": {
       "valor": 3,
       "evidencia": {
-        "archivo": "reporte/diseno/prototipo/datos.json",
+        "archivo": "docs/qa/series.json",
         "ruta": "calidad.ultimoLote.reglasAvisa",
         "crudo": 3
       }
@@ -262,7 +255,7 @@
     "lotesFrenados": {
       "valor": 0,
       "evidencia": {
-        "archivo": "reporte/diseno/prototipo/datos.json",
+        "archivo": "docs/qa/series.json",
         "ruta": "calidad.reglas[].lotesFrena",
         "sumandos": [
           0,
@@ -288,7 +281,7 @@
       "valor": 36,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 31,
+        "linea": 30,
         "cita": "sha256 del arreglo JSON de las 36 columnas",
         "muestra": "36"
       }
@@ -297,7 +290,7 @@
       "valor": 5,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 48,
+        "linea": 47,
         "cita": "(GR01, 5 casos)",
         "muestra": "5"
       }
@@ -306,7 +299,7 @@
       "valor": 141712,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 58,
+        "linea": 57,
         "cita": "141.712 hashes distintos",
         "muestra": "141.712",
         "formato": "es"
@@ -316,7 +309,7 @@
       "valor": 0,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 53,
+        "linea": 52,
         "cita": "0 filas nuevas",
         "muestra": "0"
       }
@@ -325,7 +318,7 @@
       "valor": 60,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 20,
+        "linea": 19,
         "cita": "`solape_minutos` (60)",
         "muestra": "60"
       }
@@ -334,7 +327,7 @@
       "valor": 24,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 23,
+        "linea": 22,
         "cita": "`refresco_horas_sin_eventos` (24)",
         "muestra": "24"
       }
@@ -343,7 +336,7 @@
       "valor": 1000,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 24,
+        "linea": 23,
         "cita": "`refresco_tope_incidentes` (1.000)",
         "muestra": "1.000",
         "formato": "es"
@@ -353,7 +346,7 @@
       "valor": 7,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 27,
+        "linea": 26,
         "cita": "`barrido_cada_lotes` (7)",
         "muestra": "7"
       }
@@ -362,7 +355,7 @@
       "valor": 7,
       "evidencia": {
         "archivo": "docs/adr/0002-incremental-marca-refresco-barrido.md",
-        "linea": 28,
+        "linea": 27,
         "cita": "`barrido_dias` (7)",
         "muestra": "7"
       }
@@ -371,7 +364,7 @@
       "valor": 10,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 132,
+        "linea": 129,
         "cita": "FRENA sobre 10 en un lote (E6)",
         "muestra": "10"
       }
@@ -380,7 +373,7 @@
       "valor": 6,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 205,
+        "linea": 199,
         "cita": "un solo evento sobrante frenaba 6 lotes",
         "muestra": "6"
       }
@@ -389,7 +382,7 @@
       "valor": 4,
       "evidencia": {
         "archivo": "docs/adr/0010-reglas-sobre-estado-candidato.md",
-        "linea": 13,
+        "linea": 12,
         "cita": "4 de los 5",
         "muestra": "4"
       }
@@ -398,7 +391,7 @@
       "valor": 14,
       "evidencia": {
         "archivo": "docs/adr/0010-reglas-sobre-estado-candidato.md",
-        "linea": 44,
+        "linea": 43,
         "cita": "14 viajes por lote",
         "muestra": "14"
       }
@@ -407,7 +400,7 @@
       "valor": 141702,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 156,
+        "linea": 153,
         "cita": "| Eventos en `hecho_transicion` | 141.702 |",
         "muestra": "141.702",
         "formato": "es"
@@ -417,7 +410,7 @@
       "valor": 24905,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 158,
+        "linea": 155,
         "cita": "| Incidentes con fecha de resolución | 24.905 |",
         "muestra": "24.905",
         "formato": "es"
@@ -427,7 +420,7 @@
       "valor": 15803,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 159,
+        "linea": 156,
         "cita": "| Incidentes con `made_sla=true` | 15.803 (63,4 %) |",
         "muestra": "15.803",
         "formato": "es"
@@ -437,7 +430,7 @@
       "valor": 63.4,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 159,
+        "linea": 156,
         "cita": "15.803 (63,4 %)",
         "muestra": "63,4",
         "formato": "es"
@@ -447,7 +440,7 @@
       "valor": 16.08,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 160,
+        "linea": 157,
         "cita": "| Mediana de horas a resolución | 16,08 |",
         "muestra": "16,08",
         "formato": "es"
@@ -457,7 +450,7 @@
       "valor": 167.28,
       "evidencia": {
         "archivo": "docs/spec.md",
-        "linea": 161,
+        "linea": 158,
         "cita": "| Promedio de horas a resolución | 167,28 |",
         "muestra": "167,28",
         "formato": "es"
@@ -467,7 +460,7 @@
       "valor": 15790,
       "evidencia": {
         "archivo": "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md",
-        "linea": 21,
+        "linea": 20,
         "cita": "K1 mide sobre los resueltos: 15.790 / 24.905",
         "muestra": "15.790",
         "formato": "es"
@@ -477,7 +470,7 @@
       "valor": 9,
       "evidencia": {
         "archivo": "docs/adr/0014-cuadre-del-modelo-con-evidencia-y-huella.md",
-        "linea": 61,
+        "linea": 60,
         "cita": "9 de 9 cifras cuadran",
         "muestra": "9"
       }
@@ -486,7 +479,7 @@
       "valor": 3,
       "evidencia": {
         "archivo": "docs/adr/0011-gold-en-la-transaccion-de-publicacion.md",
-        "linea": 28,
+        "linea": 27,
         "cita": "**Por lote, 3 cuadres entre capas**",
         "muestra": "3"
       }
@@ -503,7 +496,7 @@
     "resueltosPeriodo": {
       "valor": 23350,
       "evidencia": {
-        "archivo": "reporte/diseno/prototipo/datos.json",
+        "archivo": "docs/qa/series.json",
         "ruta": "periodos.representativo.tarjetas.conResolucion",
         "crudo": 23350
       }
@@ -511,27 +504,27 @@
     "enSlaPeriodo": {
       "valor": 15462,
       "evidencia": {
-        "archivo": "reporte/diseno/prototipo/datos.json",
+        "archivo": "docs/qa/series.json",
         "ruta": "periodos.representativo.tarjetas.enSla",
         "crudo": 15462
       }
     },
     "pruebasUnitarias": {
-      "valor": 291,
+      "valor": 353,
       "evidencia": {
         "archivo": "docs/qa/gate.md",
         "linea": 8,
-        "cita": "291 passed",
-        "muestra": "291"
+        "cita": "353 passed",
+        "muestra": "353"
       }
     },
     "pruebasIntegracion": {
-      "valor": 66,
+      "valor": 74,
       "evidencia": {
         "archivo": "docs/qa/gate.md",
         "linea": 9,
-        "cita": "66 passed",
-        "muestra": "66"
+        "cita": "74 passed",
+        "muestra": "74"
       }
     },
     "lotesSemanales": {
@@ -544,11 +537,11 @@
       }
     },
     "jobsCi": {
-      "valor": 5,
+      "valor": 6,
       "evidencia": {
         "archivo": ".github/workflows/ci.yml",
         "patron": "^ {4}runs-on: ",
-        "conteo": 5
+        "conteo": 6
       }
     }
   },

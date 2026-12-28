@@ -15,21 +15,23 @@ cifra escrita a mano en un texto se desactualiza sin que nadie lo note cuando P1
 Tres cifras del canvas no estaban escritas en P1 con esa forma: el p90 de 287 h, los 359 lotes diarios
 (el informe del gate dice «52 lotes publicados») y las 3 reglas en ámbar. Las tres existen en el
 `datos.json` del prototipo de P1; los 52 lotes son la simulación semanal del CI de P1 y los 359, la simulación
-diaria del registro completo, que es la que cuenta el inicio.
+diaria del registro completo, que es la que cuenta el inicio. P1 publica hoy esos valores en
+`docs/qa/series.json`, porque su archivo de Power BI y el prototipo no se publican.
 
 ## Decisión
 
-- **Un generador con evidencia.** `herramientas/datos-p1.mjs` lee P1 con `git show` en un commit fijado
-  (`COMMIT_P1`, hoy `765d7a2`), no en la rama abierta del clon, y escribe `src/datos/p1.json`. Cada cifra
+- **Un generador con evidencia.** `herramientas/datos-p1.mjs` lee el repo público de P1 con `git show` en un
+  commit fijado (`COMMIT_P1`), no en la rama abierta del clon, y escribe `src/datos/p1.json`. Cada cifra
   guarda su valor y la evidencia que la prueba, de una de cuatro formas:
-  - **línea:** la cita del `README.md` de P1 que dice el número, con su línea;
+  - **línea:** la cita que dice el número, con su línea, en `docs/cifras.md`, el `README.md`, la spec, un ADR o
+    el informe del gate;
   - **conteo:** las filas en `OK` del informe `docs/qa/gate.md`;
-  - **json:** la ruta dentro de `reporte/diseno/prototipo/datos.json`, con el valor crudo (el p90 se redondea
+  - **json:** la ruta dentro de `docs/qa/series.json`, con el valor crudo (el p90 se redondea
     hacia abajo: «pasa de 287 h» es cierto con 287,9);
   - **suma:** los sumandos que dan el total, como los lotes frenados por las 16 reglas.
 - **Tres comprobaciones en dos lugares.**
   - `npm run datos-p1:comprobar` regenera desde P1 y compara con el archivo versionado. Necesita el clon de
-    P1 (`GATE_P1_RUTA` o `../p01-itsm-analytics-e2e`), así que corre en la capa `datos P1` del gate local.
+    P1 (`GATE_P1_RUTA` o `../p01-publico`), así que corre en la capa `datos P1` del gate local.
   - `herramientas/inicio.test.mjs`, en el CI: cada valor coincide con su propia evidencia, las series cuadran
     con las cifras, `p1.json` viene del commit fijado y ninguna cifra de P1 de dos o más dígitos está escrita a
     mano en `src/content/inicio.json`: los textos la piden con un marcador (`{p90Horas}`).
@@ -61,10 +63,6 @@ diaria del registro completo, que es la que cuenta el inicio.
 
 - Cambiar una cifra de P1 en el sitio es mover `COMMIT_P1`, correr `npm run datos-p1` y revisar el diff de
   `p1.json`. Si una cita ya no está en P1, el generador falla con la cita que falta.
-- Una cifra que nació o creció en P1 después de `COMMIT_P1` puede llevar su propio commit, guardado en su
-  evidencia. En `COMMIT_R8` se leen el total de ADR (`adrs`), contado en el índice de `docs/adr/` de P1, y 6 cifras
-  del README del reporte reconstruido. Las demás siguen en `COMMIT_P1`: el README posterior se reescribió y ya no
-  trae sus citas.
 - Una cifra nueva en el inicio entra a `CIFRAS` de `datos-p1.mjs` con su evidencia y a los textos como
   marcador; escrita a mano, la prueba la rechaza.
 - El CI no ve P1: si alguien edita `p1.json` y su evidencia a la vez sin regenerar, solo lo detecta la capa

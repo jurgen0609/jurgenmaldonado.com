@@ -17,7 +17,7 @@ Those checks run in two very different places. My machine is Windows, with Power
 
 ## The decision
 
-The verdict is defined once, in `herramientas/gate_qa.py`, as {capasGate} layers. Each layer returns ok, failure or not applicable. The verdict is GO if no layer fails, and a layer that left no result counts as a failure.
+The verdict is defined once, in `herramientas/gate_qa.py`, layer by layer. There are {capasGate}: the ones in the public repo and three more, for the Power BI file and my own linters, which a separate module adds to the same function. Each layer returns ok, failure or not applicable. The verdict is GO if no layer fails, and a layer that left no result counts as a failure.
 
 In CI, each job runs its own layers with `--modo ci` and leaves one JSON result per layer as an artifact. A final job collects them and asks the same module for the verdict. On my machine, the gate runs every layer and adds what lives outside the repo: my own code linters and the scan of the terms that can never be published. Their paths come from `.env`. Without them, the local gate is NO-GO, not a quieter GO.
 
@@ -27,39 +27,38 @@ The local run writes its report to `docs/qa/gate.md`, which is committed. It sho
 
 Most of the module is the layers themselves. The part that makes the verdict honest is short:
 
-```python fuente="herramientas/gate_qa.py#L1268-L1286"
-def consolidar(
-    resultados: Mapping[str, ResultadoCapa], capas: Sequence[str] = CAPAS
-) -> list[ResultadoCapa]:
-    """Ordena los resultados por capa y marca como falla la capa que no dejó resultado.
-
-    Args:
-        resultados: resultado de cada capa que corrió.
-        capas: capas que el veredicto exige.
-
-    Returns:
-        Un resultado por capa exigida, en orden.
-    """
-    return [
-        resultados.get(capa)
-        or ResultadoCapa(
-            capa, ESTADO_FALLA, "Sin resultado: la capa no corrió o su job no lo dejó"
-        )
-        for capa in capas
-    ]
+```python fuente="herramientas/gate_qa.py#L858-L871"
+    omitidas = CAPAS_ALMACEN if nivel == NIVEL_RAPIDO and sin_pipeline else ()
+    consolidados = []
+    for capa in capas:
+        if capa in resultados:
+            consolidados.append(resultados[capa])
+        elif capa in omitidas:
+            consolidados.append(ResultadoCapa(capa, ESTADO_NO_APLICA, MOTIVO_SIN_PIPELINE))
+        else:
+            consolidados.append(
+                ResultadoCapa(
+                    capa, ESTADO_FALLA, "Sin resultado: la capa no corrió o su job no lo dejó"
+                )
+            )
+    return consolidados
 ```
 
-The loop goes over the layers the verdict requires, not over the results that happened to arrive. A job that crashed before writing its file, an artifact that failed to upload, a layer someone forgot to wire into a new job: all of them become a failure with a reason, instead of disappearing from the list. The function that decides GO also refuses an empty list. Python's `all()` is true over nothing, and a gate where nothing ran should not pass.
+The loop goes over the layers the verdict requires, not over the results that happened to arrive. A job that crashed before writing its file, an artifact that failed to upload, a layer someone forgot to wire into a new job: all of them become a failure with a reason, instead of disappearing from the list. The function that decides GO also refuses an empty list. Python's `all()` is true over nothing, and a gate where nothing ran should not pass. The one exception is written down: at the quick level of a pull request, if the change does not touch the pipeline, the warehouse layers are marked not applicable.
 
 The CI side only moves results around. The workflow has {jobsCi} jobs, and the last one is the gate:
 
-```yaml fuente=".github/workflows/ci.yml#L158-L181"
+```yaml fuente=".github/workflows/ci.yml#L203-L227"
   gate:
-    needs: [estilo, unitarias, integracion, secretos]
+    needs: [nivel, estilo, unitarias, integracion, secretos]
     # Corre aunque un job falle: una capa sin resultado también es NO-GO, y el resumen lo muestra.
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      # Si el job nivel no dejó salida, el veredicto es el estricto: completo y con pipeline.
+      NIVEL: ${{ needs.nivel.outputs.nivel || 'completo' }}
+      TOCA_PIPELINE: ${{ needs.nivel.outputs.toca_pipeline }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -70,19 +69,16 @@ The CI side only moves results around. The workflow has {jobsCi} jobs, and the l
         with:
           pattern: qa-*
           path: ${{ runner.temp }}/qa
-      - name: Capas cuadre_modelo, documentacion, reporte, propios y bpa
+      - name: Capas cuadre_modelo y documentacion
         run: >-
           python -m herramientas.gate_qa --modo ci
-          --capa cuadre_modelo --capa documentacion --capa reporte --capa propios --capa bpa
+          --capa cuadre_modelo --capa documentacion
           --carpeta "$RUNNER_TEMP/qa/qa-gate"
-      - name: Veredicto
-        if: always()
-        run: python -m herramientas.gate_qa --consolidar "$RUNNER_TEMP/qa" --resumen "$GITHUB_STEP_SUMMARY"
 ```
 
-`if: always()` is the important line. Without it, a failing job would skip the gate, and the summary would never say which layer failed or why. The gate also runs the layers that need no database. Two of them, my private linters and the analyzer, report not applicable in CI, each with its reason. Actions are pinned to a commit hash, and checkout does not keep the token.
+`if: always()` is the important line. Without it, a failing job would skip the gate, and the summary would never say which layer failed or why. The gate also runs the layers that need no database: the model check and the documentation. And if the job that computes the level left no output, it demands the full verdict. Actions are pinned to a commit hash, and checkout does not keep the token.
 
-The integration job behind it starts SQL Server and the mock API with Docker Compose, creates fresh random credentials on every run and masks them in the log. It downloads the public source once, verifies its sha256, and caches it. The simulation layer then replays the whole log week by week on a database it recreates each time: {lotesSemanales} batches, every one of which has to publish.
+The integration job behind it starts SQL Server and the mock API with Docker Compose, creates fresh random credentials on every run and masks them in the log. It downloads the public source once, verifies its sha256, and caches it. At the full level, the simulation layer then replays the whole log week by week on a database it recreates each time: {lotesSemanales} batches, every one of which has to publish.
 
 One more thing that taught me not to trust exit codes. Tabular Editor exits with 0 when the analyzer finds problems, and also when it cannot load the model at all, in which case it reports no findings. The analyzer layer requires the line that says the analysis ran, and fails if the output says the model did not load.
 
