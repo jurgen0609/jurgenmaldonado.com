@@ -1,7 +1,7 @@
 {
   "origen": {
     "repo": "https://github.com/jurgen0609/bi-report-gallery",
-    "commit": "e5d6805c8990dd86276c38d5f1692f660893f965"
+    "commit": "351d2ec652cf68650923caba6c0e1f9e9d1457ee"
   },
   "capturas": {
     "comercial-banca": {
@@ -50,8 +50,8 @@
       "valor": 348,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 74,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 22,
         "cita": "| Desembolsos de la semana, vs una meta de 397 M | 348 M (87.5 %) |",
         "muestra": "348"
       }
@@ -60,8 +60,8 @@
       "valor": 397,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 74,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 22,
         "cita": "| Desembolsos de la semana, vs una meta de 397 M | 348 M (87.5 %) |",
         "muestra": "397"
       }
@@ -70,8 +70,8 @@
       "valor": 87.5,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 74,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 22,
         "cita": "| Desembolsos de la semana, vs una meta de 397 M | 348 M (87.5 %) |",
         "muestra": "87.5"
       }
@@ -80,8 +80,8 @@
       "valor": 49.9,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 75,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 23,
         "cita": "| Lo que faltó para la meta de la semana | 49.9 M |",
         "muestra": "49.9"
       }
@@ -90,8 +90,8 @@
       "valor": 20.5,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 76,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 24,
         "cita": "| Zonas a las que más les faltó: Lima Centro y Centro | 20.5 M y 15.1 M |",
         "muestra": "20.5"
       }
@@ -100,8 +100,8 @@
       "valor": 15.1,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 76,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 24,
         "cita": "| Zonas a las que más les faltó: Lima Centro y Centro | 20.5 M y 15.1 M |",
         "muestra": "15.1"
       }
@@ -110,8 +110,8 @@
       "valor": 1660,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 78,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 26,
         "cita": "| Setiembre de 2026, vs una meta de 1,749 M | 1,660 M (94.9 %) |",
         "muestra": "1,660"
       }
@@ -120,8 +120,8 @@
       "valor": 1749,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 78,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 26,
         "cita": "| Setiembre de 2026, vs una meta de 1,749 M | 1,660 M (94.9 %) |",
         "muestra": "1,749"
       }
@@ -130,8 +130,8 @@
       "valor": 94.9,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 78,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 26,
         "cita": "| Setiembre de 2026, vs una meta de 1,749 M | 1,660 M (94.9 %) |",
         "muestra": "94.9"
       }
@@ -140,8 +140,8 @@
       "valor": 60.1,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 79,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 27,
         "cita": "| Tasa de aprobación de las solicitudes de la semana, vs 66.8 % un año antes | 60.1 % |",
         "muestra": "60.1"
       }
@@ -150,8 +150,8 @@
       "valor": 66.8,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 79,
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 27,
         "cita": "| Tasa de aprobación de las solicitudes de la semana, vs 66.8 % un año antes | 60.1 % |",
         "muestra": "66.8"
       }
@@ -160,9 +160,9 @@
       "valor": 37820,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 93,
-        "cita": "El modelo cuadra en [37,820 de 37,820 cifras](reportes/comercial-banca/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 60,
+        "cita": "El modelo cuadra en [37,820 de 37,820 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "37,820"
       }
     },
@@ -170,9 +170,9 @@
       "valor": 37820,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 93,
-        "cita": "El modelo cuadra en [37,820 de 37,820 cifras](reportes/comercial-banca/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/comercial-banca/README.md",
+        "linea": 60,
+        "cita": "El modelo cuadra en [37,820 de 37,820 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "37,820"
       }
     },
@@ -180,8 +180,8 @@
       "valor": 133,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 153,
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 23,
         "cita": "| Alumnos a llamar esta semana, con una capacidad del 15 % | 133 de 885 |",
         "muestra": "133"
       }
@@ -190,8 +190,8 @@
       "valor": 885,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 153,
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 23,
         "cita": "| Alumnos a llamar esta semana, con una capacidad del 15 % | 133 de 885 |",
         "muestra": "885"
       }
@@ -200,8 +200,8 @@
       "valor": 124,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 154,
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 24,
         "cita": "| Alumnos de la lista con pocas unidades aprobadas | 124 |",
         "muestra": "124"
       }
@@ -210,8 +210,8 @@
       "valor": 126,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 155,
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 25,
         "cita": "| Abandonos que encuentra la lista con 133 llamadas, vs una regla simple de dos condiciones | 126 de 284, vs 115 |",
         "muestra": "126"
       }
@@ -220,8 +220,8 @@
       "valor": 284,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 155,
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 25,
         "cita": "| Abandonos que encuentra la lista con 133 llamadas, vs una regla simple de dos condiciones | 126 de 284, vs 115 |",
         "muestra": "284"
       }
@@ -230,8 +230,8 @@
       "valor": 115,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 155,
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 25,
         "cita": "| Abandonos que encuentra la lista con 133 llamadas, vs una regla simple de dos condiciones | 126 de 284, vs 115 |",
         "muestra": "115"
       }
@@ -240,9 +240,9 @@
       "valor": 9746,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 170,
-        "cita": "El modelo cuadra en [9,746 de 9,746 cifras](reportes/desercion-educacion/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 59,
+        "cita": "El modelo cuadra en [9,746 de 9,746 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "9,746"
       }
     },
@@ -250,9 +250,9 @@
       "valor": 9746,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 170,
-        "cita": "El modelo cuadra en [9,746 de 9,746 cifras](reportes/desercion-educacion/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/desercion-educacion/README.md",
+        "linea": 59,
+        "cita": "El modelo cuadra en [9,746 de 9,746 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "9,746"
       }
     },
@@ -260,8 +260,8 @@
       "valor": 1238,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 36,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 22,
         "cita": "| Utilidad neta, enero a setiembre: real | 1,238 M |",
         "muestra": "1,238"
       }
@@ -270,8 +270,8 @@
       "valor": 1190,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 37,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 23,
         "cita": "| Utilidad neta, enero a setiembre: plan | 1,190 M |",
         "muestra": "1,190"
       }
@@ -281,8 +281,8 @@
       "unidad": "millones",
       "conSigno": true,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 38,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 24,
         "cita": "| Brecha contra el plan | +47.6 M (+4.0 %) |",
         "muestra": "+47.6"
       }
@@ -292,8 +292,8 @@
       "unidad": "porcentaje",
       "conSigno": true,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 38,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 24,
         "cita": "| Brecha contra el plan | +47.6 M (+4.0 %) |",
         "muestra": "+4.0"
       }
@@ -302,8 +302,8 @@
       "valor": 47.6,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 41,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 27,
         "cita": "**La historia del dato:** el banco gana 47.6 M más de lo planeado, pero sin una mejor tasa iría 79.2 M por debajo.",
         "muestra": "47.6"
       }
@@ -312,8 +312,8 @@
       "valor": 79.2,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 41,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 27,
         "cita": "**La historia del dato:** el banco gana 47.6 M más de lo planeado, pero sin una mejor tasa iría 79.2 M por debajo.",
         "muestra": "79.2"
       }
@@ -322,8 +322,8 @@
       "valor": 1677,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 39,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 25,
         "cita": "| Proyección de cierre del año, contra un plan anual de 1,620 M | 1,677 M |",
         "muestra": "1,677"
       }
@@ -332,8 +332,8 @@
       "valor": 1620,
       "unidad": "millones",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 39,
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 25,
         "cita": "| Proyección de cierre del año, contra un plan anual de 1,620 M | 1,677 M |",
         "muestra": "1,620"
       }
@@ -342,9 +342,9 @@
       "valor": 3336,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 53,
-        "cita": "El modelo cuadra en [3,336 de 3,336 cifras](reportes/finanzas-banca/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 58,
+        "cita": "El modelo cuadra en [3,336 de 3,336 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "3,336"
       }
     },
@@ -352,9 +352,9 @@
       "valor": 3336,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 53,
-        "cita": "El modelo cuadra en [3,336 de 3,336 cifras](reportes/finanzas-banca/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/finanzas-banca/README.md",
+        "linea": 58,
+        "cita": "El modelo cuadra en [3,336 de 3,336 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "3,336"
       }
     },
@@ -362,8 +362,8 @@
       "valor": 42450,
       "unidad": "toneladas",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 114,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 22,
         "cita": "| Toneladas reales al corte | 42,450 t |",
         "muestra": "42,450"
       }
@@ -372,8 +372,8 @@
       "valor": 44800,
       "unidad": "toneladas",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 115,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 23,
         "cita": "| Plan al corte, vs un plan del turno de 76,800 t | 44,800 t |",
         "muestra": "44,800"
       }
@@ -382,8 +382,8 @@
       "valor": 76800,
       "unidad": "toneladas",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 115,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 23,
         "cita": "| Plan al corte, vs un plan del turno de 76,800 t | 44,800 t |",
         "muestra": "76,800"
       }
@@ -393,8 +393,8 @@
       "unidad": "toneladas",
       "conSigno": true,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 116,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 24,
         "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
         "muestra": "−2,350"
       }
@@ -404,8 +404,8 @@
       "unidad": "porcentaje",
       "conSigno": true,
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 116,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 24,
         "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
         "muestra": "−5.2"
       }
@@ -414,8 +414,8 @@
       "valor": 2350,
       "unidad": "toneladas",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 116,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 24,
         "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
         "muestra": "2,350"
       }
@@ -424,8 +424,8 @@
       "valor": 1435,
       "unidad": "toneladas",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 116,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 24,
         "cita": "| Desvío vs el plan, y lo que pierde la pala P-03 | −2,350 t (−5.2 %) y −1,435 t |",
         "muestra": "1,435"
       }
@@ -434,8 +434,8 @@
       "valor": 6870,
       "unidad": "toneladasHora",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 117,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 25,
         "cita": "| Ritmo requerido para cerrar en plan, con 5 horas restantes | 6,870 t/h |",
         "muestra": "6,870"
       }
@@ -444,8 +444,8 @@
       "valor": 5,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 117,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 25,
         "cita": "| Ritmo requerido para cerrar en plan, con 5 horas restantes | 6,870 t/h |",
         "muestra": "5"
       }
@@ -454,8 +454,8 @@
       "valor": 95.8,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 118,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 26,
         "cita": "| Disponibilidad física y uso de la disponibilidad | 95.8 % y 92.9 % |",
         "muestra": "95.8"
       }
@@ -464,8 +464,8 @@
       "valor": 92.9,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 118,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 26,
         "cita": "| Disponibilidad física y uso de la disponibilidad | 95.8 % y 92.9 % |",
         "muestra": "92.9"
       }
@@ -474,8 +474,8 @@
       "valor": 4,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 119,
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 27,
         "cita": "| Avisos por prioridad | 4 |",
         "muestra": "4"
       }
@@ -484,9 +484,9 @@
       "valor": 12804,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 131,
-        "cita": "El modelo cuadra en [12,804 de 12,804 cifras](reportes/operaciones-mineria/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 58,
+        "cita": "El modelo cuadra en [12,804 de 12,804 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "12,804"
       }
     },
@@ -494,9 +494,9 @@
       "valor": 12804,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 131,
-        "cita": "El modelo cuadra en [12,804 de 12,804 cifras](reportes/operaciones-mineria/qa/cuadre-modelo.json). Más en la",
+        "archivo": "reportes/operaciones-mineria/README.md",
+        "linea": 58,
+        "cita": "El modelo cuadra en [12,804 de 12,804 cifras](qa/cuadre-modelo.json). Más en la",
         "muestra": "12,804"
       }
     },
@@ -504,8 +504,8 @@
       "valor": 154,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 190,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 29,
         "cita": "| Salidas, vs 129 un año antes | 154 (+25) |",
         "muestra": "154"
       }
@@ -514,8 +514,8 @@
       "valor": 129,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 190,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 29,
         "cita": "| Salidas, vs 129 un año antes | 154 (+25) |",
         "muestra": "129"
       }
@@ -524,8 +524,8 @@
       "valor": 25,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 190,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 29,
         "cita": "| Salidas, vs 129 un año antes | 154 (+25) |",
         "muestra": "25"
       }
@@ -534,8 +534,8 @@
       "valor": 17.2,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 191,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 30,
         "cita": "| Rotación, vs un tope de 15 % | 17.2 % |",
         "muestra": "17.2"
       }
@@ -544,8 +544,8 @@
       "valor": 15,
       "unidad": "porcentaje",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 191,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 30,
         "cita": "| Rotación, vs un tope de 15 % | 17.2 % |",
         "muestra": "15"
       }
@@ -554,8 +554,8 @@
       "valor": 15,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 192,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 31,
         "cita": "| Servicio donde más subieron las salidas | Medicina, con 15 más |",
         "muestra": "15"
       }
@@ -564,8 +564,8 @@
       "valor": 72,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 193,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 32,
         "cita": "| Ingresos que siguen a los 12 meses, vs el grupo anterior | 72 de cada 100, vs 78 |",
         "muestra": "72"
       }
@@ -574,8 +574,8 @@
       "valor": 78,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 193,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 32,
         "cita": "| Ingresos que siguen a los 12 meses, vs el grupo anterior | 72 de cada 100, vs 78 |",
         "muestra": "78"
       }
@@ -584,8 +584,8 @@
       "valor": 52.1,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 194,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 33,
         "cita": "| Días para cubrir una plaza, vs un estándar de 45 | 52.1 |",
         "muestra": "52.1"
       }
@@ -594,8 +594,8 @@
       "valor": 45,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 194,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 33,
         "cita": "| Días para cubrir una plaza, vs un estándar de 45 | 52.1 |",
         "muestra": "45"
       }
@@ -604,8 +604,8 @@
       "valor": 60,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 195,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 34,
         "cita": "| Contratos que vencen en 90 días | 60 |",
         "muestra": "60"
       }
@@ -614,8 +614,8 @@
       "valor": 13,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 209,
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 75,
         "cita": "La seguridad por servicio se probó con 13 cuentas en Power BI Desktop. En el servicio no se puede repetir, porque son cuentas de",
         "muestra": "13"
       }
@@ -624,9 +624,9 @@
       "valor": 18605,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 212,
-        "cita": "El modelo cuadra en [18,605 de 18,605 cifras](reportes/retencion-salud/qa/cuadre-modelo.json). Más en el",
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 72,
+        "cita": "El modelo cuadra en [18,605 de 18,605 cifras](qa/cuadre-modelo.json). Más en la [spec](spec.md), el",
         "muestra": "18,605"
       }
     },
@@ -634,9 +634,9 @@
       "valor": 18605,
       "unidad": "conteo",
       "evidencia": {
-        "archivo": "README.md",
-        "linea": 212,
-        "cita": "El modelo cuadra en [18,605 de 18,605 cifras](reportes/retencion-salud/qa/cuadre-modelo.json). Más en el",
+        "archivo": "reportes/retencion-salud/README.md",
+        "linea": 72,
+        "cita": "El modelo cuadra en [18,605 de 18,605 cifras](qa/cuadre-modelo.json). Más en la [spec](spec.md), el",
         "muestra": "18,605"
       }
     }
